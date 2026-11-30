@@ -433,10 +433,27 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   }
 
   // ---------- admin ----------
+  // Browsers may report old zone names (Asia/Calcutta) that a Postgres build does not know.
+  // Use the name if Postgres knows it, else a known modern alias, else UTC: never fail the page.
+  const TZ_ALIASES = { 'Asia/Calcutta': 'Asia/Kolkata', 'Asia/Katmandu': 'Asia/Kathmandu', 'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Rangoon': 'Asia/Yangon', 'Europe/Kiev': 'Europe/Kyiv', 'America/Buenos_Aires': 'America/Argentina/Buenos_Aires' };
+  const tzCache = new Map();
+  async function usableTimeZone(requested) {
+    const name = typeof requested === 'string' && /^[A-Za-z0-9_+\-/]{1,64}$/.test(requested) ? requested : 'UTC';
+    if (tzCache.has(name)) return tzCache.get(name);
+    let chosen = 'UTC';
+    for (const candidate of [name, TZ_ALIASES[name]]) {
+      if (!candidate) continue;
+      try { new Intl.DateTimeFormat('en', { timeZone: candidate }); } catch { continue; }
+      const rows = await q('SELECT 1 FROM pg_timezone_names WHERE name = $1', [candidate]);
+      if (rows.length) { chosen = candidate; break; }
+    }
+    tzCache.set(name, chosen);
+    return chosen;
+  }
+
   async function overview(ctx) {
     await requireAdmin(ctx);
-    const tz = ctx.url.searchParams.get('tz') || 'UTC';
-    try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch { throw bad('Unknown time zone.'); }
+    const tz = await usableTimeZone(ctx.url.searchParams.get('tz'));
     const ids = content.testIds;
     const users = { pending: 0, approved: 0, rejected: 0, disabled: 0 };
     for (const r of await q('SELECT status, count(*)::int AS n FROM users GROUP BY status')) users[r.status] = r.n;

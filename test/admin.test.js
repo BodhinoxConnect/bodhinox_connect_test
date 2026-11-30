@@ -19,6 +19,11 @@ test('overview numbers for a small fixture', async () => {
   const pending = t.client();
   await pending.post('/api/auth/register', { name: 'Waiting', email: 'wait@example.test', password: 'long-enough-1' });
 
+  // Old or unknown browser time-zone names must never break the page.
+  for (const tz of ['Asia/Calcutta', 'Not/AZone', '../../etc']) {
+    const r = await t.admin.get(`/api/admin/overview?tz=${encodeURIComponent(tz)}`);
+    assert.equal(r.status, 200, `tz ${tz}`);
+  }
   const o = await t.admin.get('/api/admin/overview');
   assert.equal(o.status, 200);
   const d = o.data;
