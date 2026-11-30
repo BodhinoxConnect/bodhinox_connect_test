@@ -733,7 +733,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     users: null,
     usersTab: 'all',
     usersQ: '',
-    tests: { module: '', status: '', q: '', items: null, cursor: null, error: null, loadingMore: false, seq: 0 },
+    tests: { module: '', status: '', severity: '', q: '', items: null, cursor: null, error: null, loadingMore: false, seq: 0 },
     failures: { module: '', user: '', status: '', q: '', items: null, error: null, seq: 0 },
     activity: { module: '', user: '', status: '', q: '', items: null, error: null },
     tickets: { tab: 'open', module: '', severity: '', reporter: '', assignee: '', q: '', items: null, total: undefined, cursor: null, counts: null, error: null, loadingMore: false, extraPages: false, seq: 0 },
@@ -799,7 +799,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         m.areas.forEach(function (a) {
           (a.tests || []).forEach(function (t) {
             count++;
-            S.testIndex[t.id] = { title: t.title, moduleId: m.id, moduleTitle: m.title, areaTitle: a.title };
+            S.testIndex[t.id] = { title: t.title, moduleId: m.id, moduleTitle: m.title, areaTitle: a.title, severity: SEVERITY[t.severity] ? t.severity : 'medium' };
           });
         });
         S.modules.push({ id: m.id, title: m.title, tests: count });
@@ -958,6 +958,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
           <div><label class="field-label" for="tests-module">Module</label><select id="tests-module">${moduleOptions(t.module, 'All modules')}</select></div>
           <div><label class="field-label" for="tests-status">Result</label><select id="tests-status">
             <option value="">Any result</option><option value="pass">Pass</option><option value="fail">Fail</option><option value="blocked">Blocked</option><option value="notrun">Not run</option></select></div>
+          <div><label class="field-label" for="tests-severity">Severity</label><select id="tests-severity"><option value="">Any severity</option>${SEV_ORDER.map(function (s) { return html`<option value="${s}"${raw(t.severity === s ? ' selected' : '')}>${SEVERITY[s]}</option>`; })}</select></div>
           <div class="search"><label class="field-label" for="tests-q">Search</label>${raw('<span style="position:relative;display:block">')}${IC.search}<input type="search" id="tests-q" placeholder="Test id or title" autocomplete="off" value="${t.q}">${raw('</span>')}</div>
         </div>
         <div data-region="body"></div>`);
@@ -1373,6 +1374,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     S.sheet.assignDraft = current;
     if (!S.modules.length) return html`<p class="hint">Module list is unavailable. Reload the page and try again.</p>`;
     return html`<p class="hint">Assigned modules show first in ${u.name}’s guide.</p>
+      <p class="hint">Testers with assigned modules can only test those modules. Leave all unticked to let them test everything.</p>
       <div class="panel-row"><button type="button" class="btn plain sm" data-act="assign-all">Select all</button><button type="button" class="btn plain sm" data-act="assign-none">Clear</button></div>
       <fieldset style="border:0;margin:0;padding:0"><legend class="sr-only">Modules for ${u.name}</legend><div class="checklist">${S.modules.map(function (m) {
         return html`<label class="check"><input type="checkbox" name="assign" value="${m.id}"${raw(current.indexOf(m.id) >= 0 ? ' checked' : '')}><span>${m.title} <span class="faint">${m.tests}</span></span></label>`;
@@ -1435,7 +1437,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   /* ---------- Test cases ---------- */
   function loadTests(more, silent) {
     var t = S.tests; var seq = ++t.seq;
-    var params = { module: t.module, status: t.status, q: t.q.trim() }; t.total = undefined;
+    var params = { module: t.module, status: t.status, severity: t.severity, q: t.q.trim() }; t.total = undefined;
     if (more) { params.cursor = t.cursor; t.loadingMore = true; renderTests(); }
     else if (!silent || !t.items) { t.items = null; t.error = null; }
     return api('GET', '/api/admin/tests' + qs(params)).then(function (d) {
@@ -1464,11 +1466,18 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     var t = S.tests; var r = region('tests'); if (!r) return;
     if (t.error) { setHTML(r, errorBox(t.error)); return; }
     if (!t.items) { setHTML(r, skeletonRows(8, false)); return; }
-    if (!t.items.length) { setHTML(r, emptyBox(t.q || t.module || t.status ? 'No tests match these filters.' : 'No test cases found.')); return; }
-    var totalLine = t.total !== undefined && t.total > t.items.length ? fmtNum(t.items.length) + ' of ' + fmtNum(t.total) + ' tests shown' : fmtNum(t.items.length) + ' test' + (t.items.length === 1 ? '' : 's') + (t.cursor ? ' shown · more available' : '');
+    /* Severity comes from the guide content; filtering here too keeps the list right even if the server pages without it. */
+    var items = t.severity ? t.items.filter(function (x) { return testSeverity(x) === t.severity; }) : t.items;
+    if (!items.length && !t.cursor) { setHTML(r, emptyBox(t.q || t.module || t.status || t.severity ? 'No tests match these filters.' : 'No test cases found.')); return; }
+    var totalLine = t.total !== undefined && t.total > items.length && !t.severity ? fmtNum(items.length) + ' of ' + fmtNum(t.total) + ' tests shown' : fmtNum(items.length) + ' test' + (items.length === 1 ? '' : 's') + (t.cursor ? ' shown · more available' : '');
     setHTML(r, html`<p class="count-line">${totalLine}</p>
-      <div class="card"><ul class="list">${t.items.map(testRow)}</ul></div>
+      ${items.length ? html`<div class="card"><ul class="list">${items.map(testRow)}</ul></div>` : ''}
       ${t.cursor ? html`<div class="load-more"><button type="button" class="btn" data-act="more-tests"${raw(t.loadingMore ? ' disabled' : '')}>${t.loadingMore ? 'Loading…' : 'Show more'}</button></div>` : ''}`);
+  }
+  function testSeverity(x) {
+    if (x && SEVERITY[x.severity]) return x.severity;
+    var info = x && S.testIndex[x.testId];
+    return info && info.severity ? info.severity : 'medium';
   }
   function testRow(x) {
     var sc = x.statusCounts || {}; var by = listOf(x.byUser, []);
@@ -1479,7 +1488,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         <span class="meta">${moduleTitle(mod)}${info && info.areaTitle ? ' · ' + info.areaTitle : ''}</span>
         ${by.length ? html`<span class="chips" style="margin-top:6px">${by.map(function (b) { var k = statusKey(b.status); return html`<span class="chip"><span class="dot ${k}" aria-hidden="true"></span>${b.name}<span class="st">${STATUS_LABEL[k]}</span></span>`; })}</span>` : html`<span class="meta faint">Nobody has run this yet.</span>`}
       </span>
-      <span class="side">${countsLine(sc.pass, sc.fail, sc.blocked)}${IC.chev}</span>
+      <span class="side">${sevPill(testSeverity(x))}${countsLine(sc.pass, sc.fail, sc.blocked)}${IC.chev}</span>
     </button></li>`;
   }
   function findTest(id) { return (S.tests.items || []).filter(function (x) { return x.testId === id; })[0] || null; }
@@ -1505,7 +1514,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     var title = (x && x.title) || (info && info.title) || sh.id;
     if (!x) { setHTML(sheetEl, html`${sheetBar(sh.id)}<div class="sheet-body">${sh.data ? html`<div class="empty">This test is no longer in the list. Refresh and try again.</div>` : skeletonRows(3, false)}</div>`); return; }
     var by = listOf(x.byUser, []); var sc = x.statusCounts || {};
-    var head = html`<div><p class="mono muted">${sh.id}</p><h2 style="font-size:20px;margin-top:2px">${title}</h2><p class="muted small" style="margin-top:4px">${moduleTitle(x.moduleId || (info && info.moduleId))}${info && info.areaTitle ? ' · ' + info.areaTitle : ''}</p><div style="margin-top:10px">${countsLine(sc.pass, sc.fail, sc.blocked)}</div></div>`;
+    var head = html`<div><p class="mono muted">${sh.id}</p><h2 style="font-size:20px;margin-top:2px">${title}</h2><p class="muted small" style="margin-top:4px">${moduleTitle(x.moduleId || (info && info.moduleId))}${info && info.areaTitle ? ' · ' + info.areaTitle : ''}</p><div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px">${sevPill(testSeverity(x))}${countsLine(sc.pass, sc.fail, sc.blocked)}</div></div>`;
     var blocks = by.length ? html`<div><h3 class="group-title">Testers · ${by.length}</h3><div class="card">${by.map(function (b) {
       var det = sh.data.details[b.userId];
       var bodyPart;
@@ -2030,6 +2039,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     else if (t.name === 'assign') { S.sheet.assignDraft = $all('#sheet input[name="assign"]:checked').map(function (c) { return c.value; }); }
     else if (t.id === 'tests-module') { S.tests.module = t.value; loadTests(false).catch(function () {}); }
     else if (t.id === 'tests-status') { S.tests.status = t.value; loadTests(false).catch(function () {}); }
+    else if (t.id === 'tests-severity') { S.tests.severity = t.value; loadTests(false).catch(function () {}); }
     else if (t.id === 'fail-module') { S.failures.module = t.value; loadFailures(false).catch(function () {}); }
     else if (t.id === 'fail-user') { S.failures.user = t.value; loadFailures(false).catch(function () {}); }
     else if (t.name === 'tktab') { S.tickets.tab = t.value; S.tickets.items = null; loadTickets(false).catch(function () {}); }

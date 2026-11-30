@@ -54,10 +54,11 @@ test('assignments, per-user results, tests, failures and activity', async () => 
   const asg = await t.admin.put(`/api/admin/users/${A.id}/assignments`, { modules: ['beta', 'alpha', 'alpha'] });
   assert.deepEqual(asg.data.assignments, ['alpha', 'beta']);
   assert.deepEqual((await A.client.get('/api/my/results')).data.assignments, ['alpha', 'beta']);
+  // While alpha is still assigned (writes outside assigned modules are refused).
+  await A.client.post('/api/my/results/ALP-A-02/shots', { name: 's.png', mime: 'image/png', width: 1, height: 1, dataBase64: PNG.toString('base64') });
   await t.admin.put(`/api/admin/users/${A.id}/assignments`, { modules: ['beta'] });
   assert.deepEqual((await A.client.get('/api/my/results')).data.assignments, ['beta']);
 
-  await A.client.post('/api/my/results/ALP-A-02/shots', { name: 's.png', mime: 'image/png', width: 1, height: 1, dataBase64: PNG.toString('base64') });
   const ur = await t.admin.get(`/api/admin/users/${A.id}/results`);
   assert.equal(ur.data.results['ALP-A-02'].notes, 'Fails on save');
   assert.equal(ur.data.results['ALP-A-02'].shots.length, 1);

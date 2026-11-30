@@ -16,7 +16,7 @@ export const FIXTURE = {
     ] }] },
     { id: 'beta', title: 'Beta', areas: [{ id: 'b1', title: 'Area b', tests: [
       { id: 'BET-A-01', title: 'First beta test' },
-      { id: 'BET-A-02', title: 'Second beta test' },
+      { id: 'BET-A-02', title: 'Second beta test', severity: 'critical' },
     ] }] },
     { id: 'planned-one', title: 'Planned', status: 'planned' },
   ],

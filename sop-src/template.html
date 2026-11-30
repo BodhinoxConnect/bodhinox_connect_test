@@ -257,7 +257,12 @@ svg.ring .rg-blocked { stroke: var(--ring-blocked); }
   background: var(--bg-bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 0.5px solid var(--hairline-strong);
 }
-.menu-btn { display: none; margin-left: -8px; }
+/* Sidebar toggle: 36px glyph, 44px hit area */
+.side-btn { margin-left: -8px; transition: background 0.15s, color 0.15s; }
+.side-btn::after { inset: -4px; }
+.side-btn svg.i { width: 20px; height: 20px; stroke-width: 1.6; }
+.side-btn[aria-expanded="false"] { color: var(--text-3); }
+.side-btn:active { transform: scale(0.94); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); min-width: 0; margin-right: 6px; }
 .brand:hover { text-decoration: none; }
 .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
@@ -333,7 +338,33 @@ kbd { font: 11.5px var(--mono); color: var(--text-3); border: 0.5px solid var(--
   border-right: 0.5px solid var(--hairline-strong); padding: 12px 10px 48px;
 }
 .nav, .nav ul { list-style: none; margin: 0; padding: 0; }
-.nav-group { font-size: 11.5px; font-weight: 600; color: var(--text-3); margin: 18px 10px 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+.nav-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 4px 2px 10px; min-height: 24px; }
+.nav-head .k { font-size: 11.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+.nav-all { position: relative; font: inherit; font-size: 12px; font-weight: 500; color: var(--accent-text); background: transparent; border: 0; border-radius: 6px; padding: 2px 6px; cursor: pointer; transition: background 0.15s; }
+.nav-all::after { content: ""; position: absolute; inset: -10px -4px; }
+.nav-all:hover { background: var(--accent-soft); }
+.nav-group {
+  display: flex; align-items: center; gap: 5px; width: 100%; min-height: 30px; margin: 8px 0 1px; padding: 3px 8px 3px 10px;
+  font: inherit; font-size: 11.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; text-align: left;
+  background: transparent; border: 0; border-radius: 8px; cursor: pointer; transition: background 0.15s, color 0.15s;
+}
+.nav-group:hover { background: var(--fill); color: var(--text-2); }
+.nav-group:focus-visible { outline-offset: -3px; }
+.nav-group .n { font-weight: 500; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.nav-group .chev { margin-left: auto; opacity: 0.7; }
+.nav-group .chev svg.i { width: 12px; height: 12px; transition: transform 0.3s var(--ease); }
+.nav-group[aria-disabled="true"] { cursor: default; }
+.nav-group[aria-disabled="true"]:hover { background: transparent; color: var(--text-3); }
+.nav-group[aria-disabled="true"] .chev { opacity: 0.3; }
+.nav-gbody { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.32s var(--ease), opacity 0.24s ease, visibility 0s linear 0s; }
+.nav .nav-gbody > ul { min-height: 0; overflow: hidden; }
+.nav-gbody.shut { grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.32s var(--ease), opacity 0.18s ease, visibility 0s linear 0.32s; }
+.nav-mod:focus-visible, .nav-item:focus-visible { outline-offset: -3px; }
+.nav-mod .lk { display: inline-flex; color: var(--text-3); }
+.nav-mod .lk svg.i { width: 13px; height: 13px; }
+.nav-mod.locked .t, .nav-mod.locked svg.ring, .nav-mod.locked .p { opacity: 0.5; }
+.nav-mod.locked[aria-current="page"] .t { opacity: 0.75; }
+.as-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
 .nav-item, .nav-mod {
   display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 4px 10px; border-radius: 8px;
   color: var(--text); font-size: 14px; text-decoration: none; position: relative;
@@ -352,11 +383,36 @@ kbd { font: 11.5px var(--mono); color: var(--text-3); border: 0.5px solid var(--
 .nav-fold svg.i { width: 14px; height: 14px; transition: transform 0.2s var(--ease); }
 .nav-fold[aria-expanded="true"] svg.i { transform: rotate(90deg); }
 .tag { font-size: 10px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; border: 1px solid var(--hairline-strong); border-radius: 5px; padding: 0 5px; color: var(--text-3); }
-.nav-sec { margin: 2px 0 6px 21px; border-left: 1px solid var(--sep); padding-left: 6px; }
+.nav-sec, .nav ul.nav-sec { margin: 2px 0 6px 21px; border-left: 1px solid var(--sep); padding-left: 6px; }
 .nav-sec a { display: block; padding: 5px 10px; border-radius: 7px; font-size: 13px; color: var(--text-2); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-sec a:hover { background: var(--fill); color: var(--text); text-decoration: none; }
 .nav-sec a.active { color: var(--accent-text); font-weight: 600; }
 .scrim { display: none; }
+@media (min-width: 901px) {
+  .shell { transition: grid-template-columns 0.36s var(--ease); }
+  .sidebar { width: 272px; transition: transform 0.36s var(--ease), opacity 0.26s ease, visibility 0s linear 0s; }
+  .shell.side-hidden { grid-template-columns: 0px minmax(0, 1fr); }
+  .shell.side-hidden .sidebar { transform: translateX(-100%); opacity: 0; visibility: hidden; transition: transform 0.36s var(--ease), opacity 0.2s ease, visibility 0s linear 0.36s; }
+}
+/* Read-only module (not assigned to this tester) */
+.lock-note { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; padding: 10px 16px 10px 10px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-sm); font-size: 14px; color: var(--text-2); }
+.lock-note .ic { width: 32px; height: 32px; border-radius: 9px; background: var(--fill); color: var(--text-2); display: grid; place-items: center; flex: none; }
+.lock-note .ic svg.i { width: 17px; height: 17px; }
+.lock-note p { margin: 0; }
+.badge.b-ro { background: var(--fill); color: var(--text-2); padding: 1px 8px; font-weight: 600; }
+.qb[disabled] { opacity: 0.45; cursor: not-allowed; }
+.qb[disabled]:hover { background: transparent; color: var(--text-2); }
+.qb[disabled]:active { transform: none; }
+.seg input:disabled { cursor: not-allowed; }
+.seg input:disabled + span { opacity: 0.5; }
+textarea:disabled { background: var(--fill); color: var(--text-3); cursor: not-allowed; border-color: transparent; }
+.btn[disabled] { cursor: not-allowed; }
+.btn[disabled]:hover { background: var(--fill); }
+.btn.plain[disabled]:hover { background: transparent; }
+.btn.primary[disabled]:hover { background: var(--accent); filter: none; }
+.shots.locked { opacity: 0.7; }
+.shots.locked .thumb-del { display: none; }
+.tc-meta .sev { font-size: 12px; }
 .main { padding: 32px 40px 160px; min-width: 0; outline: none; }
 .main-inner { max-width: 960px; margin: 0 auto; }
 .loading, .empty { color: var(--text-2); padding: 24px 0; }
@@ -824,7 +880,6 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
 }
 @media (max-width: 1100px) { .main { padding: 28px 28px 140px; } }
 @media (max-width: 900px) {
-  .menu-btn { display: inline-flex; }
   .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar {
     position: fixed; top: 0; left: 0; bottom: 0; height: auto; width: min(320px, 86vw); z-index: 60; background: var(--surface);
@@ -1339,6 +1394,22 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     P.TICKET_STATUS_LABEL = { open: 'Open', in_progress: 'In progress', retest: 'Ready for retest', reopened: 'Reopened', closed: 'Closed' };
     P.CLOSE_REASON_LABEL = { fixed: 'Fixed', wont_fix: 'Won’t fix', duplicate: 'Duplicate', not_a_bug: 'Not a bug' };
     P.SEVERITY_LABEL = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' };
+    /* A test's severity from the guide content; anything missing or unknown counts as medium. */
+    P.severityOf = function (t) { return oneOf(t && t.severity, TK_SEVERITIES, 'medium'); };
+    /* A tester with at least one assigned module may only test those; no assignments means every module; admins never locked. */
+    P.isLocked = function (moduleId, assignments, role) {
+      var list = Array.isArray(assignments) ? assignments : [];
+      return role !== 'admin' && list.length > 0 && list.indexOf(moduleId) < 0;
+    };
+    /* Folded sidebar groups from localStorage: only known group names, only true values. */
+    P.parseFolds = function (text) {
+      var out = {};
+      var raw;
+      try { raw = JSON.parse(String(text || '')); } catch (e) { return out; }
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+      P.GROUPS.forEach(function (g) { if (own(raw, g) && raw[g] === true) out[g] = true; });
+      return out;
+    };
     /* 7 -> "BUG-0007"; grows past 9999 naturally. */
     P.ticketKey = function (n) {
       n = Number(n);
@@ -1432,6 +1503,9 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   var THEME_KEY = 'bodhinox-sop-theme';
   var LAST_KEY = 'bodhinox-sop-last:';
   var AUTO_KEY = 'bodhinox-sop-autoadvance';
+  var SIDEBAR_KEY = 'bodhinox-sop-sidebar';      /* 'hidden' when the desktop sidebar is closed */
+  var NAVGROUPS_KEY = 'bodhinox-sop-navgroups';  /* JSON { "Grow": true } for folded groups */
+  var NOT_ASSIGNED = 'This module isn’t assigned to you. Ask an admin to assign it.';
   var SHOT_MAX_SIDE = 1400;
   var SHOT_SIZE_SHOW = 5 * 1048576;
   var SHOT_SIZE_WARN = 25 * 1048576;
@@ -1461,7 +1535,8 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   /* ---------- App state ---------- */
   var MODE = 'file';            /* 'file' | 'online' */
   var ME = null;                /* online: { id, name, email, role, status } */
-  var ASSIGNED = [];            /* online: module ids assigned to me */
+  var ASSIGNED = [];            /* online: module ids assigned to me (only ones in this guide) */
+  var ASSIGNED_ALL = [];        /* online: every assigned module id from the server; decides the lock */
   var data = FILE_DATA;
   var MODULES = [];
   var READY = [];
@@ -1475,6 +1550,8 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   var areaState = {};
   var navFolded = {};
   var filterStatus = 'all';
+  var filterSev = 'all';
+  var navGroupsFolded = {};     /* sidebar group name -> true when folded */
   var sendsOnly = false;
   var selId = null;
   var resultsFilter = { mid: 'all', st: 'issues' };
@@ -1526,6 +1603,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
     eyeOff: 'M3 3l18 18M10.6 6.1A10.6 10.6 0 0 1 12 6c6.4 0 10 6 10 6a17.6 17.6 0 0 1-3.1 3.9M6.6 6.7C3.9 8.4 2 12 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2',
     menu: 'M4 7h16M4 12h16M4 17h16',
+    sidebar: 'M5.5 4.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM9.5 4.5v15M5.9 8h1.4M5.9 10.8h1.4M5.9 13.6h1.4',
     search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.8-4.8',
     chevron: 'M9 6l6 6-6 6',
     back: 'M15 6l-6 6 6 6',
@@ -1898,9 +1976,19 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     scheduleStore();
   }
   function testerName() { return MODE === 'online' && ME ? ME.name : data.tester.trim(); }
+  /* Online only: a tester with assigned modules can read every module but test only the assigned ones (the server enforces it). */
+  function isLocked(mid) { return MODE === 'online' && !!ME && Pure.isLocked(mid, ASSIGNED_ALL, ME.role); }
+  function testLocked(id) { var e = TESTS[id]; return !!e && isLocked(e.m.id); }
+  /* True (and tells the tester) when a change to this test is not allowed. */
+  function refuseLocked(id) {
+    if (!testLocked(id)) return false;
+    toast(NOT_ASSIGNED);
+    return true;
+  }
   function setStatus(id, status) {
     var old = statusOf(id);
     if (old === status || !TESTS[id] && !data.results[id]) return false;
+    if (refuseLocked(id)) { updateTestUI(id); return false; }
     if (MODE === 'file' && !data.tester.trim()) promptTester();
     var tester = testerName();
     editResult(id, function (x) {
@@ -2003,6 +2091,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     });
   }
   function addFiles(id, fileList) {
+    if (refuseLocked(id)) return;
     var files = Array.prototype.filter.call(fileList || [], function (f) { return /^image\//.test(f.type); });
     if (!files.length) { notify('Only image files can be attached as screenshots.'); return; }
     if (MODE === 'online') {
@@ -2044,7 +2133,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   }
   function removeShot(id, shotId, noConfirm) {
     var shot = findShot(id, shotId);
-    if (!shot) return;
+    if (!shot || refuseLocked(id)) return;
     if (!noConfirm && !window.confirm('Remove this screenshot' + (shot.bytes ? ' (' + Pure.formatBytes(shot.bytes) + ')' : '') + ' from ' + id + '?')) return;
     if (MODE === 'online') {
       Sync.deleteShot(id, shot);
@@ -2260,6 +2349,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     return [mod, area, id, title, STATUS_LABEL[st], r && r.stamp ? r.stamp.tester : '', when ? fmtDateTime(when) : '', r ? r.ticket : '', r ? r.notes : '', r ? r.shots.length : 0];
   }
   function resetModule(m) {
+    if (isLocked(m.id)) { toast(NOT_ASSIGNED); return; }
     var ids = [];
     (m.areas || []).forEach(function (a) { (a.tests || []).forEach(function (t) { if (Pure.hasContent(data.results[t.id])) ids.push(t.id); }); });
     if (!ids.length) { notify('There are no results to clear in ' + m.title + '.'); return; }
@@ -2295,7 +2385,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     var app = document.getElementById('app');
     app.textContent = '';
     ui.live = h('div', { class: 'sr-only', 'aria-live': 'polite' });
-    ui.menuBtn = h('button', { type: 'button', class: 'icon-btn menu-btn', 'data-act': 'sidebar', 'aria-label': 'Show modules', 'aria-expanded': 'false', 'aria-controls': 'sidebar' }, icon('menu'));
+    ui.menuBtn = h('button', { type: 'button', class: 'icon-btn side-btn', 'data-act': 'sidebar', 'aria-controls': 'sidebar', 'aria-keyshortcuts': IS_MAC ? 'Meta+\\' : 'Control+\\' }, icon('sidebar'));
     var brand = h('a', { class: 'brand', href: '#home', 'aria-label': PRODUCT + ' testing, home' }, [
       h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, icon('check')),
       h('span', { class: 'brand-t' }, [h('strong', null, PRODUCT), h('span', null, 'Testing')])
@@ -2366,9 +2456,12 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     buildFocus();
     buildShortcuts();
 
-    append(app, [ui.live, ui.topbar, h('div', { class: 'shell' }, [ui.sidebar, ui.mainEl]), ui.scrim, ui.lightbox, ui.palette, ui.focus, ui.keys, ui.shotInput, ui.importInput]);
+    ui.shell = h('div', { class: 'shell' + (lsGet(SIDEBAR_KEY) === 'hidden' ? ' side-hidden' : '') }, [ui.sidebar, ui.mainEl]);
+    navGroupsFolded = Pure.parseFolds(lsGet(NAVGROUPS_KEY));
+    append(app, [ui.live, ui.topbar, ui.shell, ui.scrim, ui.lightbox, ui.palette, ui.focus, ui.keys, ui.shotInput, ui.importInput]);
     if (MODE === 'online') buildTicketUi(app);
     shellBuilt = true;
+    syncSideBtn();
     applyTheme();
     syncTopbarHeight();
     if (typeof ResizeObserver === 'function') new ResizeObserver(syncTopbarHeight).observe(ui.topbar);
@@ -2392,10 +2485,15 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#tickets', 'aria-current': view === 'tickets' ? 'page' : null }, [icon('bug'), h('span', { class: 't' }, 'My tickets'), ui.navTk])));
       updateTkBadge();
     }
+    ui.navAll = h('button', { type: 'button', class: 'nav-all', 'data-act': 'nav-all' });
+    ui.nav.appendChild(h('li', { class: 'nav-head' }, [h('span', { class: 'k' }, 'Modules'), ui.navAll]));
+    var openGroup = view === 'module' && openModuleId ? Pure.groupFor(openModuleId) : null;
     Pure.GROUPS.forEach(function (g) {
       var mods = MODULES.filter(function (m) { return Pure.groupFor(m.id) === g; });
       if (!mods.length) return;
       var gid = 'ng-' + g.toLowerCase();
+      var pinned = g === openGroup;
+      var shut = !pinned && !!navGroupsFolded[g];
       var ul = h('ul', { 'aria-labelledby': gid });
       mods.forEach(function (m) {
         var li = h('li');
@@ -2407,7 +2505,15 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
           var cnt = h('span', { class: 'p' }, runOf(b) + '/' + b.total);
           ui.navRing[m.id] = ring;
           ui.navCount[m.id] = cnt;
-          var link = h('a', { class: 'nav-mod', href: '#' + m.id, 'aria-current': m.id === openModuleId && view === 'module' ? 'page' : null, title: progressText(b) }, [ring, h('span', { class: 't' }, m.title), cnt]);
+          var locked = isLocked(m.id);
+          var mine = MODE === 'online' && ASSIGNED.indexOf(m.id) >= 0;
+          var link = h('a', { class: 'nav-mod' + (locked ? ' locked' : ''), href: '#' + m.id, 'aria-current': m.id === openModuleId && view === 'module' ? 'page' : null, title: progressText(b) + (locked ? '. Not assigned to you: read only' : mine ? '. Assigned to you' : '') }, [
+            ring, h('span', { class: 't' }, m.title),
+            locked ? h('span', { class: 'lk', 'aria-hidden': 'true' }, icon('lock')) : null,
+            mine ? h('span', { class: 'as-dot', 'aria-hidden': 'true' }) : null,
+            locked ? h('span', { class: 'sr-only' }, ', read only') : mine ? h('span', { class: 'sr-only' }, ', assigned to you') : null,
+            cnt
+          ]);
           if (m.id === openModuleId && view === 'module') {
             var folded = !!navFolded[m.id];
             li.appendChild(h('div', { class: 'nav-row' }, [link, h('button', { type: 'button', class: 'icon-btn nav-fold', 'data-act': 'nav-fold', 'aria-expanded': String(!folded), 'aria-label': (folded ? 'Show ' : 'Hide ') + m.title + ' sections' }, icon('chevron'))]));
@@ -2416,9 +2522,56 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         }
         ul.appendChild(li);
       });
-      ui.nav.appendChild(h('li', null, [h('div', { class: 'nav-group', id: gid }, g), ul]));
+      var bodyId = gid + '-list';
+      var gbtn = h('button', { type: 'button', class: 'nav-group', id: gid, 'data-act': 'nav-group', 'data-group': g, 'aria-expanded': String(!shut), 'aria-controls': bodyId,
+        'aria-disabled': pinned ? 'true' : null, title: pinned ? g + ' stays open while one of its modules is open' : null }, [
+        h('span', { class: 't' }, g), h('span', { class: 'n' }, ['· ' + mods.length, h('span', { class: 'sr-only' }, mods.length === 1 ? ' module' : ' modules')]),
+        h('span', { class: 'chev' }, icon('chevron'))
+      ]);
+      ui.nav.appendChild(h('li', { class: 'nav-sect' }, [gbtn, h('div', { class: 'nav-gbody' + (shut ? ' shut' : ''), id: bodyId }, ul)]));
     });
+    syncNavAll();
     if (currentSection) setActiveSection(currentSection);
+  }
+  /* Group disclosures: toggled in place so the height animates; the open module's group never folds. */
+  function navGroupPinned(g) { return view === 'module' && !!openModuleId && Pure.groupFor(openModuleId) === g; }
+  function setNavGroup(g, shut) {
+    if (shut) navGroupsFolded[g] = true; else delete navGroupsFolded[g];
+    var btn = ui.nav && ui.nav.querySelector('.nav-group[data-group="' + cssId(g) + '"]');
+    if (!btn) return;
+    var body = document.getElementById(btn.getAttribute('aria-controls'));
+    var on = shut && !navGroupPinned(g);
+    btn.setAttribute('aria-expanded', String(!on));
+    if (body) body.classList.toggle('shut', on);
+    if (on && body && body.contains(document.activeElement)) btn.focus();
+  }
+  function saveNavGroups() { lsSet(NAVGROUPS_KEY, Object.keys(navGroupsFolded).length ? JSON.stringify(navGroupsFolded) : null); }
+  function toggleNavGroup(btn) {
+    var g = btn.getAttribute('data-group');
+    if (navGroupPinned(g)) { announce(g + ' stays open while one of its modules is open.'); return; }
+    setNavGroup(g, btn.getAttribute('aria-expanded') === 'true');
+    saveNavGroups();
+    syncNavAll();
+  }
+  function foldableGroups() {
+    return ui.nav ? Array.prototype.map.call(ui.nav.querySelectorAll('.nav-group'), function (b) { return b.getAttribute('data-group'); })
+      .filter(function (g) { return !navGroupPinned(g); }) : [];
+  }
+  function syncNavAll() {
+    if (!ui.navAll) return;
+    var groups = foldableGroups();
+    var anyOpen = groups.some(function (g) { return !navGroupsFolded[g]; });
+    ui.navAll.hidden = !groups.length;
+    ui.navAll.textContent = anyOpen ? 'Collapse all' : 'Expand all';
+    ui.navAll.setAttribute('aria-label', (anyOpen ? 'Collapse' : 'Expand') + ' all module groups');
+  }
+  function toggleAllNavGroups() {
+    var groups = foldableGroups();
+    var shut = groups.some(function (g) { return !navGroupsFolded[g]; });
+    groups.forEach(function (g) { setNavGroup(g, shut); });
+    saveNavGroups();
+    syncNavAll();
+    announce(shut ? 'Module groups collapsed.' : 'Module groups expanded.');
   }
   function moduleSections(m) {
     var out = [];
@@ -2445,10 +2598,29 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     });
   }
   function isNarrow() { return window.matchMedia('(max-width: 900px)').matches; }
+  /* One toggle: on desktop it hides or shows the sidebar column (remembered); on phone and tablet it opens the slide-over. */
+  function sidebarShown() { return isNarrow() ? ui.sidebar.classList.contains('open') : !ui.shell.classList.contains('side-hidden'); }
+  function syncSideBtn() {
+    if (!ui.menuBtn || !ui.shell) return;
+    var shown = sidebarShown();
+    var label = shown ? 'Hide sidebar' : 'Show sidebar';
+    ui.menuBtn.setAttribute('aria-expanded', String(shown));
+    ui.menuBtn.setAttribute('aria-label', label);
+    ui.menuBtn.title = label;
+  }
+  function toggleSidebar() {
+    if (isNarrow()) { if (ui.sidebar.classList.contains('open')) { closeSidebar(); ui.menuBtn.focus(); } else openSidebar(); return; }
+    var hide = !ui.shell.classList.contains('side-hidden');
+    if (hide && ui.sidebar.contains(document.activeElement)) ui.menuBtn.focus();
+    ui.shell.classList.toggle('side-hidden', hide);
+    lsSet(SIDEBAR_KEY, hide ? 'hidden' : null);
+    syncSideBtn();
+    announce(hide ? 'Sidebar hidden.' : 'Sidebar shown.');
+  }
   function openSidebar() {
     ui.sidebar.classList.add('open');
     ui.scrim.classList.add('open');
-    ui.menuBtn.setAttribute('aria-expanded', 'true');
+    syncSideBtn();
     var a = ui.sidebar.querySelector('[aria-current="page"]') || ui.sidebar.querySelector('a');
     if (a) a.focus();
   }
@@ -2456,7 +2628,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     if (!ui.sidebar || !ui.sidebar.classList.contains('open')) return;
     ui.sidebar.classList.remove('open');
     ui.scrim.classList.remove('open');
-    ui.menuBtn.setAttribute('aria-expanded', 'false');
+    syncSideBtn();
   }
 
   /* ---------- Progress (incremental) ---------- */
@@ -2529,8 +2701,8 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     }
     var b = bucket('m:' + m.id);
     var assigned = ASSIGNED.indexOf(m.id) >= 0;
-    return h('a', { class: 'mcard', href: '#' + m.id, 'aria-label': m.title + '. ' + progressText(b) + (assigned ? '. Assigned to you' : '') }, [
-      h('div', { class: 'mc-top' }, [h('span', { class: 'mc-group' }, Pure.groupFor(m.id)), assigned ? h('span', { class: 'badge b-assigned' }, 'Assigned to you') : null]),
+    return h('a', { class: 'mcard', href: '#' + m.id, 'aria-label': m.title + '. ' + progressText(b) + (assigned ? '. Assigned to you' : isLocked(m.id) ? '. Read only' : '') }, [
+      h('div', { class: 'mc-top' }, [h('span', { class: 'mc-group' }, Pure.groupFor(m.id)), assigned ? h('span', { class: 'badge b-assigned' }, 'Assigned to you') : isLocked(m.id) ? h('span', { class: 'badge b-ro' }, [icon('lock'), 'Read only']) : null]),
       h('h3', null, m.title),
       h('p', { class: 'mc-sum' }, Pure.plainText(m.summary || '')),
       barEl(b),
@@ -2676,8 +2848,13 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     [['all', 'All'], ['notrun', 'Not run'], ['pass', 'Pass'], ['fail', 'Fail'], ['blocked', 'Blocked']].forEach(function (f) {
       seg.appendChild(h('label', null, [h('input', { type: 'radio', name: 'filter', value: f[0], checked: f[0] === filterStatus, 'data-act': 'filter' }), h('span', null, f[0] === 'all' ? f[1] : [h('i', { class: 'dot ' + f[0], 'aria-hidden': 'true' }), f[1]])]));
     });
+    var sevSeg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Severity' });
+    [['all', 'All']].concat(Pure.SEVERITIES.map(function (sv) { return [sv, Pure.SEVERITY_LABEL[sv]]; })).forEach(function (f) {
+      sevSeg.appendChild(h('label', null, [h('input', { type: 'radio', name: 'sevfilter', value: f[0], checked: f[0] === filterSev, 'data-act': 'sev-filter' }), h('span', null, f[0] === 'all' ? 'Any severity' : [h('i', { class: 'sev-d ' + f[0], 'aria-hidden': 'true' }), f[1]])]));
+    });
+    var locked = isLocked(m.id);
     var head = h('header', { class: 'mod-head' }, [
-      h('p', { class: 'eyebrow' }, Pure.groupFor(m.id) + (ASSIGNED.indexOf(m.id) >= 0 ? ' · Assigned to you' : '')),
+      h('p', { class: 'eyebrow' }, Pure.groupFor(m.id) + (ASSIGNED.indexOf(m.id) >= 0 ? ' · Assigned to you' : locked ? ' · Read only' : '')),
       h('h1', { class: 'page-h', id: 'mod-title' }, m.title),
       h('div', { class: 'mod-meta' }, [
         m.route ? h('span', null, ['Screen ', h('code', null, m.route)]) : null,
@@ -2689,13 +2866,16 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     ]);
     var toolbar = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': 'Test case view' }, [
       seg,
+      sevSeg,
       h('label', { class: 'switch' }, [h('input', { type: 'checkbox', 'data-act': 'sends', checked: sendsOnly }), h('span', { class: 'track', 'aria-hidden': 'true' }), 'Sends a real message']),
       h('span', { class: 'grow' }),
       h('button', { type: 'button', class: 'btn plain', 'data-act': 'expand-all' }, 'Expand all'),
       h('button', { type: 'button', class: 'btn plain', 'data-act': 'collapse-all' }, 'Collapse all'),
-      h('button', { type: 'button', class: 'btn primary', 'data-act': 'focus-mode', 'aria-keyshortcuts': 'F' }, [icon('focus'), 'Focus mode'])
+      h('button', { type: 'button', class: 'btn primary', 'data-act': 'focus-mode', 'aria-keyshortcuts': 'F', disabled: locked, title: locked ? 'Not assigned to you' : null }, [icon('focus'), 'Focus mode'])
     ]);
-    var art = h('article', { class: 'module', 'aria-labelledby': 'mod-title' }, [head, toolbar]);
+    var lockNote = locked ? h('div', { class: 'lock-note', role: 'note' }, [h('span', { class: 'ic', 'aria-hidden': 'true' }, icon('lock')),
+      h('p', null, 'Not assigned to you — you can read this module, but only your assigned modules can be tested.')]) : null;
+    var art = h('article', { class: 'module', 'aria-labelledby': 'mod-title' }, [lockNote, head, toolbar]);
     var about = [];
     if (m.overview && Object.keys(m.overview).length) about.push(discEl('s-overview', 'overview', h('span', { class: 't' }, 'Overview'), function () { return renderOverview(m); }));
     if (m.roles && m.roles.rows && m.roles.rows.length) about.push(discEl('s-roles', 'roles', h('span', { class: 't' }, 'Who can do what'), function () { return renderRoles(m); }));
@@ -2703,7 +2883,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     (m.areas || []).forEach(function (a) { art.appendChild(renderArea(m, a, keep && keep[a.id])); });
     if (m.troubleshooting && m.troubleshooting.length) art.appendChild(renderTroubleshooting(m));
     if (m.faq && m.faq.length) art.appendChild(renderFaq(m));
-    art.appendChild(h('p', { style: 'margin-top:40px' }, h('button', { type: 'button', class: 'btn plain danger', 'data-act': 'reset' }, 'Reset my results in this module…')));
+    art.appendChild(h('p', { style: 'margin-top:40px' }, h('button', { type: 'button', class: 'btn plain danger', 'data-act': 'reset', disabled: locked, title: locked ? 'Not assigned to you' : null }, 'Reset my results in this module…')));
     ui.main.appendChild(art);
     updateModuleProgress(m.id);
     (m.areas || []).forEach(function (a) { updateAreaProgress(m.id, a.id); });
@@ -2891,14 +3071,17 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
 
   /* ---------- Test rows and cards ---------- */
   function testMeta(t, st) {
-    var meta = [h('span', { class: 'pill js-st st-' + st }, STATUS_LABEL[st]), h('span', { class: 'tc-id' }, t.id), h('span', { class: 'badge' }, t.level === 'complex' ? 'Complex' : 'Simple')];
+    var sev = Pure.severityOf(t);
+    var meta = [h('span', { class: 'pill js-st st-' + st }, STATUS_LABEL[st]), h('span', { class: 'tc-id' }, t.id), h('span', { class: 'badge' }, t.level === 'complex' ? 'Complex' : 'Simple'),
+      h('span', { class: 'sev sev-' + sev, title: Pure.SEVERITY_LABEL[sev] + ' severity' }, [Pure.SEVERITY_LABEL[sev], h('span', { class: 'sr-only' }, ' severity')])];
     (t.roles || []).forEach(function (role) { meta.push(h('span', { class: 'badge sepdot' }, role)); });
     if (t.sends) meta.push(h('span', { class: 'badge b-sends' }, [icon('send'), 'Sends a real message']));
     return meta;
   }
   function quickButtons(id, st, big) {
-    return h('div', { class: 'quick', role: 'group', 'aria-label': 'Mark ' + id }, ['pass', 'fail', 'blocked'].map(function (s, i) {
-      return h('button', { type: 'button', class: 'qb q-' + s, 'data-act': 'quick', 'data-s': s, 'aria-pressed': String(st === s), 'aria-keyshortcuts': String(i + 2), title: STATUS_LABEL[s] + ' (' + (i + 2) + ')' }, STATUS_LABEL[s]);
+    var locked = testLocked(id);
+    return h('div', { class: 'quick', role: 'group', 'aria-label': 'Mark ' + id, title: locked ? 'Not assigned to you' : null }, ['pass', 'fail', 'blocked'].map(function (s, i) {
+      return h('button', { type: 'button', class: 'qb q-' + s, 'data-act': 'quick', 'data-s': s, 'aria-pressed': String(st === s), 'aria-keyshortcuts': String(i + 2), disabled: locked, title: locked ? 'Not assigned to you' : STATUS_LABEL[s] + ' (' + (i + 2) + ')' }, STATUS_LABEL[s]);
     }));
   }
   function renderTestRow(m, a, t) {
@@ -2908,7 +3091,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       h('span', { class: 'chev' }, icon('chevron')),
       h('span', { class: 'tc-main' }, [h('span', { class: 'tc-title', id: 'tt-' + id }, inline(t.title, true)), h('span', { class: 'tc-meta' }, testMeta(t, st))])
     ]);
-    return h('article', { class: 'tc', id: 't-' + id, 'data-test': id, 'data-status': st, 'data-sends': t.sends ? '1' : null, 'aria-labelledby': 'tt-' + id }, [
+    return h('article', { class: 'tc', id: 't-' + id, 'data-test': id, 'data-status': st, 'data-sends': t.sends ? '1' : null, 'data-sev': Pure.severityOf(t), 'aria-labelledby': 'tt-' + id }, [
       h('div', { class: 'tc-row' }, [openBtn, quickButtons(id, st)]),
       h('div', { class: 'tc-detail', id: 'tb-' + id, hidden: true }, h('div', { class: 'tc-detail-in' }))
     ]);
@@ -2921,14 +3104,16 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     var p = prefix || '';
     var r = data.results[id];
     var st = statusOf(id);
-    var seg = h('div', { class: 'seg seg-status', role: 'radiogroup', 'aria-labelledby': p + 'sl-' + id });
+    var locked = testLocked(id);
+    var NA = locked ? 'Not assigned to you' : null;
+    var seg = h('div', { class: 'seg seg-status', role: 'radiogroup', 'aria-labelledby': p + 'sl-' + id, title: NA });
     Pure.STATUSES.forEach(function (s, i) {
       seg.appendChild(h('label', null, [
-        h('input', { type: 'radio', name: p + 'st-' + id, value: s, checked: s === st, 'data-act': 'status', 'aria-keyshortcuts': String(i + 1) }),
+        h('input', { type: 'radio', name: p + 'st-' + id, value: s, checked: s === st, 'data-act': 'status', 'aria-keyshortcuts': String(i + 1), disabled: locked }),
         h('span', null, [h('i', { class: 'dot ' + s, 'aria-hidden': 'true' }), STATUS_LABEL[s]])
       ]));
     });
-    var notes = h('textarea', { id: p + 'n-' + id, rows: '2', 'data-act': 'notes', placeholder: 'What happened when you ran it' });
+    var notes = h('textarea', { id: p + 'n-' + id, rows: '2', 'data-act': 'notes', placeholder: locked ? 'Not assigned to you' : 'What happened when you ran it', disabled: locked, title: NA });
     notes.value = r ? r.notes : '';
     var ticket = h('input', { type: 'text', id: p + 'k-' + id, 'data-act': 'ticket', placeholder: 'e.g. BUG-123 or a link', maxlength: MODE === 'online' ? '300' : null });
     ticket.value = r ? r.ticket : '';
@@ -2945,15 +3130,15 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
           h('span', { class: 'field-label', id: p + 'sl-' + id }, 'Status'),
           h('div', { class: 'status-row' }, [seg, h('p', { class: 'stamp', 'aria-live': 'polite' }, stampText(r))])
         ]),
-        MODE === 'online' ? bugPromptEl(id) : null,
+        MODE === 'online' && !locked ? bugPromptEl(id) : null,
         h('div', null, [h('label', { class: 'field-label', for: p + 'n-' + id }, 'Actual result / notes'), notes, h('div', { class: 'pv', 'data-pv': 'notes' })]),
         MODE === 'online' ? ticketsBlock(id, p)
           : h('div', { class: 'ticket-field' }, [h('label', { class: 'field-label', for: p + 'k-' + id }, 'Bug / ticket'), ticket, h('div', { class: 'pv', 'data-pv': 'ticket' })]),
-        h('div', { class: 'shots', tabindex: '0', role: 'group', 'aria-label': 'Screenshots for ' + id + '. Focus here and paste, or drop images on the card.' }, [
+        h('div', { class: 'shots' + (locked ? ' locked' : ''), tabindex: '0', role: 'group', 'aria-label': 'Screenshots for ' + id + (locked ? '. Not assigned to you.' : '. Focus here and paste, or drop images on the card.') }, [
           h('div', { class: 'shots-head' }, [
             h('span', { class: 'field-label' }, ['Screenshots ', h('span', { class: 'shots-count' })]),
-            h('button', { type: 'button', class: 'btn', 'data-act': 'attach' }, [icon('clip'), 'Attach']),
-            h('span', { class: 'hint' }, 'Or drop images here, or paste with ' + MOD_KEY + '+V.'),
+            h('button', { type: 'button', class: 'btn', 'data-act': 'attach', disabled: locked, title: NA }, [icon('clip'), 'Attach']),
+            h('span', { class: 'hint' }, locked ? 'Not assigned to you.' : 'Or drop images here, or paste with ' + MOD_KEY + '+V.'),
             h('span', { class: 'busy', hidden: true })
           ]),
           h('ul', { class: 'thumbs' })
@@ -3020,6 +3205,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   }
   function matchesFilter(id, sends) {
     if (sendsOnly && !sends) return false;
+    if (filterSev !== 'all' && (!TESTS[id] || Pure.severityOf(TESTS[id].t) !== filterSev)) return false;
     return filterStatus === 'all' || statusOf(id) === filterStatus;
   }
   function applyFilterTo(panel) {
@@ -3096,6 +3282,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   /* Mark from a row button or a number key. Fail/Blocked open the card and put the cursor in notes. */
   function quickMark(card, s, toggle) {
     var id = card.getAttribute('data-test');
+    if (refuseLocked(id)) return;
     var next = toggle && statusOf(id) === s ? 'notrun' : s;
     setStatus(id, next);
     selectRow(card, false);
@@ -3137,8 +3324,8 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     if (view !== 'module' || !openModuleId) { notify('Open a module first, then use focus mode to go through its test cases one at a time.'); return; }
     var m = BY_MODULE[openModuleId];
     var ids = [];
-    (m.areas || []).forEach(function (a) { (a.tests || []).forEach(function (t) { if (matchesFilter(t.id, !!t.sends)) ids.push(t.id); }); });
-    if (!ids.length) { notify('No test cases match the filter.'); return; }
+    (m.areas || []).forEach(function (a) { (a.tests || []).forEach(function (t) { if (matchesFilter(t.id, !!t.sends) && !testLocked(t.id)) ids.push(t.id); }); });
+    if (!ids.length) { if (isLocked(m.id)) toast(NOT_ASSIGNED); else notify('No test cases match the filter.'); return; }
     var start = ids.indexOf(startId || selId);
     if (start < 0) { for (var i = 0; i < ids.length; i++) if (statusOf(ids[i]) === 'notrun') { start = i; break; } }
     if (start < 0) start = 0;
@@ -3357,7 +3544,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     var rows = [
       [['J'], 'Next test case'], [['K'], 'Previous test case'], [['↵'], 'Open or close the selected test case'],
       [['1'], 'Not run'], [['2'], 'Pass'], [['3'], 'Fail (opens notes)'], [['4'], 'Blocked (opens notes)'],
-      [['F'], 'Focus mode: one test case at a time'], [[MOD_KEY, 'K'], 'Search'], [['/'], 'Search'],
+      [['F'], 'Focus mode: one test case at a time'], [[MOD_KEY, 'K'], 'Search'], [['/'], 'Search'], [[MOD_KEY, '\\'], 'Hide or show the sidebar'],
       [['?'], 'This list'], [['esc'], 'Close, or leave a text field']
     ];
     if (MODE === 'file') rows.push([[MOD_KEY, 'S'], 'Save file']);
@@ -3414,7 +3601,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       var item = document.getElementById(itemId);
       if (item) {
         if (item.classList.contains('tc')) {
-          if (item.hidden) { filterStatus = 'all'; sendsOnly = false; renderModuleControls(); applyFilter(); }
+          if (item.hidden) { filterStatus = 'all'; filterSev = 'all'; sendsOnly = false; renderModuleControls(); applyFilter(); }
           setTestOpen(item, true, { instant: true });
           selectRow(item, false);
         } else if (item.classList.contains('disc')) {
@@ -3439,6 +3626,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   function renderModuleControls() {
     each(ui.main.querySelectorAll('input[data-act="filter"]'), function (i) { i.checked = i.value === filterStatus; });
     each(ui.main.querySelectorAll('input[data-act="sends"]'), function (i) { i.checked = sendsOnly; });
+    each(ui.main.querySelectorAll('input[data-act="sev-filter"]'), function (i) { i.checked = i.value === filterSev; });
   }
   function flash(el) {
     el.classList.remove('flash');
@@ -3596,7 +3784,9 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     var card = actEl.closest('.tc');
     if (actEl.closest('.menu')) closeMenus();
     switch (act) {
-      case 'sidebar': openSidebar(); break;
+      case 'sidebar': toggleSidebar(); break;
+      case 'nav-group': toggleNavGroup(actEl); break;
+      case 'nav-all': toggleAllNavGroups(); break;
       case 'palette': openPalette(); break;
       case 'save': saveFile(false); break;
       case 'save-as': saveFile(true); break;
@@ -3667,6 +3857,10 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       if (ui.palette && ui.palette.open) ui.palette.close(); else if (!anyDialogOpen()) openPalette();
       return;
     }
+    if (mod && !e.altKey && !e.shiftKey && (e.key === '\\' || e.code === 'Backslash')) {
+      if (!anyDialogOpen() && ui.shell) { e.preventDefault(); toggleSidebar(); }
+      return;
+    }
     if (mod && !e.altKey && (e.key === 's' || e.key === 'S')) {
       if (MODE === 'file') { e.preventDefault(); saveFile(e.shiftKey); }
       return;
@@ -3690,7 +3884,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         e.preventDefault();
         var fid = focusState.ids[focusState.i];
         var s = Pure.STATUSES[Number(e.key) - 1];
-        setStatus(fid, s);
+        if (!setStatus(fid, s)) return;
         ui.focusWrap.setAttribute('data-status', statusOf(fid));
         focusAfterMark(s);
       }
@@ -3754,6 +3948,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         if (t.closest('dialog.focus')) { ui.focusWrap.setAttribute('data-status', statusOf(id)); focusAfterMark(t.value); }
       } else if (act === 'filter') { filterStatus = t.value; applyFilter(); }
       else if (act === 'sends') { sendsOnly = t.checked; applyFilter(); }
+      else if (act === 'sev-filter') { filterSev = t.value; applyFilter(); }
       else if (act === 'auto-advance') lsSet(AUTO_KEY, t.checked ? '1' : '0');
       else if (act === 'results-module') { resultsFilter.mid = t.value; renderResults(); var s2 = ui.main.querySelector('[data-act="results-module"]'); if (s2) s2.focus(); }
       else if (act === 'tk-st') { tkPage.st = t.value; renderTicketsPage(); var r3 = ui.main.querySelector('input[data-act="tk-st"]:checked'); if (r3) r3.focus(); }
@@ -3766,6 +3961,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       if (act !== 'notes' && act !== 'ticket') return;
       var id = cardIdOf(t);
       if (!id) return;
+      if (refuseLocked(id)) { var rr = data.results[id]; t.value = rr ? (act === 'notes' ? rr.notes : rr.ticket) : ''; return; }
       if (act === 'notes') { autosize(t); editResult(id, function (r) { r.notes = t.value; }); }
       else editResult(id, function (r) { r.ticket = t.value; });
       syncFields(id, t);
@@ -3842,6 +4038,9 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     window.addEventListener('online', function () { if (MODE === 'online') Sync.pump(true); });
     window.addEventListener('offline', function () { if (MODE === 'online') Sync.render(); });
     if (window.matchMedia) {
+      var nq = window.matchMedia('(max-width: 900px)');
+      var onNarrow = function () { if (!nq.matches) closeSidebar(); syncSideBtn(); };
+      if (nq.addEventListener) nq.addEventListener('change', onNarrow); else if (nq.addListener) nq.addListener(onNarrow);
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
       var onScheme = function () { applyTheme(); };
       if (mq.addEventListener) mq.addEventListener('change', onScheme); else if (mq.addListener) mq.addListener(onScheme);
@@ -3983,6 +4182,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         var code = errCode(res);
         if (code === 'password_change_required') { blocked = true; showAuth('change-forced', { over: true, reauth: true }); return 'stop'; }
         if (code === 'pending' || code === 'rejected' || code === 'disabled') { blocked = true; showAuth(code); return 'stop'; }
+        if (code === 'not_assigned') return 'drop';
         return 'retry';
       }
       if (res.status === 429 || res.status >= 500 || res.status === 0) return 'retry';
@@ -4032,6 +4232,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     }
     function reject(e, res) {
       var code = errCode(res);
+      if (code === 'not_assigned') { notAssignedRefused(e.testId, errMessage(res, NOT_ASSIGNED)); return; }
       if (e.kind === 'shot') {
         var r = data.results[e.testId];
         if (r) { r.shots = r.shots.filter(function (s) { return s.id !== e.localId; }); refreshThumbs(e.testId); }
@@ -4263,7 +4464,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       if (res.status === 403) { var c = errCode(res); showAuth(c === 'password_change_required' ? 'change-forced' : AUTH_TEXT[c] ? c : 'error', { user: ME }); return; }
       if (!res.ok || !res.data) { loadError(); return; }
       var server = Pure.fromServerResults(res.data.results);
-      ASSIGNED = (Array.isArray(res.data.assignments) ? res.data.assignments : []).filter(function (id) { return typeof id === 'string' && BY_MODULE[id]; });
+      setAssignments(res.data.assignments);
       data.results = Pure.applyOutbox(server, Outbox.all(), ME.id).results;
       recountAll();
       updateGlobalProgress();
@@ -4271,6 +4472,63 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       Sync.pump(true);
       startTicketRefresh();
     }, loadError);
+  }
+  /* ---------- Online: module assignments ---------- */
+  function setAssignments(list) {
+    ASSIGNED_ALL = (Array.isArray(list) ? list : []).filter(function (id) { return typeof id === 'string' && id; }).sort();
+    ASSIGNED = ASSIGNED_ALL.filter(function (id) { return BY_MODULE[id]; });
+  }
+  /* New assignments from the server: redraw only when the lock or the list really changed. */
+  function applyAssignments(list) {
+    var before = ASSIGNED_ALL.join('\n');
+    var wasLocked = view === 'module' && openModuleId ? isLocked(openModuleId) : null;
+    setAssignments(list);
+    if (ASSIGNED_ALL.join('\n') === before) return false;
+    renderSidebar();
+    if (view === 'home') rerenderView();
+    else if (view === 'module' && openModuleId && isLocked(openModuleId) !== wasLocked) rerenderView();
+    if (focusState && ui.focus.open && testLocked(focusState.ids[focusState.i])) { ui.focus.close(); toast(NOT_ASSIGNED); }
+    return true;
+  }
+  var assignBusy = false;
+  function refreshAssignments() {
+    if (MODE !== 'online' || !ME || assignBusy) return Promise.resolve();
+    assignBusy = true;
+    return api('GET', '/api/me').then(function (res) {
+      if (res.ok && res.data && Array.isArray(res.data.assignments)) return res.data.assignments;
+      return api('GET', '/api/my/results').then(function (r2) { return r2.ok && r2.data && Array.isArray(r2.data.assignments) ? r2.data.assignments : null; });
+    }).then(function (list) { assignBusy = false; if (list) applyAssignments(list); }, function () { assignBusy = false; });
+  }
+  /* The server refused a change because the module is not assigned (assignments changed): show the server's version again. */
+  var refusedIds = {};
+  var refusedTimer = null;
+  function notAssignedRefused(id, msg) {
+    refusedIds[id] = true;
+    notify(msg, { warn: true, key: 'not-assigned' });
+    if (refusedTimer) return;
+    refusedTimer = setTimeout(function () {
+      refusedTimer = null;
+      var ids = Object.keys(refusedIds);
+      refusedIds = {};
+      api('GET', '/api/my/results').then(function (res) {
+        if (!res.ok || !res.data) return;
+        var server = Pure.fromServerResults(res.data.results);
+        ids.forEach(function (tid) {
+          var one = {};
+          if (server[tid]) one[tid] = server[tid];
+          var back = Pure.applyOutbox(one, Outbox.all(), ME.id).results[tid] || emptyResult();
+          var old = statusOf(tid);
+          data.results[tid] = back;
+          moveCount(tid, old, back.status);
+          delete bugPrompt[tid];
+          updateTestUI(tid);
+          syncFields(tid, null);
+          refreshThumbs(tid);
+          updateProgressFor(tid);
+        });
+        applyAssignments(res.data.assignments);
+      }, function () { /* offline: the next refresh catches up */ });
+    }, 300);
   }
   function loadError() {
     ui.main.textContent = '';
@@ -4338,6 +4596,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     if (code === 'ticket_closed') return 'This ticket is closed, so screenshots can no longer be added.';
     if (code === 'too_many') return 'A ticket can have up to ' + SHOT_MAX_PER_TEST + ' screenshots.';
     if (code === 'note_required') return 'Write a note first.';
+    if (code === 'not_assigned') { refreshAssignments(); return errMessage(res, NOT_ASSIGNED); }
     if (res.status === 404) return 'This ticket is no longer available to you.';
     return errMessage(res, fallback);
   }
@@ -4377,9 +4636,9 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   function startTicketRefresh() {
     loadMyTickets(true);
     if (tkTimer) return;
-    tkTimer = setInterval(function () { if (document.visibilityState !== 'hidden') loadMyTickets(); }, 60000);
-    window.addEventListener('focus', function () { loadMyTickets(); });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') loadMyTickets(); });
+    tkTimer = setInterval(function () { if (document.visibilityState !== 'hidden') { loadMyTickets(); refreshAssignments(); } }, 60000);
+    window.addEventListener('focus', function () { loadMyTickets(); refreshAssignments(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { loadMyTickets(); refreshAssignments(); } });
   }
   function updateTkBadge() {
     if (!ui.navTk) return;
@@ -4463,7 +4722,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     fillChips(ul, id);
     return h('div', { class: 'tk-block' }, [
       h('span', { class: 'field-label', id: p + 'tkl-' + id }, 'Tickets'),
-      h('div', { class: 'tk-line' }, [ul, h('button', { type: 'button', class: 'btn', 'data-act': 'report-bug' }, [icon('bug'), 'Report bug'])])
+      h('div', { class: 'tk-line' }, [ul, h('button', { type: 'button', class: 'btn', 'data-act': 'report-bug', disabled: testLocked(id), title: testLocked(id) ? 'Not assigned to you' : null }, [icon('bug'), 'Report bug'])])
     ]);
   }
   function bugPromptEl(id) {
@@ -4618,7 +4877,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     var desc = h('textarea', { id: 'rep-desc', rows: '6', maxlength: '8000', 'aria-describedby': 'rep-desc-h' });
     desc.value = draft.description;
     var sevSeg = h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 'rep-sev-l' }, Pure.SEVERITIES.map(function (sv) {
-      return h('label', null, [h('input', { type: 'radio', name: 'rep-sev', value: sv, checked: sv === 'medium' }), h('span', null, [h('i', { class: 'sev-d ' + sv, 'aria-hidden': 'true' }), Pure.SEVERITY_LABEL[sv]])]);
+      return h('label', null, [h('input', { type: 'radio', name: 'rep-sev', value: sv, checked: sv === Pure.severityOf(e.t) }), h('span', null, [h('i', { class: 'sev-d ' + sv, 'aria-hidden': 'true' }), Pure.SEVERITY_LABEL[sv]])]);
     }));
     var pick = null;
     if (shots.length) {
@@ -4975,7 +5234,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
 
   function onTicketAct(act, el, id) {
     switch (act) {
-      case 'report-bug': if (id) openReport(id); break;
+      case 'report-bug': if (id && !refuseLocked(id)) openReport(id); break;
       case 'bp-dismiss': {
         delete bugPrompt[id];
         var host = el.closest('.tc-inner');

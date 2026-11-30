@@ -13,10 +13,30 @@
 // - Injects { product, built, modules } into the sop-content script element with "<"
 //   escaped as < (and U+2028/2029 escaped), so the data can never close the element.
 // - Fails with every problem listed as "<file>: <path>: <message>".
+// - Gives every test a `severity` (critical | high | medium | low): an explicit "severity" in the
+//   module JSON wins, otherwise testSeverity() below decides. Prints the distribution.
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+export const SEVERITIES = ['critical', 'high', 'medium', 'low'];
+const CRITICAL_WORDS = /\b(send|sends|sent|reply|replies|deliver|delivered|receive|received|arrive|arrives|sign in|signs in|log in|login|password|payment|pay|paid|refund|charge|campaign|broadcast|connect|webhook|approve)\b/i;
+const CRITICAL_MODULES = new Set(['payments', 'whatsapp-setup', 'campaigns', 'inbox', 'getting-started']);
+const HIGH_WORDS = /\b(cannot|can't|refused|refuse|not allowed|forbidden|permission|masked|read-only|only admins?|only the owner|viewer)\b/i;
+const LOW_TITLE_WORDS = /\b(layout|narrow|phone|tablet|width|dark mode|light mode|tooltip|empty state|copy|chip|chips|icon|colou?r|label|keyboard|shortcut|scroll|appearance|theme|hover|badge|sort|order)\b/i;
+
+// The default severity of a test; first matching rule wins. An explicit test.severity wins over all.
+export function testSeverity(test, moduleId) {
+  if (SEVERITIES.includes(test.severity)) return test.severity;
+  const list = (v) => (Array.isArray(v) ? v.join(' ') : '');
+  const text = [test.title || '', list(test.steps), list(test.expected)].join(' ');
+  const complex = test.level === 'complex';
+  if (complex && CRITICAL_WORDS.test(text) && (test.sends === true || CRITICAL_MODULES.has(moduleId))) return 'critical';
+  if (complex || test.sends === true || HIGH_WORDS.test(text)) return 'high';
+  if (test.level === 'simple' && LOW_TITLE_WORDS.test(test.title || '')) return 'low';
+  return 'medium';
+}
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = join(HERE, 'template.html');
@@ -131,7 +151,7 @@ function validateModule(file, m) {
     }
   }
 
-  const stats = { areas: 0, controls: 0, tests: 0, simple: 0, complex: 0, sends: 0, troubleshooting: 0, faq: 0 };
+  const stats = { areas: 0, controls: 0, tests: 0, simple: 0, complex: 0, sends: 0, troubleshooting: 0, faq: 0, severity: { critical: 0, high: 0, medium: 0, low: 0 } };
   const areaIds = new Set();
   if (!Array.isArray(m.areas)) fail(file, 'areas', 'must be an array');
   else m.areas.forEach((a, ai) => {
@@ -161,7 +181,7 @@ function validateModule(file, m) {
     (Array.isArray(a.tests) ? a.tests : []).forEach((t, ti) => {
       const tp = `${ap}.tests[${ti}]${t && isStr(t.id) ? ` (${t.id})` : ''}`;
       if (!isObj(t)) { fail(file, tp, 'must be an object'); return; }
-      knownKeys(file, tp, t, ['id', 'title', 'level', 'roles', 'sends', 'pre', 'steps', 'data', 'expected']);
+      knownKeys(file, tp, t, ['id', 'title', 'level', 'roles', 'sends', 'severity', 'pre', 'steps', 'data', 'expected']);
       claimItemId(file, tp, t.id);
       reqStr(file, tp, t, 'title');
       if (t.level !== 'simple' && t.level !== 'complex') fail(file, `${tp}.level`, `unknown level ${JSON.stringify(t.level)}; use "simple" or "complex"`);
@@ -174,6 +194,12 @@ function validateModule(file, m) {
       stats.tests++;
       if (t.level === 'complex') stats.complex++; else stats.simple++;
       if (t.sends === true) stats.sends++;
+      if (t.severity !== undefined && !SEVERITIES.includes(t.severity)) {
+        fail(file, `${tp}.severity`, `unknown severity ${JSON.stringify(t.severity)}; use ${SEVERITIES.map((x) => `"${x}"`).join(', ')}`);
+      } else {
+        t.severity = testSeverity(t, m.id); // embedded in the content outputs
+        stats.severity[t.severity]++;
+      }
     });
   });
 
@@ -213,7 +239,13 @@ function countOf(text, needle) {
   return n;
 }
 
+const severityLine = (c) => SEVERITIES.map((k) => `${k} ${c[k]}`).join(', ');
+
 // ---------- main ----------
+// Runs only as a script, so tests can import testSeverity().
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+
+function main() {
 if (!existsSync(MODULES_DIR)) { console.error(`No modules folder at ${MODULES_DIR}`); process.exit(1); }
 const files = readdirSync(MODULES_DIR).filter((f) => f.endsWith('.json') && f !== PLANNED_FILE).sort();
 const loaded = [];
@@ -282,8 +314,13 @@ else console.warn(`warning  ${ADMIN_SRC} does not exist yet; public/admin.html n
 
 for (const { file, m, stats: s } of summaries.sort((a, b) => (a.m.order - b.m.order) || a.file.localeCompare(b.file))) {
   console.log(`ok   ${file.padEnd(28)} ${m.id.padEnd(18)} areas ${s.areas}, controls ${s.controls}, tests ${s.tests} (simple ${s.simple}, complex ${s.complex}, sends ${s.sends}), troubleshooting ${s.troubleshooting}, faq ${s.faq}`);
+  console.log(`     ${''.padEnd(28)} ${''.padEnd(18)} severity: ${severityLine(s.severity)}`);
 }
+const totalSeverity = { critical: 0, high: 0, medium: 0, low: 0 };
+for (const { stats } of summaries) for (const k of SEVERITIES) totalSeverity[k] += stats.severity[k];
+console.log(`severity: ${severityLine(totalSeverity)}`);
 if (planned.length) console.log(`planned ${planned.length}: ${planned.map((p) => p.id).join(', ')}`);
 const totalTests = summaries.reduce((n, x) => n + x.stats.tests, 0);
 console.log(`wrote ${join(PUBLIC_DIR, 'index.html')}, content.json${existsSync(ADMIN_SRC) ? ', admin.html' : ''}`);
 console.log(`wrote ${OUT} (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB, ${summaries.length} ready module${summaries.length === 1 ? '' : 's'}, ${totalTests} tests)`);
+}

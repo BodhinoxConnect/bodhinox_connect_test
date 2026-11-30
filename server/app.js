@@ -208,6 +208,17 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     return t;
   }
 
+  async function assignmentsOf(userId) {
+    return (await q('SELECT module_id FROM assignments WHERE user_id = $1 ORDER BY module_id', [userId])).map((r) => r.module_id);
+  }
+  // Testers with at least one assigned module may only change results in those modules; testers with
+  // none may test everything; admins are never restricted. One query: true when no rows or a match.
+  async function requireAssigned(user, moduleId) {
+    if (user.role === 'admin') return;
+    const [{ ok }] = await q('SELECT coalesce(bool_or(module_id = $2), true) AS ok FROM assignments WHERE user_id = $1', [user.id, moduleId]);
+    if (!ok) throw new HttpError(403, 'not_assigned', "This module isn't assigned to you. Ask an admin to assign it.");
+  }
+
   async function shotsFor(userId, testId) {
     // Result screenshots only; ticket screenshots belong to their ticket.
     const where = testId ? 'user_id = $1 AND test_id = $2 AND ticket_id IS NULL' : 'user_id = $1 AND ticket_id IS NULL';
@@ -348,7 +359,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
 
   async function me(ctx) {
     const user = await requireUser(ctx, { allowMustChange: true });
-    sendJson(ctx.res, 200, { user: publicUser(user) });
+    sendJson(ctx.res, 200, { user: publicUser(user), assignments: await assignmentsOf(user.id) });
   }
 
   async function changePassword(ctx) {
@@ -372,13 +383,13 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   async function myResults(ctx) {
     const user = await requireUser(ctx);
     const results = await userResults(user);
-    const assignments = (await q('SELECT module_id FROM assignments WHERE user_id = $1 ORDER BY module_id', [user.id])).map((r) => r.module_id);
-    sendJson(ctx.res, 200, { results, assignments });
+    sendJson(ctx.res, 200, { results, assignments: await assignmentsOf(user.id) });
   }
 
   async function putResult(ctx, testId) {
     const user = await requireUser(ctx);
     const test = knownTest(testId);
+    await requireAssigned(user, test.moduleId);
     const body = await ctx.body();
     if (!STATUSES.includes(body.status)) throw bad('Status must be notrun, pass, fail or blocked.');
     const notes = text(body.notes, 'Notes', { max: 8000, trim: false, optional: true });
@@ -414,7 +425,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
 
   async function uploadShot(ctx, testId) {
     const user = await requireUser(ctx);
-    knownTest(testId);
+    await requireAssigned(user, knownTest(testId).moduleId);
     const { name, mime, width, height, data } = parseShot(await ctx.body());
     const shot = await withTx(pool, async (db) => {
       await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`${user.id}|${testId}`]);
@@ -433,6 +444,10 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   async function deleteShot(ctx, id) {
     const user = await requireUser(ctx);
     if (!UUID_RE.test(id)) throw new HttpError(404, 'not_found', 'No such screenshot.');
+    const [shot] = await q('SELECT test_id FROM screenshots WHERE id = $1 AND user_id = $2 AND ticket_id IS NULL', [id, user.id]);
+    if (!shot) throw new HttpError(404, 'not_found', 'No such screenshot.');
+    const test = content.tests.get(shot.test_id);
+    if (test) await requireAssigned(user, test.moduleId); // shots of tests no longer in the guide stay deletable
     const rows = await q('DELETE FROM screenshots WHERE id = $1 AND user_id = $2 AND ticket_id IS NULL RETURNING id', [id, user.id]);
     if (!rows.length) throw new HttpError(404, 'not_found', 'No such screenshot.');
     sendEmpty(ctx.res);
@@ -656,9 +671,11 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     const sp = ctx.url.searchParams;
     const module = sp.get('module') || '';
     const status = sp.get('status') || '';
+    const severity = sp.get('severity') || '';
     const term = (sp.get('q') || '').trim().toLowerCase();
     const cursor = Number(sp.get('cursor') || 0);
     if (status && !STATUSES.includes(status)) throw bad('Unknown status.');
+    if (severity && !SEVERITIES.includes(severity)) throw bad('Severity must be critical, high, medium or low.', 'invalid_severity');
     if (!Number.isInteger(cursor) || cursor < 0) throw bad('Bad cursor.');
     const counts = new Map();
     for (const r of await q('SELECT test_id, status, count(*)::int AS n FROM results WHERE test_id = ANY($1) GROUP BY test_id, status', [content.testIds])) {
@@ -668,6 +685,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     const zero = { pass: 0, fail: 0, blocked: 0, notrun: 0 };
     const matching = content.list.filter((t) => {
       if (module && t.moduleId !== module) return false;
+      if (severity && t.severity !== severity) return false;
       if (term && !t.testId.toLowerCase().includes(term) && !t.title.toLowerCase().includes(term)) return false;
       if (status) {
         const c = counts.get(t.testId) || zero;
@@ -693,7 +711,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     const next = cursor + TEST_PAGE < matching.length ? String(cursor + TEST_PAGE) : null;
     sendJson(ctx.res, 200, {
       tests: page.map((t) => ({
-        testId: t.testId, moduleId: t.moduleId, areaId: t.areaId, areaTitle: t.areaTitle, title: t.title,
+        testId: t.testId, moduleId: t.moduleId, areaId: t.areaId, areaTitle: t.areaTitle, title: t.title, severity: t.severity,
         statusCounts: { ...zero, ...(counts.get(t.testId) || {}) }, byUser: byTest.get(t.testId) || [],
       })),
       total: matching.length,
@@ -863,10 +881,11 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     if (body.testId !== undefined && body.testId !== null && body.testId !== '') {
       if (typeof body.testId !== 'string') throw bad('testId must be text.');
       test = knownTest(body.testId);
+      await requireAssigned(user, test.moduleId);
     }
     const title = text(body.title, 'Title', { min: 1, max: 200 });
     const description = text(body.description, 'Description', { max: 8000, optional: true });
-    const severity = severityOf(body.severity, 'medium');
+    const severity = severityOf(body.severity, test ? test.severity : 'medium');
     const shotIds = body.shotIds ?? [];
     if (!Array.isArray(shotIds) || shotIds.length > SHOTS_PER_TICKET || !shotIds.every((id) => typeof id === 'string' && UUID_RE.test(id))) {
       throw bad(`shotIds must be a list of at most ${SHOTS_PER_TICKET} screenshot ids.`, 'invalid_shots');

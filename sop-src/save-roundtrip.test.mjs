@@ -312,4 +312,40 @@ test('ticket permissions follow the spec: reporter edits while open, assignee re
   assert.equal(Pure.retestCount(list, 'u1'), 1);
 });
 
+test('test severity: known values kept, anything missing or unknown is medium', () => {
+  assert.equal(Pure.severityOf({ severity: 'critical' }), 'critical');
+  assert.equal(Pure.severityOf({ severity: 'low' }), 'low');
+  assert.equal(Pure.severityOf({}), 'medium', 'content built before severity existed still works');
+  assert.equal(Pure.severityOf({ severity: 'urgent' }), 'medium');
+  assert.equal(Pure.severityOf({ severity: 'toString' }), 'medium');
+  assert.equal(Pure.severityOf(null), 'medium');
+});
+
+test('assignment lock: only testers with assignments, only outside them; admins never', () => {
+  assert.equal(Pure.isLocked('inbox', [], 'tester'), false, 'no assignments: test everything');
+  assert.equal(Pure.isLocked('inbox', ['inbox'], 'tester'), false);
+  assert.equal(Pure.isLocked('store', ['inbox'], 'tester'), true);
+  assert.equal(Pure.isLocked('store', ['retired-module'], 'tester'), true, 'an assignment to a module not in this guide still locks the rest');
+  assert.equal(Pure.isLocked('store', ['inbox'], 'admin'), false);
+  assert.equal(Pure.isLocked('store', null, 'tester'), false);
+});
+
+test('folded sidebar groups: only known groups with true survive a bad or hostile value', () => {
+  assert.deepEqual(Pure.parseFolds('{"Grow":true,"Sell":false,"Nope":true,"__proto__":true}'), { Grow: true });
+  assert.deepEqual(Pure.parseFolds('not json'), {});
+  assert.deepEqual(Pure.parseFolds('[1]'), {});
+  assert.deepEqual(Pure.parseFolds(null), {});
+  assert.deepEqual(Pure.parseFolds('{"Start":"yes"}'), {});
+});
+
+test('built content carries a valid severity on every test', () => {
+  const content = JSON.parse(Pure.readBlockText(html, 'sop-content'));
+  let n = 0;
+  for (const m of content.modules) for (const a of m.areas || []) for (const t of a.tests || []) {
+    n++;
+    assert.ok(['critical', 'high', 'medium', 'low'].includes(t.severity), t.id);
+  }
+  assert.ok(n > 0, 'has tests');
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);
