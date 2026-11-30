@@ -681,6 +681,13 @@ dialog.focus::backdrop { background: var(--bg); }
 .auth-card form { display: grid; gap: 14px; }
 .auth-card label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
 .auth-card input { min-height: 46px; font-size: 16px; }
+.pw-wrap { position: relative; }
+.pw-wrap input { width: 100%; padding-right: 52px; }
+.pw-eye { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; background: transparent; color: var(--text-3); cursor: pointer; }
+.pw-eye:hover { color: var(--text); background: var(--fill); }
+.pw-eye:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 0; }
+.pw-eye .i { width: 20px; height: 20px; }
+.pw-wrap input::-ms-reveal { display: none; }
 .auth-card .hint { font-size: 12.5px; color: var(--text-3); margin-top: 5px; }
 .auth-err { color: var(--fail); background: var(--fail-soft); border-radius: 10px; padding: 9px 12px; font-size: 14px; margin: 0; }
 .auth-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 14px; }
@@ -1287,6 +1294,8 @@ dialog.focus::backdrop { background: var(--bg); }
   }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
   var ICON_PATHS = {
+    eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    eyeOff: 'M3 3l18 18M10.6 6.1A10.6 10.6 0 0 1 12 6c6.4 0 10 6 10 6a17.6 17.6 0 0 1-3.1 3.9M6.6 6.7C3.9 8.4 2 12 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2',
     menu: 'M4 7h16M4 12h16M4 17h16',
     search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.8-4.8',
     chevron: 'M9 6l6 6-6 6',
@@ -3818,7 +3827,24 @@ dialog.focus::backdrop { background: var(--bg); }
   function field(label, attrs, hint) {
     var id = 'f-' + attrs.name;
     attrs.id = id;
-    return h('div', null, [h('label', { for: id }, label), h('input', attrs), hint ? h('div', { class: 'hint', id: id + '-h' }, hint) : null]);
+    var input = h('input', attrs);
+    var control = input;
+    if (attrs.type === 'password') {
+      // Show/hide toggle so people can check what they typed.
+      var eye = h('button', { type: 'button', class: 'pw-eye', 'aria-label': 'Show password', 'aria-controls': id, 'aria-pressed': 'false', title: 'Show password' }, icon('eye'));
+      eye.addEventListener('click', function () {
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        eye.setAttribute('aria-pressed', show ? 'true' : 'false');
+        eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        eye.title = show ? 'Hide password' : 'Show password';
+        eye.textContent = '';
+        eye.appendChild(icon(show ? 'eyeOff' : 'eye'));
+        input.focus();
+      });
+      control = h('div', { class: 'pw-wrap' }, [input, eye]);
+    }
+    return h('div', null, [h('label', { for: id }, label), control, hint ? h('div', { class: 'hint', id: id + '-h' }, hint) : null]);
   }
   function hideAuth() {
     if (ui.auth) { ui.auth.hidden = true; ui.auth.textContent = ''; }
