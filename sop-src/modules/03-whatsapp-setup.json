@@ -1,0 +1,742 @@
+{
+  "id": "whatsapp-setup",
+  "order": 3,
+  "title": "WhatsApp setup",
+  "route": "/settings?tab=whatsapp",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "Connecting WhatsApp Business numbers to a workspace (Connect with Facebook or manual credentials), managing several numbers, checking the connection and registration with Meta, the business profile, per-number extras, quality and limits, Meta warnings, and what to do with Meta's error codes.",
+  "overview": {
+    "purpose": [
+      "This is where a workspace's WhatsApp Business numbers are connected to Bodhinox Chat. Until a number is connected and registered, no customer message arrives in the [Inbox](#inbox/views) and nothing can be sent: replies, templates, campaigns, flows, automations and the AI assistant all send from a connected number.",
+      "A workspace can connect several numbers, from one or more WhatsApp Business Accounts (WABAs). One number is the **default**: it is used whenever nothing else picks a number. Each conversation belongs to one number and every reply in it goes out from that number.",
+      "The screen is reached from **Settings → Channels → WhatsApp** (address `/settings?tab=whatsapp`). The page title is `WhatsApp connection`.",
+      "How to use this guide: read each area's controls, then run its tests. Tests that connect, disconnect, reset or change Meta-side data (business profile, ice breakers, encryption key) change the live business and must be run only in a test workspace with a test number, or with the owner's agreement. Tests marked **Sends a real message** use your own phone as the customer."
+    ],
+    "users": [
+      { "role": "Owner / Admin", "uses": "Turns the WhatsApp channel on, connects numbers, picks the default, renames and disconnects numbers, edits the business profile, ice breakers and forms key, and decides whether inbound attachments are kept. Receives the alerts about quality drops, limit changes, rejected display names and refused tokens." },
+      { "role": "Agent / Viewer", "uses": "Can open the page and see the numbers, their status, quality and limit, run **Test API Connection** and **Verify with Meta**, and view the business profile. Cannot connect, change or disconnect anything." },
+      { "role": "Support engineer", "uses": "Uses the status banners, the registration diagnostic, the Meta error details (step, code, trace id) and the numbers list to find out why messages are not arriving or not sending." }
+    ],
+    "layout": [
+      { "name": "Settings rail and tabs", "text": "Settings → **Channels** opens a tab bar: `Overview`, `WhatsApp`, `Instagram` (a channel's tab is hidden while that channel is turned off)." },
+      { "name": "Main column (top to bottom)", "text": "**Connect with Facebook** (admins, when set up), **Connected numbers** list, warning banners, the connection status banner, the registration status banner, the credentials form (**API Credentials**), **Webhook Configuration**, **Business profile**, **Ice breakers**, **Forms encryption key**, **Attachment Storage**, then **Save Configuration** and the **More** (…) menu." },
+      { "name": "Side column", "text": "**Setup Instructions** (four collapsible steps and a link to Meta's documentation) and **Get the green tick** checklist. On screens narrower than 1400 px the side column drops below the main column." }
+    ],
+    "glossary": [
+      { "term": "WABA", "meaning": "WhatsApp Business Account: Meta's container for phone numbers and message templates. Templates belong to a WABA, so a number can only send templates from its own WABA." },
+      { "term": "Phone Number ID", "meaning": "Meta's numeric id for a phone number (from Meta → WhatsApp → API Setup). It is not the phone number itself." },
+      { "term": "Permanent Access Token", "meaning": "A System User token from Meta Business Settings that lets Bodhinox act for the number. Stored encrypted; never shown again after saving." },
+      { "term": "Two-step verification PIN", "meaning": "A 6-digit PIN set on the number in WhatsApp Manager. Meta needs it to register the number for messaging." },
+      { "term": "Registered", "meaning": "Meta's /register call succeeded for the number, so Meta delivers its incoming messages to Bodhinox. Valid credentials alone are not enough." },
+      { "term": "Subscribed (WABA subscription)", "meaning": "The WABA is subscribed to the Bodhinox Meta app. Without it Meta delivers no webhooks at all." },
+      { "term": "Default number", "meaning": "The number used whenever nothing else picks one. Shown with the `Default` badge." },
+      { "term": "Disconnected (removed) number", "meaning": "A number an admin (or Meta's account_update event) disconnected. Its token is removed, nothing sends from it, but it stays listed and keeps its conversations, campaigns and flows until the same Phone Number ID is connected again." },
+      { "term": "Quality rating", "meaning": "Meta's rating of the number based on how customers react (blocks, reports): High, Medium or Low." },
+      { "term": "Messaging limit (tier)", "meaning": "How many unique customers the number may start conversations with per day, set by Meta (for example `1000 per day` or `Unlimited`)." },
+      { "term": "Webhook", "meaning": "The address Meta calls for every incoming message and status update: `<your app address>/api/whatsapp/webhook`." }
+    ],
+    "connections": [
+      { "module": "Inbox", "how": "Messages arrive only on a connected, registered number. With 2+ numbers each row shows its number badge and the composer sends from the conversation's number. See [Inbox](#inbox/rules)." },
+      { "module": "Templates", "how": "Templates are submitted to, and synced from, the WABAs of connected numbers. A template can only be sent from a number in the same WABA. See [Templates](#templates/usage)." },
+      { "module": "Campaigns", "how": "A campaign sends from one number (`Send from`). Disconnecting that number holds the campaign until the number is reconnected." },
+      { "module": "Automation (flows and automations)", "how": "A flow can trigger on one number (`Triggers on`). Disconnecting that number moves its live flows back to draft. Ice breakers set here can start a flow with an exact keyword." },
+      { "module": "WhatsApp Forms", "how": "Forms that check answers on the server need the number's **Forms encryption key**." },
+      { "module": "Settings", "how": "Settings → Channels turns the WhatsApp channel on or off; Settings → Plan & usage holds the plan's limit on WhatsApp numbers." },
+      { "module": "Notifications", "how": "Owners and admins get alerts (link `/settings?tab=whatsapp`) when a number's quality drops, its messaging limit changes, its display name is rejected or Meta refuses its token." }
+    ],
+    "settings": [
+      { "setting": "WhatsApp channel on/off", "where": "Settings → Channels → Overview", "effect": "While WhatsApp is off, the WhatsApp tab, Templates and the WhatsApp tools are hidden. A channel with a connected number cannot be turned off (`Disconnect WhatsApp before turning it off, so no messages are missed.`)." },
+      { "setting": "Plan limit on WhatsApp numbers", "where": "Settings → Plan & usage", "effect": "Connecting another number, or reconnecting a disconnected one, is refused when the plan's number limit is reached. Saving a number that is already connected is never limited." },
+      { "setting": "Embedded Signup configuration", "where": "Server environment (engineering): NEXT_PUBLIC_META_APP_ID and NEXT_PUBLIC_META_EMBEDDED_SIGNUP_CONFIG_ID, set at build time", "effect": "Without both, the **Connect with Facebook** button is not shown and numbers can only be added manually." },
+      { "setting": "Keep inbound attachments", "where": "Settings → WhatsApp → Attachment Storage", "effect": "Whether photos, videos, voice notes and documents customers send are copied to the workspace's own storage (on by default)." }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      { "action": "Open Settings → Channels → WhatsApp and see numbers, status, quality and limit", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Turn the WhatsApp channel on or off", "values": ["Yes", "Yes", "No", "No"], "note": "Others see the switch disabled and `Only admins can change channels.`" },
+      { "action": "Connect with Facebook / Add number manually", "values": ["Yes", "Yes", "No", "No"], "note": "The buttons are hidden for agents and viewers. The form and **Save Configuration** are still visible to them, but the server refuses the save with `Insufficient workspace role`." },
+      { "action": "Make default, Rename, Disconnect, Reset Configuration", "values": ["Yes", "Yes", "No", "No"], "note": "The row's More menu is hidden for agents and viewers." },
+      { "action": "Test API Connection and Verify with Meta", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "Read-only checks." },
+      { "action": "View the business profile", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "The row says `View business profile` and the fields are disabled for agents and viewers." },
+      { "action": "Edit the business profile, ice breakers, forms encryption key", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Switch Keep inbound attachments", "values": ["Yes", "Yes", "No", "No"], "note": "The switch is disabled for agents and viewers." },
+      { "action": "Receive number alerts (quality, limit, name rejected, token refused)", "values": ["Yes", "Yes", "No", "No"] }
+    ]
+  },
+  "areas": [
+    {
+      "id": "channels",
+      "title": "Settings → Channels and the WhatsApp tab",
+      "intro": "WhatsApp setup starts on Settings → Channels. The Overview tab turns channels on or off and shows each channel's connection state; the WhatsApp tab is the full connection page.",
+      "controls": [
+        { "name": "Channels (Settings rail)", "where": "Settings, left rail, Workspace group", "what": "Opens the Channels section with the tab bar `Overview` · `WhatsApp` · `Instagram`. The WhatsApp tab keeps its old address `/settings?tab=whatsapp`.", "notes": ["A tab is hidden while its channel is turned off. An old link to a hidden tab opens Overview instead."] },
+        { "name": "WhatsApp row (Overview tab)", "where": "Settings → Channels → Overview, card `Channels`", "what": "Shows the channel's state chip: `Off`, `Not connected`, `Connected`, `Needs attention` (red) or `Not available`.", "notes": ["`Needs attention` means at least one number is not connected (for example its registration failed) or Meta refused its token.", "`Connected` means at least one usable number and none needing attention."] },
+        { "name": "Connect / Manage", "where": "Right of the WhatsApp row, admins only, while WhatsApp is on", "what": "`Connect` (no number yet) or `Manage` opens the WhatsApp tab." },
+        { "name": "Turn on WhatsApp / Turn off WhatsApp switch", "where": "Far right of the row", "what": "Turns the channel on or off for the workspace. Toast `Channels updated`.", "notes": ["Disabled for agents and viewers (footer adds `Only admins can change channels.`).", "Disabled while a number is connected: `Disconnect WhatsApp before turning it off, so no messages are missed.`", "Disabled when it is the only channel on: `Keep at least one channel on.`", "Connecting a number turns the channel on automatically."] },
+        { "name": "Amber channel banner", "where": "Top of WhatsApp pages (inbox, flows, tools) while the channel is enabled but not live", "what": "`Connect a WhatsApp number to start receiving messages.` (no number) or `A WhatsApp number needs attention. Messages may not be sent or received.` Admins get a `Connect` or `Fix it` link to this page; others see `Ask an admin`." },
+        { "name": "Attention dot on Settings", "where": "Sidebar, Settings item", "what": "A dot appears on Settings when an enabled channel needs attention, so admins know to open Channels." },
+        { "name": "Inbox banner `WhatsApp® is not connected. Go to Settings to connect your account.`", "where": "Top of the WhatsApp inbox", "what": "Shown when the workspace has no connected WhatsApp number." }
+      ],
+      "tests": [
+        {
+          "id": "WA-CH-01",
+          "title": "Channel state reads Connected for a healthy number",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["You are an admin.", "The workspace has a connected, registered WhatsApp number."],
+          "steps": ["Open **Settings → Channels**.", "Look at the WhatsApp row on the **Overview** tab.", "Press **Manage**."],
+          "data": "None.",
+          "expected": ["The chip says `Connected`.", "The switch is on and disabled, with `Disconnect WhatsApp before turning it off, so no messages are missed.` under the name.", "**Manage** opens the WhatsApp tab (`/settings?tab=whatsapp`) with the title `WhatsApp connection`."]
+        },
+        {
+          "id": "WA-CH-02",
+          "title": "Agent sees channels read-only",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Sign in as an agent."],
+          "steps": ["Open **Settings → Channels → Overview**.", "Open the **WhatsApp** tab."],
+          "data": "None.",
+          "expected": ["The footer ends with `Only admins can change channels.` and the switches are disabled.", "There is no Connect / Manage button.", "On the WhatsApp tab there is no **Connect with Facebook** and no **Add number manually**; number rows have no More (…) menu."]
+        },
+        {
+          "id": "WA-CH-03",
+          "title": "Turning WhatsApp off hides its tabs (test workspace)",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Run only in a test workspace that has **no** connected WhatsApp number and has Instagram turned on.", "Undo: turn WhatsApp back on at the end."],
+          "steps": ["Open **Settings → Channels → Overview**.", "Switch WhatsApp **off**.", "Look at the tab bar and the Settings rail.", "Open `/settings?tab=whatsapp` in the address bar.", "Switch WhatsApp back **on**."],
+          "data": "Test workspace.",
+          "expected": ["Toast `Channels updated`.", "The `WhatsApp` tab and the Templates entry disappear.", "The old link opens the Channels Overview instead of the WhatsApp page.", "After switching on, the tab comes back and the chip says `Not connected`."]
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "title": "Connected numbers: default, rename, disconnect",
+      "intro": "The `Connected numbers` card lists every WhatsApp number the workspace sends and receives on, including disconnected ones. It picks which number the form below shows, and holds the admin actions.",
+      "controls": [
+        { "name": "Add number manually", "where": "Header of the `Connected numbers` card, admins only", "what": "Empties the credentials form below to connect another number. The form title changes to `Add a number` with `Enter the credentials of another WhatsApp number. Saving a Phone Number ID this workspace already has updates that number instead.`", "notes": ["The card only appears once there is at least one number (or while adding). With no number at all, the form below is already empty and ready."] },
+        { "name": "Number label", "where": "First line of each row", "what": "The number's display name. A new number gets Meta's verified name and display phone joined with ` · `; without a name it shows `Number <Phone Number ID>`." },
+        { "name": "Default badge", "where": "After the label", "what": "`Default` marks the number used whenever nothing else picks one." },
+        { "name": "Status chip", "where": "After the label", "what": "`Connected` (green) or `Disconnected` (red).", "notes": ["`Disconnected` is also shown when the credentials were saved but Meta's registration failed. Look at the registration banner below to tell these apart."] },
+        { "name": "Disconnected hint", "where": "Under the label of an admin-disconnected number", "what": "`Disconnected. Connect this Phone Number ID again to use it; its conversations, campaigns and flows are kept.`" },
+        { "name": "Meta issue line (red)", "where": "Under the label, when Meta reported an account problem", "what": "Explains Meta's account_update event, with `Meta's details: …` and `Until …` when Meta gave them. See the Meta warnings list in [Health, quality and Meta warnings](#whatsapp-setup/health)." },
+        { "name": "Ids, Quality and Limit line", "where": "Bottom line of each row", "what": "`Phone Number ID …`, `WABA …`, `Quality` chip (`High`, `Medium`, `Low`, `Unknown`) and `Limit` (`<n> per day`, `Unlimited` or `Unknown`)." },
+        { "name": "Edit / Editing", "where": "Right of each row", "what": "Loads that number into the form below and re-runs the connection check. The selected row is highlighted and its button says `Editing`. With 2+ numbers the form title becomes `Editing <name>`." },
+        { "name": "More (…) → Make default", "where": "Row menu, admins only; hidden on the default and on disconnected numbers", "what": "Makes this number the default. Toast `<name> is now the default number`." },
+        { "name": "More (…) → Rename", "where": "Row menu, admins only", "what": "Turns the label into a text box (`Label, for example Support`, up to 200 characters) with a tick (Save) and a cross (Cancel). Saving empty clears the label. Toast `Number renamed`." },
+        { "name": "More (…) → Disconnect", "where": "Row menu, admins only; hidden on already disconnected numbers", "what": "Asks `Disconnect <name>? Its access token is removed and nothing can send from it until you connect the same Phone Number ID again. Its conversations, campaigns and flows stay on this number: live flows that trigger only on it go back to draft, and campaigns scheduled or sending from it are held, not cancelled.` (plus `The oldest other connected number becomes the default.` for the default). Press **Disconnect** to confirm.", "notes": ["The toast says what changed, for example `Number disconnected. <name> is now the default number. 2 flows that triggered only on this number were moved back to draft. 1 campaign on this number is on hold. It is not cancelled and sends nothing until this number is reconnected.`", "With no connected number left: `No connected number is left, so the workspace has no default number until you connect one.`", "The disconnect is written to the audit log (`whatsapp_number.disconnected`, and `broadcast.held` per held campaign)."] }
+      ],
+      "tests": [
+        {
+          "id": "WA-NUM-01",
+          "title": "Numbers list shows ids, quality and limit",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["The workspace has at least one connected number."],
+          "steps": ["Open **Settings → Channels → WhatsApp**.", "Read the `Connected numbers` card."],
+          "data": "None.",
+          "expected": ["Each row shows its label, `Connected` or `Disconnected`, `Phone Number ID …`, `WABA …`, `Quality` and `Limit`.", "Exactly one connected row has the `Default` badge.", "As a viewer there is no More (…) menu and no **Add number manually**."]
+        },
+        {
+          "id": "WA-NUM-02",
+          "title": "Rename a number and clear the label",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["You are an admin. Note the current label so you can restore it."],
+          "steps": ["On a number row open **More (…) → Rename**.", "Type `Support test` and press the tick.", "Open the [Inbox](#inbox/rows) with 2+ numbers connected and look at the number badge.", "Rename it back to the original label."],
+          "data": "`Support test`",
+          "expected": ["Toast `Number renamed` and the row shows `Support test`.", "Number badges and pickers elsewhere show the new label after a refresh.", "Saving an empty box shows `Number <Phone Number ID>`."]
+        },
+        {
+          "id": "WA-NUM-03",
+          "title": "Make another number the default",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Two or more connected numbers.", "Run in a test workspace or with the owner's agreement: the default decides which number new conversations and unbound sends use. Undo: make the old default the default again."],
+          "steps": ["On a non-default connected row open **More (…) → Make default**.", "Open the menu on the old default row."],
+          "data": "None.",
+          "expected": ["Toast `<name> is now the default number`.", "The `Default` badge moves to that row.", "The old default now offers **Make default**; the new default does not."]
+        },
+        {
+          "id": "WA-NUM-04",
+          "title": "Disconnect a number holds its campaigns and drafts its flows (test workspace)",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Run only in a test workspace with two test numbers. Never on the live business number.", "On number B: one live flow whose `Triggers on` is number B only, and one scheduled campaign sending from B.", "Undo: reconnect B (test WA-NUM-05) and set the flow live again."],
+          "steps": ["Open **More (…) → Disconnect** on number B.", "Read the confirmation, then press **Disconnect**.", "Read the toast.", "Open the flow and the campaign.", "Open the Inbox and try to reply in a conversation that belongs to B."],
+          "data": "Test numbers A (default) and B.",
+          "expected": ["The confirmation text names B and explains held campaigns and drafted flows.", "The toast lists what changed (flows moved back to draft, campaigns on hold, new default if B was the default).", "B stays listed with `Disconnected` and the hint `Disconnected. Connect this Phone Number ID again to use it; …`. Its menu has only **Rename**.", "The flow is in draft; the campaign keeps its status but sends nothing.", "The reply is refused with `This WhatsApp number was disconnected. Reconnect it in Settings to send from it.` It is never sent from A instead."]
+        },
+        {
+          "id": "WA-NUM-05",
+          "title": "Reconnect a disconnected number keeps its history",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test workspace, right after WA-NUM-04.", "You have number B's Phone Number ID, WABA ID and a permanent token.", "Use your own phone as the customer."],
+          "steps": ["Press **Edit** on row B.", "Paste the access token into **Permanent Access Token** (the Phone Number ID is locked).", "Press **Save Configuration**.", "From your phone send `hello` to number B.", "Reply from the Inbox."],
+          "data": "Test number B's credentials.",
+          "expected": ["Row B shows `Connected` again and its old conversations are on it.", "The held campaign can send again; the flow stays in draft until you set it live.", "Your message arrives and the reply reaches your phone from number B.", "If the plan's number limit is full, the save is refused with a plan limit message instead."]
+        }
+      ]
+    },
+    {
+      "id": "signup",
+      "title": "Connect with Facebook (Embedded Signup)",
+      "intro": "Meta's own sign-up popup. The admin signs in to Facebook, picks (or creates) the business, WABA and phone number, and Bodhinox finishes the connection on the server. No token or id has to be copied by hand.",
+      "controls": [
+        { "name": "Connect with Facebook", "where": "Top right of the main column, admins only", "what": "Opens the `Two-step verification PIN` dialog, then Meta's popup.", "notes": ["Hidden when the server is not configured for Embedded Signup; then only manual connection is possible.", "Shows a spinner while the popup is open."] },
+        { "name": "Two-step verification PIN dialog", "where": "Opens first", "what": "`If this number already has a two-step verification PIN, enter it so Meta can register the number. Leave it empty if there is none: we will set a new PIN and show it to you once.` Field `6-digit PIN` (hidden digits), button **Continue with Facebook**.", "notes": ["Anything other than exactly 6 digits shows `The PIN must be exactly 6 digits.` and disables the button."] },
+        { "name": "Meta popup", "where": "Facebook window", "what": "Meta's steps to pick the business, WABA and phone number. Finish every step; closing it early cancels." },
+        { "name": "Save your two-step PIN dialog", "where": "After a connection where Bodhinox set a new PIN", "what": "Shows the new 6-digit PIN once: `It is shown only once; keep it somewhere safe. You need it to move the number later.` Button **I have saved it**." },
+        { "name": "Enter the number's existing PIN dialog", "where": "When Meta rejected the PIN or locked PIN attempts", "what": "`The number is saved. Enter its current two-step verification PIN to finish connecting; you do not need to sign in with Facebook again.` Shows Meta's reason in red, field `6-digit PIN`, button **Finish connecting**." },
+        { "name": "Result toasts", "where": "Bottom of the screen", "what": "`<name> is connected.` on success. Others: `Facebook signup was cancelled.`, `Could not load Facebook login. Check that pop-ups and facebook.com are not blocked.`, `Facebook did not return a phone number. Finish every step in the Facebook window and try again.` (after 15 seconds without a number), `This number is in use on the WhatsApp Business app. …`, `Could not connect the number. Try again.`", "notes": ["Server refusals: `Meta did not accept the signup code. It may have expired; …`, `Meta did not give access to the phone number you picked. …`, `The phone number you picked is not in the WhatsApp Business Account you picked. …`, `This WhatsApp number is already connected to another workspace.`, `Meta did not subscribe this app to your WhatsApp Business Account, …`, `Meta did not register the phone number for messaging. The number is saved; …`.", "The server allows a limited number of signup attempts per admin and per workspace each hour; more are refused as rate limited."] }
+      ],
+      "tests": [
+        {
+          "id": "WA-ES-01",
+          "title": "PIN field accepts only 6 digits",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Connect with Facebook is shown (Embedded Signup is configured)."],
+          "steps": ["Press **Connect with Facebook**.", "Type `12ab3`.", "Clear it and type `123456`.", "Close the dialog with Escape."],
+          "data": "`12ab3`, `123456`",
+          "expected": ["Letters are dropped as you type; with 3 digits `The PIN must be exactly 6 digits.` shows and **Continue with Facebook** is disabled.", "With 6 digits the error goes and the button is enabled.", "Closing the dialog opens no popup and connects nothing."]
+        },
+        {
+          "id": "WA-ES-02",
+          "title": "Cancelling the Facebook popup changes nothing",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Embedded Signup configured; pop-ups allowed for the app."],
+          "steps": ["Press **Connect with Facebook** → **Continue with Facebook** with the PIN empty.", "Close the Facebook window without finishing."],
+          "data": "None.",
+          "expected": ["A toast `Facebook signup was cancelled.` (or no toast if the window closed before Meta started).", "The button stops spinning.", "The numbers list is unchanged."]
+        },
+        {
+          "id": "WA-ES-03",
+          "title": "Connect a new test number with Facebook (test workspace)",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test workspace only, with room in the plan for another number.", "A test phone number that is not on the WhatsApp Business app and not connected to another workspace.", "Use your own phone as the customer.", "Undo: disconnect the test number afterwards (More → Disconnect)."],
+          "steps": ["Press **Connect with Facebook**, leave the PIN empty, press **Continue with Facebook**.", "Finish every step in Meta's window, picking the test number.", "If `Save your two-step PIN` appears, store the PIN safely and press **I have saved it**.", "Check the numbers list and the registration banner after pressing **Edit** on the new row.", "Send `hi` from your phone to the test number."],
+          "data": "Test number and its WABA.",
+          "expected": ["Toast `<name> is connected.`", "The new row appears with `Connected`; it is `Default` only if there was no default.", "The registration banner says `Registered — Meta will deliver events to Bodhinox Chat`.", "Your message arrives in the Inbox on that number."]
+        },
+        {
+          "id": "WA-ES-04",
+          "title": "Wrong existing PIN asks for the PIN again without a new signup",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace; a test number that already has a two-step PIN you know.", "Every wrong PIN counts against Meta's attempt limit: use only one wrong try."],
+          "steps": ["Press **Connect with Facebook**, enter a wrong 6-digit PIN, continue and finish Meta's steps.", "In `Enter the number's existing PIN`, type the correct PIN and press **Finish connecting**."],
+          "data": "One wrong PIN, then the correct PIN.",
+          "expected": ["The retry dialog shows Meta's reason, for example `Meta rejected the two-step verification PIN. …`.", "After the correct PIN: toast `<name> is connected.` and no new Facebook window opens."]
+        }
+      ]
+    },
+    {
+      "id": "credentials",
+      "title": "Manual credentials, connection status and registration",
+      "intro": "The credentials form connects a number by hand, or updates the number selected in the list. Above it, three banners tell you whether the token works, whether the last save failed and whether Meta will actually deliver messages.",
+      "controls": [
+        { "name": "Form title", "where": "Top of the form", "what": "`API Credentials` (one number), `Editing <name>` (2+ numbers) or `Add a number` (after Add number manually)." },
+        { "name": "Phone Number ID", "where": "Form", "what": "Meta's numeric id (placeholder `e.g. 100234567890123`). Locked once saved: `To connect a different number, use Add number manually.`", "notes": ["Must be digits only: `Phone Number ID must contain only digits. Copy the numeric id from Meta → WhatsApp → API Setup, not the phone number itself.`", "Empty: `Phone Number ID is required`."] },
+        { "name": "WhatsApp Business Account ID", "where": "Form", "what": "The WABA id (placeholder `e.g. 100234567890456`). Digits only. When filled, the server checks the number is listed under this WABA and subscribes the WABA to the app.", "notes": ["A WABA id that does not contain the number is refused with a message naming the mismatch.", "Without a WABA id, webhooks cannot be wired and templates cannot be submitted."] },
+        { "name": "Permanent Access Token", "where": "Form, with an eye button to show or hide it", "what": "The System User token. After saving it is shown as dots with `Token is hidden for security. Re-enter it to update configuration.` Clicking into it clears it for a new value.", "notes": ["Required for a new number: `Access Token is required for initial setup`.", "Every save of an existing number needs the token again: `Please re-enter the Access Token to save changes`."] },
+        { "name": "Webhook Verify Token", "where": "Form", "what": "A string you invent (placeholder `Create a custom verify token`) and paste into Meta's webhook settings. Once saved it shows dots and `Saved. Leave as is to keep it, or enter a new value to rotate.`" },
+        { "name": "Two-step verification PIN (optional)", "where": "Form", "what": "6 digits, letters are dropped. Needed to register a production number for incoming messages. Leave blank for Meta test numbers, and to keep an existing registration untouched.", "notes": ["The PIN is cleared after each save so a later save does not re-register with a stale PIN."] },
+        { "name": "Save Configuration", "where": "Below the cards", "what": "Checks the token with Meta, checks the number belongs to the WABA, registers the number (when a PIN is given or it was never registered), subscribes the WABA, encrypts and stores everything. Shows `Saving...` while busy.", "notes": ["Success toasts: `Live — <name> can now receive events.`, `WhatsApp connected. Events will start flowing within a minute.` or `Credentials saved and verified. Inbound registration was skipped (no PIN) — see Registration status below.`", "When registration fails the row is still saved (status `Disconnected`) and the toast says `Saved, but Meta couldn't register the number: <reason>`.", "`This WhatsApp phone number is already linked to another account on this instance. …` when another workspace has it connected."] },
+        { "name": "Cancel", "where": "Next to Save Configuration, only while adding a number", "what": "Leaves add mode and reloads the default number into the form." },
+        { "name": "More (…) → Test API Connection", "where": "Next to Save Configuration", "what": "Checks the selected number's token with Meta. Toast `Connected to <name>` / `API connection successful`, or Meta's explanation. Disabled until a number is saved." },
+        { "name": "More (…) → Reset Configuration", "where": "Same menu, admins; hidden for disconnected numbers", "what": "The same soft disconnect as the row's **Disconnect** (same confirmation and effects)." },
+        { "name": "Last save failed banner (red)", "where": "Above the status banner", "what": "Stays on screen after a failed save with the reason, then small text: `Step`, `Meta error code`, `Trace ID`, `Meta said` and `Quote these details when contacting Meta support.`" },
+        { "name": "Stored token can't be decrypted banner (amber)", "where": "Above the status banner", "what": "The saved token cannot be read with the server's encryption key (the key changed between environments). Has its own **Reset Configuration** button." },
+        { "name": "Connection status banner", "where": "Above the form", "what": "`Credentials valid` (token works), `This number is disconnected` (an admin disconnected it; how to bring it back) or `Not Connected` with the reason and Meta's details.", "notes": ["With valid credentials it adds a line: `The WhatsApp Business Account is subscribed to this app — inbound webhooks can be delivered.` or, in amber, `… is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.`"] },
+        { "name": "Registration status banner", "where": "Under the connection banner, once a number is saved", "what": "Green `Registered — Meta will deliver events to Bodhinox Chat` with `Subscribed since <date>`, or amber `Not registered — Meta will not deliver events` with `Last attempt failed with: \"…\"` or a hint to enter the PIN and save." },
+        { "name": "Verify with Meta", "where": "Right side of the registration banner", "what": "Runs a diagnostic and lists checks with ticks or crosses: `config_exists`, `token_decryptable`, `phone_metadata_ok`, `waba_subscribed_to_app`, `locally_marked_registered`, under `Diagnostic — last run: live / not live`, plus any errors in red.", "notes": ["Toasts `Number is fully wired — Meta is delivering events.` or `Number is not fully registered. See the checks below for which step failed.`", "Typical errors: `WABA has no subscribed apps. Re-save the configuration to subscribe.`, `No WABA ID on file — webhooks can't be wired without it. Add it in the form and re-save.`"] }
+      ],
+      "tests": [
+        {
+          "id": "WA-CRED-01",
+          "title": "Form validation catches pasted phone numbers and missing token",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["You are an admin. Press **Add number manually** (or use an empty form)."],
+          "steps": ["Type `+91 98765 43210` into **Phone Number ID** and press **Save Configuration**.", "Replace it with `123456789012345`, type `abc` into **WhatsApp Business Account ID**, save.", "Clear the WABA box and save without a token.", "Press **Cancel**."],
+          "data": "Fake values only; nothing is sent to Meta.",
+          "expected": ["`Phone Number ID must contain only digits. …`", "`WhatsApp Business Account ID must contain only digits. …`", "`Access Token is required for initial setup`", "Cancel returns to the selected number; nothing was saved."]
+        },
+        {
+          "id": "WA-CRED-02",
+          "title": "Wrong token shows Meta's explanation and trace id",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace, add mode. A valid-looking but wrong token (for example an expired temporary token)."],
+          "steps": ["Fill a real test Phone Number ID and WABA ID and the wrong token.", "Press **Save Configuration**."],
+          "data": "Expired or revoked test token.",
+          "expected": ["A red `Last save failed` banner explains the token problem, for example `The access token has expired. Temporary tokens from the API Setup page expire after 24 hours. …`", "The banner shows `Step: verify_number`, a `Meta error code` such as `190/463` and a `Trace ID`.", "No new row appears in the list."]
+        },
+        {
+          "id": "WA-CRED-03",
+          "title": "Test API Connection on a healthy number",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A connected number."],
+          "steps": ["Press **More (…) → Test API Connection**."],
+          "data": "None.",
+          "expected": ["`Testing...` shows briefly.", "Toast `Connected to <verified name>` (or `API connection successful`).", "The banner says `Credentials valid` with the WABA subscribed line."]
+        },
+        {
+          "id": "WA-CRED-04",
+          "title": "Verify with Meta shows every check",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["A connected, registered number."],
+          "steps": ["Press **Verify with Meta** on the registration banner."],
+          "data": "None.",
+          "expected": ["Toast `Number is fully wired — Meta is delivering events.`", "The diagnostic box says `Diagnostic — last run: live` with ticks on all five checks."]
+        },
+        {
+          "id": "WA-CRED-05",
+          "title": "Rotate the access token on an existing number without re-registering",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test workspace or owner's agreement: a wrong token stops all sending from the number.", "A new permanent token for the same number. Use your own phone as the customer."],
+          "steps": ["Press **Edit** on the number.", "Click into **Permanent Access Token**, paste the new token, leave the PIN empty.", "Press **Save Configuration**.", "Send yourself a reply from the Inbox."],
+          "data": "New System User token for the same number.",
+          "expected": ["A success toast; the registration banner stays `Registered`.", "The reply arrives on your phone.", "The Phone Number ID field could not be edited."]
+        }
+      ]
+    },
+    {
+      "id": "webhook",
+      "title": "Webhook configuration and setup instructions",
+      "intro": "For manual setups, Meta must be told where to send events. The webhook card gives the address; the Setup Instructions explain the Meta-side steps.",
+      "controls": [
+        { "name": "Webhook Callback URL", "where": "Card `Webhook Configuration`", "what": "Read-only: this app's address followed by `/api/whatsapp/webhook`. `Use this URL as your webhook callback in the Meta App Dashboard.`" },
+        { "name": "Copy webhook URL", "where": "Button right of the URL", "what": "Copies the address. Toast `Webhook URL copied to clipboard`." },
+        { "name": "Webhook verification by Meta", "where": "Meta App Dashboard → WhatsApp → Configuration → Webhook → Edit", "what": "Meta calls the URL with the verify token. Bodhinox answers Meta's challenge only when the token matches a saved **Webhook Verify Token**; otherwise it answers `Forbidden`.", "notes": ["After verification, subscribe the `messages` field. Template status, quality and component updates need the `message_template_status_update`, `message_template_quality_update` and `message_template_components_update` fields too; otherwise template statuses change only on **Sync from Meta**.", "Every incoming event must carry Meta's signature; unsigned or wrongly signed calls are refused."] },
+        { "name": "Setup Instructions", "where": "Side column", "what": "Four collapsible steps: `Create a Meta App`, `Add WhatsApp Product`, `Get API Credentials`, `Configure Webhooks`, each with numbered sub-steps." },
+        { "name": "Meta WhatsApp API Documentation", "where": "Under the steps", "what": "Opens Meta's Cloud API getting-started guide in a new tab." }
+      ],
+      "tests": [
+        {
+          "id": "WA-HOOK-01",
+          "title": "Copy the webhook URL",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Open the WhatsApp tab."],
+          "steps": ["Press the copy button next to **Webhook Callback URL**.", "Paste into a text editor."],
+          "data": "None.",
+          "expected": ["Toast `Webhook URL copied to clipboard`.", "The pasted text is the app's own address ending in `/api/whatsapp/webhook`."]
+        },
+        {
+          "id": "WA-HOOK-02",
+          "title": "Webhook refuses a wrong verify token",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["You know the webhook URL."],
+          "steps": ["In a browser open the webhook URL followed by `?hub.mode=subscribe&hub.verify_token=wrong-token-test&hub.challenge=12345`."],
+          "data": "`wrong-token-test`",
+          "expected": ["The page shows `Forbidden`.", "Nothing changes in the app. (With the real saved verify token the page would show `12345`; do not paste a real token into shared screenshots.)"]
+        },
+        {
+          "id": "WA-HOOK-03",
+          "title": "Setup Instructions open and close",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Open the WhatsApp tab."],
+          "steps": ["Click each of the four steps under **Setup Instructions**.", "Click **Meta WhatsApp API Documentation**."],
+          "data": "None.",
+          "expected": ["Each step expands to its numbered list; step 4 ends with `Subscribe to \"messages\" webhook field`.", "Meta's documentation opens in a new tab."]
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Business profile",
+      "intro": "The business profile is what customers see when they tap the business name in WhatsApp. It is stored at Meta, per number; the panel reads Meta's copy when it opens and saves changes straight to Meta.",
+      "controls": [
+        { "name": "Edit business profile / View business profile", "where": "Card `Business profile`, under the webhook card; hidden for a disconnected number", "what": "Opens the side panel `Business profile` for the number shown in the form (`What customers see about <name>.`). Admins see Edit; others see View with disabled fields." },
+        { "name": "Profile photo", "where": "Top of the panel", "what": "Shows the current photo. Admins can choose a new file: `JPEG or PNG, up to 5 MB. Square images work best.`", "notes": ["Wrong type: `Use a JPEG or PNG image.` Too big: `The photo can be at most 5 MB.` Empty file: `The photo file is empty.`"] },
+        { "name": "About, Description, Address", "where": "Panel fields", "what": "Text fields with a character counter (`n/max`); the box stops at Meta's limit." },
+        { "name": "Email, Websites (two boxes)", "where": "Panel fields", "what": "Contact email and up to two website addresses starting with `https://`." },
+        { "name": "Category", "where": "Panel, drop-down", "what": "Meta's business category (for example `Medical and health`, `Shopping and retail`); `Not set` when empty." },
+        { "name": "Close / Save", "where": "Panel footer", "what": "**Save** (admins) is enabled only after a change; it sends the changed fields to Meta and shows Meta's fresh copy. Toast `Business profile saved.`", "notes": ["Load errors show `Could not load the business profile.` or Meta's message; save errors `Could not save the business profile.` or Meta's message."] }
+      ],
+      "tests": [
+        {
+          "id": "WA-PROF-01",
+          "title": "Viewer sees the profile read-only",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["A connected number."],
+          "steps": ["Press **View business profile**."],
+          "data": "None.",
+          "expected": ["The panel shows the photo and fields, all disabled.", "There is no **Save** button, only **Close**."]
+        },
+        {
+          "id": "WA-PROF-02",
+          "title": "Edit the About text and see it on a phone",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test number, or the owner's agreement: customers see the profile.", "Write down the current About text to restore it."],
+          "steps": ["Press **Edit business profile**.", "Change **About** to `Test about text`.", "Press **Save**.", "On your phone open the chat with the number and tap its name.", "Restore the old text and save."],
+          "data": "`Test about text`",
+          "expected": ["**Save** is disabled until something changes.", "Toast `Business profile saved.`; the field keeps the new text after reopening.", "The phone shows the new About text (WhatsApp may take a little while to refresh)."]
+        },
+        {
+          "id": "WA-PROF-03",
+          "title": "Photo validation",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Have a GIF file and a JPEG larger than 5 MB."],
+          "steps": ["Open **Edit business profile**.", "Choose the GIF under **Profile photo**.", "Choose the large JPEG.", "Press **Close** without saving."],
+          "data": "GIF file; JPEG over 5 MB.",
+          "expected": ["`Use a JPEG or PNG image.`", "`The photo can be at most 5 MB.`", "Nothing is sent to Meta."]
+        }
+      ]
+    },
+    {
+      "id": "extras",
+      "title": "Ice breakers, forms key, attachments and green tick",
+      "intro": "Per-number settings under the profile card. They start on the number shown in the form; with 2+ numbers the ice breakers and forms key cards have their own number picker.",
+      "controls": [
+        { "name": "Ice breakers", "where": "Card `Ice breakers`", "what": "`Up to 4 prompts a customer can tap when they open a new chat with your number. A flow can start on one with an exact keyword.` Each prompt is a box `Ice breaker n` (up to 80 characters) with a remove (bin) button; **Add ice breaker** adds one.", "notes": ["Footer status: `Last saved to WhatsApp <date>.`, `Not saved to WhatsApp yet.` or `Couldn't load the ice breakers. Reload the page to edit them.` (editing is blocked after a failed load so WhatsApp's list is not wiped).", "Picker `WhatsApp number for these ice breakers` when 2+ numbers (`Default number` = the default)."] },
+        { "name": "Save to WhatsApp", "where": "Ice breakers card header, admins", "what": "Sends the prompts to Meta. Toast `Ice breakers saved to WhatsApp.`", "notes": ["Errors: `Use up to 4 different prompts of 1–80 characters.` or `WhatsApp did not accept the ice breakers. Check the number's connection and try again.`"] },
+        { "name": "Forms encryption key", "where": "Card `Forms encryption key`", "what": "Status line `No key yet. Forms that check answers on the server cannot be used until you generate one.` or `Key active since <date>.` Picker `WhatsApp number for this key` when 2+ numbers." },
+        { "name": "Generate key / Rotate key", "where": "Forms key card header, admins", "what": "Creates the number's key and uploads the public half to Meta. Toast `Encryption key saved to WhatsApp.` Rotate asks `Rotate the forms encryption key? Customers who have a form open will see a short retry while WhatsApp picks up the new key.`", "notes": ["`Rotate only if you think the key was exposed or WhatsApp reports a key problem.`", "Registering a number again drops its key at Meta; Bodhinox sends the stored key back automatically."] },
+        { "name": "Keep inbound attachments", "where": "Card `Attachment Storage`", "what": "Switch, on by default. Saves a copy of every photo, video, voice note and document customers send, because Meta deletes received media about 30 days after it arrives. Files over 16 MB are skipped.", "notes": ["Turning it off shows `New attachments will stop being copied and will become unavailable about 30 days after they arrive.`", "Disabled for agents and viewers. A failed save rolls back with `Could not update the attachment setting.`"] },
+        { "name": "Get the green tick", "where": "Side column, once a number is saved", "what": "Guidance only, with links to Meta: `Verify your business`, `Get your display name approved`, `Turn on two-step verification`, `Show your brand is notable`, `Request the green tick`.", "notes": ["The display-name step shows a green tick when Meta approved the name, or a red cross with `Meta rejected your display name. Edit it in WhatsApp Manager and resubmit it for review.`", "`Meta decides every request. If it is declined, you can apply again after 30 days.`"] }
+      ],
+      "tests": [
+        {
+          "id": "WA-EXTRA-01",
+          "title": "Save ice breakers and see them on a new chat",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test number (customers see ice breakers). Note the existing prompts to restore them.", "Use your own phone, on which you have never chatted with the number, or a second test phone."],
+          "steps": ["Press **Add ice breaker** and type `Opening hours`.", "Press **Save to WhatsApp**.", "Open a new chat with the number on the phone and tap the prompt.", "Restore the old prompts."],
+          "data": "`Opening hours`",
+          "expected": ["Toast `Ice breakers saved to WhatsApp.` and the footer shows `Last saved to WhatsApp <date>.`", "The phone shows the prompt; tapping it sends `Opening hours`, which arrives in the Inbox."]
+        },
+        {
+          "id": "WA-EXTRA-02",
+          "title": "Turning off Keep inbound attachments warns first",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace or owner's agreement. Undo: switch it back on."],
+          "steps": ["Switch **Keep inbound attachments** off.", "Reload the page.", "Switch it back on."],
+          "data": "None.",
+          "expected": ["The amber warning `New attachments will stop being copied …` appears while off.", "After reload the switch is still off (saved), then on again after the last step."]
+        },
+        {
+          "id": "WA-EXTRA-03",
+          "title": "Agent cannot change per-number extras",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Sign in as an agent."],
+          "steps": ["Open the WhatsApp tab and scroll to Ice breakers, Forms encryption key and Attachment Storage."],
+          "data": "None.",
+          "expected": ["No **Save to WhatsApp**, no **Add ice breaker**, no **Generate key**/**Rotate key**.", "Prompt boxes and the attachments switch are disabled."]
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "title": "Health, quality and Meta warnings",
+      "intro": "Bodhinox reads each number's quality, messaging limit and display-name status from Meta every 6 hours, and listens to Meta's account_update events. Changes reach owners and admins as notifications and show on the number row.",
+      "controls": [
+        { "name": "Quality chip", "where": "Number row", "what": "`High` (green), `Medium` (amber), `Low` (red) or `Unknown`. A drop sends owners and admins `WhatsApp number quality dropped` with `Review recent campaigns, opt-outs and blocks before sending more.`" },
+        { "name": "Limit", "where": "Number row", "what": "Meta's daily limit on new conversations, for example `1000 per day` or `Unlimited`. A change sends `WhatsApp messaging limit changed`." },
+        { "name": "Display name rejected alert", "where": "Notifications; green-tick checklist", "what": "`WhatsApp display name rejected`: edit the name in WhatsApp Manager and resubmit." },
+        { "name": "Token refused alert", "where": "Notifications; channel state `Needs attention`", "what": "`WhatsApp number needs reconnecting`: Meta refused the number's access token (expired or revoked). Messages from it fail until it is reconnected with a new token." },
+        { "name": "Meta warnings on a number (account_update)", "where": "Red line on the number row", "what": "PARTNER_REMOVED: `Meta reports that this WhatsApp Business Account is no longer shared with Bodhinox Chat, so the number was disconnected. …` PARTNER_APP_UNINSTALLED: access removed in Meta, number disconnected, reconnect with Facebook. ACCOUNT_DELETED: WABA deleted, number disconnected. DISABLED_UPDATE: Meta disabled (or scheduled disabling of) the WABA for a policy reason. ACCOUNT_RESTRICTION: `Meta restricted what this WhatsApp Business Account can do. Sends Meta does not allow will fail until the restriction ends.` ACCOUNT_VIOLATION: a policy violation to review in WhatsApp Manager. ACCOUNT_OFFBOARDED: the account was offboarded after a device change or re-registration.", "notes": ["Unshared, uninstalled, deleted and disabled accounts disconnect every number of that WABA automatically (recorded like an admin disconnect).", "A warning with an end date disappears after `Until <date>`; any warning disappears once the number is connected again after it."] }
+      ],
+      "tests": [
+        {
+          "id": "WA-HEALTH-01",
+          "title": "Number alerts reach admins only",
+          "level": "simple",
+          "roles": ["Admin", "Agent"],
+          "sends": false,
+          "pre": ["A workspace where a quality or limit change notification exists (check the bell), or wait for one after Meta changes the number."],
+          "steps": ["As an admin open the notifications bell and find a WhatsApp number alert.", "Click it.", "Sign in as an agent and open the bell."],
+          "data": "Existing alert.",
+          "expected": ["The admin's alert opens `/settings?tab=whatsapp`.", "The agent has no WhatsApp number alerts."]
+        },
+        {
+          "id": "WA-HEALTH-02",
+          "title": "Quality and limit match WhatsApp Manager",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Access to the number in Meta WhatsApp Manager."],
+          "steps": ["Note **Quality** and **Limit** on the number row.", "Compare with WhatsApp Manager → Phone numbers."],
+          "data": "None.",
+          "expected": ["Both match Meta, or differ only by a change made in the last 6 hours (the sync interval)."]
+        }
+      ]
+    },
+    {
+      "id": "meta-errors",
+      "title": "Meta error codes: what they mean and what to do",
+      "intro": "When a save, test or registration fails, Bodhinox turns Meta's error into a plain-English message and shows the step, code and trace id. Use this list to decide who has to act. Codes come from Meta; the step names are `verify_number`, `waba_phone_numbers`, `register`, `subscribe_waba` and `subscribed_apps`.",
+      "controls": [
+        { "name": "190 (and OAuthException)", "what": "The access token is invalid: subcode 463 = expired, 460 or 467 = invalidated (password change, revoked session, token reset). Fix: generate a permanent System User token with whatsapp_business_management and whatsapp_business_messaging and paste it into **Permanent Access Token**." },
+        { "name": "10, or 200–299", "what": "The token is not allowed to do this. The System User needs both permissions and must be assigned to this WABA (Business Settings → System Users → Add assets → WhatsApp accounts). Then generate a new token." },
+        { "name": "131005", "what": "The business that owns the token cannot manage this number or WABA. Assign the System User to the WABA and check the token has whatsapp_business_management." },
+        { "name": "33, or 100/33, or 100 with `Unsupported get request` / `does not exist`", "what": "Meta cannot find the Phone Number ID or WABA ID, or the token's business does not own it. Copy the id exactly from Meta → WhatsApp → API Setup and generate the token inside the same Business portfolio." },
+        { "name": "100 during registration mentioning the PIN", "what": "Meta rejected the two-step PIN. Enter the 6-digit PIN from WhatsApp Manager → Phone numbers → Two-step verification." },
+        { "name": "100 (other)", "what": "Meta rejected a parameter. Check the id is copied exactly: digits only, no spaces." },
+        { "name": "133010", "what": "The number is not registered with the Cloud API yet. Enter the two-step PIN and save again." },
+        { "name": "133005, 136025", "what": "Wrong two-step PIN. Use (or reset) the PIN in WhatsApp Manager, then save again." },
+        { "name": "133008, 133009", "what": "Meta locked PIN attempts after too many wrong guesses. Wait before saving again with the correct PIN." },
+        { "name": "133016", "what": "Too many registration attempts for this number. Do not save with the PIN again yet, because every try counts. If the number was already registered, clear the PIN and save. Otherwise wait (Meta's limit can take up to 72 hours to clear), then save once with the correct PIN." },
+        { "name": "133006", "what": "Meta needs the number re-verified. Complete SMS or voice verification in WhatsApp Manager → Phone numbers, then save again." },
+        { "name": "133015", "what": "The number was recently deleted from WhatsApp; Meta blocks re-registration for a period. Try again later." },
+        { "name": "131031", "what": "Meta restricted or locked the WABA. Nothing in Bodhinox can connect it. See Meta Business Manager → Account quality (or WhatsApp Manager → Overview) and appeal." },
+        { "name": "368", "what": "Temporarily blocked for a policy violation. Review the notice in Account quality; it lifts on its own or after an appeal." },
+        { "name": "4, 17, 32, 613, 80007, 130429, 131048, 131056", "what": "Rate limiting by Meta. Nothing to change; wait a few minutes and try again." },
+        { "name": "1, 2, 131000, 133004", "what": "Temporary error at Meta. Retry in a minute; if it keeps happening check metastatus.com and quote the trace id to Meta support." },
+        { "name": "No code (`Could not reach the Meta Graph API …`)", "what": "The server could not reach graph.facebook.com. An engineering problem (outbound network); retry, then escalate." },
+        { "name": "Any other code", "what": "Shown as `Meta returned an error while <step> (code …): <Meta's words>. Trace id …`. Quote it to Meta support." }
+      ],
+      "tests": [
+        {
+          "id": "WA-ERR-01",
+          "title": "Wrong Phone Number ID names the field to fix",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace, add mode, a valid test token."],
+          "steps": ["Enter a made-up 15-digit **Phone Number ID**, the valid token, no WABA ID.", "Press **Save Configuration**."],
+          "data": "`100000000000001`",
+          "expected": ["The red banner says Meta cannot find `Phone Number ID 100000000000001`, or the token's business does not own it, and tells you to copy it from API Setup.", "`Step: verify_number` and a Meta code (for example `100/33`) are shown."]
+        },
+        {
+          "id": "WA-ERR-02",
+          "title": "Number under a different WABA is refused",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace, add mode. A test number and token, plus the id of a different WABA the token can read."],
+          "steps": ["Fill the correct Phone Number ID and token, and the other WABA's id.", "Press **Save Configuration**."],
+          "data": "Mismatched WABA id.",
+          "expected": ["The save is refused with a message naming the mismatch.", "The banner shows `Step: waba_phone_numbers`.", "Nothing is saved; no row is added."]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "WA-TS-01",
+      "area": "credentials",
+      "symptom": "Settings says Credentials valid but customer messages never arrive",
+      "cause": "The number is not registered with Meta (saved without a PIN, or registration failed), or the WABA is not subscribed to the app, or Meta's webhook is not pointed at this app.",
+      "check": [
+        "Is the registration banner amber `Not registered — Meta will not deliver events`? Read `Last attempt failed with: …`.",
+        "Under the connection banner, does it say the WABA `is not subscribed to this app`?",
+        "Press **Verify with Meta**: which check has a red cross?",
+        "In Meta App Dashboard → WhatsApp → Configuration, is the callback URL this app's `/api/whatsapp/webhook` and is the `messages` field subscribed?"
+      ],
+      "fix": [
+        "Enter the two-step PIN and press **Save Configuration** (re-enter the token).",
+        "Not subscribed: re-enter the token (with whatsapp_business_management) and save, which subscribes the WABA.",
+        "Fix the webhook URL and verify token in Meta."
+      ],
+      "escalate": "If all five checks are ticked and your own test message still does not arrive within a minute, escalate to engineering with the time and the number label: the webhook worker may be down (see [Inbox](#inbox/rules))."
+    },
+    {
+      "id": "WA-TS-02",
+      "area": "numbers",
+      "symptom": "The number shows Disconnected right after I saved it",
+      "cause": "The credentials were saved but Meta's registration failed, so the row is stored as not connected (not an admin disconnect).",
+      "check": ["Look at the toast or the red banner: `Saved, but Meta couldn't register the number: …`.", "Registration banner: `Last attempt failed with: …`.", "Is there no `Disconnected. Connect this Phone Number ID again…` hint? Then it is a registration failure."],
+      "fix": ["Follow the reason (usually a wrong or missing PIN: see codes 133005, 133010, 133016 in [Meta error codes](#whatsapp-setup/meta-errors)) and save again with the correct PIN."],
+      "escalate": "If Meta keeps refusing a PIN the customer is sure of, ask them to reset the PIN in WhatsApp Manager first; escalate only with the trace id."
+    },
+    {
+      "id": "WA-TS-03",
+      "area": "credentials",
+      "symptom": "Stored token can't be decrypted",
+      "cause": "The server's encryption key changed or differs between environments, so the saved token cannot be read.",
+      "check": ["The amber banner `Stored token can't be decrypted` is shown.", "Verify with Meta shows `token_decryptable` with a cross."],
+      "fix": ["Press **Reset Configuration** in the banner (soft disconnect), then save the same Phone Number ID with the token again."],
+      "escalate": "If more than one workspace shows this at once, escalate immediately: the server's encryption key was changed."
+    },
+    {
+      "id": "WA-TS-04",
+      "area": "credentials",
+      "symptom": "Every save says Please re-enter the Access Token to save changes",
+      "cause": "By design: the stored token is never sent back to the browser, and every save is checked with Meta using a token typed in.",
+      "check": ["Is the token box still showing dots?"],
+      "fix": ["Click into **Permanent Access Token**, paste the token and save."]
+    },
+    {
+      "id": "WA-TS-05",
+      "area": "credentials",
+      "symptom": "This WhatsApp phone number is already linked to another account",
+      "cause": "Another workspace on this server has the same Phone Number ID connected. A number can be connected to one workspace at a time.",
+      "check": ["Does the customer have a second workspace (an old trial, another brand)?"],
+      "fix": ["Disconnect the number in the other workspace (its history stays there), then connect it here."],
+      "escalate": "If the customer has no other workspace, escalate with the Phone Number ID only (no token)."
+    },
+    {
+      "id": "WA-TS-06",
+      "area": "signup",
+      "symptom": "Connect with Facebook button is missing",
+      "cause": "Either the member is not an admin or owner, or the server is not configured for Embedded Signup.",
+      "check": ["Check the member's role.", "Does an admin also not see it? Then the server configuration is missing."],
+      "fix": ["Use **Add number manually** with the credentials from Meta."],
+      "escalate": "Ask engineering to configure NEXT_PUBLIC_META_APP_ID and NEXT_PUBLIC_META_EMBEDDED_SIGNUP_CONFIG_ID if Facebook connection is expected."
+    },
+    {
+      "id": "WA-TS-07",
+      "area": "signup",
+      "symptom": "Facebook window does not open, or says Could not load Facebook login",
+      "cause": "The browser blocks pop-ups or facebook.com (ad blocker, privacy extension, company network).",
+      "check": ["Toast `Could not load Facebook login. Check that pop-ups and facebook.com are not blocked.`?", "Is a pop-up blocked icon shown in the address bar?"],
+      "fix": ["Allow pop-ups for the app, turn off blockers for the page, or try another browser."]
+    },
+    {
+      "id": "WA-TS-08",
+      "area": "signup",
+      "symptom": "This number is in use on the WhatsApp Business app",
+      "cause": "Numbers that are active on the WhatsApp Business phone app cannot be connected through Embedded Signup yet.",
+      "check": ["Is the number used in the WhatsApp Business app on a phone?"],
+      "fix": ["Use a number that is not on the app, or move the number to the Cloud API in Meta first and connect it."]
+    },
+    {
+      "id": "WA-TS-09",
+      "area": "signup",
+      "symptom": "Facebook did not return a phone number",
+      "cause": "The Meta window was closed before every step was finished, or its message was blocked.",
+      "check": ["Did the admin finish the last screen in Meta's window?"],
+      "fix": ["Start **Connect with Facebook** again and finish every step."]
+    },
+    {
+      "id": "WA-TS-10",
+      "area": "numbers",
+      "symptom": "Replies fail with This WhatsApp number was disconnected",
+      "cause": "The conversation belongs to a number an admin (or Meta) disconnected. Sends are refused rather than moved to another number.",
+      "check": ["Find the number's row: `Disconnected` and the disconnected hint, or a red Meta warning?", "Audit log: `whatsapp_number.disconnected`."],
+      "fix": ["Reconnect the same Phone Number ID (Edit → token → Save, or Connect with Facebook). Its conversations work again."],
+      "escalate": "If Meta's warning says the WABA was deleted or disabled, the customer must resolve it with Meta first."
+    },
+    {
+      "id": "WA-TS-11",
+      "area": "numbers",
+      "symptom": "Our campaign stopped sending and our flow went to draft",
+      "cause": "Its number was disconnected: campaigns on it are held and live flows triggering only on it go back to draft.",
+      "check": ["Settings → WhatsApp: is the campaign's number `Disconnected`?", "Audit log: `broadcast.held` entries with reason `whatsapp_number_disconnected`."],
+      "fix": ["Reconnect the number; held campaigns can send again. Set the flow live again by hand."]
+    },
+    {
+      "id": "WA-TS-12",
+      "area": "health",
+      "symptom": "A WhatsApp number needs attention banner",
+      "cause": "A number is not connected (registration failed) or Meta refused its token (expired or revoked).",
+      "check": ["Settings → Channels: WhatsApp shows `Needs attention`.", "Which row is `Disconnected` without the admin-disconnected hint?", "Is there a `WhatsApp number needs reconnecting` alert?", "Run **Test API Connection** on each number."],
+      "fix": ["For a refused token, save the number again with a new permanent token.", "For a registration failure, save with the correct PIN."]
+    },
+    {
+      "id": "WA-TS-13",
+      "area": "health",
+      "symptom": "Quality dropped to Low / messaging limit went down",
+      "cause": "Customers blocked or reported the number (often after a marketing campaign to cold or opted-out contacts).",
+      "check": ["Notifications: `WhatsApp number quality dropped` with the from/to rating.", "Recent campaigns: audience, opt-outs, template category."],
+      "fix": ["Pause marketing sends, send only to opted-in contacts, improve template content. Meta raises quality again over time."],
+      "escalate": "Account bans or restrictions are decided by Meta; Bodhinox support cannot lift them."
+    },
+    {
+      "id": "WA-TS-14",
+      "area": "health",
+      "symptom": "Number was disconnected by itself, with a red Meta message",
+      "cause": "Meta sent an account_update event: the WABA was unshared from Bodhinox, the app uninstalled, the account deleted or disabled.",
+      "check": ["Read the red line on the row (and `Meta's details` / `Until`).", "Check the WABA in Meta Business Settings → Partners / Apps."],
+      "fix": ["Share the WABA again (or reinstall the app) and reconnect the number, preferably with Connect with Facebook."],
+      "escalate": "For disabled or deleted accounts, the customer must appeal to Meta."
+    },
+    {
+      "id": "WA-TS-15",
+      "area": "meta-errors",
+      "symptom": "Save fails with code 133016",
+      "cause": "Too many registration attempts for this number; each new try with the PIN extends the block.",
+      "check": ["Banner shows `Meta error code: 133016` at step `register`."],
+      "fix": ["Stop saving with the PIN. If the number was registered before, clear the PIN and save. Otherwise wait up to 72 hours, then save once with the correct PIN."]
+    },
+    {
+      "id": "WA-TS-16",
+      "area": "numbers",
+      "symptom": "Cannot add a second number (plan limit)",
+      "cause": "The plan's WhatsApp numbers limit is reached. Disconnected numbers do not count, but reconnecting one does.",
+      "check": ["The save is refused with a message that names the WhatsApp numbers limit.", "Settings → Plan & usage."],
+      "fix": ["Upgrade the plan, or disconnect a number that is no longer used."]
+    },
+    {
+      "id": "WA-TS-17",
+      "area": "extras",
+      "symptom": "Customer photos or voice notes no longer open after a month",
+      "cause": "Keep inbound attachments was off when they arrived, so only Meta's copy existed, and Meta deletes it after about 30 days. Files over 16 MB are never copied.",
+      "check": ["Settings → WhatsApp → Attachment Storage: is **Keep inbound attachments** off?"],
+      "fix": ["Turn it on; new attachments are kept. Older ones cannot be recovered."]
+    },
+    {
+      "id": "WA-TS-18",
+      "area": "extras",
+      "symptom": "Forms that check answers fail, or the forms key is missing",
+      "cause": "The number has no forms encryption key, or the key was dropped at Meta.",
+      "check": ["Forms encryption key card: `No key yet. …`? Check the picker shows the number the form is sent from."],
+      "fix": ["Press **Generate key** (or **Rotate key** if WhatsApp reports a key problem)."]
+    },
+    {
+      "id": "WA-TS-19",
+      "area": "credentials",
+      "symptom": "Agent pressed Save Configuration and got Insufficient workspace role",
+      "cause": "Only owners and admins can connect or change numbers. The form is visible to everyone but the server refuses other roles.",
+      "check": ["Check the member's role in Settings → Team members."],
+      "fix": ["Ask an owner or admin to make the change."]
+    }
+  ],
+  "faq": [
+    { "q": "Can one workspace use several WhatsApp numbers?", "a": "Yes, up to the plan's number limit, from one or more WABAs. One is the default; each conversation stays on its own number." },
+    { "q": "What happens to conversations when a number is disconnected?", "a": "They keep their history and stay on that number. Nothing can be sent from it until it is reconnected; sends are never moved to another number." },
+    { "q": "Do we need the two-step PIN?", "a": "For production numbers, yes, to register them so Meta delivers incoming messages. Meta test numbers have no PIN; leave it blank for them. With Connect with Facebook, leave it empty and Bodhinox sets a new PIN and shows it once." },
+    { "q": "Why must the token be re-entered on every save?", "a": "The token is stored encrypted and never sent back to the browser. Each save is checked with Meta using the token you type." },
+    { "q": "Can a number be moved to another workspace?", "a": "Yes. Disconnect it in the old workspace (its history stays there), then connect it in the new one." },
+    { "q": "How often are quality and limit updated?", "a": "Every 6 hours. Owners and admins get one alert per change." },
+    { "q": "Can we apply for the green tick from Bodhinox?", "a": "No. Meta grants it. The checklist links to the steps in Meta's tools; a declined request can be repeated after 30 days." },
+    { "q": "Does turning off Keep inbound attachments delete saved files?", "a": "No. It only stops copying new attachments; those become unavailable about 30 days after they arrive." }
+  ]
+}

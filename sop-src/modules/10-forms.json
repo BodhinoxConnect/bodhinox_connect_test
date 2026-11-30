@@ -1,0 +1,1189 @@
+{
+  "id": "forms",
+  "order": 10,
+  "title": "WhatsApp Forms",
+  "route": "/forms",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "Build multi-screen forms that customers fill in inside WhatsApp, publish them to Meta, send them from the Inbox, a flow or a template button, and read or export the answers.",
+  "overview": {
+    "purpose": [
+      "WhatsApp Forms lets the business collect structured answers (sign-ups, bookings, leads, surveys) without the customer leaving the chat. A form is built here, published to Meta as a **WhatsApp Flow**, and then sent as a message with a button. The customer taps the button, fills in one or more screens on their phone and submits. The answers arrive back as a message in the conversation and are listed on the form's **Responses** tab.",
+      "A form goes through three stages: **Draft** (editable here, nothing on Meta yet), **Published** (live on WhatsApp and frozen: it can no longer be changed, only duplicated) and, when something goes wrong, **Error** (Meta refused the form; fix it and publish again).",
+      "How to use this guide: read the controls of each section, then run its test cases. Tests marked **Sends a real message** send a WhatsApp message from the live business number: use only your own phone as the customer. Publishing creates a real Flow on the business's Meta account and cannot be undone (a published form can only be retired by deleting it), so publish only test forms with clearly test names such as `TEST Demo booking`, and delete them when you finish."
+    ],
+    "users": [
+      { "role": "Owner / Admin", "uses": "Create, edit, duplicate, publish and delete forms; export responses as CSV; generate the forms encryption key in Settings → WhatsApp." },
+      { "role": "Agent", "uses": "Sends published forms to customers from the Inbox, and reads forms and their responses. Cannot change forms or export." },
+      { "role": "Viewer", "uses": "Reads forms (the builder opens read-only) and their responses. Cannot send or change anything." },
+      { "role": "Flows and campaigns", "uses": "A flow's **Send form** step and a template's **Form** button send forms automatically." },
+      { "role": "Support engineer", "uses": "Works out why a form will not publish, will not send, or why answers are missing (status badge, the red error box, the conversation thread and the Responses tab)." }
+    ],
+    "layout": [
+      { "name": "Where to find it", "text": "Left navigation → **Campaigns** → the **Forms** tab (tabs: Broadcasts, Templates, Ads, Forms). The Campaigns section and its tabs are shown only while the WhatsApp channel is on for the workspace. The page header reads `Campaigns` with the line `Short forms people fill in without leaving WhatsApp.`" },
+      { "name": "Forms list (/forms)", "text": "**New form** button, a count line and search box, then a table with Name, Category, Status, Responses, Updated and row actions (Open, Duplicate, Delete)." },
+      { "name": "Form page (/forms/<id>)", "text": "Header (back arrow, form name, status badge, category, number, WhatsApp preview, Save, Publish or Duplicate to edit), notices and error box, then two tabs: **Builder** and **Responses**." },
+      { "name": "Builder tab", "text": "Left: screen tabs, the selected screen's settings, its fields, the **Add a field** palette and **Form settings**. Right: a live phone-style **Preview**." },
+      { "name": "Responses tab", "text": "Count line, **Search responses**, **Export CSV**, then a table with one row per submission and one column per question." }
+    ],
+    "glossary": [
+      { "term": "Form (WhatsApp Flow)", "meaning": "Meta's name for a form inside WhatsApp is a **Flow**. Each form here becomes one Meta Flow when it is first published. Not the same as a Bodhinox automation flow." },
+      { "term": "Screen", "meaning": "One page of the form on the customer's phone. A form has 1 to 10 screens; each has a title, 1 to 20 fields and a button (Next on all screens except the last, Submit on the last)." },
+      { "term": "Field", "meaning": "A heading, a paragraph of text, or a question (short answer, long answer, email, phone, number, date, dropdown, single choice, multiple choice, consent checkbox)." },
+      { "term": "Answer key", "meaning": "The internal name of a question (for example `email`). It names the column on the Responses tab's export, the variable in a flow, and the key Meta returns. Lowercase letters, digits and underscores, starting with a letter, up to 40 characters, unique in the form." },
+      { "term": "Publish", "meaning": "Uploads the form to Meta and makes it live. After that the questions are frozen. To change a published form, duplicate it, edit the copy and publish the copy." },
+      { "term": "WABA", "meaning": "WhatsApp Business Account on Meta. A form's Meta Flow lives in one WABA, and only numbers of that same WABA can send it." },
+      { "term": "Form session", "meaning": "A one-time token created for every send, so the submission can be matched to the form, the contact and (for flows) the waiting flow run. Valid 72 hours for an Inbox send, 30 days for a template button, and as long as a flow step waits." },
+      { "term": "Trusted submission", "meaning": "The first submission on a still-valid session, from the contact it was sent to. Only a trusted submission saves answers to the contact and moves a waiting flow on. Others are still stored." },
+      { "term": "Check answers on the server", "meaning": "An optional mode where WhatsApp asks Bodhinox to check each screen before the customer can move on. It needs a forms encryption key for the sending number." },
+      { "term": "24-hour window", "meaning": "A form message is an interactive message, so it can be sent only within 24 hours of the customer's last message. Outside the window, send an approved template with a **Form** button instead." }
+    ],
+    "connections": [
+      { "module": "Inbox", "how": "The composer's **+ → Send form** sends a published form in an open conversation ([Inbox](#inbox/rich)). Submissions appear in the thread as a customer message starting `Form submitted: <form name>`." },
+      { "module": "Automation (flows)", "how": "The **Send form** flow step sends a form, waits for the answers, stores them as flow variables and continues ([Automation](#automation)). A flow cannot be turned on while its step points at an unpublished form." },
+      { "module": "Templates and Campaigns", "how": "A template button of type **Form** opens a published form. Campaigns that send that template give every recipient their own form session, so each submission is matched to the right contact." },
+      { "module": "Contacts", "how": "A question's **Save answer to** setting writes the answer into the contact's name, email, company or a custom field when a trusted submission arrives." },
+      { "module": "Appointments", "how": "A service's intake form picker lists only published forms." },
+      { "module": "Settings → WhatsApp", "how": "Connected numbers decide which WABA a form is published in. The **Forms encryption key** card (one key per number) is needed for forms that check answers on the server." },
+      { "module": "Settings → Team members", "how": "Members whose phone numbers are hidden see masked numbers in the Responses table." }
+    ],
+    "settings": [
+      { "setting": "Connected WhatsApp numbers and default number", "where": "Settings → WhatsApp", "effect": "A form is created on the default number (or the one chosen in the form's **Number** picker) and published in that number's WABA. Without a connected number, forms can be drafted but not published." },
+      { "setting": "Forms encryption key", "where": "Settings → WhatsApp → Forms encryption key", "effect": "Needed before **Check answers on the server** can be switched on and before such a form can be published or sent from a number." },
+      { "setting": "Contact export plan feature and permission", "where": "Plan (billing) and the contacts export permission", "effect": "**Export CSV** on the Responses tab needs the plan's Contact export feature and the contacts export permission (admins by default)." },
+      { "setting": "WhatsApp channel on/off", "where": "Settings → Channels", "effect": "When WhatsApp is off, the Campaigns section (and its Forms tab) is not shown in the navigation." }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      { "action": "Open the forms list and a form's builder", "values": ["Yes", "Yes", "Yes (read-only)", "Yes (read-only)"], "note": "Agents and viewers see `You can view this form, but only admins can change it.`" },
+      { "action": "Create, edit, save and duplicate forms", "values": ["Yes", "Yes", "No", "No"], "note": "Buttons are greyed with the tooltip `Read-only — your role can't manage WhatsApp forms`. The API refuses with `Only admins can change forms.`" },
+      { "action": "Publish a form to WhatsApp", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Delete a form", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Read responses", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "Phone numbers are masked for members whose numbers are hidden." },
+      { "action": "Export responses as CSV", "values": ["Yes", "Yes", "No", "No"], "note": "The button is not shown to agents and viewers. Also needs the contacts export permission and the plan's Contact export feature." },
+      { "action": "Send a form from the Inbox", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Generate or rotate the forms encryption key", "values": ["Yes", "Yes", "No", "No"], "note": "Everyone can see whether a key exists." }
+    ]
+  },
+  "areas": [
+    {
+      "id": "list",
+      "title": "Forms list",
+      "intro": "The landing page at /forms. Lists every form of the workspace, newest change first, with its status and number of responses.",
+      "controls": [
+        { "name": "Campaigns tabs", "where": "Above the page", "what": "Links to Broadcasts, Templates, Ads and Forms. Forms is selected on this page.", "notes": ["Shown only while the WhatsApp channel is on."] },
+        { "name": "New form", "where": "Top right of the header", "what": "Opens the **New WhatsApp form** panel.", "notes": ["Greyed for agents and viewers with the tooltip `Read-only — your role can't manage WhatsApp forms`."] },
+        { "name": "Count line", "where": "Under the header, left", "what": "For example `3 forms · 1 published`. Counts all forms, not only the ones matching the search.", "notes": ["Hidden while there are no forms."] },
+        { "name": "Search forms", "where": "Under the header, right", "what": "Filters the table by form name as you type (not case-sensitive). Nothing is sent to the server.", "notes": ["No match shows `No forms match.` / `Try another status or search.` with a **Clear filters** button that empties the search."] },
+        { "name": "Name", "where": "First column", "what": "The form's name. Click it to open the form." },
+        { "name": "Category", "where": "Second column (hidden on narrow screens)", "what": "The category WhatsApp shows the form under: `Sign up`, `Sign in`, `Appointment booking`, `Lead generation`, `Contact us`, `Customer support`, `Survey` or `Other`." },
+        { "name": "Status badge", "where": "Status column (also in the form header)", "what": "`Draft` (grey), `Published` (green), `Retired` (grey), `Blocked` (red), `Throttled` (amber) or `Error` (red).", "notes": ["Draft and Error forms can be edited. Published, Retired, Blocked and Throttled forms are frozen.", "The status is set when the form is published. Bodhinox does not re-read it from Meta later, so if Meta blocks or throttles a flow afterwards the badge can still say Published."] },
+        { "name": "Responses", "where": "Responses column (hidden on phones)", "what": "How many submissions are stored for this form." },
+        { "name": "Updated", "where": "Updated column (wide screens only)", "what": "Date of the last change to the form." },
+        { "name": "Open (pencil)", "where": "Row actions, right", "what": "Opens the form page. Available to every role." },
+        { "name": "Duplicate (copy icon)", "where": "Row actions", "what": "Makes a new **Draft** copy named `<name> (copy)` (then `(copy 2)` and so on), on the same number, with no Meta flow yet, and opens it. Toast `Created \"<new name>\".`", "notes": ["Admins and owners only. The copy has no responses."] },
+        { "name": "Delete (bin icon)", "where": "Row actions", "what": "Asks `Delete this form?` / `\"<name>\" will be deleted. Responses already collected are kept.` with **Delete form**. On success: `Form deleted.`", "notes": ["Admins and owners only.", "A published form is first retired on Meta; a Meta draft is deleted on Meta. If Meta refuses, nothing is deleted and the toast reads `Couldn't delete the form.`", "The answers stay in the conversation threads, but after deletion no Forms screen lists them any more. Export first if they are needed.", "A customer who still has the form open can submit it, but the answers are no longer linked to any form."] },
+        { "name": "Empty state", "where": "Instead of the table when there are no forms", "what": "`No forms yet` / `Build a form once, then send it from a flow or a conversation.` with **Create your first form** (admins and owners)." },
+        { "name": "Load error", "where": "Whole page", "what": "`Couldn't load your forms.` with a retry button." }
+      ],
+      "tests": [
+        {
+          "id": "FRM-LIST-01",
+          "title": "Forms tab opens the list",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["WhatsApp channel is on.", "At least one form exists."],
+          "steps": ["Click **Campaigns** in the left navigation.", "Click the **Forms** tab."],
+          "data": "None.",
+          "expected": ["The address bar shows `/forms`.", "The header reads `Campaigns` and `Short forms people fill in without leaving WhatsApp.`", "The table shows Name, Status and the row actions; the count line reads like `2 forms · 1 published`."]
+        },
+        {
+          "id": "FRM-LIST-02",
+          "title": "Search filters by name and Clear filters resets",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["At least two forms with different names."],
+          "steps": ["Type part of one form's name in **Search forms**.", "Type `zzzz` instead.", "Press **Clear filters**."],
+          "data": "Search text `zzzz`.",
+          "expected": ["Step 1: only matching rows remain; the count line does not change.", "Step 2: `No forms match.` is shown.", "Step 3: the search box is empty and all forms are listed again."]
+        },
+        {
+          "id": "FRM-LIST-03",
+          "title": "Duplicate makes a draft copy",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A test form named `TEST Demo booking` exists (any status)."],
+          "steps": ["Press the copy icon on its row.", "Press the back arrow to return to the list."],
+          "data": "Form `TEST Demo booking`.",
+          "expected": ["Toast `Created \"TEST Demo booking (copy)\".` and the copy's page opens with the badge `Draft`.", "Back on the list, the copy shows Responses `0`. Duplicating again creates `TEST Demo booking (copy 2)`."]
+        },
+        {
+          "id": "FRM-LIST-04",
+          "title": "Delete a draft form",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Run only on a test form you created. Deleting cannot be undone; recreate the form by hand if needed.", "A Draft test form exists."],
+          "steps": ["Press the bin icon on the test form's row.", "Press **Cancel** in the dialog.", "Press the bin icon again and press **Delete form**."],
+          "data": "A Draft test form.",
+          "expected": ["After Cancel the form is still listed.", "After Delete form: toast `Form deleted.` and the row disappears."]
+        },
+        {
+          "id": "FRM-LIST-05",
+          "title": "Agent and viewer cannot create, duplicate or delete",
+          "level": "simple",
+          "roles": ["Agent", "Viewer"],
+          "sends": false,
+          "pre": ["Sign in as an agent (then repeat as a viewer)."],
+          "steps": ["Open the Forms tab.", "Hover **New form**, the copy icon and the bin icon."],
+          "data": "None.",
+          "expected": ["All three are greyed and show `Read-only — your role can't manage WhatsApp forms`.", "The pencil (Open) still works."]
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "title": "New form panel",
+      "intro": "The side panel opened by New form (or Create your first form). Creates a Draft with one starter screen and opens the builder.",
+      "controls": [
+        { "name": "Form name", "where": "Panel, first field", "what": "The form's name, up to 200 characters, placeholder `e.g. Demo booking`. Pressing Enter creates the form.", "notes": ["Must be unique in the workspace: a duplicate shows `A form with this name already exists.` in red under the fields.", "The name is also sent to Meta as the Flow's name when publishing."] },
+        { "name": "Category", "where": "Panel, second field", "what": "Picks the category (default `Lead generation`). Hint: `WhatsApp uses the category to review and label the form.`", "notes": ["Can be changed later in the builder while the form is a draft."] },
+        { "name": "Cancel", "where": "Panel footer", "what": "Closes the panel without creating anything." },
+        { "name": "Create form", "where": "Panel footer", "what": "Creates the form and opens its builder. Disabled while the name is empty.", "notes": ["The new form has one screen `Your details` with one required **Short answer** question `Name` (answer key `name`) and the button `Submit`.", "It is attached to the default WhatsApp number. A workspace with no number yet can still create drafts; the number is attached when it is first published.", "Failure shows `Couldn't create the form.`"] }
+      ],
+      "tests": [
+        {
+          "id": "FRM-NEW-01",
+          "title": "Create a form with the starter screen",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin. Delete the test form afterwards."],
+          "steps": ["Press **New form**.", "Type `TEST Demo booking` in **Form name**.", "Choose **Appointment booking** in **Category**.", "Press **Create form**."],
+          "data": "Name `TEST Demo booking`, category Appointment booking.",
+          "expected": ["The builder opens at `/forms/<id>` with the badge `Draft`.", "One screen tab `1 Your details`; one field `Short answer` labelled `Name` with answer key `name` and **Required** on; the screen button text is `Submit`.", "The Category picker shows `Appointment booking`."]
+        },
+        {
+          "id": "FRM-NEW-02",
+          "title": "Empty name cannot be created",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Press **New form**.", "Leave **Form name** empty, or type only spaces."],
+          "data": "Spaces only.",
+          "expected": ["**Create form** stays disabled. Pressing Enter does nothing."]
+        },
+        {
+          "id": "FRM-NEW-03",
+          "title": "Duplicate name is refused",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A form named `TEST Demo booking` exists."],
+          "steps": ["Press **New form**.", "Type `TEST Demo booking` and press **Create form**."],
+          "data": "Existing name.",
+          "expected": ["The panel stays open with `A form with this name already exists.` in red.", "No second form is listed."]
+        },
+        {
+          "id": "FRM-NEW-04",
+          "title": "Double Enter creates only one form",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin. Delete the test form afterwards."],
+          "steps": ["Press **New form**, type `TEST Double`.", "Press Enter twice quickly."],
+          "data": "Name `TEST Double`.",
+          "expected": ["The builder for `TEST Double` opens with no error.", "Back on the list there is exactly one `TEST Double`."]
+        }
+      ]
+    },
+    {
+      "id": "header",
+      "title": "Form header, saving and notices",
+      "intro": "The top of every form page: name, status, category, number and the Save / Publish buttons, plus the notices and the red error box.",
+      "controls": [
+        { "name": "Back to forms (arrow)", "where": "Top left", "what": "Returns to the list.", "notes": ["Unsaved changes are lost without a warning when you use this arrow or the navigation. Only a browser reload or closing the tab asks first."] },
+        { "name": "Form name", "where": "Header, large text box", "what": "Renames the form (up to 200 characters). Saved with **Save**.", "notes": ["Empty name on save shows `Give the form a name.` under it.", "Read-only when the form is frozen or for agents and viewers."] },
+        { "name": "Status badge", "where": "Next to the name", "what": "The form's status (see the list section)." },
+        { "name": "Unsaved changes", "where": "Next to the badge", "what": "Grey text shown while the page has changes that are not saved yet." },
+        { "name": "Category", "where": "Under the name", "what": "Changes the category. Saved with **Save**. Disabled when the form is frozen." },
+        { "name": "Number", "where": "Under the name, after Category", "what": "Chooses which WhatsApp number the form belongs to. Shown only when the workspace has two or more numbers to pick from.", "notes": ["`Default number` is shown for a form that has no number yet (it is attached to the default when first published).", "`Number no longer connected` means the form's number was disconnected or removed.", "Once a form has a Meta flow, only numbers of the same WABA are offered; hovering shows `A published form can only move to a number of the same WhatsApp Business account.` With fewer than two such numbers the picker is disabled.", "Saving a number of another WABA for a form that already has a Meta flow is refused: `This form's Meta Flow lives in another WhatsApp Business account. Choose a number from that account, or duplicate the form to use it on this number.`"] },
+        { "name": "Open WhatsApp preview", "where": "Header, right", "what": "Opens Meta's own preview of the published form in a new tab.", "notes": ["Shown only when Meta returned a preview link at publish time."] },
+        { "name": "Save", "where": "Header, right (Draft and Error forms)", "what": "Checks the form in the browser, then saves it. Success: `Form saved.`", "notes": ["Disabled while there are no changes.", "If anything is wrong, the bad inputs get red text, screen tabs with problems get a red border and a warning icon, and the toast reads `Fix the highlighted fields first.`", "Saving after Meta reported errors clears those Meta errors (they described the old version)."] },
+        { "name": "Publish", "where": "Header, right (Draft and Error forms)", "what": "Saves any unsaved changes first, then publishes the form to WhatsApp. See [Publishing](#forms/publish)." },
+        { "name": "Duplicate to edit", "where": "Header, right (frozen forms)", "what": "Replaces Save and Publish on Published, Retired, Blocked and Throttled forms. Creates an editable Draft copy and opens it." },
+        { "name": "Frozen notice", "where": "Under the header", "what": "`This form is live on WhatsApp and can't be changed. Duplicate it to make an editable copy.`" },
+        { "name": "Read-only notice", "where": "Under the header (agents and viewers, unfrozen forms)", "what": "`You can view this form, but only admins can change it.` Every input is read-only and the field palette is hidden." },
+        { "name": "Error box", "where": "Under the header, red", "what": "Lists problems that do not belong to one input. Title `The form has problems to fix` for Bodhinox's own checks or server refusals, or `WhatsApp reported problems with this form` when Meta rejected it at publish.", "notes": ["Examples: `Add at least one question to the form.`, `Connect your WhatsApp Business number in Settings before publishing forms.`, `A form with this name already exists.`"] },
+        { "name": "Builder / Responses tabs", "where": "Under the header", "what": "Switch between building the form and reading its submissions." },
+        { "name": "Not-found page", "where": "Whole page", "what": "`This form doesn't exist or was deleted.` with **Back to forms**. Also shown for a link to another workspace's form." }
+      ],
+      "tests": [
+        {
+          "id": "FRM-HEAD-01",
+          "title": "Unsaved changes and Save",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form is open."],
+          "steps": ["Change the **Form name** to `TEST Demo booking 2`.", "Look next to the badge.", "Press **Save**.", "Reload the page."],
+          "data": "New name `TEST Demo booking 2`.",
+          "expected": ["`Unsaved changes` appears and **Save** becomes active.", "After Save: toast `Form saved.`, the label disappears and Save is disabled again.", "After reload the new name is shown."]
+        },
+        {
+          "id": "FRM-HEAD-02",
+          "title": "Empty name is refused on save",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form is open."],
+          "steps": ["Clear the **Form name**.", "Press **Save**."],
+          "data": "Empty name.",
+          "expected": ["`Give the form a name.` appears under the name and the toast reads `Fix the highlighted fields first.`", "Nothing is saved (reload shows the old name)."]
+        },
+        {
+          "id": "FRM-HEAD-03",
+          "title": "Reload warns about unsaved changes",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form is open."],
+          "steps": ["Change the screen title.", "Press the browser's reload button."],
+          "data": "Any change.",
+          "expected": ["The browser asks whether to leave the page. Choosing to stay keeps the change."]
+        },
+        {
+          "id": "FRM-HEAD-04",
+          "title": "Viewer sees the builder read-only",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer. A Draft form exists."],
+          "steps": ["Open the Draft form."],
+          "data": "None.",
+          "expected": ["The notice `You can view this form, but only admins can change it.` is shown.", "Name and inputs cannot be typed in; **Save** and **Publish** are greyed with the read-only tooltip; the **Add a field** palette and screen buttons are not shown.", "The Preview and the **Responses** tab still work."]
+        },
+        {
+          "id": "FRM-HEAD-05",
+          "title": "Number picker with two numbers",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["The workspace has two connected numbers. A Draft test form that was never published."],
+          "steps": ["Open the form and look for **Number**.", "Pick the other number and press **Save**.", "Reload."],
+          "data": "Two connected numbers.",
+          "expected": ["**Number** is shown with both numbers.", "After Save and reload the chosen number is shown.", "On a workspace with one number, the **Number** picker is not shown at all."]
+        }
+      ]
+    },
+    {
+      "id": "screens",
+      "title": "Screens",
+      "intro": "A form has 1 to 10 screens. The customer sees them one after another; the last screen's button submits the form.",
+      "controls": [
+        { "name": "Screens (n of 10)", "where": "Builder tab, top left", "what": "Heading with the number of screens, for example `Screens (2 of 10)`." },
+        { "name": "Add screen", "where": "Right of the Screens heading", "what": "Adds an empty screen at the end titled `More details` with the button `Continue`, and selects it.", "notes": ["Disabled at 10 screens. Hidden for read-only forms.", "A new screen has no fields; it must get at least one before saving."] },
+        { "name": "Screen tabs", "where": "Under the Screens heading", "what": "One tab per screen with its number and title (`Untitled screen` when empty). Click to edit that screen; the Preview follows.", "notes": ["A tab with problems has a red border and a warning icon."] },
+        { "name": "Screen n", "where": "Screen settings box, title", "what": "Which screen you are editing." },
+        { "name": "Move screen earlier / later (arrows)", "where": "Screen settings box, top right", "what": "Moves the selected screen one place. Disabled at the first / last position.", "notes": ["Moving a screen clears the red messages on screens and fields; press Save again to re-check."] },
+        { "name": "Remove screen (bin)", "where": "Screen settings box, top right", "what": "Deletes the selected screen and its fields at once, without asking. Disabled when only one screen is left.", "notes": ["Not saved until you press Save; reload to undo (the browser asks first)."] },
+        { "name": "Screen title", "where": "Screen settings box", "what": "The title at the top of the screen on the phone. Required, up to 30 characters." },
+        { "name": "Next button text / Submit button text", "where": "Screen settings box", "what": "The wide button at the bottom of the screen. Labelled **Next button text** on every screen except the last, which shows **Submit button text**. Required, up to 30 characters." }
+      ],
+      "tests": [
+        {
+          "id": "FRM-SCR-01",
+          "title": "Add, reorder and remove screens",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form with one screen."],
+          "steps": ["Press **Add screen**.", "Look at the second tab and the button label caption.", "Select screen 1 and press **Move screen later**.", "Press **Remove screen** on the selected screen."],
+          "data": "None.",
+          "expected": ["A tab `2 More details` appears and is selected; its button field is captioned **Submit button text** and contains `Continue`; screen 1's caption changes to **Next button text**.", "After moving, `More details` is first.", "After removing, one screen is left and **Remove screen** is disabled."]
+        },
+        {
+          "id": "FRM-SCR-02",
+          "title": "A screen without fields cannot be saved",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form."],
+          "steps": ["Press **Add screen** (it has no fields).", "Press **Save**."],
+          "data": "Empty second screen.",
+          "expected": ["Toast `Fix the highlighted fields first.`", "The second tab has a red border; the screen box shows `Each screen needs between 1 and 20 fields.`"]
+        },
+        {
+          "id": "FRM-SCR-03",
+          "title": "Ten screens maximum",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form."],
+          "steps": ["Press **Add screen** until the heading reads `Screens (10 of 10)`."],
+          "data": "None.",
+          "expected": ["**Add screen** becomes disabled at 10 screens."]
+        },
+        {
+          "id": "FRM-SCR-04",
+          "title": "Screen title and button are required",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form."],
+          "steps": ["Clear **Screen title** and the **Submit button text**.", "Press **Save**."],
+          "data": "Empty title and button.",
+          "expected": ["`Give this screen a title.` under the title and `Add a button label.` under the button text.", "The tab shows `Untitled screen` with a warning icon."]
+        }
+      ]
+    },
+    {
+      "id": "fields",
+      "title": "Fields and validation",
+      "intro": "Each screen holds 1 to 20 fields. The Add a field palette adds a field at the end of the selected screen; each field card has its own settings. The form must contain at least one question (not only headings and paragraphs).",
+      "controls": [
+        { "name": "Add a field (palette)", "where": "Under the fields", "what": "Twelve buttons: `Heading`, `Paragraph`, `Short answer`, `Long answer`, `Email`, `Phone`, `Number`, `Date`, `Dropdown`, `Single choice`, `Multiple choice`, `Consent checkbox`.", "notes": ["A new question is labelled with its type name, starts as not required, and gets an answer key equal to its type (`short_text`, then `short_text_2`, and so on). Choice fields start with `Option 1` and `Option 2`.", "All buttons are disabled when the screen has 20 fields. Hidden for read-only forms.", "An empty screen shows `This screen is empty. Add a field below.`"] },
+        { "name": "Field card header", "where": "Top of each field", "what": "Shows the type and the label (`Untitled field` when empty), with **Move field up**, **Move field down** and **Remove field** (bin, no confirmation)." },
+        { "name": "Text (Heading, Paragraph)", "where": "Field card", "what": "The words shown. Heading up to 80 characters; Paragraph up to 4096 (multi-line box). These are display only: no answer, no answer key, cannot be required." },
+        { "name": "Question", "where": "Field card (every question type)", "what": "The label the customer sees. Limits follow WhatsApp: 20 characters for Short answer, Long answer, Email, Phone, Number and Dropdown; 30 for Single choice and Multiple choice; 40 for Date; 120 for Consent checkbox.", "notes": ["A counter under the box shows `count / max`.", "Empty: `Add a label or text.`"] },
+        { "name": "Answer key", "where": "Field card (questions)", "what": "The answer's internal name. Hint: `Used as the column name in responses and exports.` Typed letters are made lowercase.", "notes": ["Rules: start with a lowercase letter, then a-z, 0-9 and underscores, up to 40 characters. Error: `Field IDs start with a lowercase letter and use only a-z, 0-9 and underscores (up to 40 characters).`", "Must be unique across the whole form: `Field ID \"email\" is used more than once in this form.`", "Reserved and refused: `flow_token`, `screen`, `data`, `action`, `version`, `error`, `error_message` (`\"data\" is reserved. Choose another field ID.`)."] },
+        { "name": "Required", "where": "Field card (questions)", "what": "When on, WhatsApp will not let the customer continue without answering. In the Preview, questions with Required off show `(optional)`." },
+        { "name": "Helper text", "where": "Field card (Short answer, Long answer, Email, Phone, Number, Date)", "what": "Small grey text under the input on the phone, up to 80 characters. Optional." },
+        { "name": "Options", "where": "Field card (Dropdown, Single choice, Multiple choice)", "what": "The choices, 1 to 20, each title up to 30 characters. **Add option** adds one (hidden at 20); the X removes one.", "notes": ["Errors: `Give every option a title.`, `Add between 1 and 20 options.`", "Answers are stored by option, so the Responses tab and export show the option titles."] },
+        { "name": "Minimum / Maximum characters", "where": "Field card (Short answer, Email, Phone, Number: both; Long answer: maximum only)", "what": "Limits the length of the answer. Whole numbers of 0 or more; up to 80 for one-line inputs and 600 for Long answer.", "notes": ["Errors: `The minimum can't be greater than the maximum.`, `This limit can be at most 80.`, `Limits must be whole numbers of 0 or more.`"] },
+        { "name": "Minimum / Maximum selections", "where": "Field card (Multiple choice)", "what": "How many options the customer must / may tick. Cannot exceed the number of options; a maximum of 0 is refused." },
+        { "name": "Save answer to", "where": "Field card (every question except Multiple choice and Consent checkbox)", "what": "Copies the answer into the contact when a trusted submission arrives: `Don't save to the contact` (default), **Contact details** → `Name`, `Email`, `Company`, or **Custom fields** → any custom field of the workspace.", "notes": ["The saved value is the option title for choice fields, trimmed and cut to 255 characters.", "A deleted custom field is skipped silently.", "The Custom fields group is shown only when the workspace has custom fields."] }
+      ],
+      "tests": [
+        {
+          "id": "FRM-FLD-01",
+          "title": "Add every field type",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form; screen 1 has fewer than 8 fields."],
+          "steps": ["Press each of the 12 palette buttons once (add a second screen if the first fills up).", "Look at each card."],
+          "data": "None.",
+          "expected": ["Heading and Paragraph cards have a **Text** box and no Answer key or Required.", "Question cards have **Question**, **Answer key** and **Required**; choice cards show `Option 1` and `Option 2`; Multiple choice shows **Minimum selections** and **Maximum selections**; Consent checkbox has no Save answer to.", "The Preview shows each field as it will look on the phone."]
+        },
+        {
+          "id": "FRM-FLD-02",
+          "title": "Duplicate and reserved answer keys are refused",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form with two Short answer questions."],
+          "steps": ["Set both **Answer key** boxes to `email`.", "Press **Save**.", "Change the second to `data` and press **Save**.", "Type `Phone Number` in an answer key."],
+          "data": "Keys `email`, `data`, `Phone Number`.",
+          "expected": ["Step 2: `Field ID \"email\" is used more than once in this form.`", "Step 3: `\"data\" is reserved. Choose another field ID.`", "Step 4: the text becomes lowercase; saving shows the Field IDs rule message because of the space."]
+        },
+        {
+          "id": "FRM-FLD-03",
+          "title": "Question label limit",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form with a Short answer question."],
+          "steps": ["Type `What is your full legal name` in **Question**."],
+          "data": "A 28-character label.",
+          "expected": ["Typing stops at 20 characters and the counter shows `20 / 20`."]
+        },
+        {
+          "id": "FRM-FLD-04",
+          "title": "Minimum greater than maximum is refused",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form with a Short answer question."],
+          "steps": ["Set **Minimum characters** to `10` and **Maximum characters** to `5`.", "Press **Save**.", "Set **Maximum characters** to `100` and **Minimum characters** to empty, press **Save**."],
+          "data": "10 / 5, then empty / 100.",
+          "expected": ["`The minimum can't be greater than the maximum.`", "`This limit can be at most 80.`"]
+        },
+        {
+          "id": "FRM-FLD-05",
+          "title": "Only headings is not a valid form",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form with one screen."],
+          "steps": ["Add a **Heading**.", "Remove the `Name` question with **Remove field**.", "Press **Save**."],
+          "data": "One heading only.",
+          "expected": ["The red box `The form has problems to fix` lists `Add at least one question to the form.`"]
+        },
+        {
+          "id": "FRM-FLD-06",
+          "title": "Options and Save answer to",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form."],
+          "steps": ["Add a **Dropdown**, rename the options to `Morning` and `Evening`, press **Add option** and type `Night`.", "Clear the title of `Night` and press **Save**.", "Remove `Night` with X.", "Set **Save answer to** of the `Name` question to **Name** and press **Save**."],
+          "data": "Options Morning, Evening, Night.",
+          "expected": ["After step 2: `Give every option a title.` under the empty option.", "After step 4: `Form saved.` and reload keeps Save answer to = Name."]
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Form settings",
+      "intro": "The Form settings box at the bottom of the Builder tab: the confirmation text and the server-check mode.",
+      "controls": [
+        { "name": "Confirmation message", "where": "Form settings box", "what": "Text up to 1024 characters, placeholder `Thanks! We've received your answers.` and hint `Sent to the contact in the chat after they submit.` The Preview shows it on its finish screen.", "notes": ["Known gap (checked in code on 2026-11-30): the text is saved with the form and shown in the Preview, but nothing sends it to the customer and it is not part of the form published to WhatsApp. To confirm a submission today, use a flow's Send form step followed by a message step."] },
+        { "name": "Check answers on the server", "where": "Form settings box, switch", "what": "When on, WhatsApp sends each screen to Bodhinox before the customer moves on, so required fields, formats and options are checked by the server and answers are kept between screens. Hint: `Each screen is checked by your workspace before the contact moves on. Answers are encrypted in transit.`", "notes": ["Disabled until a forms encryption key exists; the hint then reads `Set up the forms encryption key in WhatsApp settings to turn this on.` The status checked is the default number's key.", "The customer sees messages such as `<question> is required.` or `Enter a valid email address for <question>.` inside WhatsApp.", "Publishing such a form needs a key on the form's number: `Forms that use a data endpoint need an encryption key. Set one up in WhatsApp settings first.`", "Sending it needs a key on the conversation's number: `This form checks answers on our server, but this conversation's number has no forms encryption key. Upload one in Settings first.`", "Cannot be changed on a frozen form."] }
+      ],
+      "tests": [
+        {
+          "id": "FRM-SET-01",
+          "title": "Confirmation message shows in the Preview",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form with one screen."],
+          "steps": ["Type `Thanks, see you soon` in **Confirmation message** and press **Save**.", "In the Preview press the screen's button."],
+          "data": "`Thanks, see you soon`.",
+          "expected": ["The Preview shows a check mark and `Thanks, see you soon`, with **Start again**.", "With the box empty the Preview shows `Thanks, your answers were sent.`"]
+        },
+        {
+          "id": "FRM-SET-02",
+          "title": "Server checks need an encryption key",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Note in Settings → WhatsApp → **Forms encryption key** whether the default number has a key."],
+          "steps": ["Open a Draft test form and look at **Check answers on the server**."],
+          "data": "None.",
+          "expected": ["Without a key: the switch is disabled and the hint reads `Set up the forms encryption key in WhatsApp settings to turn this on.`", "With a key: the switch can be turned on and the hint reads `Each screen is checked by your workspace before the contact moves on. Answers are encrypted in transit.`"]
+        },
+        {
+          "id": "FRM-SET-03",
+          "title": "Server checks reject a bad answer on the phone",
+          "level": "complex",
+          "roles": ["Admin", "Agent"],
+          "sends": true,
+          "pre": ["The number has a forms encryption key.", "A test form with **Check answers on the server** on and a required Email question, published.", "An open conversation with your own test phone (send `hi` from it first)."],
+          "steps": ["Send the form to your test phone from the Inbox.", "On the phone open the form, type `abc` as the email and press the button.", "Correct it to a valid address and submit."],
+          "data": "Email `abc`, then a valid test address of your own.",
+          "expected": ["Step 2: the phone shows `Enter a valid email address for <question>.` and does not move on.", "Step 3: the form submits and a `Form submitted: <form name>` message appears in the Inbox."]
+        },
+        {
+          "id": "FRM-SET-04",
+          "title": "Known gap: confirmation message is not sent",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["A published test form with a Confirmation message, and an open conversation with your own test phone."],
+          "steps": ["Send the form to your test phone and submit it.", "Watch the phone and the Inbox thread for a minute."],
+          "data": "Your own test phone.",
+          "expected": ["Current behaviour: the submission arrives, but no message with the confirmation text is sent. Record the result; if the text does arrive, the gap has been fixed and this guide must be updated."]
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "title": "Preview",
+      "intro": "The right-hand column of the Builder tab: an approximation of how WhatsApp draws the form. Typing in it changes nothing and nothing is submitted.",
+      "controls": [
+        { "name": "Phone frame", "where": "Builder tab, right (below the builder on narrow screens)", "what": "A green bar with the form name, then the screen: close X (first screen) or a back arrow, the screen title, the fields, a wide button with the button text and `Managed by the business`." },
+        { "name": "Fields in the Preview", "where": "Inside the frame", "what": "Headings, paragraphs, inputs, dropdown (placeholder `Select`), radio buttons, tick boxes and the consent tick box. Questions with Required off show `(optional)`. Helper text shows under its input.", "notes": ["The Preview does not enforce Required or limits; WhatsApp does that on the phone."] },
+        { "name": "Previous screen (back arrow)", "where": "Top left of the frame, screens 2 onwards", "what": "Shows the previous screen and selects it in the builder too." },
+        { "name": "Screen button", "where": "Bottom of the frame", "what": "Goes to the next screen (and selects it in the builder). On the last screen it shows the finish view with the confirmation text." },
+        { "name": "Start again", "where": "Finish view", "what": "Returns to screen 1." },
+        { "name": "Screen n of m", "where": "Under the frame", "what": "Which screen is shown." },
+        { "name": "Open WhatsApp preview", "where": "Header (published forms only)", "what": "Meta's real preview of the published form, in a new tab; it is closer to the phone than this Preview." }
+      ],
+      "tests": [
+        {
+          "id": "FRM-PREV-01",
+          "title": "Preview follows the builder and moves between screens",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A form with two screens."],
+          "steps": ["Click screen tab 2.", "Press the back arrow in the Preview.", "Press the screen button twice."],
+          "data": "None.",
+          "expected": ["Step 1: the Preview shows screen 2 and `Screen 2 of 2`.", "Step 2: screen 1 is shown in the Preview and selected in the builder.", "Step 3: screen 2, then the finish view with **Start again**."]
+        },
+        {
+          "id": "FRM-PREV-02",
+          "title": "Optional marker and live edits",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form."],
+          "steps": ["Add a **Short answer** question with Required off.", "Change its **Question** to `Company`.", "Turn **Required** on."],
+          "data": "Label `Company`.",
+          "expected": ["The Preview shows the input as `Company (optional)` while Required is off, and `Company` after it is turned on, without saving."]
+        },
+        {
+          "id": "FRM-PREV-03",
+          "title": "Meta preview link on a published form",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A published test form."],
+          "steps": ["Open the form.", "Press **Open WhatsApp preview**."],
+          "data": "None.",
+          "expected": ["A new tab opens Meta's preview of the form. If the button is missing, Meta returned no preview link at publish time (not a fault by itself)."]
+        },
+        {
+          "id": "FRM-PREV-04",
+          "title": "Preview of choice fields",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A form with a Dropdown, a Single choice and a Multiple choice question."],
+          "steps": ["Look at each in the Preview and try selecting options."],
+          "data": "None.",
+          "expected": ["The dropdown starts at `Select` and lists the option titles; single choice allows one selection; multiple choice allows several."]
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "title": "Publishing to WhatsApp and status",
+      "intro": "Publish uploads the form to Meta as a WhatsApp Flow in the WABA of the form's number and makes it live. It is safe to press again after a failure: the same Meta flow is reused.",
+      "controls": [
+        { "name": "Publish", "where": "Form header (Draft and Error forms, admins and owners)", "what": "Saves unsaved changes, checks the form, creates (first time) or updates the Meta flow, uploads it and publishes it. Success: toast `Form published to WhatsApp.`, badge `Published`, the frozen notice and **Duplicate to edit** appear.", "notes": ["The form is attached to its number now if it had none (the default number).", "Bodhinox's own check fails: the toast reads `WhatsApp didn't accept the form. See the errors below.` and the problems are highlighted.", "Meta rejects the form: the badge becomes `Error` and the red box `WhatsApp reported problems with this form` lists Meta's messages. Fix them and publish again.", "Meta does not answer: `WhatsApp couldn't publish the form. Try again in a moment.` (or Meta's own message)."] },
+        { "name": "Publish refusals", "where": "Red box under the header", "what": "Messages a publish can return.", "notes": ["`Connect your WhatsApp Business number in Settings before publishing forms.`: no connected number in the form's WABA.", "`Forms that use a data endpoint need an encryption key. Set one up in WhatsApp settings first.`", "`This form was edited while it was being published. Publish it again.`", "`WhatsApp already published an earlier version of this form. Undo the changes made since then and publish again, or duplicate the form and publish the copy.`", "`This form's Meta Flow lives in another WhatsApp Business account. Choose a number from that account, or duplicate the form to use it on this number.`", "`Only draft forms can be published.`"] },
+        { "name": "Statuses after publishing", "where": "Status badge", "what": "`Published` normally. If Meta reports the flow as deprecated, blocked or throttled at publish time, the badge shows `Retired`, `Blocked` or `Throttled`. All four are frozen.", "notes": ["The status is not refreshed from Meta afterwards."] },
+        { "name": "Duplicate to edit", "where": "Form header (frozen forms)", "what": "The way to change a published form: it creates a Draft copy, which gets its own Meta flow when published. Senders (flow steps, template buttons) still point at the old form until you change them." }
+      ],
+      "tests": [
+        {
+          "id": "FRM-PUB-01",
+          "title": "Publish a valid form",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Run only with a test form (`TEST ...`) and the owner's agreement: publishing creates a real Flow on the business's Meta account. Undo by deleting the form, which retires it on Meta.", "A connected WhatsApp number. A valid Draft test form."],
+          "steps": ["Press **Publish**.", "Wait for the toast.", "Look at the header and the builder."],
+          "data": "Form `TEST Demo booking`.",
+          "expected": ["Toast `Form published to WhatsApp.`", "Badge `Published`; the notice `This form is live on WhatsApp and can't be changed. Duplicate it to make an editable copy.`; **Duplicate to edit** replaces Save and Publish; inputs are read-only.", "Usually **Open WhatsApp preview** appears. On the list the form counts as published."]
+        },
+        {
+          "id": "FRM-PUB-02",
+          "title": "Publish with unsaved changes saves first",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Same cautions as FRM-PUB-01. A valid Draft test form."],
+          "steps": ["Change a question label (do not press Save).", "Press **Publish**."],
+          "data": "Any label change.",
+          "expected": ["The change is saved and then published; the published form contains the new label (check with the Preview or Open WhatsApp preview)."]
+        },
+        {
+          "id": "FRM-PUB-03",
+          "title": "Invalid form is not sent to Meta",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form."],
+          "steps": ["Clear the **Screen title**.", "Press **Publish**."],
+          "data": "Empty screen title.",
+          "expected": ["Toast `Fix the highlighted fields first.` and `Give this screen a title.` under the title.", "The badge stays `Draft`."]
+        },
+        {
+          "id": "FRM-PUB-04",
+          "title": "Published form is frozen; Duplicate to edit",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A published test form."],
+          "steps": ["Try typing in a question label.", "Press **Duplicate to edit**."],
+          "data": "None.",
+          "expected": ["Inputs cannot be changed and the field palette is hidden.", "A Draft copy `<name> (copy)` opens and can be edited."]
+        },
+        {
+          "id": "FRM-PUB-05",
+          "title": "Publishing without a connected number",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Run on a test workspace that has no connected WhatsApp number (never disconnect a live number for this test)."],
+          "steps": ["Create a form and press **Publish**."],
+          "data": "Test workspace without a number.",
+          "expected": ["Toast `WhatsApp didn't accept the form. See the errors below.`", "The red box lists `Connect your WhatsApp Business number in Settings before publishing forms.` The badge stays `Draft`."]
+        },
+        {
+          "id": "FRM-PUB-06",
+          "title": "Agent cannot publish",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent; a Draft form exists."],
+          "steps": ["Open the form and hover **Publish**."],
+          "data": "None.",
+          "expected": ["**Publish** is greyed with `Read-only — your role can't manage WhatsApp forms`."]
+        },
+        {
+          "id": "FRM-PUB-07",
+          "title": "Delete a published form retires it",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Run only on a published test form you created, after exporting any responses you need. Cannot be undone: recreate and republish to restore."],
+          "steps": ["On the list press the bin icon on the published test form and confirm **Delete form**."],
+          "data": "Published test form.",
+          "expected": ["Toast `Form deleted.` and the row disappears.", "If the toast is `Couldn't delete the form.`, Meta refused and the form is still there unchanged; try again later."]
+        }
+      ]
+    },
+    {
+      "id": "sending",
+      "title": "Sending a form",
+      "intro": "A published form reaches a customer in three ways: by hand from the Inbox, by a flow's Send form step, or by a template's Form button (also in campaigns). The form is sent from the conversation's number, which must belong to the form's WABA.",
+      "controls": [
+        { "name": "Inbox: + → Send form", "where": "Inbox composer, + menu (WhatsApp conversations only)", "what": "Opens the **Send a form** dialog. Disabled while the 24-hour window is closed; not shown on Instagram conversations. See [Inbox](#inbox/rich).", "notes": ["Agents, admins and owners. Viewers have a read-only composer."] },
+        { "name": "Form", "where": "Send a form dialog", "what": "Picker of **published** forms only, placeholder `Pick a published form`. With none: `No published forms yet. Create and publish one under Forms.`" },
+        { "name": "Header / Message / Footer / Button label", "where": "Send a form dialog", "what": "The message around the form: optional header (up to 60 characters), message (required, up to 1024), optional footer (up to 60) and the button label (required, up to 30, placeholder `e.g. Fill in the form`). Help text: `Forms can only be sent within 24 hours of the customer's last message.`" },
+        { "name": "Send form (button)", "where": "Send a form dialog footer", "what": "Sends the form. Disabled until a form, a message and a button label are filled in. Success: `Form sent.` and the dialog closes.", "notes": ["The thread shows the sent form as text (header, message, footer) followed by `[button label]`, not as a card.", "Sending by hand pauses automations and the AI in the conversation, like every manual send.", "A double click or retry after an unknown result never sends twice."] },
+        { "name": "Send refusals", "where": "Error toast", "what": "Messages a send can return.", "notes": ["`Publish this form before sending it.`", "`Forms can only be sent within 24 hours of the customer's last message. Send a template with a form button instead.`", "`This contact is blocked, so no form can be sent.`", "`This contact has no WhatsApp number or user ID.`", "`Connect WhatsApp before sending forms.`", "`This form belongs to a different WhatsApp Business account than this conversation's number. Send a form created on a number of that account.`", "`This form checks answers on our server, but this conversation's number has no forms encryption key. Upload one in Settings first.`", "`Add a message (up to 1024 characters) and a button label (up to 30 characters). The header and footer can be up to 60 characters.`", "`We couldn't confirm whether the form was sent. Check the conversation before trying again.`: the result is unknown; look at the thread and the customer's phone before sending again.", "Meta's own error text when Meta refuses (for example #131009, see Troubleshooting)."] },
+        { "name": "Flow step: Send form", "where": "Flow builder → add step → Send form (`Sends a WhatsApp form and saves the answers`)", "what": "Fields: **Form** (published forms; `Form not available` if the chosen form was unpublished or deleted), **Header**, **Message**, **Footer**, **Button label**, **Variable key** and **After the form is submitted, go to**, plus the step's timeout settings.", "notes": ["The answers are stored in the variable named by Variable key, and each answer as `<key>_<answer key>` (`The answers are saved in form, and each answer as form_ followed by the field ID.`).", "The run waits; only the submission of the form this step sent moves it on.", "A flow cannot be turned on while the form is unpublished: `The selected form isn't published. Publish it before turning this flow on.`", "If the send fails, the run ends as failed (`send_form_failed` in the run's history)."] },
+        { "name": "Template button: Form", "where": "Templates → template editor → button type `Form`", "what": "**Form opened by this button** picks a published form; help `The button opens this form. Each send gets its own link to the answers.` A form that is not on WhatsApp yet shows `This form isn't published on WhatsApp yet.`", "notes": ["A template can be sent outside the 24-hour window and in campaigns, so this is the way to send a form to customers who have not written recently.", "Every recipient gets their own form session, valid for 30 days."] },
+        { "name": "Automatic retry by name (behaviour)", "where": "Server, no control", "what": "If Meta refuses a send with #131009 \"flow_id is invalid\", Bodhinox retries once naming the flow instead of its id. This cannot send twice, because a refused send delivers nothing." }
+      ],
+      "tests": [
+        {
+          "id": "FRM-SEND-01",
+          "title": "Send a form from the Inbox",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer, never a real customer's chat.", "A published test form; the conversation with your test phone has an open window (send `hi` from the phone first)."],
+          "steps": ["Open the test conversation.", "Press **+** and choose **Send form**.", "Pick the form; type `Please fill this in` in **Message** and `Open form` in **Button label**.", "Press **Send form**."],
+          "data": "Message `Please fill this in`, button `Open form`.",
+          "expected": ["Toast `Form sent.` and the dialog closes.", "The thread shows `Please fill this in` and `[Open form]`.", "Within seconds the phone receives the message with an **Open form** button that opens the form's first screen."]
+        },
+        {
+          "id": "FRM-SEND-02",
+          "title": "Send form is disabled when the window is closed",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test conversation whose customer last wrote more than 24 hours ago."],
+          "steps": ["Open it and press **+**."],
+          "data": "None.",
+          "expected": ["**Send form** is greyed out."]
+        },
+        {
+          "id": "FRM-SEND-03",
+          "title": "Dialog validation and empty list",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An open test conversation."],
+          "steps": ["Open **Send a form**.", "Pick a form but leave **Message** empty.", "Fill Message, leave **Button label** empty."],
+          "data": "None.",
+          "expected": ["**Send form** stays disabled until form, message and button label are all filled.", "On a workspace with no published forms the picker is empty and `No published forms yet. Create and publish one under Forms.` is shown."]
+        },
+        {
+          "id": "FRM-SEND-04",
+          "title": "Send form is not offered on Instagram",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The workspace has an Instagram conversation."],
+          "steps": ["Open the Instagram conversation and press **+**."],
+          "data": "None.",
+          "expected": ["The menu has no **Send form** entry."]
+        },
+        {
+          "id": "FRM-SEND-05",
+          "title": "Flow step sends a form and continues after submission",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Use your own test phone. Build the flow on a test keyword only (for example `formtest`) so no customer can trigger it; turn the flow off afterwards.", "A published test form with a question whose answer key is `email`."],
+          "steps": ["Create a flow triggered by the keyword `formtest` with a **Send form** step (Form = the test form, Message `Quick form`, Button label `Open`, Variable key `lead`) and a message step after it that says `Thanks {{lead_email}}` (use the variable syntax the flow editor offers).", "Turn the flow on.", "From the test phone send `formtest`, open the form, fill it and submit."],
+          "data": "Keyword `formtest`, variable key `lead`.",
+          "expected": ["The phone receives the form message with the **Open** button.", "After submitting, the Inbox shows `Form submitted: <form name>` and the flow's next message arrives with the email you typed.", "The flow's run history shows the form as sent and submitted."]
+        },
+        {
+          "id": "FRM-SEND-06",
+          "title": "Flow cannot go live with an unpublished form",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Draft test form; a test flow."],
+          "steps": ["Add a **Send form** step and look at the **Form** picker.", "Try to turn the flow on with a step that points at a form that is not published."],
+          "data": "None.",
+          "expected": ["Only published forms are listed.", "Turning on is refused with `The selected form isn't published. Publish it before turning this flow on.` (or `Pick a form to send.` when none is chosen)."]
+        },
+        {
+          "id": "FRM-SEND-07",
+          "title": "Template with a Form button",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Use your own test phone. A published test form. Creating a template submits it to Meta for review; use a clearly named test template and delete it afterwards."],
+          "steps": ["In Templates create a template with a button of type **Form** and pick the test form in **Form opened by this button**.", "After Meta approves it, send the template to your test contact (from the Inbox or a test campaign of one contact).", "On the phone tap the button, fill the form and submit."],
+          "data": "Your own test contact.",
+          "expected": ["The help under the picker reads `The button opens this form. Each send gets its own link to the answers.`", "The button opens the form on the phone.", "The submission appears in the Inbox and on the form's **Responses** tab with your contact."]
+        },
+        {
+          "id": "FRM-SEND-08",
+          "title": "Form from another WABA is refused",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The workspace has two numbers in different WABAs; a form published on number A; an open test conversation on number B."],
+          "steps": ["In the conversation on number B, send the form published on number A."],
+          "data": "Two WABAs.",
+          "expected": ["Toast `This form belongs to a different WhatsApp Business account than this conversation's number. Send a form created on a number of that account.`", "Nothing is sent."]
+        }
+      ]
+    },
+    {
+      "id": "submissions",
+      "title": "Receiving submissions",
+      "intro": "What happens when a customer submits a form. There are no controls here; this is the behaviour a support engineer checks against.",
+      "controls": [
+        { "name": "Submission message in the Inbox", "where": "Conversation thread, customer side", "what": "A customer message whose first line is `Form submitted: <form name>`, then one `Question: answer` line per answered question (option titles for choices, `Yes`/`No` for consent).", "notes": ["`Form submitted` with no name means the submission could not be linked to a form (unknown or deleted form, or a template button whose flow is not a form of this workspace). It is stored but not listed on any form's Responses tab."] },
+        { "name": "Stored response", "where": "Form → Responses tab", "what": "Each submission is stored once, even if Meta delivers it twice, and counted in the list's Responses column." },
+        { "name": "Save to contact", "where": "Contact record", "what": "For a trusted submission, every question with **Save answer to** writes its answer into the contact (name, email, company or a custom field). Applied whatever the contact's consent status, because the customer typed it." },
+        { "name": "Flow resume", "where": "Flow run", "what": "A trusted submission of the form a flow step sent moves that run to the step chosen in **After the form is submitted, go to**, with the answers as variables." },
+        { "name": "Trusted vs untrusted", "where": "Behaviour", "what": "Trusted = the first submission on a session that has not expired, from the contact it was sent to. A second submission of the same sent form, or one after the session expired (72 hours for Inbox sends, 30 days for template buttons, the wait time for flow steps), is stored and shown, but does not update the contact or move a flow." }
+      ],
+      "tests": [
+        {
+          "id": "FRM-SUB-01",
+          "title": "Submission appears in the thread and Responses",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own test phone. A published test form was sent to it (FRM-SEND-01)."],
+          "steps": ["On the phone open the form, answer every question and submit.", "Look at the Inbox thread.", "Open the form's **Responses** tab."],
+          "data": "Answers of your choice (no real personal data).",
+          "expected": ["The thread shows `Form submitted: <form name>` followed by `Question: answer` lines.", "The Responses tab shows a new first row with the time, your test contact and the answers; the list's Responses count is one higher."]
+        },
+        {
+          "id": "FRM-SUB-02",
+          "title": "Save answer to updates the contact",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Use your own test contact. A published test form whose `Company` question has **Save answer to** = Company. Sent from the Inbox within the last 72 hours."],
+          "steps": ["Submit the form on the phone with company `Test Co`.", "Open the contact panel or Contacts record of your test contact."],
+          "data": "Company `Test Co`.",
+          "expected": ["The contact's Company is `Test Co`."]
+        },
+        {
+          "id": "FRM-SUB-03",
+          "title": "Second submission of the same form does not update the contact",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Same as FRM-SUB-02, already submitted once."],
+          "steps": ["On the phone open the same form message again and submit with company `Other Co`, if WhatsApp allows it."],
+          "data": "Company `Other Co`.",
+          "expected": ["If WhatsApp sends it, a second submission appears in the thread and on the Responses tab, but the contact's Company stays `Test Co`."]
+        }
+      ]
+    },
+    {
+      "id": "responses",
+      "title": "Responses tab and export",
+      "intro": "The Responses tab on a form page lists its submissions, newest first, 50 at a time, with one column per question.",
+      "controls": [
+        { "name": "Count line", "where": "Responses tab, top left", "what": "`No responses yet`, `1 response`, `12 responses`, plus ` shown, more available` when more pages exist." },
+        { "name": "Search responses", "where": "Top right (when there are responses)", "what": "Filters the loaded rows by contact name, phone number or any answer. Searches only rows already loaded; press **Load more** first to search older ones.", "notes": ["No match: `No responses match your search.`"] },
+        { "name": "Export CSV", "where": "Top right (admins and owners only)", "what": "Downloads every response of the form as `form-responses-YYYY-MM-DD.csv`: columns `Submitted at`, `Contact name`, `Phone`, then one per question label; oldest first; multiple choices joined with `; `.", "notes": ["Disabled while there are no responses.", "Needs the contacts export permission and the plan's Contact export feature. Up to 50,000 responses per export.", "Any refusal shows only `Couldn't export responses.`", "Each export is recorded in the audit log (row count only)."] },
+        { "name": "Submitted", "where": "Table, first column", "what": "Date and time of the submission." },
+        { "name": "Contact", "where": "Table, second column", "what": "Contact name with the phone number below, or the number alone, `Unnamed contact`, or `Unknown contact` when the contact no longer exists.", "notes": ["Numbers are masked for members whose phone numbers are hidden."] },
+        { "name": "Question columns", "where": "Table, remaining columns", "what": "One column per question of the form (headed by its label), then columns for answer keys that only older responses have. Choices show option titles; consent shows `Yes` / `No`; lists are joined with commas." },
+        { "name": "Load more", "where": "Under the table", "what": "Loads the next 50 responses. Shown only while more exist." },
+        { "name": "Empty state", "where": "Instead of the table", "what": "`No responses yet` / `Answers appear here as soon as contacts submit the form.`" }
+      ],
+      "tests": [
+        {
+          "id": "FRM-RESP-01",
+          "title": "Responses table shows answers by question",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["A form with at least one response."],
+          "steps": ["Open the form and click **Responses**."],
+          "data": "None.",
+          "expected": ["The count line matches the list's Responses column (or says `shown, more available`).", "Columns: `Submitted`, `Contact`, then the question labels; choice answers show option titles."]
+        },
+        {
+          "id": "FRM-RESP-02",
+          "title": "Search responses",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A form with responses from your test contact."],
+          "steps": ["Type part of an answer you gave in **Search responses**.", "Type `zzzz`."],
+          "data": "An answer you submitted.",
+          "expected": ["Only matching rows remain.", "`No responses match your search.`"]
+        },
+        {
+          "id": "FRM-RESP-03",
+          "title": "Export CSV",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A form with responses; the plan includes Contact export."],
+          "steps": ["Press **Export CSV**.", "Open the file in a spreadsheet."],
+          "data": "None.",
+          "expected": ["A file `form-responses-<today>.csv` downloads.", "Header row: `Submitted at`, `Contact name`, `Phone`, then each question label; one row per response, oldest first; names with accents display correctly."]
+        },
+        {
+          "id": "FRM-RESP-04",
+          "title": "Agent and viewer cannot export",
+          "level": "simple",
+          "roles": ["Agent", "Viewer"],
+          "sends": false,
+          "pre": ["A form with responses."],
+          "steps": ["Open the form's **Responses** tab as an agent, then as a viewer."],
+          "data": "None.",
+          "expected": ["The responses are listed but there is no **Export CSV** button."]
+        },
+        {
+          "id": "FRM-RESP-05",
+          "title": "Masked phone numbers",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An agent whose phone numbers are hidden (Settings → Team members). A form with responses."],
+          "steps": ["Sign in as that agent and open the Responses tab."],
+          "data": "None.",
+          "expected": ["The Contact column shows masked numbers, not full numbers."]
+        }
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "title": "Meta checks for forms that will not send",
+      "intro": "Tools and facts for the hard case: the form is Published, every check looks fine, yet Meta refuses each send. Most of this is for engineering; support collects the facts.",
+      "controls": [
+        { "name": "Error #131009 \"flow_id is invalid\"", "where": "Send error toast or flow run history", "what": "Meta's refusal when it cannot find the form's flow for the sending number. Bodhinox already retries once by flow name, so a #131009 that still reaches the user means Meta could not find the flow by id or by name." },
+        { "name": "Number registered under another WABA (known cause)", "where": "Meta WhatsApp Manager, no Bodhinox control", "what": "Meta looks up the flow in the WABA where the number is **registered on Cloud API**, which can differ from the WABA that Meta's read APIs (and Bodhinox's checks) show. If the number was ever registered under a second WABA that has no copy of the flow, every form send fails with #131009 while the number, the flow, the token's app and the permissions all check out.", "notes": ["Look in each WABA's activity log in WhatsApp Manager for an entry like \"Registered <number> on Cloud API\".", "Seen in November 2026: removing the extra WABA fixed sends at once, with no change in Bodhinox."] },
+        { "name": "Forms key re-upload (behaviour)", "where": "Server, when a number is registered again", "what": "Registering a number again makes Meta drop its forms encryption key, which can also cause #131009 for forms that check answers on the server. Bodhinox sends the stored key back automatically after a register; if that fails, Settings → WhatsApp → Forms encryption key shows `No key yet...` and the key must be generated again." },
+        { "name": "Meta check (engineering)", "where": "Admin API `GET /api/whatsapp/forms/<form id>/meta-check`", "what": "Read-only. Asks Meta about the form's flow: its status and whether it can be sent, which WABA owns it, whether the sending number is listed in the form's WABA, whether the flow and the token belong to the same Meta app, how Meta sees the number, and which of the business's WABAs list the number and the flow. Writes nothing.", "notes": ["Admins only, rate limited. No screen calls it; engineering opens it while signed in as an admin.", "Answers 409 when the form was never published or its number is not connected."] }
+      ],
+      "tests": [
+        {
+          "id": "FRM-DIAG-01",
+          "title": "Collect facts for a #131009 report",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A user reports that a published form fails to send with #131009."],
+          "steps": ["Note the form name, its status badge and its **Number** (or the default number).", "Note the conversation's number and the exact error text and time.", "In Settings → WhatsApp check the number is Connected and look at the **Forms encryption key** card for that number.", "Ask the business owner to open WhatsApp Manager and check every WABA's activity log for \"Registered <number> on Cloud API\"."],
+          "data": "The failing form and conversation.",
+          "expected": ["You have: form, status, sending number, its WABA, key status, error time, and whether the number was registered under another WABA. If a second WABA registered the number, that is the cause (see troubleshooting); otherwise escalate with these facts."]
+        },
+        {
+          "id": "FRM-DIAG-02",
+          "title": "Meta check answers for a published form",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Engineering only. A published test form. Signed in as an admin."],
+          "steps": ["Open `/api/whatsapp/forms/<form id>/meta-check` in the same browser.", "Repeat for a Draft form."],
+          "data": "Form ids from the address bar of the form pages.",
+          "expected": ["For the published form: a JSON `check` with the flow status, the flow's and the form's WABA ids, `numberInWaba`, `sameApp` and the list of the business's WABAs.", "For the Draft form: 409 with `Only draft forms can be published.` (the form is not on Meta yet)."]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "FRM-TS-01",
+      "area": "diagnostics",
+      "symptom": "Every form send fails with #131009 \"flow_id is invalid\", but the form is Published and everything checks out",
+      "cause": "The sending number is registered on Cloud API under a different WABA than the one holding the form's flow. Meta resolves the flow in the WABA where the number is registered, even though its read APIs list the number and the flow in the form's WABA.",
+      "check": [
+        "Is the badge `Published`? Does the same error happen for every form and every contact on that number?",
+        "Ask the owner to look at each WABA's activity log in WhatsApp Manager for \"Registered <number> on Cloud API\" under a WABA other than the form's.",
+        "Engineering: the meta-check API shows `numberInWaba` true and `sameApp` true in this case, which is why it looks healthy."
+      ],
+      "fix": [
+        "The business removes the number from the extra WABA (or removes the extra WABA) in Meta Business Manager. Sends work at once; nothing changes in Bodhinox.",
+        "If the business must keep the number in the other WABA, recreate and publish the form on a number of that WABA."
+      ],
+      "escalate": "If no second registration is found, escalate to engineering with the form id, number, error time and the meta-check output."
+    },
+    {
+      "id": "FRM-TS-02",
+      "area": "diagnostics",
+      "symptom": "Forms that check answers on the server stopped sending after the number was reconnected",
+      "cause": "Registering a number again makes Meta drop its forms encryption key. Bodhinox re-uploads the stored key automatically, but if that upload failed the number has no key at Meta.",
+      "check": [
+        "Settings → WhatsApp → **Forms encryption key** for that number: does it say `No key yet...` instead of `Key active since <date>.`?",
+        "Do forms without **Check answers on the server** still send from that number?"
+      ],
+      "fix": [
+        "An admin presses **Generate key** (or **Rotate key**) on the card for that number, then sends the form again."
+      ],
+      "escalate": "If generating fails with `Could not generate the encryption key.`, escalate with the number and time."
+    },
+    {
+      "id": "FRM-TS-03",
+      "area": "publish",
+      "symptom": "Publish fails with \"Connect your WhatsApp Business number in Settings before publishing forms.\"",
+      "cause": "The form's number (or every number of its WABA) is disconnected, its token is missing, or the workspace has no number.",
+      "check": [
+        "Settings → WhatsApp: is any number Connected?",
+        "Does the form's **Number** say `Number no longer connected`?"
+      ],
+      "fix": [
+        "Reconnect the number, or pick a connected number in **Number** (same WABA if the form was published before) and press Publish again."
+      ]
+    },
+    {
+      "id": "FRM-TS-04",
+      "area": "publish",
+      "symptom": "Badge says Error and the red box says \"WhatsApp reported problems with this form\"",
+      "cause": "Meta rejected the uploaded form. Its messages are listed in the box.",
+      "check": [
+        "Read each message in the red box; they come from Meta, not from Bodhinox.",
+        "Note the form id and the exact messages."
+      ],
+      "fix": [
+        "Change what Meta complains about (often a label or option text), press **Save** (this clears the old Meta errors) and **Publish** again. The same Meta flow is reused."
+      ],
+      "escalate": "If the form passes Bodhinox's checks but Meta keeps rejecting it with a message that points at nothing you can edit, escalate with the form id and the messages."
+    },
+    {
+      "id": "FRM-TS-05",
+      "area": "publish",
+      "symptom": "Publish keeps failing with \"WhatsApp couldn't publish the form. Try again in a moment.\"",
+      "cause": "Meta did not answer or returned an error without details (outage, rate limit or token problem).",
+      "check": [
+        "Try again after a minute. Does publishing fail for other forms too?",
+        "Settings → WhatsApp: any warning on the number?"
+      ],
+      "fix": [
+        "Retrying is safe: the same Meta flow is reused and nothing is duplicated."
+      ],
+      "escalate": "If it still fails after 15 minutes, escalate with the form id and times."
+    },
+    {
+      "id": "FRM-TS-06",
+      "area": "publish",
+      "symptom": "Publish says \"WhatsApp already published an earlier version of this form...\"",
+      "cause": "A previous publish reached Meta but Bodhinox did not record it, and the form was edited since. Meta now serves the earlier version.",
+      "check": [
+        "Was the publish interrupted (closed tab, network error) and then the form edited?"
+      ],
+      "fix": [
+        "Undo the edits made since and press Publish again, or press **Duplicate**, and publish the copy."
+      ]
+    },
+    {
+      "id": "FRM-TS-07",
+      "area": "header",
+      "symptom": "Can't change a form: everything is read-only",
+      "cause": "Either the form is published (frozen) or the member is an agent or viewer.",
+      "check": [
+        "Is the notice `This form is live on WhatsApp and can't be changed...` or `You can view this form, but only admins can change it.`?"
+      ],
+      "fix": [
+        "Frozen: press **Duplicate to edit**, edit and publish the copy, then point flow steps and template buttons at the copy.",
+        "Role: an admin or owner makes the change, or the member's role is raised in Settings → Team members."
+      ]
+    },
+    {
+      "id": "FRM-TS-08",
+      "area": "header",
+      "symptom": "Changing a published form's number is refused (\"This form's Meta Flow lives in another WhatsApp Business account...\")",
+      "cause": "The form's Meta flow exists only in its original WABA; the chosen number is in another one.",
+      "check": [
+        "Which WABA does each number belong to (Settings → WhatsApp)?"
+      ],
+      "fix": [
+        "Pick a number of the same WABA, or duplicate the form, set the new number on the copy and publish the copy."
+      ]
+    },
+    {
+      "id": "FRM-TS-09",
+      "area": "sending",
+      "symptom": "Send form is greyed out in the Inbox",
+      "cause": "The 24-hour window is closed (forms are interactive messages), or the conversation is on Instagram (no Send form entry at all).",
+      "check": [
+        "Does the conversation header show the window closed? When did the customer last write?"
+      ],
+      "fix": [
+        "Wait for the customer to write, or send an approved template with a **Form** button."
+      ]
+    },
+    {
+      "id": "FRM-TS-10",
+      "area": "sending",
+      "symptom": "The form isn't in the Send form list",
+      "cause": "Only published forms are offered.",
+      "check": [
+        "On the Forms list, what is the form's status badge?"
+      ],
+      "fix": [
+        "Publish the form (admins), or pick its published copy."
+      ]
+    },
+    {
+      "id": "FRM-TS-11",
+      "area": "sending",
+      "symptom": "\"This form belongs to a different WhatsApp Business account than this conversation's number\"",
+      "cause": "The conversation is on a number of another WABA; a form can only be sent from numbers of the WABA it was published in.",
+      "check": [
+        "Compare the form's **Number** with the conversation's number in the Inbox header."
+      ],
+      "fix": [
+        "Duplicate the form, set a number of the conversation's WABA on the copy, publish it and send the copy."
+      ]
+    },
+    {
+      "id": "FRM-TS-12",
+      "area": "sending",
+      "symptom": "\"We couldn't confirm whether the form was sent\"",
+      "cause": "Meta did not give a clear answer; the form may or may not have reached the customer. Bodhinox does not resend automatically to avoid a duplicate.",
+      "check": [
+        "Look at the thread and ask the customer whether they received it."
+      ],
+      "fix": [
+        "Send again only if the customer did not receive it. Opening the dialog again starts a new send."
+      ],
+      "escalate": "If this happens repeatedly, escalate with the conversation link and times."
+    },
+    {
+      "id": "FRM-TS-13",
+      "area": "sending",
+      "symptom": "A flow with a Send form step stopped at the form",
+      "cause": "The send failed (run ended as `send_form_failed`), or the customer has not submitted yet, or they submitted a different (older) copy of the form.",
+      "check": [
+        "Open the flow's run history for the contact: is there a `send_form_failed` error, or is the run waiting?",
+        "Did the customer submit the form message this run sent, within its wait time?"
+      ],
+      "fix": [
+        "Fix the send cause (unpublished form, closed window, wrong WABA, missing key) and let the customer trigger the flow again.",
+        "A submission of another copy is stored but never moves the run; the run follows its timeout path."
+      ]
+    },
+    {
+      "id": "FRM-TS-14",
+      "area": "submissions",
+      "symptom": "Customer says they submitted, but nothing shows on the form's Responses tab",
+      "cause": "The submission is in the conversation but could not be linked to this form (heading `Form submitted` without a name): the form was deleted or replaced by a copy, or a template button points at a flow that is not this form. Or the submission never reached Bodhinox.",
+      "check": [
+        "Open the customer's conversation: is there a `Form submitted` message at that time? With or without the form name?",
+        "Was the form duplicated and the copy published? The answers may be on the copy's Responses tab.",
+        "Was the form deleted? Deleted forms' answers stay only in the threads."
+      ],
+      "fix": [
+        "Point flow steps and template buttons at the current published form.",
+        "Read the answers from the thread if the form was deleted."
+      ],
+      "escalate": "If there is no `Form submitted` message at all, escalate with the contact, form and time: the webhook may not have arrived."
+    },
+    {
+      "id": "FRM-TS-15",
+      "area": "submissions",
+      "symptom": "Answers did not save into the contact (name, email, company or custom field)",
+      "cause": "The submission was not trusted (second submission of the same message, or the session expired: 72 hours for an Inbox send), the question has no **Save answer to**, the custom field was deleted, or the question type cannot save (Multiple choice, Consent checkbox).",
+      "check": [
+        "Open the form and check **Save answer to** on that question.",
+        "When was the form sent, and when submitted?",
+        "Does the custom field still exist?"
+      ],
+      "fix": [
+        "Update the contact by hand from the answers in the thread, and send a fresh form if needed."
+      ]
+    },
+    {
+      "id": "FRM-TS-16",
+      "area": "settings",
+      "symptom": "Customer did not get the confirmation message after submitting",
+      "cause": "Known gap: the **Confirmation message** is saved and shown in the Preview, but in the current version nothing sends it to the customer.",
+      "check": [
+        "Check the thread: the submission arrived, but no confirmation was sent."
+      ],
+      "fix": [
+        "For now, send confirmations with a flow: a Send form step followed by a message step."
+      ],
+      "escalate": "Report to engineering as a known product gap if a customer depends on it."
+    },
+    {
+      "id": "FRM-TS-17",
+      "area": "settings",
+      "symptom": "The \"Check answers on the server\" switch can't be turned on",
+      "cause": "No forms encryption key exists for the default number.",
+      "check": [
+        "Settings → WhatsApp → **Forms encryption key**: `No key yet...`?"
+      ],
+      "fix": [
+        "An admin presses **Generate key** for the form's number (and the default number), then reloads the form."
+      ]
+    },
+    {
+      "id": "FRM-TS-18",
+      "area": "responses",
+      "symptom": "Export CSV fails with \"Couldn't export responses.\" or the button is missing",
+      "cause": "Missing button: the member is an agent or viewer. Failure: the plan has no Contact export feature, the member lacks the contacts export permission, the form has over 50,000 responses, or the rate limit was hit.",
+      "check": [
+        "The member's role and feature permissions (Settings → Team members).",
+        "Does the contacts export on the Contacts page work for the same member? If not, it is plan or permission.",
+        "The form's response count on the list."
+      ],
+      "fix": [
+        "An owner or admin exports, or the plan or permission is changed. Wait a minute and retry after many exports."
+      ],
+      "escalate": "Over 50,000 responses cannot be exported from the screen; escalate to engineering."
+    },
+    {
+      "id": "FRM-TS-19",
+      "area": "list",
+      "symptom": "Delete fails with \"Couldn't delete the form.\"",
+      "cause": "For a published form Bodhinox must retire it on Meta first; Meta refused or did not answer, so nothing was deleted. Or the member is not an admin.",
+      "check": [
+        "Is the number of the form's WABA connected?",
+        "Does deleting a Draft test form work?"
+      ],
+      "fix": [
+        "Try again later; reconnect the number if it is disconnected."
+      ],
+      "escalate": "If a published form cannot be deleted for more than a day, escalate with the form id."
+    },
+    {
+      "id": "FRM-TS-20",
+      "area": "list",
+      "symptom": "Badge says Published but Meta says the form is blocked or throttled",
+      "cause": "Bodhinox records the status only when publishing; it does not read it from Meta again.",
+      "check": [
+        "Ask the owner to check the flow's status in WhatsApp Manager.",
+        "Engineering: the meta-check API returns Meta's current status."
+      ],
+      "fix": [
+        "Follow Meta's instructions for the flow; if it stays blocked, duplicate and publish a corrected copy."
+      ]
+    },
+    {
+      "id": "FRM-TS-21",
+      "area": "create",
+      "symptom": "\"A form with this name already exists.\"",
+      "cause": "Form names are unique per workspace.",
+      "check": [
+        "Search the Forms list for the name."
+      ],
+      "fix": [
+        "Use another name, or open the existing form."
+      ]
+    }
+  ],
+  "faq": [
+    { "q": "Can I edit a form after publishing it?", "a": "No. A published form is frozen. Press **Duplicate to edit**, change the copy and publish it, then point your flow steps and template buttons at the copy." },
+    { "q": "Can I send a form to a customer who hasn't written for days?", "a": "Not from the Inbox's Send form (it needs the 24-hour window). Send an approved template with a **Form** button instead; that also works in campaigns." },
+    { "q": "Where do the answers go?", "a": "Into the conversation as a `Form submitted: <form name>` message, onto the form's Responses tab, into the contact for questions with **Save answer to**, and into flow variables when a flow step sent the form." },
+    { "q": "Are responses deleted when I delete a form?", "a": "The answers stay in the conversation threads, but no Forms screen lists them any more. Export the CSV before deleting." },
+    { "q": "Can agents build forms?", "a": "No. Agents can send published forms and read responses; only admins and owners create, edit, publish, delete and export." },
+    { "q": "Why does a form work on one of our numbers but not another?", "a": "A form's Meta flow lives in one WhatsApp Business account (WABA). Numbers of another WABA cannot send it; duplicate the form onto a number of that WABA." },
+    { "q": "Does the Preview show exactly what the customer sees?", "a": "Close, but not exact. Use **Open WhatsApp preview** on a published form, or send it to your own phone, to see the real thing." },
+    { "q": "Do I need the encryption key for every form?", "a": "No. Only for forms with **Check answers on the server** switched on. Each number has its own key, generated in Settings → WhatsApp." }
+  ]
+}

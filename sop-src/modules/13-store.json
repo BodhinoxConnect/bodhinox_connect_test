@@ -1,0 +1,915 @@
+{
+  "id": "store",
+  "order": 13,
+  "title": "Products, store and orders",
+  "route": "/commerce/catalogue",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "The product catalogue, stock, the WhatsApp (Meta) catalogue, the public online shop and its settings, and every order from a WhatsApp cart, the shop, a quote, a manual order or a counter sale, through shipping, returns and invoices.",
+  "overview": {
+    "purpose": [
+      "This module is everything a workspace sells. The **Catalogue** (Products → Catalogue) holds the products Bodhinox owns: prices, tax, variants, photos and stock. Those prices are what customers are charged. The **WhatsApp sync** tab mirrors the Meta (WhatsApp) catalogue so agents can send products in chats and customers can send carts.",
+      "The **Online store** (Store → Online store) is a public shop at `/s/<shop address>` with a template, a theme editor, an access mode and redirects. **Store settings** decide currency, tax, checkout, cash on delivery, shipping, discounts, buyer options, order messages and marketing. **Reviews** and **Shop reports** sit in the same Store group.",
+      "**Orders** (Sales → Orders) lists every order: WhatsApp carts, shop checkouts, manual orders, quotes that turned into orders, counter sales and orders from a connected Shopify or WooCommerce store. One order view shows the next step (confirm, collect payment, ship, mark delivered), the payment, the courier shipment, the customer, items and edits, returns, the GST tax invoice, tags, history and notes.",
+      "How to use this guide: read each section's controls, then run its tests on a **test workspace** or on test products and test orders you create yourself. Tests marked **Sends a real message** send WhatsApp messages from the live number: use only your own phone as the customer. Never run tests on real customers' orders. Anything that charges money (a Shiprocket shipment, a refund, a real payment) is marked in its test; payments themselves are covered in [Payments](#payments/links)."
+    ],
+    "users": [
+      { "role": "Owner / Admin", "uses": "Builds the catalogue and stock, sets up the shop and store settings, links the Meta catalogue, records payments, refunds, creates courier shipments, exports orders, reads shop reports and moderates reviews." },
+      { "role": "Agent", "uses": "Reads the catalogue, takes orders, sends quotes and storefront links, confirms, ships and delivers orders, handles returns up to inspection, adds tags and notes, sends order updates." },
+      { "role": "Viewer", "uses": "Can open the pages but the catalogue, orders, store and settings lists are refused by the server for this role (they show their load error). Can browse the WhatsApp sync products list." },
+      { "role": "Customer", "uses": "Sends a cart from the WhatsApp catalogue, or orders in the public shop or from a storefront or quote link, pays online or chooses cash on delivery, and receives order notices on WhatsApp." },
+      { "role": "Support engineer", "uses": "Uses order history, customer notices, the attention banners and the troubleshooting list below to explain what happened to an order, a stock count or a sync." }
+    ],
+    "layout": [
+      { "name": "Products group (left navigation)", "text": "Tabs `Catalogue` (`/commerce/catalogue`) and `WhatsApp sync` (`/commerce/products`). The Catalogue page has its own tabs: `Products`, `Categories`, `Collections`, `Stock` and `Meta catalogue link`." },
+      { "name": "Store group", "text": "Tabs `Online store` (`/commerce/store`, with the theme editor at `/commerce/store/editor`), `Reviews`, `Store settings` and `Shop reports`." },
+      { "name": "Sales group", "text": "Tabs `Pipelines`, `Appointments`, `Orders` (`/commerce/orders`) and `Payments`. Orders has its own tabs `Orders`, `Returns` and `Quotes`; Counter sale is at `/commerce/orders/counter`; one order opens as a sheet over the list or as the page `/commerce/orders/<id>`." },
+      { "name": "Inbox", "text": "The composer's **+** menu has `Send products`, `Send storefront link` and `Send a payment link`; the contact panel shows the contact's orders and payments." }
+    ],
+    "glossary": [
+      { "term": "Catalogue (Bodhinox)", "meaning": "The products the workspace sells, kept in Bodhinox. Its prices, tax and stock are what checkout charges." },
+      { "term": "Meta catalogue / WhatsApp catalogue", "meaning": "The catalogue in Meta Commerce Manager linked to a WhatsApp number. Bodhinox mirrors it read-only (WhatsApp sync) and matches it to the Bodhinox catalogue by SKU = content ID." },
+      { "term": "Variant and SKU", "meaning": "One sellable combination (for example Size M, Red) with its own price, stock and SKU. A product with no options has one default variant." },
+      { "term": "Live / Hidden / Archived", "meaning": "A product's status. **Live** (published) shows in the shop and checkout; **Hidden** (draft) does not; **Archived** is put away and can be restored as Hidden." },
+      { "term": "On hand, reserved, available", "meaning": "On hand is what is on the shelf. Reserved is held by placed orders that are not paid yet. Available = on hand minus reserved." },
+      { "term": "Made to order", "meaning": "A variant that does not track stock, so it never runs out." },
+      { "term": "Priced order", "meaning": "An order whose totals were worked out by the server at checkout or when staff created it. A raw WhatsApp cart is not priced until the customer checks out from its checkout link." },
+      { "term": "Next step", "meaning": "The one main button on an order: `Confirm order`, `Send payment link` or `Record payment`, `Mark as shipped` or `Mark as delivered`." },
+      { "term": "COD", "meaning": "Cash on delivery. The order is confirmed without payment; staff record the cash once collected." },
+      { "term": "Quote", "meaning": "A shop cart staff pre-fill for one customer and send as a link. Prices are worked out again at checkout." },
+      { "term": "Storefront link", "meaning": "A secure link for one contact that opens the shop or their latest order." },
+      { "term": "AWB", "meaning": "The courier tracking number Shiprocket assigns to a shipment. Assigning it charges the Shiprocket wallet." },
+      { "term": "Customer notices", "meaning": "WhatsApp messages the order sends by itself: checkout link, payment link, receipt, dispatched, delivered, feedback, review request, reorder reminder, COD confirmation, download link. Outside the 24-hour window each needs its template in Store settings." }
+    ],
+    "connections": [
+      { "module": "Payments", "how": "Online orders are paid through Razorpay payment links; an order turns `Paid` only after the payment is verified. Refunds, offline payments and payment exceptions are in [Payments](#payments/customer-payments)." },
+      { "module": "Inbox", "how": "WhatsApp carts arrive in the chat as an order bubble (`View order`). Agents send products, storefront links, quotes and payment links from the composer. Order notices appear in the thread." },
+      { "module": "Templates", "how": "Order notices, the checkout link, abandoned cart, back-in-stock, review request, COD confirmation and the shop's WhatsApp code all need approved templates for use outside the 24-hour window." },
+      { "module": "Contacts", "how": "Every order belongs to a contact. Blocked or opted-out contacts are skipped by order notices. The contact page shows orders and payments." },
+      { "module": "Campaigns", "how": "**Send as new arrivals** on selected products starts a carousel campaign (needs the `campaigns.send` permission)." },
+      { "module": "Settings", "how": "Razorpay and Shiprocket are connected under Settings → Integrations. Feature permissions (Settings → team section) can turn off `Adjust stock`, `Refund customer payments`, `Record offline payments`, `Send storefront links` and `Create and cancel courier shipments` per role." },
+      { "module": "WhatsApp setup", "how": "The Meta catalogue is linked to a WhatsApp number; the shop's ordering uses one WhatsApp number." },
+      { "module": "Analytics", "how": "Shop reports' by-day and by-channel totals match the Revenue card on Analytics." }
+    ],
+    "settings": [
+      { "setting": "Store currency", "where": "Store settings → General", "effect": "Every price uses it. Locked once a variant has a price. Nothing can be priced, ordered or bought before it is set." },
+      { "setting": "Default tax rate and Prices include tax", "where": "Store settings → Taxes and invoices", "effect": "A variant with no rate uses the default; with no default and no rate, checkout and manual orders refuse (`Set a tax rate for the product or the store first.`)." },
+      { "setting": "Seller GSTIN, legal name, state code, receipt prefix, address", "where": "Store settings → Taxes and invoices", "effect": "Printed on receipts; with a GSTIN, receipts are titled Tax invoice and GST tax invoices can be issued." },
+      { "setting": "Online checkout on", "where": "Store settings → Checkout and payments", "effect": "Needed for checkout links, quotes and storefront ordering." },
+      { "setting": "Cash on delivery and COD confirmation", "where": "Store settings → Checkout and payments", "effect": "Offers COD at checkout, adds the COD fee, and optionally asks the customer to confirm on WhatsApp." },
+      { "setting": "Return window (days)", "where": "Store settings → Checkout and payments", "effect": "Limits when a return can be opened after delivery." },
+      { "setting": "Stock hold (minutes) and Low-stock alert at", "where": "Store settings → Advanced", "effect": "How long a placed unpaid order holds stock (15 to 60), and the default low-stock level." },
+      { "setting": "Order notice templates", "where": "Store settings → Notifications and messages", "effect": "Which approved template each order message uses once the 24-hour window has closed." },
+      { "setting": "Confirmation message", "where": "Orders → more menu → `Confirmation message`", "effect": "Optional automatic reply when a WhatsApp cart arrives: nothing, a text, or an approved template." },
+      { "setting": "Feature permissions", "where": "Settings → Feature permissions", "effect": "`Send storefront links` (`commerce.checkout`, agent ceiling) also gates New order, New quote, Edit order and storefront links. The others gate stock, refunds, offline payments and courier shipments (admin ceiling)." }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      { "action": "Read the catalogue, categories, collections, stock and Meta link", "values": ["Yes", "Yes", "Yes", "No"], "note": "The server refuses these lists for viewers, so the page shows `Products could not be loaded.`" },
+      { "action": "Add, edit, publish, hide, archive, duplicate products; categories; collections; CSV and Shopify/WooCommerce import", "values": ["Yes", "Yes", "No", "No"], "note": "Agents see the list without the switches, inline edits, menu items and Add product." },
+      { "action": "Adjust stock, locations, stock moves, purchase orders", "values": ["Yes", "Yes", "No", "No"], "note": "Also needs the `Adjust stock` feature permission." },
+      { "action": "WhatsApp sync: browse products", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "WhatsApp sync: connect, sync, unlink, Cart and Catalogue button switches; Full Meta catalogue sync", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Read orders, returns and quotes", "values": ["Yes", "Yes", "Yes", "No"], "note": "Viewers get `Couldn’t load orders`." },
+      { "action": "New order, New quote, Edit order, Send storefront link", "values": ["Yes", "Yes", "Yes", "No"], "note": "Needs the `Send storefront links` (commerce.checkout) feature permission. A change that refunds money needs an admin." },
+      { "action": "Confirm, ship, deliver, cancel an unpaid order, send update, send payment link, tags, notes, feedback score", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Record payment, Cancel and refund, refund a return, close a return", "values": ["Yes", "Yes", "No", "No"], "note": "Needs `Record offline payments` or `Refund customer payments`." },
+      { "action": "Open, receive, inspect or reject a return", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Counter sale", "values": ["Yes", "Yes", "No", "No"], "note": "Agents see `Only admins and owners can take counter sales.`" },
+      { "action": "Export orders CSV, bulk Create shipments / Print labels", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Create, cancel, re-assign courier shipments, labels, pickup again", "values": ["Yes", "Yes", "No", "No"], "note": "Needs the `Create and cancel courier shipments` permission. Agents see `Only admins can create courier shipments.`" },
+      { "action": "See store messages that need attention and shipment exceptions banners", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Read Online store, theme editor and Store settings", "values": ["Yes", "Yes", "Yes", "No"], "note": "Agents see the forms disabled." },
+      { "action": "Change Online store, theme, access, redirects and Store settings", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Read reviews", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Publish or hide reviews", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Shop reports", "values": ["Yes", "Yes", "No", "No"], "note": "Others see `Only workspace admins can see shop reports.`" }
+    ]
+  },
+  "areas": [
+    {
+      "id": "catalogue-products",
+      "title": "Catalogue: Products tab",
+      "intro": "Products → Catalogue opens on the Products tab: every product the workspace sells, as a grid of cards or a table. Admins edit price and stock in place, switch products live or hidden, select products for bulk changes and import or export them.",
+      "controls": [
+        { "name": "Page tabs `Products`, `Categories`, `Collections`, `Stock`, `Meta catalogue link`", "where": "Under the page title `Catalogue`", "what": "Switch the part of the catalogue shown. The choice is not kept in the address; reloading returns to Products." },
+        { "name": "Category chips (`All` and one chip per category)", "where": "Top row of the Products tab", "what": "Filter by category. Each chip shows its product count; a subcategory chip starts with `—`. `All` shows the total of every product." },
+        { "name": "`Categories` chip (pencil)", "where": "End of the chip row", "what": "Jumps to the Categories tab." },
+        { "name": "More catalogue actions (⋯)", "where": "Right of the chips, admins only", "what": "Menu with `Export CSV`, `Import CSV` and `Import from Shopify / WooCommerce`.", "notes": ["Export downloads every product variant as a CSV file.", "Import opens a dialog with a dry run before anything is saved (see below)."] },
+        { "name": "`Add product`", "where": "Top right, admins only (also on the empty state)", "what": "Opens the product form in a sheet." },
+        { "name": "`Search by name or SKU`", "where": "Second row", "what": "Filters the list as you type (short delay)." },
+        { "name": "Status filter", "where": "Second row", "what": "`Live and hidden` (default), `Hidden`, `Live`, `Archived`, `All, including archived`." },
+        { "name": "Stock filter", "where": "Second row", "what": "`Any stock`, `In stock`, `Low stock`, `Out of stock`." },
+        { "name": "Grid / Table view", "where": "End of the second row", "what": "Switches between cards and a table (`Product`, `Status`, `Price`, `Stock`). The choice is remembered in this browser." },
+        { "name": "Product card / row", "where": "List", "what": "Photo (greyed when not live), name, category and `N variants`, price, stock badge, `Live` / `Hidden` / `Archived` text and the live switch. A click opens the product form in a sheet; Ctrl/Cmd-click opens the product page `/commerce/catalogue/<id>` in a new tab." },
+        { "name": "Live switch (`… live in the shop`)", "where": "Bottom of each card / Status column", "what": "Turns a product Live or Hidden. Toasts `<name> is live in the shop` or `<name> is hidden from the shop`.", "notes": ["Disabled for agents and for archived products.", "Going live needs at least one active variant with a price: `A published product needs at least one active variant with a price.`"] },
+        { "name": "Inline price", "where": "Price on a single-variant product, admins only", "what": "Click the price, type a new amount, press Enter or leave the field; Escape cancels. The new price shows at once and is put back with the reason if refused.", "notes": ["Error `Enter an amount in the store currency.` for an invalid value.", "Products with several variants show a price range and are edited in the form."] },
+        { "name": "Inline stock (`N on hand`)", "where": "Stock on a single tracked variant, admins only", "what": "Click, type the new whole number, press Enter. It is saved as a stock adjustment of the difference.", "notes": ["`Enter whole units.` for a non-number or above 1,000,000.", "If a sale happened meanwhile: `The stock changed since you opened this (for example a sale). It has been reloaded; check the count and try again.`", "Below reserved units: `Stock cannot go below the units reserved for open orders.`"] },
+        { "name": "Stock badge", "where": "Card / Stock column", "what": "`N available`, `Low stock · …`, `Out of stock`, or `Made to order` for untracked variants." },
+        { "name": "Product actions (⋯)", "where": "On each card / row", "what": "`Edit`; admins: `Duplicate` (adds `<name> (copy)` as a draft); for live products with a published shop: `Open on shop`, `Copy link`, `Send on WhatsApp` (opens wa.me with the name and link); admins: `Archive` (red) or `Restore` (archived products come back as Hidden)." },
+        { "name": "Selection checkboxes and `Select all on this page`", "where": "On each card / row and above the list, admins only", "what": "Pick up to 100 products for bulk actions." },
+        { "name": "Bulk bar: `Live`, `Hidden`, `Set category`, ⋯ (`Send as new arrivals`, `Archive`), `Clear`", "where": "Appears above the list when products are selected", "what": "Applies the change to all selected products in one call. Toast `N products changed`, or `X changed, Y skipped (a product needs a priced variant to go Live)`.", "notes": ["`Send as new arrivals` shows only when 1 to 10 selected products are all live."] },
+        { "name": "Pager", "where": "Below the list", "what": "`from–to of total` with `Previous page` / `Next page` (50 a page)." },
+        { "name": "Import products from CSV dialog", "where": "More catalogue actions → `Import CSV`", "what": "Pick a CSV file (one row per variant, matched by SKU). A dry run shows `New variants`, `Variants updated`, `New products`, `Rows skipped` and a table of `Rows that will be skipped`; `Import N rows` confirms.", "notes": ["Up to 5 MB and 5,000 rows; needs a `sku` column.", "New products are saved as drafts unless the status column says otherwise; a blank cell keeps the current value.", "Large files are queued and show progress (`Waiting to start`, `Importing`, `Done`, `Failed`)."] },
+        { "name": "Import from Shopify or WooCommerce dialog", "where": "More catalogue actions → `Import from Shopify / WooCommerce`", "what": "Imports products, variants and images from a connected store as drafts matched by SKU. WooCommerce needs a read-only `Consumer key` and `Consumer secret`; `Start import`, `Cancel import`.", "notes": ["If the store is not connected: `This store is not connected yet.` with `Open Settings → Integrations`.", "Stops at 5,000 products per import."] },
+        { "name": "Send new arrivals dialog", "where": "Bulk ⋯ → `Send as new arrivals`", "what": "Fills an approved carousel template with the selected products and sends it as a campaign: `Carousel template`, `Message value N`, `Audience` (`All contacts`, `A segment`, `A list`), `Campaign name`, `Send campaign`.", "notes": ["Needs a carousel template with exactly as many cards as products picked.", "Opted-out and blocked contacts never receive it; plan limits apply.", "Needs the `campaigns.send` permission."] }
+      ],
+      "tests": [
+        {
+          "id": "STO-CAT-01", "title": "Filters and view switch", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["At least three products exist in two categories, one of them hidden."],
+          "steps": ["Open **Products → Catalogue**.", "Click a category chip.", "Type part of a product name in **Search by name or SKU**.", "Set **Status** to `Hidden`.", "Switch to **Table view**, reload the page."],
+          "data": "Any test products.",
+          "expected": ["Each filter narrows the list; with no match the list shows `No products match these filters.`", "After reload the table view is kept (same browser)."]
+        },
+        {
+          "id": "STO-CAT-02", "title": "Inline price and stock edit", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A test product with one tracked variant, a price and 5 on hand.", "Store currency is set."],
+          "steps": ["Click the price, type `249` and press Enter.", "Click `5 on hand`, type `8` and press Enter.", "Click the price again, type `abc` and press Enter."],
+          "data": "Price 249, stock 8.",
+          "expected": ["The new price and `8 on hand` show at once and stay after reload.", "`abc` shows `Enter an amount in the store currency.` and the old price stays."]
+        },
+        {
+          "id": "STO-CAT-03", "title": "Live switch refuses a product without a price", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A hidden test product whose only variant has no price."],
+          "steps": ["Turn on its live switch."],
+          "data": "Unpriced product.",
+          "expected": ["A red toast `A published product needs at least one active variant with a price.`", "The product stays Hidden."]
+        },
+        {
+          "id": "STO-CAT-04", "title": "Bulk hide, set category and archive", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Three live test products, one category `Test`.", "Run on a test workspace or on test products only."],
+          "steps": ["Tick the three products.", "Press **Hidden**.", "Tick them again, open **Set category** and choose `Test`.", "Tick them again, open ⋯ and choose **Archive**.", "Set Status to `Archived`, open one product's ⋯ and choose **Restore**."],
+          "data": "Three test products.",
+          "expected": ["Toasts `3 products changed` after each step.", "The products move to Hidden, then to the Test chip, then disappear from `Live and hidden`.", "Restore toast `Product restored as a draft`; the product is back as Hidden."]
+        },
+        {
+          "id": "STO-CAT-05", "title": "Duplicate and product link actions", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A live test product; the online store is published."],
+          "steps": ["Open the product's ⋯ and choose **Duplicate**.", "Open ⋯ on the live product and choose **Copy link**, then **Open on shop**."],
+          "data": "None.",
+          "expected": ["Toast `Copy added as a draft`; a Hidden product `<name> (copy)` appears.", "`Link copied`; the shop opens the product page in a new tab."]
+        },
+        {
+          "id": "STO-CAT-06", "title": "CSV export and dry-run import", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or test SKUs only.", "Store currency set."],
+          "steps": ["Open ⋯ → **Export CSV** and open the file.", "Change the price of one test SKU and add a new row with a new SKU and a name.", "Open ⋯ → **Import CSV**, pick the file.", "Read the preview, then press **Import N rows**."],
+          "data": "A CSV with columns sku, name, price.",
+          "expected": ["The preview shows 1 new variant, 1 updated variant, 1 new product.", "After import the toast reads `N added, M updated, 0 problems.` (small file) and the new product appears as Hidden.", "To undo, archive the new product and set the old price back."]
+        },
+        {
+          "id": "STO-CAT-07", "title": "CSV import validation", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A CSV file without a `sku` column."],
+          "steps": ["Open ⋯ → **Import CSV** and pick the file."],
+          "data": "CSV with name and price columns only.",
+          "expected": ["The dialog shows `The file needs a \"sku\" column in its first row.` and nothing can be imported."]
+        },
+        {
+          "id": "STO-CAT-08", "title": "Agent sees a read-only catalogue", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Products → Catalogue**.", "Open a product's ⋯ menu.", "Click a product."],
+          "data": "None.",
+          "expected": ["No `Add product`, no ⋯ catalogue menu, no checkboxes; live switches are disabled and prices are plain text.", "The product menu shows `Edit` and the shop links only.", "The product form opens read-only (no Save)."]
+        },
+        {
+          "id": "STO-CAT-09", "title": "Viewer cannot load the catalogue", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open **Products → Catalogue**."],
+          "data": "None.",
+          "expected": ["The list shows `Products could not be loaded.` with Retry. This is expected: the catalogue is for agents and above."]
+        }
+      ]
+    },
+    {
+      "id": "product-form",
+      "title": "Product form (add and edit)",
+      "intro": "Adding or editing a product opens one form, in a sheet over the list or on the product page `/commerce/catalogue/<id>`. Everything saves with one `Save`. Agents see it read-only.",
+      "controls": [
+        { "name": "Header: status badge, Visibility (`Live` / `Hidden`), `Save`, `Cancel`, More actions (⋯)", "where": "Top of the form", "what": "Visibility makes the product live or hidden at once. Save stores all changes. ⋯ has `Archive` (red) or `Restore`.", "notes": ["`Making a product live records you as the reviewer of the name, description and disclosure. It needs at least one priced variant.`", "With unsaved changes, closing or `Catalogue` (back link) asks `Discard your changes?` with `Keep editing` / `Discard changes`.", "Save shows `Check before saving: …` listing invalid fields."] },
+        { "name": "`Name`, `Category`, `Description`", "where": "Top section", "what": "Basic fields. Name up to 200 characters." },
+        { "name": "`Write description` (AI product writer)", "where": "Beside Description, admins", "what": "Type `Key facts (one per line)`, pick a `Tone` (Friendly, Professional, Playful, Luxury, Simple) and press `Write draft`; use the draft to fill Description.", "notes": ["Only the facts and product name are sent; no customer data."] },
+        { "name": "Photos", "where": "Photos section", "what": "`Add photos` (`Take photo`, `From library`, `Add by link`); up to 10; the first is the `Cover`; arrows or drag to reorder; remove per photo.", "notes": ["Errors: `A product can have at most 10 photos.`, `Choose an image file.`, `This file is too large or not a supported image.`"] },
+        { "name": "Price and stock", "where": "For a product with one variant", "what": "Price, compare-at price, SKU (`Automatic` if empty), stock and `Made to order (do not track stock)`. Shows `N reserved for open orders`.", "notes": ["Stock cannot go below reserved units (`Whole units, not below what is reserved for open orders.`).", "If the product saved but the stock did not: `Product saved, but the stock was not changed: <reason>`."] },
+        { "name": "Options and variants (`Add options like size or colour`)", "where": "Options section", "what": "Add option names and values (type a value and press Enter). Every combination becomes a variant row with its own price, stock and SKU; `More settings` per variant (compare-at, tax, HSN, weight, picture, pre-order).", "notes": ["Removing values that have stock or orders asks first; those variants are archived, not deleted."] },
+        { "name": "`Tax and HSN`", "where": "Section", "what": "`Tax rate %` (or `Store default`) and `HSN code` (4 to 8 digits)." },
+        { "name": "`Weight and payment`", "where": "Section", "what": "`Weight (g)` for shipping rates and `Cash on delivery available` (default on). Off means a cart with this product can only be paid online." },
+        { "name": "`Tags, brand and type`", "where": "Section", "what": "Up to 20 lower-case tags, brand, product type. Smart collections use them." },
+        { "name": "`Detail rows`, `Disclosure`", "where": "Sections", "what": "Up to 12 label/value rows shown on the product page, and a disclosure note (for example usage or regulatory notes)." },
+        { "name": "`Follow-up after delivery`", "where": "Section", "what": "Optional approved utility template sent once after delivery (`Days after delivery`, 1 to 365), and `Reorder reminder after (days)` for buyers who agreed to offers at checkout." },
+        { "name": "`Schedule`", "where": "Section", "what": "`Show from` / `Hide from` times for a live product; the shop checks the time when opened." },
+        { "name": "`Digital download`", "where": "Section", "what": "`This is a download`: no shipping; after payment the customer gets a WhatsApp link valid 14 days. Choose a media library file or an https link." },
+        { "name": "`Bundle`", "where": "Section", "what": "`This is a bundle of other products`: add parts with quantities; each order takes the parts from stock, all or nothing. Shows `Bundles you can sell now: N`." },
+        { "name": "`Pre-order`", "where": "Per variant", "what": "Sell beyond stock with a `Ships by` date and an optional cap of open pre-order units." },
+        { "name": "`Stock history`", "where": "Section on an existing product", "what": "Recent stock movements of this product's variants." },
+        { "name": "`Search engine listing`", "where": "Section", "what": "`Web address` (slug; changing it keeps old links working), `Search title`, `Search description`, `Share image`." }
+      ],
+      "tests": [
+        {
+          "id": "STO-PROD-01", "title": "Add a product with two sizes", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Store currency and a default tax rate are set.", "Use a name starting with `TEST`."],
+          "steps": ["Press **Add product**.", "Enter name `TEST Tee`, add a photo by link.", "Press **Add options like size or colour**, name it `Size`, add values `S` and `M`.", "Give S price 300 stock 5, M price 320 stock 3.", "Press **Save**, then switch **Visibility** to `Live`."],
+          "data": "TEST Tee, sizes S and M.",
+          "expected": ["Toast `Product saved`; the list shows `TEST Tee` with `2 variants`, price range and `8 available`.", "After Live, the card shows `Live`."]
+        },
+        {
+          "id": "STO-PROD-02", "title": "Validation messages", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Product form open."],
+          "steps": ["Leave Name empty, type HSN `12`, type price `x`.", "Press **Save**."],
+          "data": "Invalid values.",
+          "expected": ["`Check before saving: …` lists the fields; field errors such as `Enter a name (up to 200 characters).`, `4 to 8 digits.` and `Enter an amount in the store currency.` show. Nothing is saved."]
+        },
+        {
+          "id": "STO-PROD-03", "title": "Discard prompt on the product page", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A test product's page `/commerce/catalogue/<id>` open."],
+          "steps": ["Change the description.", "Click **Catalogue** (back link).", "Choose **Keep editing**, then click back again and choose **Discard changes**."],
+          "data": "None.",
+          "expected": ["`Discard your changes?` appears; Keep editing stays; Discard returns to the catalogue without saving."]
+        },
+        {
+          "id": "STO-PROD-04", "title": "Cash on delivery off for one product", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["COD is on in Store settings; a live test product.", "Shop published; use your own phone for checkout."],
+          "steps": ["Open the product, turn off **Cash on delivery available**, Save.", "In the shop add only this product to the cart and go to checkout."],
+          "data": "Test product.",
+          "expected": ["Checkout does not allow cash on delivery for this cart (`Cash on delivery is not available for this cart.` if chosen)."]
+        }
+      ]
+    },
+    {
+      "id": "categories-collections",
+      "title": "Categories and Collections tabs",
+      "intro": "Categories group products in two levels (category and subcategory). Collections are shop pages such as `Summer sale`, filled by hand or by rules.",
+      "controls": [
+        { "name": "Category list", "where": "Categories tab", "what": "Each category with `N products`, `Archived` badge, and `Archive` / `Restore` for admins." },
+        { "name": "`Category name`, `Parent category` (`Top level` or a category), `Add category`", "where": "Categories tab, admins", "what": "Adds a category. Toast `Category saved`.", "notes": ["`Categories can only be two levels deep.`", "`A category with subcategories cannot be moved under another one.`"] },
+        { "name": "`New collection`", "where": "Collections tab, admins", "what": "Opens the collection dialog: `Name`, `Web address ending`, `Description (optional)`, `Type` (`Hand-picked` or `Smart (rules)`), `Order` (Featured, price, name, Newest first), `Show on the shop`.", "notes": ["`Shoppers see only published products that can be bought now.`"] },
+        { "name": "Smart rules", "where": "Collection dialog, Smart type", "what": "`A product matches all / any of these rules`, each rule a `Field` (Tag, Brand, Product type, Category, Price (lowest variant), On sale), `Condition` and `Value`; `Add rule`, `Remove rule`. A live count shows `N products match`." },
+        { "name": "Hand-picked products", "where": "Collection dialog, Hand-picked type", "what": "`Search published products`, `Add`, `Move up` / `Move down`, `Remove product`." },
+        { "name": "Collection row: `Live`/`Hidden`, kind, product count, `View`, `Edit`, `Delete`", "where": "Collections list", "what": "View opens the shop page; Delete asks `Delete this collection?`." }
+      ],
+      "tests": [
+        {
+          "id": "STO-CATS-01", "title": "Add a category and a subcategory", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or names starting with TEST."],
+          "steps": ["On **Categories**, type `TEST Oils`, keep **Top level**, press **Add category**.", "Type `TEST Hair`, choose parent `TEST Oils`, press **Add category**.", "Try to add a third level under `TEST Hair`."],
+          "data": "TEST Oils › TEST Hair.",
+          "expected": ["`Category saved` twice; the chips on Products show `TEST Oils` and `— TEST Hair`.", "The third level is refused: `Categories can only be two levels deep.`"]
+        },
+        {
+          "id": "STO-CATS-02", "title": "Smart collection by tag", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Two live test products tagged `testsale`; shop published."],
+          "steps": ["Press **New collection**, name `TEST Sale`, type **Smart (rules)**.", "Add rule Tag is `testsale`.", "Tick **Show on the shop**, Save, then press **View**."],
+          "data": "Tag testsale.",
+          "expected": ["The dialog shows `2 products match`.", "`Collection saved`; the shop page lists the two products."]
+        },
+        {
+          "id": "STO-CATS-03", "title": "Agent cannot change categories or collections", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Categories** and **Collections**."],
+          "data": "None.",
+          "expected": ["Lists are visible; there is no Add category, New collection, Edit, Delete, Archive or Restore."]
+        },
+        {
+          "id": "STO-CATS-04", "title": "Delete a collection", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["The `TEST Sale` collection from STO-CATS-02."],
+          "steps": ["Press **Delete**, then **Yes, delete**."],
+          "data": "None.",
+          "expected": ["Toast `Collection deleted`; the products themselves are unchanged."]
+        }
+      ]
+    },
+    {
+      "id": "stock",
+      "title": "Stock: inventory, locations and purchase orders",
+      "intro": "The Stock tab has three parts chosen with a segmented control: `Inventory` (counts and history), `Locations` (where stock is kept) and `Purchase orders` (stock ordered from suppliers). Changes need an admin with the `Adjust stock` permission.",
+      "controls": [
+        { "name": "`Inventory` / `Locations` / `Purchase orders`", "where": "Top of the Stock tab", "what": "Switch the part shown." },
+        { "name": "Inventory search and filter (`All tracked`, `Low stock`, `Out of stock`)", "where": "Inventory", "what": "Lists tracked variants with `On hand`, `Reserved`, `Available` and `Low`/`Out` badges. Untracked (made to order) variants are not listed." },
+        { "name": "`History`", "where": "Each inventory row", "what": "Opens `Stock history` for that item: when, change kind (Adjustment, Received, Reserved for order, Reservation released, Sold, Returned to stock, Written off, Restocked after refund), quantity, after, by (`Staff` / `System`). `Show all` shows every item; `Load more` pages." },
+        { "name": "`Adjust stock` dialog", "where": "Each inventory row, admins", "what": "`Type of change`: Received (adds), Written off (removes, `Reason (required)`), Adjustment (use a minus sign to remove). `Quantity`, `Note`, `Save change`. Toast `Stock updated: N on hand`.", "notes": ["Raising available stock from zero sends back-in-stock alerts to customers who asked."] },
+        { "name": "Locations list", "where": "Locations", "what": "Each location with `Default`, `Off` badge, `N units`, `Turn off` / `Turn on`; `New location name` and `Add location`.", "notes": ["Sales take stock from the default location first.", "`This location still holds stock, or it is the default location. Move the stock out first.`"] },
+        { "name": "`Move stock`", "where": "Locations", "what": "Search a product or SKU, choose `From`, `To`, `Quantity`, press `Move`. `Recent moves` lists transfers. The total you can sell does not change." },
+        { "name": "`New purchase order`", "where": "Purchase orders", "what": "`Supplier`, `Reference (optional)`, lines (search a product or SKU, `Quantity`, `Unit cost`), `Save draft`.", "notes": ["`Set the store currency in Store settings before adding purchase orders.`"] },
+        { "name": "Purchase order row: `View`/`Hide`, `Mark as ordered`, `Receive at` + `Receive now` + `Receive stock`, `Close`, `Cancel order`", "where": "Purchase orders list", "what": "Moves the order through Draft → Ordered → Partly received → Received, or Closed / Cancelled. Receiving adds stock at the chosen location.", "notes": ["`You cannot receive more than was ordered.`", "Unit cost received here is the cost used by Shop reports' stock value."] }
+      ],
+      "tests": [
+        {
+          "id": "STO-STOCK-01", "title": "Receive and write off stock", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A tracked test variant with 5 on hand."],
+          "steps": ["Press **Adjust stock**, choose **Received**, quantity `3`, **Save change**.", "Press **Adjust stock**, choose **Written off**, quantity `1`, leave reason empty.", "Type a reason `damaged test`, **Save change**.", "Press **History**."],
+          "data": "+3, −1.",
+          "expected": ["`Stock updated: 8 on hand`, then the write-off button stays disabled until a reason is typed, then `Stock updated: 7 on hand`.", "History lists `Received 3` and `Written off 1` by Staff."]
+        },
+        {
+          "id": "STO-STOCK-02", "title": "Purchase order from draft to received", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Store currency set; a tracked test variant."],
+          "steps": ["Press **New purchase order**, supplier `TEST Supplier`, add the variant with quantity 10 and unit cost 50, **Save draft**.", "Press **Mark as ordered**.", "Press **View**, enter 4 in **Receive now**, choose a location, press **Receive stock**.", "Receive the remaining 6."],
+          "data": "10 units at 50.",
+          "expected": ["Status goes Draft → Ordered → Partly received → Received; stock rises by 4 then 6.", "Receiving more than ordered is refused: `You cannot receive more than was ordered.`"]
+        },
+        {
+          "id": "STO-STOCK-03", "title": "Move stock between locations", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Two locations; the default holds 5 units of a test variant."],
+          "steps": ["Under **Move stock** pick the variant, From default, To the second location, quantity 2, press **Move**."],
+          "data": "2 units.",
+          "expected": ["`Stock moved.`; `Recent moves` shows `2 from … to …`; the variant's total available is unchanged."]
+        },
+        {
+          "id": "STO-STOCK-04", "title": "Agent sees stock without actions", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Stock → Inventory**, **Locations**, **Purchase orders**."],
+          "data": "None.",
+          "expected": ["Counts and history are visible; no Adjust stock, Add location, Move, New purchase order or receive controls."]
+        },
+        {
+          "id": "STO-STOCK-05", "title": "Back-in-stock alert after a receipt", "level": "complex", "roles": ["Admin"], "sends": true,
+          "pre": ["A live tracked test variant with 0 available; the shop has its WhatsApp number.", "Use your own phone as the buyer."],
+          "steps": ["On the shop's product page press **Notify me on WhatsApp** and send the prepared message from your phone.", "In Bodhinox **Adjust stock → Received 2**."],
+          "data": "Your own phone.",
+          "expected": ["Your phone gets an acknowledgement after sending the NOTIFY message.", "After the receipt your phone gets one back-in-stock message with the product link (inside the 24-hour window)."]
+        }
+      ]
+    },
+    {
+      "id": "meta-catalogue",
+      "title": "WhatsApp sync, Meta catalogue link and sending products",
+      "intro": "The WhatsApp sync tab (`/commerce/products`) links Meta catalogues to WhatsApp numbers and lists their products; it is a read-only mirror refreshed every six hours. The Catalogue's `Meta catalogue link` tab matches it to the Bodhinox catalogue by SKU and controls the optional Full Meta catalogue sync. Agents send products to customers from the Inbox.",
+      "controls": [
+        { "name": "Catalogues card list: `On <number>`, `N products`, `Last synced …` / `Not synced yet`, sync error line", "where": "WhatsApp sync, top", "what": "One card per linked catalogue.", "notes": ["Sync errors: `Last sync failed: the WhatsApp number is not connected.`, `…the access token cannot read this catalogue…`, `…Meta could not find this catalogue.`, `…WhatsApp was unavailable. It will retry automatically.`, `Last sync stopped at 10,000 products…`"] },
+        { "name": "`Refresh`", "where": "Catalogues header", "what": "Reloads the cards." },
+        { "name": "`Connect catalogue`", "where": "Catalogues header, admins (greyed for others)", "what": "Sheet `Connect a catalogue`: `WhatsApp number`, `Catalogue`, `Let customers add products to a cart`, `Show the catalogue button in chats`, `Connect`.", "notes": ["`Products sync now and every six hours after that.`", "If WhatsApp did not apply the switches: `…switch them on from the catalogue card in a minute.`"] },
+        { "name": "`Cart` and `Catalogue button` switches", "where": "Each catalogue card, admins", "what": "Turn the WhatsApp cart and the catalogue button in chats on or off. Toast `Settings saved.`" },
+        { "name": "`Sync now`, `Unlink`", "where": "Each catalogue card, admins", "what": "Sync now queues a sync (`Sync started. Products update in a minute or two.`). Unlink asks `Unlink catalogue?`; nothing changes in Meta Commerce Manager." },
+        { "name": "Products list with search, `Availability`, `Catalogue` filter, `Show hidden`", "where": "WhatsApp sync, below the cards", "what": "Columns `Product`, `Content ID`, `Price`, `Availability`; `Hidden` badge; pager. Every role can browse." },
+        { "name": "Meta catalogue link tab: `Linked (N)`, `Variants not in the Meta catalogue (N)`, `Meta products not in this catalogue (N)`", "where": "Catalogue → Meta catalogue link", "what": "Shows matches by SKU = content ID with `Price … · Meta …`. Admins can tick Meta products and press `Import N as drafts`.", "notes": ["Import creates drafts only; `Content ID is not a valid SKU` rows cannot import.", "A Meta price is copied only when it is in the store currency."] },
+        { "name": "`Full Meta catalogue sync`: `Sync products to the Meta catalogue` switch, `Which products sync` (`All published products` / `Only the products I pick`), `Sync now`, `Needs attention (N)`, `Reconcile`", "where": "Meta catalogue link tab, admins change", "what": "When on, Bodhinox creates and updates products in Meta (name, description, price, stock, picture, brand, link). Off by default. Nothing is ever deleted in Meta.", "notes": ["While off, only price and stock of products already in Meta are sent.", "Item statuses: Synced, Sending, Not synced, Failed, Uncertain. Uncertain items are not resent until Reconcile checks Meta.", "Reasons include `The variant has no price.`, `The product has no picture.`, `The online store is not published, so there is no product page to link to.`"] },
+        { "name": "Inbox `Send products`", "where": "Composer **+** menu, WhatsApp chats only", "what": "Dialog `Send products`: `One product`, `Product list` (sections) or `Catalogue`, with header, message and footer. `Products can only be sent within 24 hours of the customer's last message.`" },
+        { "name": "Order bubble `Order · N items` with `View order`", "where": "Inbox thread when a customer sends a cart", "what": "Shows the first items, `Total` and opens the order." }
+      ],
+      "tests": [
+        {
+          "id": "STO-META-01", "title": "Connect a catalogue and sync", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["A test workspace with a connected WhatsApp number whose WABA has a catalogue in Meta Commerce Manager.", "Agree with the owner before linking on a live number; undo with Unlink."],
+          "steps": ["Open **Products → WhatsApp sync**, press **Connect catalogue**.", "Pick the number and catalogue, keep both switches on, press **Connect**.", "Wait two minutes and press **Refresh**."],
+          "data": "Test catalogue.",
+          "expected": ["Toast `Catalogue connected. Products are syncing.`", "The card shows `On <number>`, a product count and `Last synced …`; the products list fills."]
+        },
+        {
+          "id": "STO-META-02", "title": "Customer sends a WhatsApp cart", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["A linked catalogue with Cart on.", "Use your own phone as the customer."],
+          "steps": ["From your phone open the business chat, open the catalogue, add two products to the cart and send it.", "In Bodhinox open the chat in the Inbox, press **View order** on the bubble.", "Open **Sales → Orders**."],
+          "data": "Two products.",
+          "expected": ["The thread shows `Order · 2 items` with the total.", "The order is listed with source `WhatsApp` and status New.", "If a confirmation message is set, your phone gets it once; with checkout on, your phone gets a checkout link."]
+        },
+        {
+          "id": "STO-META-03", "title": "Send one product from the Inbox", "level": "simple", "roles": ["Agent"], "sends": true,
+          "pre": ["Your own phone wrote to the business in the last 24 hours."],
+          "steps": ["In your test chat open **+ → Send products**, choose **One product**, pick a product, press **Send**."],
+          "data": "One product.",
+          "expected": ["Toast `Sent.`; your phone receives the product message."]
+        },
+        {
+          "id": "STO-META-04", "title": "Agent cannot manage catalogues", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **WhatsApp sync**; hover **Connect catalogue**, **Sync now**, **Unlink**."],
+          "data": "None.",
+          "expected": ["The buttons are greyed with a reason; the Cart and Catalogue button switches are disabled; the products list is readable."]
+        },
+        {
+          "id": "STO-META-05", "title": "Import Meta products as drafts", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["A linked catalogue with at least one product whose content ID is not in the Bodhinox catalogue.", "Test workspace."],
+          "steps": ["Open **Catalogue → Meta catalogue link**.", "Under `Meta products not in this catalogue` tick one product, press **Import 1 as drafts**."],
+          "data": "One Meta product.",
+          "expected": ["Toast `1 drafts created, 0 skipped`; the product appears Hidden on the Products tab with that SKU."]
+        },
+        {
+          "id": "STO-META-06", "title": "Full Meta sync off by default and reasons shown", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace with a linked catalogue and a live product without a photo."],
+          "steps": ["Open the Full Meta catalogue sync card and check the switch.", "Turn it on, choose **Only the products I pick**, tick the product, press **Sync now**."],
+          "data": "Product without a photo.",
+          "expected": ["It starts `Off` with the hint about price and stock only.", "`Sync queued. It starts within a minute.`; the product shows under `Needs attention` with `The product has no picture.`", "Undo: turn the switch off."]
+        }
+      ]
+    },
+    {
+      "id": "orders-list",
+      "title": "Orders list, returns queue and quotes",
+      "intro": "Sales → Orders lists every order with filters that run on the server, a count, a row menu and bulk courier actions. Two more tabs list returns and quotes. Admins also see banners for store messages and shipments that need a decision.",
+      "controls": [
+        { "name": "Banner `N store messages need attention`", "where": "Top of Orders, admins only, when any", "what": "Order or store messages that failed or whose outcome is unknown. Each row: event (Order created / paid / fulfilled / cancelled, Abandoned checkout), source, order, contact, template, time and reason; `Open chat`, `Customer got it`, `Not sent`.", "notes": ["Nothing is sent again from here: check the chat, then record what happened."] },
+        { "name": "Banner `N shipments need attention`", "where": "Top of Orders, admins only, when any", "what": "Courier exceptions (for example `Returning to origin`, `No tracking updates for 10 days`, `Courier pickup not scheduled`) with a hint, `Open order` and resolutions (`Accept correction`, `Allow creating again`, `Handled outside`, `Dismiss`).", "notes": ["Nothing here changes an order's status."] },
+        { "name": "`New order`", "where": "Top right, agents and above", "what": "Opens the New order sheet ([New orders](#store/order-create))." },
+        { "name": "More (⋯) page menu", "where": "Top right", "what": "`New quote` (agents+), `Counter sale` and `Export CSV` (admins), `Confirmation message` (agents+ can open; only admins save)." },
+        { "name": "Tabs `Orders`, `Returns`, `Quotes`", "where": "Under the header", "what": "Switch list." },
+        { "name": "`Search by customer, phone or order`", "where": "Filters", "what": "Runs on Enter or leaving the field." },
+        { "name": "Status filter", "where": "Filters", "what": "`All statuses`, `New`, `Confirmed`, `Awaiting payment`, `Payment review`, `Paid`, `Partially shipped`, `Dispatched`, `Delivered`, `Expired`, `Cancelled`." },
+        { "name": "Payment filter", "where": "Filters", "what": "`All payments`, `Paid`, `Waiting for payment`, `Refunded`, `Partly refunded`, `Cash on delivery`, then `Cash due`.", "notes": ["`Cash due: cash-on-delivery orders confirmed, shipped or delivered, and manual orders confirmed, with no payment recorded yet.`"] },
+        { "name": "Date filter", "where": "Filters", "what": "`Any time`, `Today`, `Last 7 days`, `Last 30 days`, `This month`, `Custom range` (`From` / `To` dates, browser time zone)." },
+        { "name": "Source filter", "where": "Filters", "what": "`All sources`, `WhatsApp`, `Shopify`, `WooCommerce`, `Manual`, `Storefront`." },
+        { "name": "COD confirmation filter", "where": "Filters", "what": "`All COD confirmations`, `COD: waiting`, `COD: declined`." },
+        { "name": "`Filter by tag`", "where": "Filters", "what": "Exact tag (up to 24 characters)." },
+        { "name": "Order row", "where": "List (table on wider screens, grouped rows on phones)", "what": "Reference (`#external id` or the first 8 characters of the id), date and source, tags, customer, items, total, payment badge (`Paid`, `Waiting for payment`, `Refunded`, `Partly refunded`, `Cash on delivery`), risk badge, COD confirmation badge, fulfilment badge (`New`, `Confirmed`, `Partly shipped`, `Shipped`, `Delivered`, `Cancelled`, `Expired`, `In review`). A click opens the order sheet." },
+        { "name": "Risk badge (`Medium risk`, `High risk`)", "where": "Row and order", "what": "A hint from simple rules (earlier refused COD orders, declined COD confirmation, several orders in a short time, missing or odd postal code, unusually large first order). It never blocks anything." },
+        { "name": "Row menu (⋯)", "where": "End of each row", "what": "`Open order`; the next step (`Confirm order`, `Mark as shipped`, `Mark as delivered`); `Send payment link`; `Record payment` (admins); `Send update` (if the order has a chat); `Refund` (admins, paid orders); `Cancel order` (unpaid, cancellable). Each opens the order and starts that action." },
+        { "name": "Row checkboxes, `Select all shown orders`, bulk bar `Create shipments`, `Print labels`, `Clear`", "where": "Admins only", "what": "Up to 25 orders (`Select up to 25 orders at a time.`). Create shipments uses the default parcel size and charges the Shiprocket wallet per AWB; Print labels gets each label once an AWB exists. Each order shows its own result.", "notes": ["`Set a default parcel size in the courier settings first.`", "`Not certain this worked. Open the order to check before trying again.`"] },
+        { "name": "`Showing N of M orders.` + `See payments`, `Load more`", "where": "Below the list", "what": "Count of matches and a link to Payments; Load more pages on." },
+        { "name": "Export CSV (admins)", "where": "Page ⋯ menu", "what": "Downloads up to 5,000 newest orders matching the current filters. Toasts `Downloaded N orders.`, `Only the newest N orders were exported…` or `Too many exports. Try again in a minute.`" },
+        { "name": "Returns tab", "where": "Tab", "what": "`Return status` filter (`All returns`, `To handle`, Requested, Received, Inspected, Closed, Rejected); columns Order, Customer, Items, Status, Opened; tags `Waiting for your approval`, `Asked by the customer`, `Exchange`. A row opens its order where the return is handled." },
+        { "name": "Quotes tab", "where": "Tab", "what": "The 50 newest quotes: Customer, Items, Status (`Link live`, `Ordered`, `Expired`, `Revoked`), Sent, Link valid until; `Revoke` on live ones (red confirm `Revoke this quote?`); `New quote`." }
+      ],
+      "tests": [
+        {
+          "id": "STO-ORD-01", "title": "Filter orders", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Several test orders with different statuses and sources."],
+          "steps": ["Set **Status** to `Paid`.", "Set **Date** to `Last 7 days`.", "Search for your test contact's name.", "Choose **Payment → Cash due**."],
+          "data": "Test orders.",
+          "expected": ["Each filter narrows the list and the count `Showing N of M orders.` changes.", "Cash due shows its help line under the filters.", "With no match: `No orders match these filters`."]
+        },
+        {
+          "id": "STO-ORD-02", "title": "Export CSV follows the filters", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Filter set to Source `Manual`."],
+          "steps": ["Open ⋯ → **Export CSV** and open the file."],
+          "data": "None.",
+          "expected": ["Toast `Downloaded N orders.`; the file holds only manual orders; internal notes are not in it."]
+        },
+        {
+          "id": "STO-ORD-03", "title": "Row menu starts the next step", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A test WhatsApp cart order from your own phone in status New (STO-META-02)."],
+          "steps": ["Open the row ⋯ and choose **Confirm order**."],
+          "data": "None.",
+          "expected": ["The order sheet opens and the toast `Order confirmed` shows; the row's fulfilment badge becomes `Confirmed`."]
+        },
+        {
+          "id": "STO-ORD-04", "title": "Revoke a quote", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A live test quote sent to your own phone (STO-NEW-04)."],
+          "steps": ["Open the **Quotes** tab, press **Revoke**, then **Revoke quote**.", "Open the quote link on your phone."],
+          "data": "None.",
+          "expected": ["Toast `Quote revoked`; the state becomes `Revoked`.", "The link on your phone no longer opens the cart (`This link has expired.`)."]
+        },
+        {
+          "id": "STO-ORD-05", "title": "Store message needs attention", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["An order or store message whose send failed or is uncertain exists (the banner shows)."],
+          "steps": ["Read the banner row, press **Open chat** and check whether the message is in the thread.", "Back on Orders press **Customer got it** or **Not sent** accordingly."],
+          "data": "None.",
+          "expected": ["Toast `Recorded.`; the row leaves the banner; nothing is sent."]
+        },
+        {
+          "id": "STO-ORD-06", "title": "Viewer cannot load orders", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open **Sales → Orders**."],
+          "data": "None.",
+          "expected": ["`Couldn’t load orders` with Retry; no New order button. Expected: orders are for agents and above."]
+        },
+        {
+          "id": "STO-ORD-07", "title": "Bulk create shipments refused without defaults", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Shiprocket connected on a test workspace with no default parcel size; two paid test orders."],
+          "steps": ["Tick both orders, press **Create shipments**, confirm."],
+          "data": "None.",
+          "expected": ["Each row reports `Set a default parcel size in the courier settings first.` and nothing is charged."]
+        }
+      ]
+    },
+    {
+      "id": "order-detail",
+      "title": "One order: status, next step, payment, items, edits, tags, history and notes",
+      "intro": "An order opens as a sheet from the right (with `Full page` in its menu) or as the page `/commerce/orders/<id>` (with `All orders` to go back). The top says what state the order is in and offers one next step; everything else is below in sections.",
+      "controls": [
+        { "name": "Title `Order <ref>`, source and `Placed <date> · N items`", "where": "Header", "what": "Identifies the order." },
+        { "name": "Badges", "where": "Header", "what": "Order status (`New`, `Confirmed`, `Awaiting payment`, `Payment review`, `Paid`, `Partially shipped`, `Dispatched`, `Delivered`, `Expired`, `Cancelled`), payment state, COD confirmation (`COD: waiting/confirmed/declined`), `Store pickup` / `Local delivery`, `Pre-order, ships by <date>`, risk badge with reasons." },
+        { "name": "Next-step button", "where": "Header right", "what": "One of `Confirm order`, `Send payment link`, `Record payment`, `Mark as shipped`, `Mark as delivered`, worked out from the order. If the step is not yours to take, a line `Next: …` shows instead; a delivered order reads `This order is complete.`" },
+        { "name": "More actions (⋯)", "where": "Header right", "what": "Other allowed actions (`Confirm order`, `Send payment link`, `Record payment`, `Mark as shipped`, `Mark as delivered`, `Send update`), `Mark as <status>` moves (for example `Mark as Awaiting payment` on an unpriced order), `Open conversation`, `Full page` (sheet only), then in red `Refund` (scrolls to Payment), `Cancel order`, `Cancel and refund`." },
+        { "name": "Status meanings", "where": "Reference", "what": "New: arrived, not confirmed. Confirmed: accepted (COD orders, manual orders and counter sales start here). Awaiting payment: priced at checkout, stock held, payment link sent. Paid: a verified payment covers the total. Partially shipped: some parcels left. Dispatched: shipped. Delivered: delivery recorded (by staff or courier). Expired: the stock hold ended unpaid. Payment review: paid after the hold ended and the stock was gone; see [Payments exceptions](#payments/exceptions). Cancelled.", "notes": ["`Paid`, `Payment review`, `Expired` and `Partially shipped` are set only by the system, never by hand."] },
+        { "name": "Payment section", "where": "First section", "what": "`Total`, `Paid`, `Refunded`, `Still to pay`; for unpaid COD: `Cash on delivery: collect <amount> when the order is delivered.`; then the order's payments and refunds table ([Customer payments](#payments/customer-payments))." },
+        { "name": "Shipment section", "where": "Second section", "what": "Evidence badge (`Courier confirmed`, `Staff recorded`, `Not confirmed`), the courier shipment card, `Tracking: …`, and for delivered orders `Customer feedback` 1 to 5 buttons. See [Shipping and returns](#store/fulfilment)." },
+        { "name": "Customer section", "where": "Third section", "what": "Name, phone, shipping address, `Contact` (opens the contact) and `Chat` (opens the Inbox)." },
+        { "name": "`Items` (open by default)", "where": "Closed sections list", "what": "Lines with quantity and amount, `Free gift` tag, `Subtotal`, `Discount (code)`, `Shipping`, `Cash on delivery fee`, `Tax` / `Tax included`, `Total`, `Paid with store credit` / `Paid with N points`; then `Order changes` with `Edit order`." },
+        { "name": "`Edit order` sheet", "where": "Items → Order changes, priced orders, agents+", "what": "Change quantities (−, +, number), `Remove`, `Add an item` (search, `Add`), see `Now` / `After` totals and what happens to money, type `Reason for the change`, press `Confirm changes`.", "notes": ["Blocked with a reason: `A payment link for this order is still open. Cancel it before editing the order.`, `A refund for this order is still in progress…`, `This order can no longer be edited.`", "Higher total on a paid order: a payment link for the balance is made (not sent); `Balance due: <amount>` with `Copy link` / `Create payment link`.", "Lower total on a paid order: a refund is requested (needs an admin); money not paid through Razorpay needs the tick `I have returned <amount> to the customer outside the app…`.", "Orders with pickup, local delivery, store credit or points, a free gift, a discount rule saving, a bundle, a pre-order line or a digital product cannot be edited."] },
+        { "name": "`Returns`", "where": "Closed section, dispatched/delivered orders", "what": "See [Shipping and returns](#store/fulfilment)." },
+        { "name": "`Tax invoice`", "where": "Closed section, priced orders", "what": "`Buyer GSTIN`, `Buyer legal name`, `Save buyer details`, `Issue tax invoice`, `Open tax invoice`.", "notes": ["`Add your GSTIN in Store settings to issue tax invoices.` when the seller GSTIN is missing.", "Once issued the buyer details are locked: `The tax invoice is already issued, so the buyer details are locked.`"] },
+        { "name": "`Tags`", "where": "Closed section", "what": "Add (`Add a tag`, +) and remove tags. Up to 10, each 1 to 24 letters, numbers, spaces, - or _. Customers never see them." },
+        { "name": "`History`", "where": "Closed section", "what": "`Documents` (Receipt, Credit note, Tax invoice with number and amount; each opens a printable page), the status timeline (`from → to`, `by <name>` / `by the customer` / `automatically`, events such as `Courier shipment created`, `Order edited`, `Customer declined the COD order (not cancelled)`), and `Customer notices` with status `Sent`, `Skipped`, `Blocked`, `Failed`, `Needs check`." },
+        { "name": "`Notes`", "where": "Closed section", "what": "`Customer’s message`, `Buyer’s checkout details` (delivery date, note, gift message, custom fields), and the `Internal note` with `Save note`." },
+        { "name": "Ship sheet `Ship <ref>`", "where": "Mark as shipped", "what": "`Tracking number or note` (optional, up to 200) and `Mark as shipped`. Toast `Dispatch recorded`. The dispatched notice goes to the customer." },
+        { "name": "Send update sheet `Send update to customer`", "where": "Send update", "what": "Pre-filled text by status (for example `Your order <ref> has been shipped.`), editable up to 1,000 characters, `Send`. Outside the 24-hour window the send is refused; open the chat to send a template." },
+        { "name": "Cancel order confirm `Cancel <ref>?`", "where": "Cancel order (unpaid orders)", "what": "`The order is cancelled, its held stock is released and any open payment link is cancelled.` with the total; `Cancel order` (red) or `Keep order`." },
+        { "name": "Cancel and refund sheet `Cancel and refund <ref>?`", "where": "Cancel and refund (paid, not dispatched), admins", "what": "Shows what goes back; `Reason (optional, internal)`; red `Cancel and refund`.", "notes": ["If part was not paid through Razorpay a box appears with `I have returned the money not paid through Razorpay outside Bodhinox`, which must be ticked.", "`Cancel the courier shipment before cancelling this order, or use Returns once it was picked up.`"] }
+      ],
+      "tests": [
+        {
+          "id": "STO-VIEW-01", "title": "Confirm, then ship and deliver a COD order", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["A COD test order placed from the shop with your own phone as the buyer (status Confirmed, payment `Cash on delivery`)."],
+          "steps": ["Open the order; check the next step is **Mark as shipped**.", "Press it, type tracking `TEST123`, press **Mark as shipped**.", "Press **Mark as delivered**."],
+          "data": "Tracking TEST123.",
+          "expected": ["Toasts `Dispatch recorded` and `Delivery recorded`; badges move to Dispatched then Delivered.", "Your phone receives the dispatched and delivered notices (inside the window).", "History shows both changes `by <your name>`; Customer notices list them as `Sent`."]
+        },
+        {
+          "id": "STO-VIEW-02", "title": "Cancel an unpaid order", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["An unpaid test order (New or Awaiting payment) with held stock."],
+          "steps": ["Open ⋯ → **Cancel order**.", "Choose **Keep order**, then repeat and choose **Cancel order**."],
+          "data": "None.",
+          "expected": ["Keep order changes nothing.", "Toast `Order cancelled`; status Cancelled; the product's reserved count drops."]
+        },
+        {
+          "id": "STO-VIEW-03", "title": "Tags and internal note", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Any test order."],
+          "steps": ["Open **Tags**, add `vip-test`.", "Try a tag `bad*tag`.", "Open **Notes**, type a note, press **Save note**.", "Filter the list by tag `vip-test`."],
+          "data": "Tag vip-test.",
+          "expected": ["The tag shows and filters the list.", "`bad*tag` shows `A tag is 1 to 24 letters, numbers, spaces, - or _, and an order can have 10.`", "`Note saved`."]
+        },
+        {
+          "id": "STO-VIEW-04", "title": "Send an order update", "level": "simple", "roles": ["Agent"], "sends": true,
+          "pre": ["A test order with a chat; your own phone wrote within 24 hours."],
+          "steps": ["Open ⋯ → **Send update**, keep the text, press **Send**."],
+          "data": "Pre-filled text.",
+          "expected": ["Toast `Update sent to the customer`; your phone receives the text."]
+        },
+        {
+          "id": "STO-VIEW-05", "title": "Edit a paid order to a higher total", "level": "complex", "roles": ["Agent"], "sends": false,
+          "pre": ["A paid storefront test order (paid with a Razorpay test-mode link) with one item in stock.", "Test workspace."],
+          "steps": ["Open **Items → Edit order**.", "Raise the quantity by one.", "Read `Now` / `After` and the message `The customer owes … more…`.", "Type reason `test`, press **Confirm changes**."],
+          "data": "+1 unit.",
+          "expected": ["Toast `Order updated. Copy the payment link for the balance.`", "`Balance due: <amount>` with **Copy link** shows; the link is not sent to the customer.", "History shows `Order edited`."]
+        },
+        {
+          "id": "STO-VIEW-06", "title": "Edit blocked while a payment link is open", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A priced unpaid test order with an open payment link."],
+          "steps": ["Open **Items**."],
+          "data": "None.",
+          "expected": ["`Edit order` is disabled with `A payment link for this order is still open. Cancel it before editing the order.`"]
+        },
+        {
+          "id": "STO-VIEW-07", "title": "Issue a GST tax invoice", "level": "complex", "roles": ["Agent"], "sends": false,
+          "pre": ["Seller GSTIN set in Store settings; a paid test order.", "Use a test GSTIN in the correct format only."],
+          "steps": ["Open **Tax invoice**, enter an invalid GSTIN.", "Enter a valid one and legal name, press **Save buyer details**.", "Press **Issue tax invoice**, then **Open tax invoice**."],
+          "data": "Test GSTIN.",
+          "expected": ["Invalid: `This is not a valid GSTIN.`", "`Buyer details saved.`, `Tax invoice issued.`; the printable invoice opens; the fields are now locked."]
+        },
+        {
+          "id": "STO-VIEW-08", "title": "Cancel and refund a paid order", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["A paid, not dispatched test order paid with a Razorpay **test-mode** link (no real money).", "Test workspace only."],
+          "steps": ["Open ⋯ → **Cancel and refund**.", "Type a reason, press **Cancel and refund**."],
+          "data": "Test-mode payment.",
+          "expected": ["Toast `Refund requested and order cancelled`; status Cancelled.", "The refund shows under Payment as Requested, then Processed once Razorpay test mode confirms."]
+        },
+        {
+          "id": "STO-VIEW-09", "title": "Agent cannot record payment or refund", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent; a paid test order and an unpaid COD order."],
+          "steps": ["Open each order's ⋯ menu and the row menu."],
+          "data": "None.",
+          "expected": ["No `Record payment`, `Refund` or `Cancel and refund` for the agent."]
+        },
+        {
+          "id": "STO-VIEW-10", "title": "Customer feedback score", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A delivered test order."],
+          "steps": ["In **Shipment**, press **4** under `Customer feedback`."],
+          "data": "Score 4.",
+          "expected": ["Toast `Feedback recorded`; the 4 button stays selected; History shows `Feedback recorded`."]
+        }
+      ]
+    },
+    {
+      "id": "order-create",
+      "title": "New order, quotes, counter sale, storefront links and the confirmation message",
+      "intro": "Staff can create orders themselves: a manual order for a customer (optionally sending its payment link), a quote that the customer checks out in the shop, or a counter sale paid on the spot. Agents can also send a storefront link from the Inbox. All of these need the `Send storefront links` (commerce.checkout) permission.",
+      "controls": [
+        { "name": "New order sheet", "where": "Orders → `New order`, or Inbox **+** → New order (customer pre-chosen)", "what": "`Customer` (search by name or phone), `Items` (`Search products by name or SKU`, `Quantity`, `Add item`, `Remove item`), running `Total`, `Internal note (optional)`, `Send a payment link to the customer` (ticked by default), `Create order`.", "notes": ["`Prices come from your catalogue. Tax is added when the order is created.`", "Only published products with a price are offered: `No published products with a price yet. Add one in Catalogue first.`", "Errors: `Choose a customer`, `Add at least one product`, `There is not enough stock for one of the products.`, `Set a tax rate for the product or the store first.`"] },
+        { "name": "New quote sheet", "where": "Orders ⋯ → `New quote` or Quotes tab → `New quote`", "what": "Same customer and items, plus `Link valid for` (`1 day`, `2 days`, `3 days`, `7 days`) and `Message with the link (optional)`; `Send quote`.", "notes": ["The customer can change the cart; prices are worked out again at checkout.", "`This customer has not written in the last 24 hours, so a link cannot be sent now.`", "`Turn on checkout in Store settings first.`", "`It is not certain the message was sent. Check the chat before trying again.`"] },
+        { "name": "Counter sale page", "where": "Orders ⋯ → `Counter sale` (`/commerce/orders/counter`), admins", "what": "`Customer`: `Walk-in` or `Named customer`; `Products`: `Search by name or scan a SKU` (a scanner that types the SKU and Enter adds it); `Cart` with `One less` / `One more` / `Remove`; `Payment` `Cash` or `UPI` with `Reference (optional)`; `Catalogue total`; `Take payment`.", "notes": ["Success screen `Paid`: `Order <ref> for <total> paid by <method>. The receipt is on its way.` with `Open receipt`, `Open order`, `New sale`.", "If the payment step fails: `Order made, payment not recorded` with `Retry payment` (repeats safely, never double-charges).", "Agents see `Only admins and owners can take counter sales.`"] },
+        { "name": "Send storefront link dialog", "where": "Inbox composer **+** → `Send storefront link`, agents+", "what": "`Link opens`: `The store` or `Their latest order`; `Valid for (hours)` 1 to 168; `Message`; `Send link`.", "notes": ["A secure link only this contact can use. A new store link replaces the previous one.", "Needs a customer message in the last 24 hours."] },
+        { "name": "Order confirmation dialog", "where": "Orders ⋯ → `Confirmation message`", "what": "`When a cart arrives`: `Send nothing`, `Send a text message` (with insert buttons Customer name, Order ID, Order total, Currency, Number of items, Items, Tracking link) or `Send an approved template` (with `Variable N` values); `Save`.", "notes": ["Sent once per order. Text is sent only within the customer service window.", "Templates with header or button variables are not listed.", "Non-admins see `Only admins can change this setting.`"] }
+      ],
+      "tests": [
+        {
+          "id": "STO-NEW-01", "title": "Manual order with payment link", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["Razorpay connected in **test mode**; your own phone wrote within 24 hours; a live priced test product in stock."],
+          "steps": ["Press **New order**, choose your own test contact.", "Add the product, quantity 1, keep **Send a payment link to the customer** ticked.", "Press **Create order**."],
+          "data": "Your own test contact, 1 unit.",
+          "expected": ["Toast `Order <ref> created`; the order opens as Confirmed with payment `Waiting for payment` and its stock held (manual orders hold stock with no expiry).","Your phone receives the payment link; the Payments page lists it as `Awaiting payment`.", "Pay it only with a Razorpay published test card in test mode; the order turns Paid."]
+        },
+        {
+          "id": "STO-NEW-02", "title": "New order validation", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["New order sheet open."],
+          "steps": ["Press **Create order** with nothing chosen.", "Choose a customer and add a product with quantity above its stock."],
+          "data": "Quantity above stock.",
+          "expected": ["`Choose a customer` and `Add at least one product`.", "Then `There is not enough stock for one of the products.`"]
+        },
+        {
+          "id": "STO-NEW-03", "title": "Order without a chat is only copied", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A test contact with no conversation; Razorpay test mode."],
+          "steps": ["Create a manual order for this contact with the payment link ticked."],
+          "data": "None.",
+          "expected": ["The link is made and copied; toast `Payment link copied. There is no chat to send it to.`"]
+        },
+        {
+          "id": "STO-NEW-04", "title": "Send a quote", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["Checkout on; your own phone wrote within 24 hours."],
+          "steps": ["Open ⋯ → **New quote**, pick your contact and a product, **Link valid for** `1 day`, press **Send quote**.", "On your phone open the link, change the quantity and check out."],
+          "data": "Own phone.",
+          "expected": ["Toast `Quote sent`; the Quotes tab shows `Link live`.", "After checkout the quote shows `Ordered` and a new Storefront order appears."]
+        },
+        {
+          "id": "STO-NEW-05", "title": "Quote refused outside the window", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A test contact who has not written for over 24 hours."],
+          "steps": ["Send a quote to that contact."],
+          "data": "None.",
+          "expected": ["`This customer has not written in the last 24 hours, so a link cannot be sent now.`; nothing is sent."]
+        },
+        {
+          "id": "STO-NEW-06", "title": "Counter sale with cash", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["A priced tracked test product; test workspace (this records a real-looking sale)."],
+          "steps": ["Open **Counter sale**, keep **Walk-in**.", "Search the product, add it, press **One more**.", "Choose **Cash**, press **Take payment**.", "Press **Open order**."],
+          "data": "2 units, cash.",
+          "expected": ["The `Paid` screen shows the order reference and total.", "The order is Paid, source Manual, with a `Recorded by staff (Cash)` payment; stock drops by 2.", "Undo: ⋯ → **Cancel and refund**, tick `I have returned the money not paid through Razorpay outside Bodhinox`, confirm."]
+        },
+        {
+          "id": "STO-NEW-07", "title": "Agent cannot use Counter sale", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open `/commerce/orders/counter` directly."],
+          "data": "None.",
+          "expected": ["`Only admins and owners can take counter sales.`; the page menu on Orders has no Counter sale."]
+        },
+        {
+          "id": "STO-NEW-08", "title": "Send a storefront link", "level": "simple", "roles": ["Agent"], "sends": true,
+          "pre": ["Your own phone wrote within 24 hours; shop published."],
+          "steps": ["In the test chat open **+ → Send storefront link**, choose **The store**, valid for `2`, press **Send link**."],
+          "data": "2 hours.",
+          "expected": ["Toast `Storefront link sent.`; your phone receives the message and link; the link opens the shop."]
+        },
+        {
+          "id": "STO-NEW-09", "title": "Confirmation message on a cart", "level": "complex", "roles": ["Admin"], "sends": true,
+          "pre": ["A linked catalogue with Cart on; test workspace or the owner's agreement (this replies to every real cart).", "Undo: set it back to its previous value."],
+          "steps": ["Open ⋯ → **Confirmation message**, choose **Send a text message**, insert **Order ID**, **Save**.", "From your own phone send a cart."],
+          "data": "Own phone.",
+          "expected": ["`Confirmation setting saved`.", "Your phone receives the text once, with the order id filled in."]
+        },
+        {
+          "id": "STO-NEW-10", "title": "Feature permission turned off for agents", "level": "complex", "roles": ["Owner", "Agent"], "sends": false,
+          "pre": ["Test workspace. Undo by turning the permission back on."],
+          "steps": ["As owner turn off **Send storefront links** for Agent in Settings → Feature permissions.", "As an agent try **New order** → Create order, and **New quote**."],
+          "data": "None.",
+          "expected": ["The server refuses (your role cannot do this); no order or quote is created."]
+        }
+      ]
+    },
+    {
+      "id": "fulfilment",
+      "title": "Shipping (Shiprocket), delivery and returns",
+      "intro": "Shipping is either recorded by staff (Mark as shipped / delivered) or done through a connected Shiprocket account, which creates the courier order, assigns an AWB (charged to the Shiprocket wallet) and updates tracking by itself. Returns are opened on the order and move Requested → Received → Inspected → Closed (or Rejected).",
+      "controls": [
+        { "name": "`Courier shipment` card", "where": "Order → Shipment, only when Shiprocket is connected or a shipment exists", "what": "Per parcel: `AWB`, `Booked with`, `Courier`, `Tracking` status (Created, Courier assigned, Pickup scheduled, Picked up, In transit, Out for delivery, Delivery attempt failed, Returning to sender, Delivered (Shiprocket), Lost or damaged, Returned to sender, Cancelled), `Reference <ref>`, `Parcel N` and `N parcels` when split.", "notes": ["State lines: `Being created at Shiprocket…`, `Shiprocket has not confirmed the shipment yet. We are checking; nothing is sent twice.`, `Shiprocket refused the shipment (<code>). Nothing was charged.`, `Assigning a courier…`, `No courier was assigned (<code>). Nothing was charged.`"] },
+        { "name": "`Create shipment` / `Create another shipment`", "where": "Shipment card, admins, order ready to ship", "what": "Form: `Courier` (if several), `Items in this parcel` with `(N left)`, `Length (cm)`, `Breadth (cm)`, `Height (cm)`, `Weight (g)`; `Create shipment` after the confirm `Create this shipment and charge the Shiprocket wallet?`.", "notes": ["`Creating the shipment assigns a courier and charges your Shiprocket wallet.`", "Leave the weight empty to use the items' catalogue weights.", "Ready to ship means Paid or Partially shipped, or an unpaid COD order that is Confirmed."] },
+        { "name": "`Track`, `Label`, `Request pickup again`, `Assign courier again`, `Cancel shipment`", "where": "Shipment card per parcel", "what": "Track opens Shiprocket tracking; Label opens the label (after an AWB); Request pickup again when the pickup failed; Assign courier again when no courier was assigned (charges again if it succeeds); Cancel shipment before pickup (`The order stays paid.`).", "notes": ["All except Track are admins only."] },
+        { "name": "`Shiprocket tracking updates this order automatically. You can still record it yourself.` / `Recorded by your team.`", "where": "Shipment section", "what": "Says how delivery will be known." },
+        { "name": "`Open a return`", "where": "Order → Returns, dispatched or delivered orders, agents+", "what": "Enter how many of each item are coming back, `Reason (internal)`, `Create return`.", "notes": ["`The return window for this order has closed (Store settings → Return window).`"] },
+        { "name": "Requested return: `Approve request` / `Create the replacement order`, `Mark received`, `Reject`", "where": "Returns section", "what": "Buyer requests (`Asked for by the buyer`, `Exchange asked for by the buyer`) need approval first; approving an exchange also creates the replacement order." },
+        { "name": "Received return: per item `Restock` / `Discard`, `Save inspection`, `Reject`", "where": "Returns section", "what": "Every line needs a choice before saving." },
+        { "name": "Inspected return: `Refund amount` + `Refund`, `Close and restock`, `Close without restock`", "where": "Returns section, admins", "what": "Refund requests one refund on the order's payment; closing with restock puts the restock lines back once.", "notes": ["Cash or staff-recorded payments: tick `I have returned this amount outside Bodhinox` first.", "`No single payment on this order can refund that much. Enter a smaller amount.`"] }
+      ],
+      "tests": [
+        {
+          "id": "STO-SHIP-01", "title": "Create a Shiprocket shipment", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Shiprocket connected on a **test workspace** with a small wallet balance and the owner's agreement: this **charges the Shiprocket wallet**.", "A paid test order in INR with a full Indian address (state, 6-digit PIN, 10-digit mobile)."],
+          "steps": ["Open the order, press **Create shipment**, fill the parcel size, press **Create shipment** and confirm.", "Wait for the card to update.", "Press **Label**, then **Cancel shipment** and confirm."],
+          "data": "Parcel 20×15×10 cm, 500 g.",
+          "expected": ["`Shipment requested. The AWB appears here shortly.`; the card shows `Assigning a courier…` then an AWB.", "The label opens.", "`Shipment cancelled.`; the order stays Paid. Ask Shiprocket about any wallet refund."]
+        },
+        {
+          "id": "STO-SHIP-02", "title": "Agent sees the admin-only shipment note", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Shiprocket connected; a paid test order."],
+          "steps": ["Open the order as an agent."],
+          "data": "None.",
+          "expected": ["The card shows `Only admins can create courier shipments.` and no Create shipment button."]
+        },
+        {
+          "id": "STO-SHIP-03", "title": "Return, inspect and close with restock", "level": "complex", "roles": ["Agent", "Admin"], "sends": false,
+          "pre": ["A delivered test order of 2 units inside the return window, paid by a staff-recorded test payment."],
+          "steps": ["As agent: **Open a return** for 1 unit, **Create return**, then **Mark received**.", "Choose **Restock**, press **Save inspection**.", "As admin: press **Close and restock**."],
+          "data": "1 unit.",
+          "expected": ["Toasts `Return opened`, `Return received`, `Inspection saved`, `Return closed`.", "Stock of the item rises by 1; History shows the return events."]
+        },
+        {
+          "id": "STO-SHIP-04", "title": "Return refund of a cash payment", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["An inspected test return on a COD order whose cash was recorded."],
+          "steps": ["Enter a refund amount, press **Refund**.", "Tick **I have returned this amount outside Bodhinox**, press **Refund** again."],
+          "data": "Small amount.",
+          "expected": ["First the box explains Razorpay cannot refund it.", "Then `Refund recorded. A credit note follows.`; a Credit note appears under History → Documents."]
+        },
+        {
+          "id": "STO-SHIP-05", "title": "Return refused outside the window", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A delivered test order older than the store's return window."],
+          "steps": ["Open a return and press **Create return**."],
+          "data": "None.",
+          "expected": ["`The return window for this order has closed (Store settings → Return window).`"]
+        }
+      ]
+    },
+    {
+      "id": "online-store",
+      "title": "Online store and theme editor",
+      "intro": "Store → Online store sets up the public shop: a setup checklist, the shop address and publish switch, a share link and QR code, the theme editor, how buyers order, who can see the shop, and redirects. Admins edit; agents read.",
+      "controls": [
+        { "name": "`Open shop`", "where": "Header, when saved and published", "what": "Opens the public shop in a new tab." },
+        { "name": "Limits notice `Your shop has passed a limit`", "where": "Top, only when reached", "what": "Sitemap product, category or collection caps; products stay reachable." },
+        { "name": "`Store setup` checklist (`N of M done`)", "where": "First card", "what": "Links to each step: `Fill in store settings (currency and tax)`, `Publish your first product with a price`, `Pick a template and save`, `Connect Razorpay or turn on cash on delivery`, `Add a shipping rate`, `Turn on checkout in store settings`, `Choose how buyers order (WhatsApp code or WhatsApp chat)`, `Publish the shop`. Done items are struck through." },
+        { "name": "`Shop address` (`/s/` + handle)", "where": "Shop address card", "what": "3 to 40 lowercase letters, numbers and dashes.", "notes": ["`That shop address is taken. Try another one.`"] },
+        { "name": "Publish switch (`Published: anyone can open the shop` / `Hidden: only you can see these settings`)", "where": "Shop address card", "what": "Makes the shop public. Only published products show." },
+        { "name": "Shop link, `Copy link`, QR code, `Download QR code`", "where": "Shop address card, after saving", "what": "Share the shop; the QR downloads as `shop-qr.svg`." },
+        { "name": "`Edit theme`", "where": "Look and pages card", "what": "Opens the theme editor; before the address is saved: `Save the shop address first, then edit the theme.`" },
+        { "name": "`How buyers order`: `WhatsApp number`, `Number shown to buyers`, `Code template`", "where": "Ordering card", "what": "Pick the number (`No number (ordering off)`), the digits shown for the chat button and Order on WhatsApp, and an approved authentication template that sends the WhatsApp code (`No code (off)`).", "notes": ["`Create an authentication template in Templates and wait for approval to turn on codes.`"] },
+        { "name": "`Save`", "where": "Sticky bottom right, admins", "what": "Saves address, publish switch and ordering. Toast `Online store saved.`" },
+        { "name": "`Who can see the shop`: `Open to everyone`, `Password protected`, `Coming soon`", "where": "Access card", "what": "Password mode needs a 6 to 72 character password (a new one signs everyone out); coming soon shows only the name/logo and an optional `Message for visitors`. Its own `Save`.", "notes": ["`Your own preview in the theme editor keeps working in every mode. Checkout links you send on WhatsApp are not affected.`"] },
+        { "name": "`Redirects`: `Old address`, `New address`, `Type` (`Permanent (301)` / `Temporary (302)`), `Add redirect`, remove (bin)", "where": "Redirects card", "what": "Sends an old shop path to a new one, only where the old one would show page not found. Up to 200.", "notes": ["Errors: `The old address must be a path inside your shop, such as /old-oil.`, `This would send visitors round in a circle…`, `This old address already has a redirect.`"] },
+        { "name": "Theme editor header: `Online store` (back), status (`Unsaved changes` / `Draft not published` / `Same as live shop`), `Throw away draft`, `Save draft`, `Publish`", "where": "`/commerce/store/editor`", "what": "Edit a draft; Save draft keeps it without changing the live shop; Publish makes it live." },
+        { "name": "Editor tabs `Sections`, `Template and brand`, `Menu and footer`, `Pages`, `History`", "where": "Left panel", "what": "Sections: add (`Section type`, `Add section`, up to 25), show/hide, move, remove and edit each section. Template and brand: template gallery (`Use template`, `In use`), colours, fonts, texts, social links, `Use the template's colors and fonts`. Menu and footer: up to 8 links, footer text, contact details. Pages: About, Contact, FAQ and policy notes. History: the last 20 published versions with `Bring back`." },
+        { "name": "Preview with `Phone` / `Desktop` and `Page to preview`", "where": "Right side", "what": "Shows the draft; links do not open in the preview." }
+      ],
+      "tests": [
+        {
+          "id": "STO-SITE-01", "title": "Save an address and publish", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["A test workspace with no shop yet, or the owner's agreement. Undo by turning the switch off and saving."],
+          "steps": ["Type address `test-shop-<your initials>`.", "Turn the switch on, press **Save**.", "Press **Copy link**, **Download QR code**, then **Open shop**."],
+          "data": "Handle test-shop-xx.",
+          "expected": ["`Online store saved.`; the link `…/s/test-shop-xx` and a QR code appear.", "`Link copied.`; `shop-qr.svg` downloads; the shop opens."]
+        },
+        {
+          "id": "STO-SITE-02", "title": "Address validation", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Online store open."],
+          "steps": ["Type `AB` with capitals and press **Save**."],
+          "data": "AB.",
+          "expected": ["Capitals are dropped as you type; a two-letter address is refused with `Use 3 to 40 lowercase letters, numbers and single dashes for the shop address.`"]
+        },
+        {
+          "id": "STO-SITE-03", "title": "Password mode", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["A published test shop."],
+          "steps": ["Choose **Password protected**, type `test12`, **Save**.", "Open the shop in a private window.", "Switch back to **Open to everyone** and Save."],
+          "data": "Password test12.",
+          "expected": ["The private window asks for the password before browsing.", "After switching back the shop opens without one."]
+        },
+        {
+          "id": "STO-SITE-04", "title": "Add and remove a redirect", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A published test shop."],
+          "steps": ["Old `/test-old`, new `/all`, **Permanent (301)**, **Add redirect**.", "Open `/s/<handle>/test-old`.", "Remove the redirect."],
+          "data": "/test-old → /all.",
+          "expected": ["`Redirect added.`; the old path lands on All products; after removal it shows page not found."]
+        },
+        {
+          "id": "STO-SITE-05", "title": "Theme draft, publish and restore", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["A saved test shop."],
+          "steps": ["Press **Edit theme**; on **Template and brand** pick another template with **Use template**.", "Press **Save draft**; open the live shop.", "Press **Publish**; reload the live shop.", "On **History** press **Bring back** on the earlier version, then **Publish**."],
+          "data": "None.",
+          "expected": ["`Draft saved. Your live shop has not changed.`; the live shop still has the old look.", "`Published. Your shop now shows these changes.`", "`Version N is now your draft…`; after publishing, the old look returns."]
+        },
+        {
+          "id": "STO-SITE-06", "title": "Agent sees store settings read-only", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Online store** and **Edit theme**."],
+          "data": "None.",
+          "expected": ["Fields and switches are disabled; there is no Save, Add redirect, Save draft or Publish."]
+        }
+      ]
+    },
+    {
+      "id": "store-settings",
+      "title": "Store settings",
+      "intro": "One page with a side list grouped as Store (General, Taxes and invoices), Selling (Checkout and payments, Shipping and delivery, Discounts and pricing), Customers (Buyers and accounts, Notifications and messages, Marketing) and Other (Advanced). The open section is in the address (`?section=…`). Each section saves on its own. Everything except General needs the store currency first.",
+      "controls": [
+        { "name": "Side list and `Discard unsaved changes?`", "where": "Left (first screen on phones)", "what": "Switching sections with unsaved changes asks `Keep editing` / `Discard changes`. The browser Back button does not ask." },
+        { "name": "General: `Storefront title`, `Store currency`", "where": "General", "what": "Currency is a three-letter code; locked once variants have prices (`Locked: variants already have prices in this currency.`)." },
+        { "name": "Taxes and invoices: `Default tax rate (%)`, `Prices include tax`, `Legal name`, `GSTIN`, `State code`, `Receipt number prefix`, `Seller address`", "where": "Taxes and invoices", "what": "Empty default tax requires a rate on every variant; 0 is an explicit zero rate. State code splits CGST/SGST from IGST." },
+        { "name": "Checkout and payments: `Online checkout on`, `Cash on delivery` (`Offer cash on delivery (COD)`, `COD fee`, `Ask customers to confirm COD orders on WhatsApp`), `Return window (days)`, `Checkout link template`", "where": "Checkout and payments", "what": "Turns checkout and COD on, sets the COD fee and confirmation, the return window (0 to 90) and the UTILITY template for WhatsApp carts outside the window.", "notes": ["`Razorpay is not connected, so customers cannot pay online. Only cash on delivery can be placed. Connect Razorpay in Settings → Payments.`", "A COD Cancel answer does not cancel the order; staff decide."] },
+        { "name": "Shipping and delivery: `Shipping rates` (`Add shipping rate`: name, country code, postal prefixes, states, fee, min/max order, weight steps, `Free shipping from`, `Cash on delivery allowed here`, shipping tax) and `Pickup and local delivery`", "where": "Shipping and delivery", "what": "Checkout refuses an address no active rate covers; the longest matching postal prefix wins. Pickup has an address and instructions; local delivery has a fee and postal codes." },
+        { "name": "Discounts and pricing: `Coupons`, `Automatic discounts`, `Wholesale price lists`, `Discount rules`, `Free gift with purchase`, `Loyalty points`, `Store credit and points`, `Customer groups`", "where": "Discounts and pricing", "what": "Coupons (code, percent or amount, limits, dates; code, type and value cannot change after creation). Automatic discounts apply without a code (up to 20). Price lists and discount rules for customer groups, gift rules, loyalty settings, balance changes with a reason." },
+        { "name": "Buyers and accounts: `Buyer self-service` and `Checkout extras`", "where": "Buyers and accounts", "what": "Let buyers request returns and exchanges, price-drop alerts on wishlists, and add an order note, gift message, delivery date and slots, and up to the allowed number of custom fields." },
+        { "name": "Notifications and messages: `Abandoned cart reminder`, `Product reviews`, `Order notice templates`", "where": "Notifications and messages", "what": "Reminder after 30 to 2880 minutes; review request three days after delivery; and the approved template per message kind (Dispatched notice, Delivered notice, Feedback request, Reorder reminder, Abandoned cart reminder, COD confirmation, Back in stock message, Review request, Download link, Price drop message).", "notes": ["`This template is no longer approved or has the wrong category, so the message will not be sent.`"] },
+        { "name": "Marketing: `Email and referrals`, `Email campaigns`, `Referrals and affiliates`, `Link page`", "where": "Marketing", "what": "Order confirmation emails, sender details, referral reward, plain-text email campaigns to consenting customers, affiliate codes, and a link-in-bio page." },
+        { "name": "Advanced: `Stock hold (minutes)`, `Low-stock alert at`", "where": "Advanced", "what": "Hold 15 to 60 minutes; default low-stock level." },
+        { "name": "`Save`", "where": "Each section", "what": "Saves that section; toast `Store settings saved.` (or the card's own toast)." }
+      ],
+      "tests": [
+        {
+          "id": "STO-SET-01", "title": "Currency required first", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A new test workspace with no currency."],
+          "steps": ["Open **Store settings → Shipping and delivery**.", "Press **Open General**, type `INR`, **Save**."],
+          "data": "INR.",
+          "expected": ["`Set the store currency in General first.` with `Open General`.", "After saving, the other sections open."]
+        },
+        {
+          "id": "STO-SET-02", "title": "Turn on COD with a fee", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace (workspace-wide setting). Undo by switching it off."],
+          "steps": ["In **Checkout and payments** turn on **Offer cash on delivery (COD)**, fee `20`, **Save**.", "Check out a test cart in the shop with Cash on delivery."],
+          "data": "Fee 20.",
+          "expected": ["`Store settings saved.`", "The checkout shows the COD fee in the total; the order is Confirmed with payment `Cash on delivery`."]
+        },
+        {
+          "id": "STO-SET-03", "title": "Leave a section with unsaved changes", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Store settings open."],
+          "steps": ["Change **Storefront title** without saving.", "Click **Advanced**, choose **Keep editing**, click again and choose **Discard changes**."],
+          "data": "None.",
+          "expected": ["`Discard unsaved changes?` appears; Discard leaves without saving."]
+        },
+        {
+          "id": "STO-SET-04", "title": "Shipping rate refuses an uncovered address", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace; a single active rate for postal prefix `560`."],
+          "steps": ["Check out a test cart in the shop with a postal code starting `400`."],
+          "data": "PIN 400001.",
+          "expected": ["Checkout refuses: `The store does not deliver to this address yet.`"]
+        },
+        {
+          "id": "STO-SET-05", "title": "Set an order notice template", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["An approved UTILITY template exists."],
+          "steps": ["In **Notifications and messages → Order notice templates** choose it for **Dispatched notice**."],
+          "data": "Approved utility template.",
+          "expected": ["Toast `Template saved`; outside the 24-hour window dispatched notices now use it."]
+        },
+        {
+          "id": "STO-SET-06", "title": "Agent sees settings read-only", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open any Store settings section."],
+          "data": "None.",
+          "expected": ["Values are visible and disabled; there is no Save."]
+        }
+      ]
+    },
+    {
+      "id": "reviews-reports",
+      "title": "Reviews and Shop reports",
+      "intro": "Reviews are ratings customers give on WhatsApp after delivery (when Product reviews is on). Admins publish the ones to show on the product page. Shop reports (admins) show live visitors, sales, the GST report and stock value.",
+      "controls": [
+        { "name": "Reviews status filter `All`, `Awaiting approval`, `Live`, `Hidden`", "where": "Reviews", "what": "Each review shows stars (`N out of 5 stars`), product, text or `No text, only a rating.`, customer and date." },
+        { "name": "`Publish`, `Hide`", "where": "Each review, admins", "what": "Toasts `Review published.` / `Review hidden.` Only live reviews appear in the shop." },
+        { "name": "`Load more`", "where": "Below reviews", "what": "Next page." },
+        { "name": "`Period`", "where": "Shop reports", "what": "`Last 7 days`, `Last 30 days`, `Last 90 days`, `This month`, `Last month`, `Custom dates` (at most 366 days)." },
+        { "name": "`Live view`", "where": "Shop reports", "what": "About how many visitors are on the shop now, page views per minute and pages viewed. Only page counts are kept, for two hours." },
+        { "name": "`Sales`: `By channel`, `By product`, `By day`", "where": "Shop reports", "what": "Orders paid in the period, without tax, after discounts and net of refunds. Top 100 products." },
+        { "name": "`GST report` with `Download CSV`", "where": "Shop reports", "what": "Tax from issued receipts and credit notes by month and rate (CGST, SGST, IGST)." },
+        { "name": "`Stock value`", "where": "Shop reports", "what": "On hand × cost (cost from the newest received purchase order line); items with no cost are listed separately." }
+      ],
+      "tests": [
+        {
+          "id": "STO-REV-01", "title": "Review request and publish", "level": "complex", "roles": ["Admin"], "sends": true,
+          "pre": ["Product reviews on; a test order to your own phone marked delivered three days ago (or wait three days)."],
+          "steps": ["On your phone, pick 5 stars in the review message and reply with a short text.", "Open **Reviews**, filter **Awaiting approval**, press **Publish**.", "Open the product in the shop."],
+          "data": "5 stars.",
+          "expected": ["Your phone gets one thank-you.", "`Review published.`; the shop product page shows the review with an initial, never the full name or phone."]
+        },
+        {
+          "id": "STO-REV-02", "title": "Agent reads reviews only", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["At least one review."],
+          "steps": ["Open **Reviews** as an agent."],
+          "data": "None.",
+          "expected": ["Reviews are listed with no Publish or Hide buttons."]
+        },
+        {
+          "id": "STO-REV-03", "title": "Shop reports for admins only", "level": "simple", "roles": ["Admin", "Agent"], "sends": false,
+          "pre": ["Some paid orders."],
+          "steps": ["As admin open **Shop reports**, choose **Last 30 days**, press **Download CSV** in GST report.", "As agent open **Shop reports**."],
+          "data": "None.",
+          "expected": ["Admin sees Live view, Sales, GST report and Stock value; the CSV downloads.", "Agent sees `Only workspace admins can see shop reports.`"]
+        },
+        {
+          "id": "STO-REV-04", "title": "Custom period limit", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Shop reports open."],
+          "steps": ["Choose **Custom dates** with a range over one year."],
+          "data": "400 days.",
+          "expected": ["`At most 366 days.`; the report does not load for that range."]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    { "id": "STO-TS-01", "area": "catalogue-products", "symptom": "I cannot make a product live", "cause": "The product has no active variant with a price, or the store currency is not set.", "check": ["Open the product: does every variant row have a price?", "Is the toast `A published product needs at least one active variant with a price.` or `Set the store currency in Store settings before adding prices.`?"], "fix": ["Set the store currency in Store settings → General, then give at least one variant a price and switch it Live."] },
+    { "id": "STO-TS-02", "area": "catalogue-products", "symptom": "The catalogue, orders or store pages say they could not be loaded", "cause": "The member is a viewer (these lists are for agents and above), the session expired, or the server failed.", "check": ["Which role does the member have (Settings → team)?", "Does Retry work? Does another admin see the list?"], "fix": ["Viewers cannot see these lists by design; change the role if they need it.", "Sign out and in again for an expired session."], "escalate": "If an admin also sees the error after reload, escalate with the time and page." },
+    { "id": "STO-TS-03", "area": "catalogue-products", "symptom": "Stock change is refused with “The stock changed since you opened this”", "cause": "A sale, hold or another member changed the count after the page loaded.", "check": ["Open the product's History or Stock history and look for a recent Sold or Reserved for order movement."], "fix": ["Let it reload, read the new count and enter the change again."] },
+    { "id": "STO-TS-04", "area": "catalogue-products", "symptom": "Stock cannot be set lower", "cause": "Units are reserved for open, unpaid orders: `Stock cannot go below the units reserved for open orders.`", "check": ["Stock tab → Inventory: compare On hand and Reserved.", "Find the unpaid orders holding the item (Orders, Status `Awaiting payment`)."], "fix": ["Wait for those orders to be paid or expire, or cancel them, then adjust."] },
+    { "id": "STO-TS-05", "area": "catalogue-products", "symptom": "CSV import does nothing or skips rows", "cause": "File rules: no `sku` column, over 5 MB or 5,000 rows, unknown category, new SKU without a name, unpriced published row, or another import still running.", "check": ["Read the preview's `Rows that will be skipped` table (Row, Column, Problem).", "For queued imports read the job status and its error."], "fix": ["Correct the rows and import again; split large files; wait for a running import (`Another import is still queued or running…`)."] },
+    { "id": "STO-TS-06", "area": "meta-catalogue", "symptom": "WhatsApp catalogue products are missing or old", "cause": "The sync runs every six hours; the last sync failed (number disconnected, token cannot read the catalogue, catalogue not found), or it stopped at 10,000 products.", "check": ["WhatsApp sync card: `Last synced …` and any `Last sync failed: …` line.", "Settings → WhatsApp: is the number connected?"], "fix": ["Press **Sync now** (admin). Reconnect the number or grant catalogue permission in Meta Business settings if the token line shows."], "escalate": "If Sync now keeps failing with `unavailable` for hours, escalate." },
+    { "id": "STO-TS-07", "area": "meta-catalogue", "symptom": "Customers cannot send a cart or see the catalogue button", "cause": "Cart or Catalogue button switches are off, or WhatsApp did not apply them at connect time.", "check": ["WhatsApp sync card: are `Cart` and `Catalogue button` on?"], "fix": ["Switch them on from the card (admin); wait a minute and test from your own phone."] },
+    { "id": "STO-TS-08", "area": "meta-catalogue", "symptom": "Price or stock in WhatsApp differs from Bodhinox", "cause": "Bodhinox prices are the truth for checkout. Price and stock go to Meta only for products linked by SKU = content ID (and within a few minutes while checkout is on); Full Meta sync may be off or items failed/uncertain.", "check": ["Meta catalogue link tab: is the variant under `Linked` with `Price … · Meta …`?", "Full Meta sync card: `Needs attention` items and reasons."], "fix": ["Make the SKU match the content ID, fix the listed reason, press Sync now; use Reconcile for Uncertain items."] },
+    { "id": "STO-TS-09", "area": "orders-list", "symptom": "A WhatsApp cart did not become an order or got no reply", "cause": "No catalogue linked with Cart on; the confirmation message is set to Send nothing; or the reply is a text and the window rule refused it.", "check": ["Inbox: is there an `Order · N items` bubble?", "Orders: filter Source `WhatsApp`.", "Orders ⋯ → Confirmation message: which mode is set?", "Order → History → Customer notices."], "fix": ["Link the catalogue and turn Cart on; set the confirmation message or a template."], "escalate": "If the bubble is missing for a cart sent from your own phone, escalate with the time (inbound processing problem)." },
+    { "id": "STO-TS-10", "area": "order-detail", "symptom": "An order stays Awaiting payment although the customer says they paid", "cause": "The payment has not been verified yet (webhook delayed or not set), or it went to an exception.", "check": ["Payments → Links: find the order's link and press **Check status with Razorpay**.", "Payments → Exceptions (admins).", "Settings → Integrations → Razorpay: is a webhook secret saved?"], "fix": ["Check status; fix the webhook setup; resolve any exception. Never mark an order paid by hand: there is no such button by design."], "escalate": "If Razorpay shows the payment captured and Check status still does not credit it, escalate with the link id and order reference." },
+    { "id": "STO-TS-11", "area": "order-detail", "symptom": "An order shows Expired", "cause": "The customer did not pay before the stock hold ended (Store settings → Advanced, 15 to 60 minutes); stock and coupon were released.", "check": ["History shows the change made `automatically`.", "Was the payment link left unpaid?"], "fix": ["Create a new order or send a new quote/storefront link. A payment that arrives late is handled automatically: restocked and credited if stock remains, otherwise the order goes to Payment review."] },
+    { "id": "STO-TS-12", "area": "order-detail", "symptom": "An order is in Payment review", "cause": "The customer paid after the hold ended and the stock had been sold.", "check": ["Payments → Exceptions: `Paid after the hold ended, no stock`."], "fix": ["Admin: either add stock and press **Restock and accept**, or refund in full and **Mark refunded**."] },
+    { "id": "STO-TS-13", "area": "order-detail", "symptom": "Mark as shipped or Edit order is missing or refused", "cause": "The order state does not allow it: not paid (and not COD), refunded in full, a payment link open, a refund in progress, or the order has items that cannot be edited.", "check": ["Read the `Next: …` line and any blocked reason under Order changes.", "Errors: `This order was refunded in full, so it cannot be shipped…`, `That isn’t allowed for this order now.`"], "fix": ["Cancel the open payment link (Payments), wait for the refund, or use Cancel and refund to close a refunded order."] },
+    { "id": "STO-TS-14", "area": "order-detail", "symptom": "“Someone else changed this order. It has been reloaded.”", "cause": "Two members acted on the same order at once; only one change wins.", "check": ["History: who changed it last."], "fix": ["Read the reloaded order and repeat the action if still needed."] },
+    { "id": "STO-TS-15", "area": "order-detail", "symptom": "Customer did not get the dispatched or delivered message", "cause": "Outside the 24-hour window no template is set (`Blocked`), the contact opted out or is blocked, the number is disconnected, or the outcome is unknown.", "check": ["Order → History → Customer notices: status and reason.", "Store settings → Notifications and messages → Order notice templates."], "fix": ["Set an approved UTILITY template for the kind. For `Needs check`, look in the chat; do not resend blindly (Settings → Needs review lets an admin record or resend)."] },
+    { "id": "STO-TS-16", "area": "order-create", "symptom": "Quote or storefront link refused", "cause": "The customer has not written in 24 hours, checkout is off, the contact is blocked, or the WhatsApp number is disconnected.", "check": ["The red error text in the sheet or dialog.", "Store settings → Checkout and payments: `Online checkout on`."], "fix": ["Ask the customer to message first, turn checkout on, or reconnect the number."] },
+    { "id": "STO-TS-17", "area": "order-create", "symptom": "New order says a product has no price or no tax", "cause": "The variant has no price, or neither it nor the store has a tax rate.", "check": ["Product form: price and Tax rate %.", "Store settings → Taxes: Default tax rate."], "fix": ["Set the price and a tax rate (0 is allowed as an explicit rate)."] },
+    { "id": "STO-TS-18", "area": "order-create", "symptom": "Counter sale shows “Order made, payment not recorded”", "cause": "The order was created but the payment step was refused (for example a payment link still pending).", "check": ["The reason line under the message."], "fix": ["Press **Retry payment**; it repeats the same request and never sells or charges twice."] },
+    { "id": "STO-TS-19", "area": "fulfilment", "symptom": "Shiprocket shipment stuck or uncertain", "cause": "Shiprocket did not confirm the create or the courier assignment; the app never repeats it on its own to avoid double charges.", "check": ["Shipment card state line.", "Orders banner `N shipments need attention` and its hint.", "Look up the reference in the Shiprocket panel."], "fix": ["Follow the hint: `Allow creating again` only if nothing exists in Shiprocket; `Assign courier again` only after confirming no AWB was assigned."], "escalate": "Escalate if a shipment stays `Being created at Shiprocket…` for more than a few minutes." },
+    { "id": "STO-TS-20", "area": "fulfilment", "symptom": "Create shipment button is missing", "cause": "Shiprocket not connected, the member is not an admin or lacks `Create and cancel courier shipments`, or the order is not ready to ship (not paid / not COD confirmed / nothing left to ship).", "check": ["Settings → Integrations: Shiprocket.", "Member role and feature permissions.", "Order status and the card's `(N left)` counts."], "fix": ["Connect Shiprocket, use an admin, or pay/confirm the order first."] },
+    { "id": "STO-TS-21", "area": "online-store", "symptom": "The shop link shows nothing or products are missing", "cause": "The shop is not published, the address was never saved, access is Password or Coming soon, or products are Hidden/unpriced/scheduled.", "check": ["Online store: publish switch and saved address.", "Who can see the shop: mode.", "Catalogue: product status Live and Schedule section."], "fix": ["Publish, save the address, switch to Open to everyone, make products live."] },
+    { "id": "STO-TS-22", "area": "online-store", "symptom": "Buyers cannot order with a WhatsApp code", "cause": "No WhatsApp number or no approved authentication template chosen under How buyers order.", "check": ["Online store → How buyers order: number and `Code template`.", "Templates: is the authentication template approved on that number?"], "fix": ["Pick the number and template and Save; buyers can still use Order on WhatsApp."] },
+    { "id": "STO-TS-23", "area": "store-settings", "symptom": "Currency cannot be changed", "cause": "Variants already have prices in this currency.", "check": ["General shows `Locked: variants already have prices in this currency.`"], "fix": ["Changing currency is not supported once prices exist; escalate if the business must change it."], "escalate": "Raise it with engineering; do not delete prices to work around it on a live store." }
+  ],
+  "faq": [
+    { "q": "Can staff mark an order as paid by hand?", "a": "No. Online orders turn Paid only after Razorpay's payment is verified. For cash, UPI or bank transfer an admin uses `Record payment` (exactly the amount due)." },
+    { "q": "What is the difference between the Catalogue and WhatsApp sync?", "a": "The Catalogue is the Bodhinox product list whose prices are charged. WhatsApp sync is a read-only mirror of the Meta catalogue used for WhatsApp product messages and carts, matched by SKU = content ID." },
+    { "q": "Does deleting a product exist?", "a": "No. Products are archived, and an archived product can be restored as Hidden. Past orders keep their lines." },
+    { "q": "Why did an unpaid order become Expired?", "a": "Placing an order holds its stock for the Stock hold time (15 to 60 minutes). If it is not paid by then it expires and the stock is released." },
+    { "q": "Does a quote lock the price?", "a": "No. The customer can change the cart and every price is worked out again at checkout." },
+    { "q": "Does a COD customer who taps Cancel cancel the order?", "a": "No. The order shows `COD: declined` and staff decide what to do." },
+    { "q": "Does creating a courier shipment cost money?", "a": "Yes. Assigning the courier charges the workspace's Shiprocket wallet. A definite refusal charges nothing." },
+    { "q": "Who can see internal notes and tags?", "a": "Only the team. They are never shown to the customer and internal notes are not in the CSV export." }
+  ]
+}

@@ -1,0 +1,1628 @@
+{
+  "id": "sales",
+  "order": 12,
+  "title": "Sales (pipelines)",
+  "route": "/pipelines",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "The sales board: pipelines split into stages, deals for contacts that move from stage to stage, won and lost tracking, team notes on each deal and the sales totals.",
+  "overview": {
+    "purpose": [
+      "The Pipelines page tracks sales opportunities (**deals**). Each deal belongs to one contact, one pipeline and one stage, has a value in one currency, an optional owner and an optional expected close date. The team moves deals across the stages as the sale progresses and finally marks them **won** or **lost**.",
+      "It answers three questions for a sales team: **what is open and where** (the board), **what is it worth** (stage totals, the summary cards and More stats), and **who owns it** (the owner filter and the owner bubble on each card).",
+      "Open it from the sidebar: **Sell → Sales**, tab **Pipelines** (address `/pipelines`). A single deal can also be opened by link: `/pipelines?deal=<id>`, which is what the Inbox contact panel and the contact profile use.",
+      "How to use this guide: run the tests on a **test pipeline** with your own test contact. Moving a deal to another stage fires the **Deal Stage Changed** event, which can start automations, flows and webhooks that message the contact; and the deal panel's **Payment link** can send a real payment link into the contact's chat. Never move, close or delete real customers' deals while testing, and never delete a pipeline that holds real deals."
+    ],
+    "users": [
+      {
+        "role": "Owner / Admin",
+        "uses": "Create pipelines, add, rename, recolour, reorder and remove stages, delete pipelines, set the workspace's default currency, and do everything an agent does (including deleting anyone's team note)."
+      },
+      {
+        "role": "Agent",
+        "uses": "Create deals (on the board or from an Inbox chat), edit them, move them between stages, mark them won or lost, reopen them, delete them, write team notes and send a payment link from a deal."
+      },
+      {
+        "role": "Viewer",
+        "uses": "Sees the board, the totals and every deal in read-only form. Cannot create, edit, move or delete anything."
+      },
+      {
+        "role": "Automations and flows",
+        "uses": "Can create deals and move them between stages (the **Create deal** and **Move deal stage** actions), and can start when a deal changes stage."
+      },
+      {
+        "role": "Support engineer",
+        "uses": "Uses the Open / Won / Lost views, the owner filter, the search box and the deal panel to work out where a deal is and who changed it when a customer or teammate reports a problem."
+      }
+    ],
+    "layout": [
+      {
+        "name": "Sales tabs",
+        "text": "Every Sales page shows the same row of tabs at the top: `Pipelines` (this module), `Appointments` (see [Appointments](#appointments)), `Orders` (see [Products, store and orders](#store)) and `Payments` (see [Payments](#payments)). The tabs only switch pages; each keeps its own address."
+      },
+      {
+        "name": "Header",
+        "text": "Page title `Pipelines`, the **More** menu (admins: Add Pipeline) and the **Add deal** button."
+      },
+      {
+        "name": "Toolbar",
+        "text": "Pipeline picker, Manage stages (admins), the Open / Won / Lost switch, the owner filter and the Search deals box."
+      },
+      {
+        "name": "Summary",
+        "text": "Three cards (Open deals, Won, Win rate) and the More stats button that shows six more figures."
+      },
+      {
+        "name": "Board",
+        "text": "One column per stage, left to right in stage order. Each column has a header (colour dot, name, deal count, value), the deal cards, Show N more and Add deal. On phones the columns scroll sideways one at a time."
+      },
+      {
+        "name": "Deal panel",
+        "text": "A panel that slides in from the right for a new deal (a form with Create Deal) or an existing deal (fields that save as you go, team notes, Payment link, Delete, Mark lost, Mark won, Reopen deal)."
+      },
+      {
+        "name": "Manage Pipeline panel",
+        "text": "A panel from the right for the pipeline's name and stages, Create a new pipeline and Delete Pipeline."
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Pipeline",
+        "meaning": "One sales process with its own list of stages, for example `Sales Pipeline` or `Enterprise Sales`. A workspace can have several. Each deal lives in exactly one pipeline."
+      },
+      {
+        "term": "Stage",
+        "meaning": "A step of a pipeline, shown as a board column with a name and a colour. New pipelines start with `New Lead`, `Qualified`, `Proposal Sent`, `Negotiation` and `Won`."
+      },
+      {
+        "term": "Deal",
+        "meaning": "One sales opportunity for one contact: title, value and currency, stage, owner, expected close date, summary and team notes."
+      },
+      {
+        "term": "Status (Open / Won / Lost)",
+        "meaning": "Separate from the stage. A deal is open until someone presses **Mark won** or **Mark lost**; **Reopen deal** makes it open again. Dragging a deal into the stage called `Won` does **not** mark it won: only the status counts as won in the Won card and the win rate."
+      },
+      {
+        "term": "Owner (Assigned To)",
+        "meaning": "The teammate responsible for the deal. Optional. Shown as an initial bubble on the card and used by the owner filter."
+      },
+      {
+        "term": "Lost reason",
+        "meaning": "An optional note (up to 200 characters) typed when marking a deal lost. Kept only while the deal stays lost; reopening clears it."
+      },
+      {
+        "term": "Closed date",
+        "meaning": "Set by the database the moment a deal is marked won or lost and cleared when it is reopened. It drives Won This Month and Lost This Month."
+      },
+      {
+        "term": "Summary vs team notes",
+        "meaning": "**Summary** is one free text field on the deal that anyone with edit rights can overwrite. **Team notes** are separate, author-stamped notes added one at a time. Customers never see either."
+      },
+      {
+        "term": "Per-currency totals",
+        "meaning": "Values in different currencies are never added together. A total like `₹12,000 · $300` means 12,000 rupees plus 300 dollars shown side by side."
+      },
+      {
+        "term": "Weighted value",
+        "meaning": "Expected revenue: each open deal's value multiplied by a probability that depends on its stage's position (first stage about 10%, rising to 90% before the last stage, last stage 100%)."
+      }
+    ],
+    "connections": [
+      {
+        "module": "Contacts",
+        "how": "Every new deal needs a contact. The deal panel's **Contact** button opens the contact; the contact profile lists the contact's deals and each opens here. If a contact is deleted, its deals stay and show `No contact`. Deal stage moves appear in the contact's Activity."
+      },
+      {
+        "module": "Inbox",
+        "how": "The composer's **+** menu has **New deal** with the chat's contact already chosen ([Inbox composer](#inbox/composer)). The contact panel's **Deals** section lists the contact's newest deals and opens them here ([Inbox contact panel](#inbox/panel)). The deal panel's **Chat** button opens the contact's newest conversation."
+      },
+      {
+        "module": "Automation (flows and automations)",
+        "how": "**Deal Stage Changed** is a trigger: every stage move (drag, Move to, the Stage field, or an automation) can start rules, flows and webhooks. **Create deal** and **Move deal stage** are actions that change deals here."
+      },
+      {
+        "module": "Payments",
+        "how": "The deal panel's **Payment link** creates a Razorpay payment link prefilled with the deal's value, currency and title and can send it into the contact's chat."
+      },
+      {
+        "module": "Appointments",
+        "how": "A booking can be linked to a deal, and the appointment settings can move the linked open deal to a chosen stage when the booking is completed. See the Appointments module."
+      },
+      {
+        "module": "Products, store and orders",
+        "how": "Quotes are not part of Sales pipelines. **New quote** in the Inbox composer opens the order form; quotes live under Orders."
+      },
+      {
+        "module": "Settings",
+        "how": "[Settings](#settings) → Deals & currency sets the default currency for new deals and for zero totals; existing deals keep their own currency, so totals stay split per currency. Settings → Team members phone masking hides contact numbers on the board."
+      },
+      {
+        "module": "Home and Analytics",
+        "how": "Open deal totals on the dashboard are read from the same deals."
+      }
+    ],
+    "settings": [
+      {
+        "setting": "Default currency",
+        "where": "Settings → Deals & currency",
+        "effect": "New deals start in this currency, and an empty total is shown as zero in it. Existing deals keep their own currency. Only owners and admins can change it."
+      },
+      {
+        "setting": "Pipelines and stages",
+        "where": "Pipelines → pipeline picker → Manage Pipelines (or Manage stages)",
+        "effect": "Decide the columns of the board and the order used by Weighted Value."
+      },
+      {
+        "setting": "Phone masking",
+        "where": "Settings → Team members",
+        "effect": "A masked member sees masked contact numbers on deal cards and can find a contact by number only by its last digits."
+      },
+      {
+        "setting": "Automations on Deal Stage Changed",
+        "where": "Automation",
+        "effect": "Decide whether moving a deal sends anything to the customer or does anything else automatically."
+      },
+      {
+        "setting": "Move the deal when a booking is completed",
+        "where": "Appointments settings",
+        "effect": "Moves the linked open deal to the chosen stage when a booking is completed."
+      }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      {
+        "action": "See the board, totals, More stats and open any deal",
+        "values": ["Yes", "Yes", "Yes", "Yes"],
+        "note": "Viewers see the deal panel read-only: fields cannot be changed and there are no footer buttons."
+      },
+      {
+        "action": "Filter by view, owner and search",
+        "values": ["Yes", "Yes", "Yes", "Yes"]
+      },
+      {
+        "action": "Create a deal (Add deal, a column's Add deal, Inbox New deal)",
+        "values": ["Yes", "Yes", "Yes", "No"],
+        "note": "For viewers the header Add deal is greyed out with `Read-only — your role can't create deals`."
+      },
+      {
+        "action": "Edit deal fields, move a deal between stages",
+        "values": ["Yes", "Yes", "Yes", "No"],
+        "note": "Viewers' cards cannot be dragged and have no ⋯ menu."
+      },
+      {
+        "action": "Mark won, mark lost, reopen",
+        "values": ["Yes", "Yes", "Yes", "No"]
+      },
+      {
+        "action": "Delete a deal",
+        "values": ["Yes", "Yes", "Yes", "No"]
+      },
+      {
+        "action": "Add a team note; delete your own note",
+        "values": ["Yes", "Yes", "Yes", "No"]
+      },
+      {
+        "action": "Delete another member's team note",
+        "values": ["Yes", "Yes", "No", "No"]
+      },
+      {
+        "action": "Create a payment link from a deal",
+        "values": ["Yes", "Yes", "Yes", "No"],
+        "note": "Needs Razorpay set up for the workspace (see Payments)."
+      },
+      {
+        "action": "Create a pipeline; add, rename, recolour, reorder or remove stages; rename or delete a pipeline",
+        "values": ["Yes", "Yes", "No", "No"],
+        "note": "Agents and viewers can still open the Manage Pipeline panel from the picker's Manage Pipelines item, but every save there is refused by the server."
+      },
+      {
+        "action": "Change the default currency",
+        "values": ["Yes", "Yes", "No", "No"]
+      }
+    ]
+  },
+  "areas": [
+    {
+      "id": "toolbar",
+      "title": "Header and toolbar: pipeline, view, owner and search",
+      "intro": "The top of the page decides which deals the board shows. Four filters combine: the **pipeline**, the **view** (Open, Won or Lost), the **owner** and the **search** text. None of them is kept in the address: a reload goes back to the first (oldest) pipeline, Open, All owners and an empty search. When a teammate says \"my deal is gone\", one of these is usually hiding it.",
+      "controls": [
+        {
+          "name": "Pipelines (page title)",
+          "where": "Top left",
+          "what": "The page title. Pipelines is the first tab of the Sales section (next to Appointments, Orders and Payments)."
+        },
+        {
+          "name": "More (⋯) → Add Pipeline",
+          "where": "Header, right side, next to Add deal",
+          "what": "Opens the **New Pipeline** dialog (see [Pipelines and stages](#sales/pipeline-settings)).",
+          "notes": ["Shown to owners and admins only. Agents and viewers do not see the More button here."]
+        },
+        {
+          "name": "Add deal",
+          "where": "Header, right side (main button)",
+          "what": "Opens the deal panel for a new deal in the selected pipeline, with the first stage chosen.",
+          "notes": [
+            "Greyed out for viewers with the tooltip `Read-only — your role can't create deals`.",
+            "Greyed out when no pipeline is selected or the pipeline has no stages."
+          ]
+        },
+        {
+          "name": "Pipeline picker",
+          "where": "Start of the toolbar (a rounded button with a branch icon and the pipeline's name)",
+          "what": "Lists every pipeline in the workspace, oldest first; the current one is highlighted. Choosing one loads its board. Below a separator, **Manage Pipelines** opens the Manage Pipeline panel for the current pipeline.",
+          "notes": [
+            "Shows `Select Pipeline` only while nothing is selected.",
+            "Manage Pipelines is shown to every role, but only owners and admins can save changes there."
+          ]
+        },
+        {
+          "name": "Manage stages",
+          "where": "Toolbar, after the pipeline picker",
+          "what": "Opens the same Manage Pipeline panel as Manage Pipelines.",
+          "notes": ["Shown to owners and admins only."]
+        },
+        {
+          "name": "Open / Won / Lost",
+          "where": "Toolbar, a three-part switch (screen-reader name `Deals to show`)",
+          "what": "**Open** shows deals still in progress (the default). **Won** shows only deals marked won, **Lost** only deals marked lost. The cards stay in the stage they were in when they closed.",
+          "notes": [
+            "The column headers' counts and values follow the chosen view.",
+            "The summary cards and More stats do not follow the view: they always cover open, won and lost.",
+            "A column's Add deal appears only in the Open view.",
+            "Arrow keys, Home and End move the selection when the switch has keyboard focus."
+          ]
+        },
+        {
+          "name": "Owner filter (person icon, `All owners`)",
+          "where": "Toolbar, right side (screen-reader name `Filter by owner`)",
+          "what": "**All owners**, one teammate (every member is listed by name or email), or **Unassigned** (deals without an owner). A tick marks the current choice and the button shows its name.",
+          "notes": ["The filter also changes the summary cards and More stats."]
+        },
+        {
+          "name": "Search deals",
+          "where": "Toolbar, far right",
+          "what": "Finds deals whose title, or whose contact's name or phone number, contains the text. The board updates about a third of a second after you stop typing. Up to 100 characters.",
+          "notes": [
+            "A member whose numbers are masked can match a phone number only by its last digits.",
+            "The search also changes the summary cards and More stats.",
+            "While the owner filter or search is on, empty columns say `No matching deals`."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "SAL-BAR-01",
+          "title": "Switching pipelines loads that pipeline's board",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The workspace has at least two pipelines, each with at least one deal."],
+          "steps": ["Open **Sales → Pipelines**.", "Open the **pipeline picker**.", "Choose the second pipeline."],
+          "data": "Two pipelines, for example `Sales Pipeline` and `Test Pipeline`.",
+          "expected": [
+            "The picker button now shows the second pipeline's name.",
+            "The columns change to that pipeline's stages and show only its deals.",
+            "The summary cards change to that pipeline's totals."
+          ]
+        },
+        {
+          "id": "SAL-BAR-02",
+          "title": "Won and Lost views show only closed deals",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The test pipeline has at least one open, one won and one lost deal."],
+          "steps": ["Note the open deals on the board.", "Choose **Won** in the Open / Won / Lost switch.", "Choose **Lost**.", "Choose **Open** again."],
+          "data": "Test pipeline with `Test open deal`, `Test won deal`, `Test lost deal`.",
+          "expected": [
+            "Won shows only `Test won deal`, with a green `Won` badge on its card.",
+            "Lost shows only `Test lost deal`, with a red `Lost` badge and its lost reason under the title if one was given.",
+            "In Won and Lost the columns have no `Add deal` button.",
+            "The three summary cards do not change between views."
+          ]
+        },
+        {
+          "id": "SAL-BAR-03",
+          "title": "Owner filter: one teammate and Unassigned",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The test pipeline has a deal owned by you and a deal with no owner."],
+          "steps": ["Open the **owner filter** and choose your own name.", "Open it again and choose **Unassigned**.", "Choose **All owners**."],
+          "data": "`Test deal mine` (owner: you), `Test deal nobody` (no owner).",
+          "expected": [
+            "With your name: only `Test deal mine` is on the board, the button shows your name, and empty columns read `No matching deals`.",
+            "With Unassigned: only `Test deal nobody` is shown.",
+            "With All owners: both deals are back and empty columns read `Drop a deal here`."
+          ]
+        },
+        {
+          "id": "SAL-BAR-04",
+          "title": "Search finds a deal by title and by contact",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A deal titled `Test Search 123` exists for your test contact."],
+          "steps": ["Type `Search 123` in **Search deals** and wait a moment.", "Clear the box and type your test contact's name.", "Type `zzqq-no-such-deal`."],
+          "data": "Deal `Test Search 123`; your test contact's name.",
+          "expected": [
+            "Step 1 shows `Test Search 123` and the summary cards change to match.",
+            "Step 2 shows every deal of the test contact in this pipeline and view.",
+            "Step 3 shows empty columns reading `No matching deals`."
+          ]
+        },
+        {
+          "id": "SAL-BAR-05",
+          "title": "Viewer cannot add deals or manage stages",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open **Sales → Pipelines**.", "Hover over **Add deal** in the header.", "Look for **Manage stages** and the header **More** menu."],
+          "data": "Any workspace with a pipeline.",
+          "expected": [
+            "Add deal is greyed out and the tooltip reads `Read-only — your role can't create deals`.",
+            "Manage stages is not shown and there is no More menu with Add Pipeline.",
+            "Cards have no ⋯ menu and cannot be dragged."
+          ]
+        },
+        {
+          "id": "SAL-BAR-06",
+          "title": "Filters reset on reload",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The workspace has two pipelines."],
+          "steps": ["Choose the second pipeline, the **Won** view, an owner and type a search.", "Reload the page."],
+          "data": "Any.",
+          "expected": [
+            "After the reload the first (oldest) pipeline, **Open**, `All owners` and an empty search are shown."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "title": "Summary cards and More stats",
+      "intro": "Above the board are three summary cards and a **More stats** button. All figures come from the database for the selected pipeline, under the current **owner** and **search** filters (not the Open / Won / Lost view). Each currency is totalled separately.",
+      "controls": [
+        {
+          "name": "Open deals (card)",
+          "where": "Summary, first card",
+          "what": "Total value of the open deals, per currency, and under it the number of open deals (for example `3 deals`)."
+        },
+        {
+          "name": "Won (card)",
+          "where": "Summary, second card",
+          "what": "Total value of deals marked won, per currency, and the number of won deals.",
+          "notes": ["Counts the won **status**, not deals sitting in a stage called Won."]
+        },
+        {
+          "name": "Win rate (card)",
+          "where": "Summary, third card",
+          "what": "Won deals divided by won plus lost deals, rounded to a whole percent. Under it the number of lost deals (for example `2 lost`).",
+          "notes": ["Shows `–` when no deal has been won or lost yet."]
+        },
+        {
+          "name": "More stats / Fewer stats",
+          "where": "Under the summary cards",
+          "what": "Shows or hides six more figures. The button reads Fewer stats while they are shown. Not remembered after a reload."
+        },
+        {
+          "name": "Total Deals",
+          "where": "More stats",
+          "what": "Number of deals that are not lost (open plus won)."
+        },
+        {
+          "name": "Pipeline Value",
+          "where": "More stats",
+          "what": "Value of the deals that are not lost (open plus won), per currency."
+        },
+        {
+          "name": "Avg Deal Size",
+          "where": "More stats",
+          "what": "Pipeline Value divided by the number of those deals, per currency."
+        },
+        {
+          "name": "Weighted Value",
+          "where": "More stats",
+          "what": "Each open deal's value times its stage probability (first stage about 10%, rising to 90% before the last stage, last stage 100%), per currency. Won and lost deals are left out.",
+          "notes": ["Reordering stages changes this figure."]
+        },
+        {
+          "name": "Won This Month / Lost This Month",
+          "where": "More stats",
+          "what": "Number of deals marked won (or lost) since the first day of the current month, by the date the database stamped when they were closed.",
+          "notes": ["A deal reopened and closed again counts from its latest close."]
+        },
+        {
+          "name": "Info icon (ⓘ) on each figure",
+          "where": "More stats, next to each label",
+          "what": "Shows how the figure is calculated (screen-reader name `How <label> is calculated`).",
+          "notes": ["The Pipeline Value tooltip says \"dollar values\"; it actually means each deal's value in its own currency."]
+        }
+      ],
+      "tests": [
+        {
+          "id": "SAL-SUM-01",
+          "title": "Win rate follows won and lost deals",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test pipeline with no won or lost deals and two open test deals."],
+          "steps": ["Note that **Win rate** shows `–`.", "Open the first deal and press **Mark won**.", "Open the second deal, press **Mark lost** and confirm.", "Look at the summary cards."],
+          "data": "`Test deal A` (value 1000), `Test deal B` (value 500), same currency.",
+          "expected": [
+            "Before: Win rate `–`, `0 lost`.",
+            "After: Win rate `50%`, `1 lost`; the Won card shows 1,000 and `1 deal`; Open deals no longer includes either deal."
+          ]
+        },
+        {
+          "id": "SAL-SUM-02",
+          "title": "Two currencies are shown side by side, never added",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test pipeline with no other open deals."],
+          "steps": ["Create an open deal of 100 in `USD`.", "Create an open deal of 1000 in `INR`.", "Look at the Open deals card and the first stage's header."],
+          "data": "`Test USD deal` 100 USD; `Test INR deal` 1000 INR; both in the first stage.",
+          "expected": [
+            "Both show two amounts separated by `·` (one in rupees, one in dollars), never a single summed amount.",
+            "The Open deals card reads `2 deals`."
+          ]
+        },
+        {
+          "id": "SAL-SUM-03",
+          "title": "More stats shows six figures with explanations",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Any pipeline with deals."],
+          "steps": ["Press **More stats**.", "Hover or focus the ⓘ next to **Weighted Value**.", "Press **Fewer stats**."],
+          "data": "Any.",
+          "expected": [
+            "Six figures appear: Total Deals, Pipeline Value, Avg Deal Size, Weighted Value, Won This Month, Lost This Month.",
+            "The tooltip starts `Expected revenue: each open deal's value × its stage probability.`",
+            "Fewer stats hides them again. Viewers can use this."
+          ]
+        },
+        {
+          "id": "SAL-SUM-04",
+          "title": "Summary cards follow the owner filter",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The test pipeline has open deals owned by you and by someone else."],
+          "steps": ["Note the Open deals card.", "Choose your name in the **owner filter**.", "Choose **All owners**."],
+          "data": "At least one deal of yours and one of another member.",
+          "expected": [
+            "With your name the Open deals value and count drop to just your deals.",
+            "With All owners they return to the full figures."
+          ]
+        },
+        {
+          "id": "SAL-SUM-05",
+          "title": "A deal in the Won stage is not counted as won",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The test pipeline has the default `Won` stage and an open test deal in an earlier stage.", "No active automation on Deal Stage Changed messages customers, or the deal belongs to your own test contact."],
+          "steps": ["Note the **Won** card.", "Drag the test deal into the `Won` column.", "Look at the Won card and the Open view."],
+          "data": "`Test stage-only deal`.",
+          "expected": [
+            "The Won card does not change and the deal is still on the Open view (in the Won column).",
+            "Only **Mark won** in the deal panel changes the Won card."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "title": "The board: stage columns and deal cards",
+      "intro": "One column per stage in the order set in Manage Pipeline. Each column loads its 25 newest deals first; **Show N more** loads the next 25. Drag a card to another column (or use the card's ⋯ menu) to move the deal. The board does not update live when a teammate changes a deal: it reloads after your own actions or a page reload.",
+      "controls": [
+        {
+          "name": "Column header",
+          "where": "Top of each column",
+          "what": "The stage's colour dot and name, the number of deals in this stage for the current view and filters, and their value per currency on the right. An empty stage shows zero in the workspace's default currency."
+        },
+        {
+          "name": "Deal card",
+          "where": "In a column",
+          "what": "Shows the stage colour dot, the deal title, a `Won` or `Lost` badge when closed, the lost reason (Lost view), the contact's initial and name (or phone, or `No contact`), the value with its currency, the expected close date with a calendar icon (for example `Dec 5, 2026`), and the owner's initial (hover to see the name). Clicking the card opens the deal panel.",
+          "notes": ["Masked members see masked phone numbers on cards."]
+        },
+        {
+          "name": "Drag and drop",
+          "where": "Any card (agents and above)",
+          "what": "Drag a card onto another column to move the deal to that stage. The target area is highlighted while you hold the card over it. A toast `Moved to <stage>` confirms the move.",
+          "notes": [
+            "Mouse: the drag starts after the pointer moves a few pixels, so a plain click still opens the deal.",
+            "Touch screens: press and hold the card for about a quarter of a second, then drag; a quick swipe scrolls the board instead.",
+            "Keyboard: focus a card, press Space to pick it up, the arrow keys to move, Space to drop, Escape to cancel.",
+            "Dropping in the same column changes nothing. Every real move fires the Deal Stage Changed event (automations, flows and webhooks may run).",
+            "Moving does not change the deal's status: a won deal moved in the Won view stays won."
+          ]
+        },
+        {
+          "name": "Card menu (⋯)",
+          "where": "Top right of each card (agents and above; screen-reader name `Actions for <title>`)",
+          "what": "**Open deal** opens the deal panel. **Move to <stage>** (one item per other stage) moves the deal without dragging, which is the easy way on phones. **Delete deal** asks for confirmation.",
+          "notes": ["Viewers' cards have no menu."]
+        },
+        {
+          "name": "Delete this deal? (dialog)",
+          "where": "After Delete deal on a card or Delete in the deal panel",
+          "what": "Reads `\"<title>\" will be removed from the pipeline.` **Delete deal** removes the deal permanently; **Cancel** keeps it. Toasts: `Deal deleted` or `The deal could not be deleted`.",
+          "notes": ["There is no undo or recycle bin for deals."]
+        },
+        {
+          "name": "Show N more",
+          "where": "Bottom of a column with more deals than loaded",
+          "what": "Loads the next 25 deals of that stage (newest first) for the same view and filters. N is how many are still not shown. A spinner shows while loading; a failure shows `Failed to load deals`."
+        },
+        {
+          "name": "Add deal (column)",
+          "where": "Bottom of each column, Open view only",
+          "what": "Opens a new deal with this column's stage already chosen.",
+          "notes": ["Also shown to viewers, but the form they get is read-only and cannot be saved."]
+        },
+        {
+          "name": "Drop a deal here / No matching deals",
+          "where": "An empty column",
+          "what": "Placeholder text. `No matching deals` appears instead while the owner filter or search is on."
+        },
+        {
+          "name": "The deals could not be loaded. / Retry",
+          "where": "In place of the board",
+          "what": "Shown when the board request fails (network or server). **Retry** asks again. It is shown instead of an empty board so a failure is never mistaken for \"no deals\"."
+        }
+      ],
+      "tests": [
+        {
+          "id": "SAL-BRD-01",
+          "title": "Drag a deal to the next stage",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": [
+            "A test pipeline with an open deal for your own test contact in the first stage.",
+            "Check Automation for active rules or flows on **Deal Stage Changed**; if any message the customer, use only your own test contact."
+          ],
+          "steps": ["Drag `Test move deal` from the first column into the second.", "Reload the page.", "Open your test contact's profile and look at Activity."],
+          "data": "`Test move deal`, stage `New Lead` → `Qualified`.",
+          "expected": [
+            "The toast reads `Moved to Qualified` and both column counts and totals update.",
+            "After the reload the deal is still in `Qualified`.",
+            "The contact's Activity lists the deal move."
+          ]
+        },
+        {
+          "id": "SAL-BRD-02",
+          "title": "Move to from the card menu",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An open test deal in the first stage."],
+          "steps": ["Press the card's **⋯**.", "Choose **Move to Negotiation**."],
+          "data": "`Test menu move`.",
+          "expected": [
+            "The menu lists Open deal, one Move to item for every other stage (not the current one) and Delete deal.",
+            "The deal appears in `Negotiation` and the toast reads `Moved to Negotiation`."
+          ]
+        },
+        {
+          "id": "SAL-BRD-03",
+          "title": "Long press drags on a phone, a swipe scrolls",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A phone or tablet signed in as an agent.", "An open test deal."],
+          "steps": ["Swipe sideways across the board.", "Press and hold the test card, then drag it to the next column.", "Tap a card briefly."],
+          "data": "`Test touch deal`.",
+          "expected": [
+            "The swipe scrolls to the next column without moving any card.",
+            "The long press picks up the card and the drop moves it (`Moved to …`).",
+            "The brief tap opens the deal panel."
+          ]
+        },
+        {
+          "id": "SAL-BRD-04",
+          "title": "Keyboard move",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An open test deal."],
+          "steps": ["Press Tab until the test card is focused.", "Press Space, the Right arrow, then Space."],
+          "data": "`Test keyboard deal`.",
+          "expected": ["The deal moves to the next column and the toast reads `Moved to <stage>`."]
+        },
+        {
+          "id": "SAL-BRD-05",
+          "title": "Show N more loads the rest of a stage",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test pipeline whose first stage has more than 25 open deals (for example 27)."],
+          "steps": ["Look at the bottom of the first column.", "Press **Show 2 more**."],
+          "data": "27 test deals in one stage.",
+          "expected": [
+            "The header count is 27, 25 cards are shown, and the button reads `Show 2 more`.",
+            "After pressing it, all 27 cards are shown and the button disappears."
+          ]
+        },
+        {
+          "id": "SAL-BRD-06",
+          "title": "Delete a deal from the card menu",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test deal created for this test. Deleting cannot be undone: never use a real deal."],
+          "steps": ["Press the card's **⋯ → Delete deal**.", "Press **Cancel**.", "Repeat and press **Delete deal**."],
+          "data": "`Test delete me`.",
+          "expected": [
+            "The dialog title is `Delete this deal?` with the text `\"Test delete me\" will be removed from the pipeline.`",
+            "Cancel leaves the deal in place.",
+            "Delete deal shows `Deal deleted` and the card disappears; it is gone after a reload too."
+          ]
+        },
+        {
+          "id": "SAL-BRD-07",
+          "title": "Viewer cannot move or delete",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer; the pipeline has deals."],
+          "steps": ["Try to drag a card to another column.", "Look for the ⋯ menu on a card.", "Click the card."],
+          "data": "Any deal.",
+          "expected": [
+            "The card does not move.",
+            "There is no ⋯ menu.",
+            "The deal panel opens read-only: fields cannot be edited, there is no Add note and no Delete, Mark lost or Mark won."
+          ]
+        },
+        {
+          "id": "SAL-BRD-08",
+          "title": "Card shows owner, close date and contact",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test deal with an owner, an expected close date and a contact."],
+          "steps": ["Find the card on the board.", "Hover over the owner's initial."],
+          "data": "Owner: you; close date 5 Dec 2026; your test contact.",
+          "expected": [
+            "The card shows the contact's initial and name, the value, `Dec 5, 2026` with a calendar icon and your initial.",
+            "Hovering the initial shows your full name."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new-deal",
+      "title": "Creating a deal",
+      "intro": "**Add deal** (header or column) opens the deal panel titled `New deal`. A new deal needs a **title**, a **contact** and a **stage**; everything else is optional. Nothing is saved until **Create Deal** is pressed. The deal starts open.",
+      "controls": [
+        {
+          "name": "Title",
+          "where": "Deal panel, first field (placeholder `Deal title`)",
+          "what": "The deal's name shown on its card. Required."
+        },
+        {
+          "name": "Value",
+          "where": "Deal panel, under Title (the currency symbol is shown inside the box)",
+          "what": "The deal's amount. Empty or text that is not a number is saved as 0.",
+          "notes": ["Decimals are allowed. Totals round to whole units."]
+        },
+        {
+          "name": "Currency",
+          "where": "Right of Value",
+          "what": "The deal's currency, starting with the workspace default (Settings → Deals & currency). Choices: USD, EUR, GBP, INR, AUD, CAD, BRL, JPY, CNY, AED, ZAR, NGN, SGD, MXN, COP."
+        },
+        {
+          "name": "Pipeline",
+          "where": "Under Value (only in New deal from the Inbox, and only when the workspace has two or more pipelines)",
+          "what": "Chooses which pipeline the deal goes into; the Stage list follows. On the board page the pipeline is the one selected in the picker, so this field is not shown.",
+          "notes": ["Changing it keeps what you have typed and resets the stage to the new pipeline's first stage."]
+        },
+        {
+          "name": "Stage",
+          "where": "Deal panel",
+          "what": "The stage the deal starts in: the first stage, or the column whose Add deal you pressed. Required."
+        },
+        {
+          "name": "Assigned To",
+          "where": "Right of Stage",
+          "what": "The deal's owner: `Unassigned` (default) or any member of the workspace."
+        },
+        {
+          "name": "Expected Close Date",
+          "where": "Deal panel",
+          "what": "Optional date picker. Shown on the card."
+        },
+        {
+          "name": "Contact: Search by name or phone",
+          "where": "Contact section, search box above the contact list",
+          "what": "Narrows the contact list to contacts whose name or phone matches. The list updates about a third of a second after typing and shows at most 20 contacts. Up to 80 characters.",
+          "notes": ["Hidden for viewers. A failure shows `Couldn’t search contacts`."]
+        },
+        {
+          "name": "Contact (list)",
+          "where": "Contact section",
+          "what": "Choose the contact (`Name · phone`). Required. `Select a contact` means none is chosen. Once chosen, a contact card appears with **Contact** (opens the contact) and **Chat** (opens the contact's newest conversation in the Inbox; shown only if the contact has one)."
+        },
+        {
+          "name": "Summary",
+          "where": "Deal panel (placeholder `Add notes...`)",
+          "what": "Free text about the deal. Optional."
+        },
+        {
+          "name": "Cancel / Create Deal",
+          "where": "Bottom of the panel",
+          "what": "**Cancel** closes without saving. **Create Deal** saves the deal (the button reads `Saving...` meanwhile), shows `Deal created` and closes the panel; the board reloads.",
+          "notes": [
+            "Create Deal stays greyed out until Title, Contact and Stage are filled.",
+            "Errors: `Failed to create deal`, `Not signed in`, `Your profile is not linked to an account.`"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "SAL-NEW-01",
+          "title": "Create a deal from the header",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test pipeline is selected.", "Your own test contact exists in Contacts."],
+          "steps": [
+            "Press **Add deal** in the header.",
+            "Type the title, value 2500, keep the default currency.",
+            "Choose yourself in **Assigned To** and a close date next week.",
+            "In **Search by name or phone** type part of your test contact's name and choose it in the list.",
+            "Type a summary and press **Create Deal**."
+          ],
+          "data": "Title `Test new deal 01`; value 2500; summary `created by SOP test`.",
+          "expected": [
+            "The panel title is `New deal` and the first stage is preselected.",
+            "After Create Deal the toast reads `Deal created`, the panel closes, and the card appears at the top of the first column with your initial and the close date.",
+            "Open deals rises by 2,500 and one deal."
+          ]
+        },
+        {
+          "id": "SAL-NEW-02",
+          "title": "Column Add deal preselects that stage",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Open view of a test pipeline."],
+          "steps": ["Press **Add deal** at the bottom of the third column.", "Fill Title and Contact and press **Create Deal**."],
+          "data": "Title `Test column deal`.",
+          "expected": ["The Stage field shows the third stage.", "The new card appears in the third column."]
+        },
+        {
+          "id": "SAL-NEW-03",
+          "title": "Create Deal needs title, contact and stage",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test pipeline is selected."],
+          "steps": ["Press **Add deal**.", "Type only a title.", "Clear the title and choose only a contact."],
+          "data": "Title `Test validation`.",
+          "expected": ["Create Deal stays greyed out in both cases; nothing is saved.", "With title and contact filled it becomes active."]
+        },
+        {
+          "id": "SAL-NEW-04",
+          "title": "Contact search shows at most 20 matches",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The workspace has more than 20 contacts."],
+          "steps": ["Press **Add deal**.", "Open the **Contact** list without searching.", "Type a few letters of one contact's name in **Search by name or phone** and open the list again."],
+          "data": "Part of a test contact's name.",
+          "expected": ["Without a search the list shows at most 20 contacts.", "With the search only matching contacts are listed."]
+        },
+        {
+          "id": "SAL-NEW-05",
+          "title": "Header Add deal is disabled when the pipeline has no stages",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Run on a test workspace or with the owner's agreement.", "A test pipeline whose stages have all been removed (see Manage Pipeline)."],
+          "steps": ["Select the empty test pipeline.", "Look at **Add deal**."],
+          "data": "`Test Empty Pipeline` with no stages.",
+          "expected": ["Add deal is greyed out and no columns are shown.", "Undo: add a stage back in Manage Pipeline, or delete the test pipeline."]
+        }
+      ]
+    },
+    {
+      "id": "deal-panel",
+      "title": "Deal panel: editing, won, lost, reopen and delete",
+      "intro": "Clicking a card (or opening a `/pipelines?deal=<id>` link) opens the deal panel titled `Edit Deal`. An existing deal has no Save button: **each field saves as you change it**. Text fields (Title, Value, Summary) save when you click or tab out of them; lists and the date save as soon as you pick. The line under the title shows `Changes save as you go.`, then `Saving…` and `Saved`.",
+      "controls": [
+        {
+          "name": "Status banner (Won / Lost)",
+          "where": "Top of the panel, only for a closed deal",
+          "what": "A green `Won` or red `Lost` banner. A lost deal with a reason also shows `Reason: <reason>`."
+        },
+        {
+          "name": "Title, Value, Currency, Stage, Assigned To, Expected Close Date, Summary",
+          "where": "Deal panel",
+          "what": "The same fields as for a new deal, saving on change. Changing **Stage** here is a stage move like a drag (it fires Deal Stage Changed).",
+          "notes": [
+            "Emptying the Title and leaving the field puts the old title back with `Title, contact, and stage are required`.",
+            "A failed save shows `That change could not be saved` and the field keeps your text: check it and try again.",
+            "Viewers see every field read-only."
+          ]
+        },
+        {
+          "name": "Contact and the Contact / Chat buttons",
+          "where": "Contact section",
+          "what": "Changing the contact saves at once. **Contact** opens the contact's profile; **Chat** opens their newest conversation in the Inbox (shown only if they have one).",
+          "notes": ["A deal must keep a contact: choosing `Select a contact` is refused with `Title, contact, and stage are required` (the saved contact is not changed, even though the list shows `Select a contact` until the panel is reopened)."]
+        },
+        {
+          "name": "Delete",
+          "where": "Footer, left (agents and above)",
+          "what": "Opens `Delete this deal?`. Confirming deletes the deal permanently and closes the panel."
+        },
+        {
+          "name": "Mark won",
+          "where": "Footer, right (agents and above; hidden while the deal is won)",
+          "what": "Marks the deal won at once: toast `Marked as won`, green banner, the database stamps the close date. In the Open view the card leaves the board (it is now in Won)."
+        },
+        {
+          "name": "Mark lost",
+          "where": "Footer (agents and above; hidden while the deal is lost)",
+          "what": "Opens `Mark this deal lost?` with the text `Add a reason if you like. You can reopen the deal later.`, a **Reason (optional)** box (placeholder `For example, chose another supplier`, up to 200 characters), **Cancel** and **Mark lost**. Confirming shows `Marked as lost` and the red banner."
+        },
+        {
+          "name": "Reopen deal",
+          "where": "Footer (agents and above; only for a won or lost deal)",
+          "what": "Makes the deal open again: toast `Deal reopened`, the banner disappears, the close date and any lost reason are cleared."
+        },
+        {
+          "name": "Close (×)",
+          "where": "Top right of the panel",
+          "what": "Closes the panel. When it was opened from a `?deal=` link, closing also removes `?deal=` from the address so a reload does not reopen it."
+        },
+        {
+          "name": "Deal link (`/pipelines?deal=<id>`)",
+          "where": "Address bar; used by the Inbox contact panel and the contact profile",
+          "what": "Opens that deal on its own pipeline and switches to the Won or Lost view if the deal is closed.",
+          "notes": ["An unknown id, a malformed id or another workspace's deal shows `That deal was not found in this workspace`."]
+        }
+      ],
+      "tests": [
+        {
+          "id": "SAL-DEAL-01",
+          "title": "Fields save as you go",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An open test deal."],
+          "steps": [
+            "Click the test card.",
+            "Change **Value** to 3000 and click outside the box.",
+            "Change **Assigned To** to another member.",
+            "Close the panel and reload the page, then open the deal again."
+          ],
+          "data": "`Test autosave`; value 3000.",
+          "expected": [
+            "The panel title is `Edit Deal` and the line under it reads `Changes save as you go.`",
+            "After each change it shows `Saving…` then `Saved`; the card on the board updates.",
+            "After the reload the new value and owner are kept."
+          ]
+        },
+        {
+          "id": "SAL-DEAL-02",
+          "title": "An empty title is refused",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An open test deal."],
+          "steps": ["Open the deal.", "Delete all text in **Title** and click outside the box."],
+          "data": "`Test title guard`.",
+          "expected": ["The toast reads `Title, contact, and stage are required` and the old title comes back."]
+        },
+        {
+          "id": "SAL-DEAL-03",
+          "title": "Mark lost with a reason, then reopen",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An open test deal."],
+          "steps": [
+            "Open the deal and press **Mark lost**.",
+            "Type a reason and press **Mark lost** in the dialog.",
+            "Switch the board to **Lost**.",
+            "Open the deal and press **Reopen deal**."
+          ],
+          "data": "Reason `chose another supplier (test)`.",
+          "expected": [
+            "The toast reads `Marked as lost`; the panel shows a red `Lost` banner with `Reason: chose another supplier (test)`; the footer now shows Reopen deal and Mark won.",
+            "In the Lost view the card has a red `Lost` badge and the reason under its title; Win rate and the lost count change.",
+            "After Reopen deal the toast reads `Deal reopened`, the banner is gone and the deal is back in the Open view without a reason."
+          ]
+        },
+        {
+          "id": "SAL-DEAL-04",
+          "title": "Mark won moves the deal to the Won view",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An open test deal; More stats is shown."],
+          "steps": ["Open the deal and press **Mark won**.", "Look at the board and More stats.", "Switch to **Won**."],
+          "data": "`Test won deal`.",
+          "expected": [
+            "The toast reads `Marked as won` and the panel shows a green `Won` banner.",
+            "The card leaves the Open view; Won This Month rises by 1.",
+            "In the Won view the card shows a green `Won` badge in the stage it was in."
+          ]
+        },
+        {
+          "id": "SAL-DEAL-05",
+          "title": "Lost reason is limited to 200 characters",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An open test deal."],
+          "steps": ["Press **Mark lost**.", "Paste a 250-character text into **Reason (optional)**."],
+          "data": "Any 250-character text.",
+          "expected": ["The box stops accepting text at 200 characters."]
+        },
+        {
+          "id": "SAL-DEAL-06",
+          "title": "Deal link opens the deal; a bad link is refused",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["A won test deal; you know its id (from the Inbox contact panel link)."],
+          "steps": ["Open `/pipelines?deal=<id of the won deal>`.", "Close the panel.", "Open `/pipelines?deal=not-a-real-id`."],
+          "data": "The test deal's id.",
+          "expected": [
+            "The deal panel opens on the deal's pipeline and the board switches to the Won view.",
+            "Closing removes `?deal=` from the address.",
+            "The bad link shows `That deal was not found in this workspace`."
+          ]
+        },
+        {
+          "id": "SAL-DEAL-07",
+          "title": "Delete from the deal panel",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A deal created for this test only (deleting cannot be undone)."],
+          "steps": ["Open the deal and press **Delete**.", "Press **Delete deal** in the dialog."],
+          "data": "`Test delete from panel`.",
+          "expected": ["The toast reads `Deal deleted`, the panel closes and the card is gone."]
+        },
+        {
+          "id": "SAL-DEAL-08",
+          "title": "Contact and Chat buttons open the right records",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test deal for your own test contact, who has a conversation in the Inbox."],
+          "steps": ["Open the deal.", "Press **Contact**.", "Go back, open the deal again and press **Chat**."],
+          "data": "Your test contact.",
+          "expected": ["Contact opens the test contact's profile.", "Chat opens the Inbox on the test contact's newest conversation."]
+        }
+      ]
+    },
+    {
+      "id": "team-notes",
+      "title": "Team notes and payment link",
+      "intro": "An existing deal has a **Team notes** section under Summary: short notes added one by one, each stamped with its author and time, newest first. Customers never see them. The same section holds the **Payment link** button.",
+      "controls": [
+        {
+          "name": "Team notes (list)",
+          "where": "Deal panel, under Summary (existing deals only)",
+          "what": "Each note shows its text and `<author> · <date and time>` (`Team member` if the author's name is unknown). `No notes yet.` when empty. Up to the 200 newest notes are shown."
+        },
+        {
+          "name": "Delete note (×)",
+          "where": "Top right of a note",
+          "what": "Deletes the note at once (no confirmation): toast `Note deleted`.",
+          "notes": ["Shown on your own notes; owners and admins see it on every note."]
+        },
+        {
+          "name": "Add a note for your team",
+          "where": "Box under the notes (agents and above)",
+          "what": "Type the note, up to 2,000 characters."
+        },
+        {
+          "name": "Add note",
+          "where": "Under the note box",
+          "what": "Saves the note: toast `Note added`, the note appears at the top. An empty box shows `Write a note first` under it; a failure shows `The note could not be saved`.",
+          "notes": ["Each member can add or delete about 60 notes a minute; more is refused for a short while."]
+        },
+        {
+          "name": "Payment link",
+          "where": "Next to Add note (agents and above)",
+          "what": "Opens **New payment link** with Amount (the deal's value), Currency (the deal's currency) and `Description (shown on the payment page)` (the deal's title) filled in. When the deal's contact has a conversation, **Send it to the customer now** is shown and ticked. **Create link** makes the Razorpay link; then the link is shown with **Copy link** and **Done**.",
+          "notes": [
+            "With Send it to the customer now ticked, the link is sent into the contact's chat: `Payment link sent to the customer`, or `The link was made but not sent: <reason>` (for example the 24-hour window is closed).",
+            "If Razorpay does not confirm in time the panel says to use Check status on the Payments page before creating another link.",
+            "Payment links are covered in the Payments module."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "SAL-NOTE-01",
+          "title": "Add and delete your own team note",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An open test deal."],
+          "steps": ["Open the deal.", "Type a note and press **Add note**.", "Press the **×** on the note."],
+          "data": "Note `SOP test note`.",
+          "expected": [
+            "`Note added`; the note is on top with your name and the current date and time.",
+            "After × the toast reads `Note deleted` and `No notes yet.` returns if it was the only note."
+          ]
+        },
+        {
+          "id": "SAL-NOTE-02",
+          "title": "Empty note is refused",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An open test deal."],
+          "steps": ["Type only spaces in the note box.", "Press **Add note**."],
+          "data": "Spaces only.",
+          "expected": ["`Write a note first` appears under the box and nothing is added."]
+        },
+        {
+          "id": "SAL-NOTE-03",
+          "title": "Only the author or an admin can delete a note",
+          "level": "complex",
+          "roles": ["Agent", "Admin"],
+          "sends": false,
+          "pre": ["Two test members: agent A and agent B, plus an admin.", "Agent A has added a note on a test deal."],
+          "steps": ["Sign in as agent B and open the deal.", "Sign in as the admin and open the deal.", "As the admin press × on agent A's note."],
+          "data": "Note by agent A: `note by A`.",
+          "expected": ["Agent B sees the note without a × button.", "The admin sees ×; pressing it shows `Note deleted`."]
+        },
+        {
+          "id": "SAL-NOTE-04",
+          "title": "Viewer reads notes but cannot add",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["A test deal with at least one note."],
+          "steps": ["Sign in as a viewer and open the deal."],
+          "data": "Any.",
+          "expected": ["The notes are listed.", "There is no note box, no Add note, no Payment link and no × on any note."]
+        },
+        {
+          "id": "SAL-NOTE-05",
+          "title": "Payment link from a deal reaches the test phone",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": [
+            "Razorpay is set up for the workspace (or run on a test workspace in Razorpay test mode).",
+            "A test deal for **your own test contact**, whose WhatsApp conversation had a message from your phone in the last 24 hours. Never use a real customer.",
+            "Undo: expire the link afterwards on the Payments page."
+          ],
+          "steps": ["Open the deal and press **Payment link**.", "Check the prefilled Amount, Currency and Description.", "Keep **Send it to the customer now** ticked and press **Create link**."],
+          "data": "Deal `Test payment link deal`, value 10 INR, your own phone as the contact.",
+          "expected": [
+            "The form shows the deal's value, currency and title.",
+            "The toast reads `Payment link sent to the customer`, the link is shown with Copy link, and the message arrives on your test phone.",
+            "If the window is closed the toast reads `The link was made but not sent: …` and nothing arrives."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pipeline-settings",
+      "title": "Pipelines and stages (create, manage, delete)",
+      "intro": "Owners and admins create pipelines and shape their stages. The first time an owner or admin opens Pipelines in a workspace without any pipeline, a `Sales Pipeline` with the stages New Lead, Qualified, Proposal Sent, Negotiation and Won is created automatically. All changes here affect the whole workspace: test them on a test pipeline.",
+      "controls": [
+        {
+          "name": "No pipelines yet (empty page)",
+          "where": "In place of the board when the workspace has no pipeline",
+          "what": "Reads `No pipelines yet` and `Create a pipeline to start tracking deals`, with a **Create Pipeline** button.",
+          "notes": ["Create Pipeline is greyed out for agents and viewers with `Read-only — your role can't create pipelines`."]
+        },
+        {
+          "name": "New Pipeline (dialog)",
+          "where": "From More → Add Pipeline, Create Pipeline, or Create a new pipeline",
+          "what": "**Pipeline Name** (placeholder `e.g., Enterprise Sales`) and the note `Default stages (New Lead → Won) will be created automatically.` **Create Pipeline** (or Enter) creates it with the five default stages and switches the board to it (`Pipeline created`). **Cancel** closes.",
+          "notes": ["Create Pipeline is greyed out while the name is empty. A failure shows `Failed to create pipeline`."]
+        },
+        {
+          "name": "Manage Pipeline (panel)",
+          "where": "Pipeline picker → Manage Pipelines, or Manage stages",
+          "what": "Edits the current pipeline: Pipeline Name, the Stages list, adding stages, Create a new pipeline and Delete Pipeline."
+        },
+        {
+          "name": "Pipeline Name",
+          "where": "Manage Pipeline, top",
+          "what": "Renames the pipeline when you press Save Changes. Save Changes is greyed out while it is empty."
+        },
+        {
+          "name": "Stage row: drag handle (⋮⋮)",
+          "where": "Manage Pipeline → Stages, left of each stage (screen-reader name `Drag to reorder`)",
+          "what": "Drag up or down to change the stage order (the board's column order). Saved with Save Changes.",
+          "notes": ["Reordering works with a mouse or touch drag only. The order also changes Weighted Value."]
+        },
+        {
+          "name": "Stage row: colour dot",
+          "where": "Next to the handle (screen-reader name `Change color`)",
+          "what": "Opens a palette of 10 colours; picking one changes the stage colour. Saved with Save Changes."
+        },
+        {
+          "name": "Stage row: name",
+          "where": "Middle of the row",
+          "what": "Type to rename the stage. Saved with Save Changes."
+        },
+        {
+          "name": "Stage row: Remove stage (bin)",
+          "where": "Right of the row",
+          "what": "Deletes the stage **immediately** (not on Save Changes, and Cancel does not bring it back).",
+          "notes": ["Refused with `Move or delete deals in this stage first` while any deal (open, won or lost) is in the stage. Other failures show `Failed to delete stage`."]
+        },
+        {
+          "name": "New stage colours, New stage name, Add",
+          "where": "Under the stage list",
+          "what": "Pick a colour from the row of 10, type a name and press **Add** (or Enter). The stage is created **immediately** at the end of the list.",
+          "notes": ["Add is greyed out while the name is empty. A failure shows `Failed to add stage`."]
+        },
+        {
+          "name": "Create a new pipeline",
+          "where": "Manage Pipeline, under the stages",
+          "what": "Closes the panel and opens the New Pipeline dialog."
+        },
+        {
+          "name": "Cancel / Save Changes",
+          "where": "Manage Pipeline footer",
+          "what": "**Save Changes** (`Saving...`) saves the name and every stage's name, colour and order: `Pipeline saved`, or `Failed to save pipeline`. **Cancel** closes and drops unsaved renames, colours and reordering."
+        },
+        {
+          "name": "Delete Pipeline",
+          "where": "Manage Pipeline footer, left (red)",
+          "what": "Opens a confirmation: `This permanently deletes the pipeline and all its deals, including won deals. This can’t be undone.` **Delete permanently** deletes the pipeline, its stages and every deal in it (`Pipeline deleted`); **Cancel** keeps it.",
+          "notes": ["There is no undo. Never run it on a pipeline with real deals."]
+        }
+      ],
+      "tests": [
+        {
+          "id": "SAL-SET-01",
+          "title": "Create a pipeline with default stages",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Run on a test workspace or with the owner's agreement.", "Undo: delete the test pipeline afterwards (SAL-SET-06)."],
+          "steps": ["Open **More → Add Pipeline**.", "Type the name and press **Create Pipeline**."],
+          "data": "`SOP Test Pipeline`.",
+          "expected": [
+            "The toast reads `Pipeline created` and the picker shows `SOP Test Pipeline`.",
+            "The board has five empty columns: New Lead, Qualified, Proposal Sent, Negotiation, Won, each reading `Drop a deal here`."
+          ]
+        },
+        {
+          "id": "SAL-SET-02",
+          "title": "Add, rename, recolour and reorder stages",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["`SOP Test Pipeline` exists and is selected."],
+          "steps": [
+            "Press **Manage stages**.",
+            "Pick a colour, type `Demo booked` in **New stage name** and press **Add**.",
+            "Rename `Qualified` to `Qualified (test)` and change its colour with the colour dot.",
+            "Drag `Demo booked` above `Proposal Sent` with its handle.",
+            "Press **Save Changes**."
+          ],
+          "data": "New stage `Demo booked`.",
+          "expected": [
+            "`Demo booked` appears at the end of the list as soon as Add is pressed.",
+            "After Save Changes the toast reads `Pipeline saved` and the board shows the new name, colour and order."
+          ]
+        },
+        {
+          "id": "SAL-SET-03",
+          "title": "Cancel keeps added stages but drops renames",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["`SOP Test Pipeline` is selected."],
+          "steps": ["Open **Manage stages**.", "Add a stage `Temp stage`.", "Rename `New Lead` to `Renamed lead`.", "Press **Cancel** and look at the board."],
+          "data": "`Temp stage`, `Renamed lead`.",
+          "expected": ["`Temp stage` is on the board (adding saves at once).", "`New Lead` keeps its old name (the rename was not saved)."]
+        },
+        {
+          "id": "SAL-SET-04",
+          "title": "A stage with deals cannot be removed",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["`SOP Test Pipeline` has a test deal in `New Lead` (open, won or lost)."],
+          "steps": ["Open **Manage stages**.", "Press the bin next to `New Lead`."],
+          "data": "Any test deal in New Lead.",
+          "expected": ["The toast reads `Move or delete deals in this stage first` and the stage stays."]
+        },
+        {
+          "id": "SAL-SET-05",
+          "title": "Remove an empty stage",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["`SOP Test Pipeline` has an empty stage `Temp stage`."],
+          "steps": ["Open **Manage stages**.", "Press the bin next to `Temp stage`.", "Press **Cancel**."],
+          "data": "`Temp stage`.",
+          "expected": ["The stage disappears from the list at once and stays gone after Cancel."]
+        },
+        {
+          "id": "SAL-SET-06",
+          "title": "Delete a test pipeline",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Only `SOP Test Pipeline`, which holds test deals only. This cannot be undone."],
+          "steps": ["Select `SOP Test Pipeline` and open **Manage stages**.", "Press **Delete Pipeline**.", "Read the message and press **Delete permanently**."],
+          "data": "`SOP Test Pipeline`.",
+          "expected": [
+            "The dialog text is `This permanently deletes the pipeline and all its deals, including won deals. This can’t be undone.`",
+            "The toast reads `Pipeline deleted`; the picker no longer lists it and the board switches to the first remaining pipeline.",
+            "Its deals no longer appear in any contact's deal list."
+          ]
+        },
+        {
+          "id": "SAL-SET-07",
+          "title": "Agents cannot change pipelines",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Look for **Manage stages** and **More** in the header.", "Open the **pipeline picker** and choose **Manage Pipelines**.", "Change the pipeline name and press **Save Changes**, then press **Cancel**."],
+          "data": "Any pipeline.",
+          "expected": [
+            "Manage stages and More → Add Pipeline are not shown.",
+            "The Manage Pipeline panel opens, but Save Changes shows `Failed to save pipeline` and nothing changes on the board (a reload shows the old name)."
+          ]
+        },
+        {
+          "id": "SAL-SET-08",
+          "title": "New pipeline name is required",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Open **More → Add Pipeline**.", "Leave the name empty or type only spaces."],
+          "data": "Spaces only.",
+          "expected": ["Create Pipeline stays greyed out; Cancel closes the dialog without creating anything."]
+        }
+      ]
+    },
+    {
+      "id": "links",
+      "title": "Deals from the Inbox and the contact profile",
+      "intro": "Deals are also created and opened outside the board. In an Inbox chat the composer's **+** menu has **New deal**; the contact panel and the contact profile list the contact's deals, each opening `/pipelines?deal=<id>`.",
+      "controls": [
+        {
+          "name": "New deal (composer + menu)",
+          "where": "Inbox → a chat → composer **+** menu (agents and above)",
+          "what": "Opens the `New deal` panel with the chat's contact already chosen and the first pipeline and its first stage selected. With two or more pipelines a **Pipeline** field lets you choose another. **Create Deal** saves it (`Deal created`) and the chat's contact panel refreshes its Deals section.",
+          "notes": [
+            "Works on WhatsApp and Instagram chats, and also when the 24-hour window is closed: creating a deal sends nothing to the customer.",
+            "Hidden for viewers."
+          ]
+        },
+        {
+          "name": "Deals (Inbox contact panel)",
+          "where": "Inbox → contact panel → Deals",
+          "what": "The number of the contact's deals and the newest few, each with its title, its stage (or `Won` / `Lost`) and its value. Clicking one opens it on the Pipelines page. **See all N** opens the contact profile's Deals card. `No deals` when there are none."
+        },
+        {
+          "name": "Deals (contact profile)",
+          "where": "Contacts → a contact → Deals card",
+          "what": "Every deal of the contact, newest first, with stage, status if closed and value. Each opens `/pipelines?deal=<id>`."
+        }
+      ],
+      "tests": [
+        {
+          "id": "SAL-LINK-01",
+          "title": "New deal from an Inbox chat",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Your own test contact's conversation is in the Inbox.", "At least two pipelines exist, one of them a test pipeline."],
+          "steps": [
+            "Open the test conversation in the Inbox.",
+            "Open the composer's **+** menu and choose **New deal**.",
+            "Choose the test pipeline in **Pipeline**, type a title and value.",
+            "Press **Create Deal**."
+          ],
+          "data": "Title `Test deal from chat`; value 750.",
+          "expected": [
+            "The panel opens with the test contact already chosen.",
+            "After choosing the test pipeline the Stage shows its first stage.",
+            "`Deal created`; the contact panel's Deals section shows the new deal at the top, and nothing is sent to the test phone."
+          ]
+        },
+        {
+          "id": "SAL-LINK-02",
+          "title": "Deal in the contact panel opens on the board",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Your test contact has at least one deal."],
+          "steps": ["In the Inbox, open the test conversation.", "In the contact panel open **Deals** and click a deal."],
+          "data": "`Test deal from chat`.",
+          "expected": ["The Pipelines page opens on the deal's pipeline with the deal panel open, and the address contains `?deal=`."]
+        },
+        {
+          "id": "SAL-LINK-03",
+          "title": "See all opens the contact profile's deals",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Your test contact has at least one deal."],
+          "steps": ["In the contact panel press **See all N** under Deals.", "Click a deal in the profile's Deals card."],
+          "data": "Your test contact.",
+          "expected": ["The contact profile opens at its Deals card listing every deal.", "Clicking one opens it on the Pipelines page."]
+        },
+        {
+          "id": "SAL-LINK-04",
+          "title": "Viewer has no New deal in the composer",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open any conversation in the Inbox.", "Look for the composer's **+** menu."],
+          "data": "Any.",
+          "expected": ["The composer is read-only for viewers and New deal (with New order, New quote and New booking) is not offered."]
+        },
+        {
+          "id": "SAL-LINK-05",
+          "title": "Deleted contact leaves the deal with No contact",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Run on a test workspace or with the owner's agreement.", "A throwaway test contact (not your phone, not a customer) with one test deal. Deleting the contact cannot be undone."],
+          "steps": ["Delete the throwaway contact in Contacts.", "Open Pipelines and find the deal."],
+          "data": "Contact `SOP throwaway`; deal `Test orphan deal`.",
+          "expected": ["The deal is still on the board and its card reads `No contact`.", "In the deal panel the contact list shows `Select a contact`; other fields still save."]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "SAL-TS-01",
+      "area": "toolbar",
+      "symptom": "A deal has disappeared from the board",
+      "cause": "Usually a filter hides it: another pipeline, the Won or Lost view (it was marked won or lost), the owner filter or the search box. Less often it was deleted, or its pipeline was deleted.",
+      "check": [
+        "Is the pipeline picker on the right pipeline?",
+        "Choose **Won** and **Lost** in the view switch: a closed deal shows only there.",
+        "Is the owner button on `All owners` and the Search deals box empty?",
+        "Is the column showing `Show N more`? Older deals in a busy stage are loaded only on request.",
+        "Open the contact's profile: its Deals card lists every deal of the contact in any pipeline."
+      ],
+      "fix": [
+        "Reset the filters (or reload the page, which resets them).",
+        "If the deal was won or lost by mistake, open it and press **Reopen deal**."
+      ],
+      "escalate": "If the deal is not in the contact profile either, it was deleted (by a member or with its pipeline). Deletion cannot be undone in the app: escalate with the deal title, contact and approximate time so engineering can check the audit trail."
+    },
+    {
+      "id": "SAL-TS-02",
+      "area": "summary",
+      "symptom": "Deals in the Won column don't count as won / win rate looks wrong",
+      "cause": "The stage named `Won` is just a stage. Only **Mark won** sets the won status that the Won card, the win rate and Won This Month count.",
+      "check": ["Open one of the deals in the Won column: is there a green `Won` banner?", "Switch to the **Won** view: are those deals listed?"],
+      "fix": ["Open each deal that is really won and press **Mark won**.", "Explain to the team that dragging to the Won stage does not close a deal; or have an admin rename that stage."]
+    },
+    {
+      "id": "SAL-TS-03",
+      "area": "summary",
+      "symptom": "Totals don't add up / two amounts shown in a total",
+      "cause": "Deals use different currencies. Totals are kept per currency and shown side by side (`₹… · $…`), never converted or added.",
+      "check": ["Open a few deals and look at their **Currency**.", "Check Settings → Deals & currency for the default currency."],
+      "fix": ["Correct the currency on deals that were saved in the wrong one (changing Currency in the deal panel saves at once).", "Have an admin set the right default currency so new deals start correctly."]
+    },
+    {
+      "id": "SAL-TS-04",
+      "area": "summary",
+      "symptom": "The summary cards change when I search or pick an owner",
+      "cause": "By design: the cards and More stats follow the owner filter and the search box (but not the Open / Won / Lost view).",
+      "check": ["Is the owner filter on someone, or is there text in Search deals?"],
+      "fix": ["Choose `All owners` and clear the search to see the whole pipeline's figures."]
+    },
+    {
+      "id": "SAL-TS-05",
+      "area": "board",
+      "symptom": "I can't drag deals",
+      "cause": "The member is a viewer, or on a touch screen a quick swipe scrolls instead of dragging.",
+      "check": ["Does the card have a **⋯** menu? No menu means the member has viewer rights.", "On a phone: are they pressing and holding before dragging?"],
+      "fix": ["On touch screens press and hold the card for a moment before dragging, or use **⋯ → Move to <stage>**.", "If the member needs to move deals, an admin changes their role to Agent in Settings → Team members."]
+    },
+    {
+      "id": "SAL-TS-06",
+      "area": "board",
+      "symptom": "\"Failed to move deal\" after dragging",
+      "cause": "The server refused or did not receive the change (network drop, session expired, or the deal or stage was deleted meanwhile).",
+      "check": ["Reload the page: where is the deal now?", "Does the browser show other errors (signed out, offline)?"],
+      "fix": ["Reload and move the deal again.", "If the member was signed out, sign in again."],
+      "escalate": "If every move fails for several members, escalate with the time and the pipeline name."
+    },
+    {
+      "id": "SAL-TS-07",
+      "area": "board",
+      "symptom": "Moving a deal sent a WhatsApp message to the customer",
+      "cause": "An automation rule, flow or webhook starts on **Deal Stage Changed** and messages the contact. Moves by drag, Move to, the Stage field or an automation all fire it.",
+      "check": ["Automation: look for active rules and flows with the trigger `Deal Stage Changed`, and their pipeline and stage filters.", "Open the conversation: the message shows as sent by Automation."],
+      "fix": ["Adjust or pause that automation (or narrow its stage filter).", "For testing, move only deals of your own test contact."]
+    },
+    {
+      "id": "SAL-TS-08",
+      "area": "board",
+      "symptom": "A teammate's change does not show on my board",
+      "cause": "The board does not update live. It reloads after your own actions or when the page is reloaded.",
+      "check": ["Reload the page or switch the view back and forth."],
+      "fix": ["Reload the page to see teammates' changes."]
+    },
+    {
+      "id": "SAL-TS-09",
+      "area": "board",
+      "symptom": "\"The deals could not be loaded.\" instead of the board",
+      "cause": "The board request failed: network problem, expired session, or the selected pipeline was deleted by someone else.",
+      "check": ["Press **Retry**.", "Reload the page: does the pipeline still exist in the picker?", "Do other pages load?"],
+      "fix": ["Retry or reload; sign in again if the session expired."],
+      "escalate": "If Retry keeps failing for everyone while other pages work, escalate with the time and pipeline name."
+    },
+    {
+      "id": "SAL-TS-10",
+      "area": "new-deal",
+      "symptom": "Create Deal stays greyed out",
+      "cause": "Title, Contact or Stage is missing; or the member is a viewer (fields are read-only).",
+      "check": ["Is a contact chosen (not `Select a contact`)?", "Does the pipeline have at least one stage?", "What is the member's role?"],
+      "fix": ["Fill the title, search for and choose the contact, and pick a stage.", "If the pipeline has no stages, an admin adds one in Manage Pipeline."]
+    },
+    {
+      "id": "SAL-TS-11",
+      "area": "new-deal",
+      "symptom": "The customer is not in the contact list of the deal form",
+      "cause": "The list shows at most 20 contacts. The customer must be found with the search box, or does not exist as a contact yet.",
+      "check": ["Type part of the name or phone in **Search by name or phone**.", "Search for the customer on the Contacts page.", "Masked members can match a phone only by its last digits."],
+      "fix": ["Search by name or the last digits of the number.", "If the contact does not exist, create it in Contacts (or start the deal from their Inbox chat with New deal)."]
+    },
+    {
+      "id": "SAL-TS-12",
+      "area": "new-deal",
+      "symptom": "\"Your profile is not linked to an account.\" when creating a deal or pipeline",
+      "cause": "The member's session has no active workspace membership loaded.",
+      "check": ["Does the member see their workspace name in the account menu?", "Settings → Team members: is the member listed and active?"],
+      "fix": ["Sign out and sign in again.", "If the membership is missing, the owner re-invites the member."],
+      "escalate": "If an active member keeps seeing it after signing in again, escalate with the member's email and time."
+    },
+    {
+      "id": "SAL-TS-13",
+      "area": "deal-panel",
+      "symptom": "\"That change could not be saved\" in the deal panel",
+      "cause": "The single field change was refused (network, expired session, the deal was deleted meanwhile, or the member lost edit rights).",
+      "check": ["Reload and open the deal: which value is saved?", "Is the member still an agent or above?"],
+      "fix": ["Reload, open the deal and make the change again."],
+      "escalate": "If one field always fails on one deal, escalate with the deal link (`/pipelines?deal=<id>`) and the value typed."
+    },
+    {
+      "id": "SAL-TS-14",
+      "area": "deal-panel",
+      "symptom": "\"That deal was not found in this workspace\" when opening a deal link",
+      "cause": "The deal was deleted (directly or with its pipeline), the link belongs to another workspace, or the link was cut short.",
+      "check": ["Is the member in the right workspace?", "Does the contact profile still list the deal?"],
+      "fix": ["Switch to the right workspace and open the link again.", "If the deal was deleted, create it again; deleted deals cannot be restored in the app."]
+    },
+    {
+      "id": "SAL-TS-15",
+      "area": "deal-panel",
+      "symptom": "Won This Month shows the wrong number",
+      "cause": "It counts deals by the date they were last marked won. A deal reopened and won again counts in the month of its latest win; deals marked won before the close date was recorded use their last update date.",
+      "check": ["Switch to the Won view with More stats open and look at the deals won this month.", "Ask whether deals were reopened and closed again."],
+      "fix": ["No fix needed if the deals were really closed this month. Correct mistaken statuses with Reopen deal and Mark won or lost."]
+    },
+    {
+      "id": "SAL-TS-16",
+      "area": "team-notes",
+      "symptom": "An agent cannot delete a team note",
+      "cause": "Only the note's author, or an owner or admin, can delete a note.",
+      "check": ["Who wrote the note (name under it)?", "What is the member's role?"],
+      "fix": ["Ask the author or an admin to delete it."]
+    },
+    {
+      "id": "SAL-TS-17",
+      "area": "team-notes",
+      "symptom": "Payment link from the deal was created but not sent",
+      "cause": "The contact's 24-hour window is closed, the contact has no conversation, or the send was refused. The link itself still exists.",
+      "check": ["Read the toast: `The link was made but not sent: <reason>`.", "Was **Send it to the customer now** shown and ticked? It is shown only when the contact has a conversation.", "Open the chat: when did the customer last write?"],
+      "fix": ["Copy the link and send it once the customer writes again, or send an approved template first.", "Do not create a second link: reuse or expire the first one on the Payments page."],
+      "escalate": "If Razorpay did not confirm the link, follow the Payments module before creating another one."
+    },
+    {
+      "id": "SAL-TS-18",
+      "area": "pipeline-settings",
+      "symptom": "\"Move or delete deals in this stage first\" when removing a stage",
+      "cause": "Deals (including won and lost ones) are still in that stage.",
+      "check": ["Look at the stage in the Open, Won and Lost views."],
+      "fix": ["Move every deal of the stage to another stage (Won and Lost views too) or delete them, then remove the stage."]
+    },
+    {
+      "id": "SAL-TS-19",
+      "area": "pipeline-settings",
+      "symptom": "An agent gets \"Failed to save pipeline\" (or Failed to add / delete stage)",
+      "cause": "Pipelines and stages can be changed only by owners and admins. Agents can open the panel from Manage Pipelines, but the server refuses their changes.",
+      "check": ["What is the member's role in Settings → Team members?"],
+      "fix": ["Ask an owner or admin to make the change, or give the member the Admin role if that is intended."]
+    },
+    {
+      "id": "SAL-TS-20",
+      "area": "pipeline-settings",
+      "symptom": "An agent or viewer sees \"No pipelines yet\" and cannot create one",
+      "cause": "The workspace has no pipeline. The default Sales Pipeline is created automatically only when an owner or admin opens the page; agents and viewers cannot create pipelines.",
+      "check": ["Has an owner or admin opened Pipelines since the workspace was created?"],
+      "fix": ["An owner or admin opens Sales → Pipelines once (the default pipeline is created) or presses **Create Pipeline**."]
+    },
+    {
+      "id": "SAL-TS-21",
+      "area": "pipeline-settings",
+      "symptom": "A pipeline and its deals were deleted by mistake",
+      "cause": "Delete Pipeline permanently deletes the pipeline, its stages and every deal in it, including won deals.",
+      "check": ["Confirm in the picker that the pipeline is gone and in a contact profile that its deals are gone."],
+      "fix": ["There is no undo in the app. Recreate the pipeline and the important deals by hand."],
+      "escalate": "Escalate at once with the pipeline name, time and workspace: only engineering can judge whether anything can be recovered from backups."
+    },
+    {
+      "id": "SAL-TS-22",
+      "area": "links",
+      "symptom": "New deal is missing from the Inbox composer's + menu",
+      "cause": "The member is a viewer, or no chat with a contact is open.",
+      "check": ["What is the member's role?", "Is a conversation open in the Inbox?"],
+      "fix": ["Open the customer's conversation first. Viewers need the Agent role to create deals."]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is dragging a deal to the Won stage the same as marking it won?",
+      "a": "No. Stage and status are separate. Only **Mark won** in the deal panel closes the deal as won and counts it in the Won card, the win rate and Won This Month."
+    },
+    {
+      "q": "Can I undo deleting a deal or a pipeline?",
+      "a": "No. Both are permanent. Deleting a pipeline also deletes every deal in it, including won ones. Mark a deal lost instead of deleting it if you want to keep its history."
+    },
+    {
+      "q": "Why are there two amounts in a total?",
+      "a": "The deals use two currencies. Each currency is totalled on its own and shown side by side; nothing is converted."
+    },
+    {
+      "q": "Does the customer see deals or team notes?",
+      "a": "No. Deals, the summary and team notes are internal. Only a payment link sent from the deal reaches the customer, and an automation on Deal Stage Changed may message them."
+    },
+    {
+      "q": "Can a deal exist without a contact?",
+      "a": "A new deal must have a contact. If the contact is deleted later, the deal stays and shows `No contact`."
+    },
+    {
+      "q": "Where are quotes?",
+      "a": "Quotes are not part of Sales pipelines. Use **New quote** in the Inbox composer or the Quotes tab under Orders (see Products, store and orders)."
+    },
+    {
+      "q": "Why does a reload put me back on the first pipeline?",
+      "a": "The chosen pipeline, view, owner and search are not saved. A reload starts on the oldest pipeline in the Open view."
+    },
+    {
+      "q": "How is Weighted Value calculated?",
+      "a": "Each open deal's value times its stage probability: the first stage about 10%, rising evenly to 90% before the last stage, the last stage 100%. Won and lost deals are left out, and each currency is separate."
+    },
+    {
+      "q": "Who can change stages?",
+      "a": "Owners and admins. Agents can move deals between stages but cannot add, rename, reorder or remove the stages themselves."
+    }
+  ]
+}

@@ -1,0 +1,1151 @@
+{
+  "id": "ai",
+  "order": 9,
+  "title": "AI agents and assistant",
+  "route": "/agents",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "The AI page (/agents) sets up the AI provider, the AI agents that answer customers on WhatsApp and Instagram, their knowledge, the assistant features for the team, the token budget, and the records of what the AI did. Settings → AI assistant holds a second, smaller set of the same switches.",
+  "overview": {
+    "purpose": [
+      "The AI page is where a workspace connects its own AI provider key and builds **AI agents**: named bots that answer customers automatically on WhatsApp and Instagram, from the business's own knowledge, and hand the chat to a person when they should not answer. The same page holds the **assistant features** that help the team inside the Inbox (suggested replies, summaries, lead scoring, auto-labelling, translation, route to staff, business insights), the monthly **token budget**, and four records: **Quality**, **Learnings**, **Usage** and the **Activity log**.",
+      "Most support questions about this module are \"why did the AI not reply\", \"why did it hand off\" and \"why did it say that\". The **Activity log** (Activity tab) answers the first two for every customer message: it records whether the AI replied, handed off, skipped or failed, and why. Start there.",
+      "How to use this guide: tests marked **Sends a real message** make the live AI answer on WhatsApp or Instagram; use only your own phone as the customer. Tests that change an AI agent, the provider setup, a switch or the budget change how the AI answers real customers: before you start, **write down the original value**, run the test on a test workspace or with the owner's agreement, and **put the original value back** at the end. The Inbox side of the AI (Take over, Resume AI, the AI banners, suggested replies, Draft with AI, summaries, translation) is documented in [Inbox: AI assistant, bots and human takeover](#inbox/automation) and [Inbox: AI help in the composer](#inbox/assist); this module does not repeat it."
+    ],
+    "users": [
+      { "role": "Owner / Admin", "uses": "Connect the provider and key, create and edit agents, add knowledge, switch assistant features on, set the token budget, read Quality, Usage and the Activity log, and teach answers from Learnings." },
+      { "role": "Agent", "uses": "Sees the agent list and the knowledge sources, tests agents in the test chat, asks the knowledge base, and answers or dismisses questions in Learnings. Cannot change agents, sources or settings." },
+      { "role": "Viewer", "uses": "Sees the agent list, the knowledge sources and the Setup tab read-only. No test chat, no Ask box, no Activity or Assistant features tabs." },
+      { "role": "Support engineer", "uses": "Uses the Activity log, the test chat and Ask the knowledge base to explain why the AI did or did not answer, and the Setup tab to check the provider connection." }
+    ],
+    "layout": [
+      { "name": "Page header", "text": "Title `AI`, the line `Agents that reply for you, what they know, and how well they are doing.` and, for admins, a primary button that changes with the tab: `New agent` on Agents, `Add source` on Knowledge." },
+      { "name": "Tab bar", "text": "`Agents`, `Knowledge`, `Assistant features`, `Setup`, `Activity`. Tabs a role may not use are not shown. A link can open a tab directly with `?tab=agents|knowledge|features|setup|activity`." },
+      { "name": "Agents tab", "text": "Filter chips `All` / `On` / `Off`, `Search agents`, then one card per agent. `Test agent` opens a test chat docked on the right (over the page on narrow screens)." },
+      { "name": "Knowledge tab", "text": "`Ask the knowledge base` box, type chips (`All`, `Websites`, `Documents`, `Q&A`), `Search sources`, `Add`, then the sources table." },
+      { "name": "Assistant features tab", "text": "Left: the seven feature switches. Right: `Monthly token budget` and `Where tokens went this month`. Below: `Goals for Instagram replies` when the workspace uses Instagram." },
+      { "name": "Setup tab", "text": "`Agent setup`: `Step 1 · Connect provider`, `Behaviour`, the `Knowledge base` documents card and `Save`. Below it the `Set up your AI agent` wizard (Business, Instructions, Greeting, Handoff, Knowledge, Review)." },
+      { "name": "Activity tab", "text": "A switch between `Quality`, `Learnings`, `Usage` and `Activity log` (only the sections the role may see)." },
+      { "name": "Settings → AI assistant", "text": "A separate admin page at `/settings?tab=ai`: four assistant switches, the monthly token cap, the Instagram goals and the `AI quality` card." }
+    ],
+    "glossary": [
+      { "term": "Provider and key", "meaning": "The AI company the workspace pays (OpenAI, Anthropic, Google Gemini, OpenRouter or any OpenAI-compatible API) and the workspace's own API key for it. Bodhinox does not supply AI credit; every token is spent on this key. Gemini is the exception: it uses the server's own key." },
+      { "term": "AI agent", "meaning": "A named bot with a role, instructions, tone, channels, working hours and handover rules. A workspace can have up to 20. Exactly one agent answers a conversation." },
+      { "term": "Default agent", "meaning": "The workspace's original agent (badge `Default`). Its instructions, tone and handover rules are the ones in the Setup wizard. It cannot be deleted, only turned off." },
+      { "term": "Auto-reply", "meaning": "The AI answering customer messages on its own, without review. Switched on per channel in Setup (`Auto-reply to inbound messages` for WhatsApp, `Answer Instagram messages automatically` for Instagram)." },
+      { "term": "Assistant features", "meaning": "AI help for the team inside the Inbox. Nothing they write reaches a customer until a person presses Send (except Route to staff, which only hands chats to a person)." },
+      { "term": "Handoff (hand over)", "meaning": "The AI stops answering a conversation, pauses itself there and passes it to the team (the shared queue or the configured `Hand off to` member), leaving an internal note starting `AI agent handed off`." },
+      { "term": "Handoff keywords", "meaning": "Words or phrases that make the AI hand over at once. Matched as whole words, ignoring upper/lower case and punctuation. The live workspace has keywords in English, Hindi and Telugu." },
+      { "term": "Reply cap", "meaning": "`Max auto-replies per conversation` (Setup, 1–20). When the AI has sent that many replies in one chat it goes quiet there. Different from an agent's `After this many AI replies` handover limit." },
+      { "term": "Knowledge source", "meaning": "A website, sitemap, uploaded document, typed text or question-and-answer the AI reads before answering. Only sources switched to `In replies` are used for customer answers." },
+      { "term": "Embeddings key", "meaning": "An optional OpenAI key used only to index knowledge for meaning-based (semantic) search. Without it, knowledge is searched by keywords." },
+      { "term": "Token", "meaning": "The unit AI providers charge by. About 750 words is 1,000 tokens." },
+      { "term": "Burst", "meaning": "Several short customer messages sent close together. On WhatsApp the AI waits about 7 seconds and answers the burst once." },
+      { "term": "Holding message", "meaning": "The fixed WhatsApp text sent when the AI call itself fails: `Sorry, I couldn't answer that just now. I've passed your message to our team and they'll reply here shortly.`" },
+      { "term": "AI_ENABLED", "meaning": "A server setting (environment variable) for the whole deployment. Set to `false`, `0` or `off`, it stops every AI call at once. Not visible or changeable in the app." }
+    ],
+    "connections": [
+      { "module": "Inbox", "how": "Where auto-replies, handoffs and the assistant features appear. Take over, Resume AI and the AI banners: [Inbox: AI assistant, bots and human takeover](#inbox/automation). Suggested replies, Draft with AI, summaries and translation: [Inbox: AI help in the composer](#inbox/assist)." },
+      { "module": "Automation (flows and automations)", "how": "A flow that handles a message wins over the AI. Any **active** automation with a `new message received` or `keyword match` trigger makes the AI stand down on every message (Activity reason `An active automation answers messages`). Flows also have their own AI reply step." },
+      { "module": "Settings → Inbox", "how": "The inbox time zone is the time zone of every agent's working hours. Inbox labels are what Auto-labelling picks from." },
+      { "module": "Team and roles", "how": "Roles decide which tabs show. Settings → Team → Permissions can take the `ai.*` features away from a role. See [Team and roles](#team-roles)." },
+      { "module": "Instagram", "how": "The Instagram auto-reply switch, Instagram goals and the Instagram channel on agents need a connected Instagram account. See [Instagram](#instagram)." },
+      { "module": "Analytics", "how": "The Analytics overview has an AI agent block (AI resolution rate, Handed to a person, Unanswered questions, Estimated AI cost). See [Analytics](#analytics)." },
+      { "module": "Billing / plan", "how": "The plan's monthly AI allowance always applies. When it is used up the AI stops (Activity reason `Plan's AI messages used up`)." }
+    ],
+    "settings": [
+      { "setting": "Enable AI assistant", "where": "AI → Setup → Behaviour", "effect": "Master switch. Needed for auto-reply and for the `Draft with AI` button in the Inbox." },
+      { "setting": "Auto-reply to inbound messages", "where": "AI → Setup → Behaviour", "effect": "The AI answers WhatsApp customers on its own." },
+      { "setting": "Answer Instagram messages automatically", "where": "AI → Setup → Behaviour (shown when the workspace uses Instagram)", "effect": "The AI answers Instagram customers on its own, within 24 hours of their last message." },
+      { "setting": "Max auto-replies per conversation", "where": "AI → Setup → Behaviour", "effect": "After this many AI replies in one chat the AI goes quiet there (1–20)." },
+      { "setting": "Hand off to", "where": "AI → Setup → Behaviour", "effect": "Who gets the chat when the AI hands off: a named member, or `Unassigned queue (any agent can pick it up)`." },
+      { "setting": "Agent switch, channels, working hours, handover rules", "where": "AI → Agents → each agent", "effect": "Which agent answers which channel when, and when it hands over." },
+      { "setting": "Assistant feature switches", "where": "AI → Assistant features, and four of them also in Settings → AI assistant", "effect": "Turn team-facing AI help on or off for the whole workspace. All start off." },
+      { "setting": "Monthly token limit and Pause the AI when the budget is used up", "where": "AI → Assistant features → Monthly token budget (the limit also in Settings → AI assistant)", "effect": "Caps the workspace's monthly AI tokens; with pausing on, the AI stops at the cap." },
+      { "setting": "Inbox time zone", "where": "Settings → Inbox", "effect": "The time zone for agents' working hours." },
+      { "setting": "AI_ENABLED", "where": "Server environment (engineering only)", "effect": "Emergency switch for the whole deployment. Off stops every AI call." }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      { "action": "Open the AI page and see the agent list", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "Below admin the cards show no `conversations handled` numbers, and the text `Only admins can change agents.` appears under the list." },
+      { "action": "Create, edit, switch on/off, duplicate, reorder, delete agents", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Test an agent in the test chat", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "See knowledge sources", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "Agents and viewers do not see sources set to `Admins only`." },
+      { "action": "Ask the knowledge base", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Add, edit, sync again, delete sources", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Change a source's access (In replies, Admins only)", "values": ["Yes", "Yes", "No", "No"], "note": "Admins also need the `ai.knowledge` permission (Control who can see knowledge sources)." },
+      { "action": "Assistant features tab (switches, budget)", "values": ["Yes", "Yes", "No", "No"], "note": "Hidden below admin. Admins also need `ai.settings` (Manage AI assistant settings)." },
+      { "action": "Setup: change provider, key, behaviour, wizard", "values": ["Yes", "Yes", "No", "No"], "note": "Others see Setup read-only: `Only admins and owners can change the AI configuration.`" },
+      { "action": "Activity → Quality", "values": ["Yes", "Yes", "No", "No"], "note": "Needs `ai.settings`." },
+      { "action": "Activity → Learnings: answer or dismiss a question", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Activity → Learnings: teach an answer to the agent", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Activity → Usage and Activity log", "values": ["Yes", "Yes", "No", "No"], "note": "Viewers do not see the Activity tab at all." },
+      { "action": "Settings → AI assistant", "values": ["Yes", "Yes", "No", "No"], "note": "Needs `ai.settings`." },
+      { "action": "Use summaries, suggested replies, drafts and translation in the Inbox", "values": ["Yes", "Yes", "Yes", "No"], "note": "Permission `ai.assist` (AI summaries, suggested replies and drafts); a workspace can take it away from agents or admins." },
+      { "action": "Take an AI permission away from a role", "values": ["Yes", "Agent and Viewer columns only", "No", "No"], "note": "Settings → Team → Permissions. Owners always have every feature." }
+    ]
+  },
+  "areas": [
+    {
+      "id": "page",
+      "title": "Page, tabs and who sees what",
+      "intro": "The AI page opens on **Agents** when an AI provider is set up and on **Setup** when it is not. Which tabs appear depends on the role.",
+      "controls": [
+        { "name": "Landing tab", "where": "On opening /agents", "what": "Opens `Agents` if a provider configuration exists, otherwise `Setup`. A `?tab=` link opens that tab instead.", "notes": ["Old links still work: `?tab=playground` opens Agents; `?tab=quality`, `?tab=learnings` and `?tab=usage` open the matching Activity section.", "A tab the role may not see falls back to Agents."] },
+        { "name": "New agent", "where": "Page header, Agents tab, admins and owners", "what": "Opens the agent editor for a new agent." },
+        { "name": "Add source", "where": "Page header, Knowledge tab, admins and owners", "what": "Opens the `Add a source` sheet." },
+        { "name": "Tabs: Agents, Knowledge, Assistant features, Setup, Activity", "where": "Under the header", "what": "Switch the panel. `Assistant features` shows only for admins and owners. `Activity` shows for agents and above (agents see only Learnings in it). Viewers see Agents, Knowledge and Setup." }
+      ],
+      "tests": [
+        {
+          "id": "AI-PAGE-01", "title": "Admin sees all five tabs", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin of a workspace with a provider set up."],
+          "steps": ["Open **AI** from the left menu."],
+          "data": "None.",
+          "expected": ["The page opens on `Agents`.", "Tabs `Agents`, `Knowledge`, `Assistant features`, `Setup`, `Activity` are shown.", "The header button reads `New agent`."]
+        },
+        {
+          "id": "AI-PAGE-02", "title": "Agent role sees a reduced page", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **AI**.", "Open **Activity**."],
+          "data": "None.",
+          "expected": ["No `Assistant features` tab and no `New agent` button.", "Activity shows only the Learnings card, with no section switch."]
+        },
+        {
+          "id": "AI-PAGE-03", "title": "Viewer sees Agents, Knowledge and Setup only", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open **AI**.", "Open each tab."],
+          "data": "None.",
+          "expected": ["Only `Agents`, `Knowledge` and `Setup` tabs.", "No `Test agent` button on agent cards; no Ask box on Knowledge.", "Setup shows `Only admins and owners can change the AI configuration.` and the fields are disabled."]
+        },
+        {
+          "id": "AI-PAGE-04", "title": "Direct tab link and old link", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Open `/agents?tab=features`.", "Open `/agents?tab=usage`."],
+          "data": "None.",
+          "expected": ["The first opens `Assistant features`.", "The second opens `Activity` with `Usage` selected."]
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "title": "Agents tab: the agent list",
+      "intro": "Every AI agent as a card. Exactly one agent answers a conversation: the one that already replied there, if it is still on for that channel at that hour; otherwise the **first agent in the list** that is on for the channel at that hour. If none is, the AI does not answer and the message waits for a person.",
+      "controls": [
+        { "name": "All / On / Off", "where": "Top left, with counts", "what": "Filters the cards by the agent's switch." },
+        { "name": "Search agents", "where": "Top right", "what": "Filters by name, role and instructions text." },
+        { "name": "Order hint", "where": "Under the filters, when there are two or more agents", "what": "`Each conversation is answered by one agent: the one that already replied there, otherwise the first agent in this list that is on for the channel at that hour.`" },
+        { "name": "Agent card", "where": "Grid", "what": "Name; `<Role> agent · <Tone> tone`; the first lines of its instructions (or `Uses the instructions from Setup.` when empty); channel chips (`WhatsApp`, `Instagram`); hours chip (`Always on`, `09:00 to 19:00` or `Outside 09:00 to 19:00`); `Default` badge; `On` / `Off` badge.", "notes": ["Admins also see two numbers for the last 30 days: `conversations handled` (chats where this agent replied or handed off) and `solved without a person` (share it replied in and did not hand off). With no chats yet it shows `New` and `no chats yet`."] },
+        { "name": "<name> replies to customers (switch)", "where": "Card, top right", "what": "Turns the agent on or off at once. Toasts `<name> is on and replying to customers` / `<name> is off`.", "notes": ["Disabled for agents and viewers, and on the legacy stand-in card."] },
+        { "name": "Test agent", "where": "Card footer, agents and above", "what": "Opens the test chat for this agent (see [Test chat](#ai/test-chat))." },
+        { "name": "Edit", "where": "Card footer, admins", "what": "Opens the agent editor." },
+        { "name": "More (…) menu", "where": "Card footer, admins", "what": "`Test agent`, `Edit`, `Duplicate`, `Move up`, `Move down`, then `Delete` (not on the Default agent).", "notes": ["**Duplicate** makes `<name> copy` with the same settings, switched off. Toast `<name> copy created. It is off for now.`", "**Move up / Move down** change the list order, which decides who answers. Toast `Order saved`.", "**Delete** asks `Delete <name>?` with `This agent is on. It will stop replying to customers straight away.` (or `This agent and its settings will be removed.` when off). Button `Delete agent`. It cannot be undone."] },
+        { "name": "Legacy stand-in card", "where": "Shown only before any admin has opened the page", "what": "Text `This is the agent that answers your customers today, on every channel at every hour. An admin can turn it into an editable agent by opening this page.` No switch, Edit or menu. When an admin opens the page, the `Assistant` default agent is created (general role, both channels, always on)." },
+        { "name": "Empty and no-match states", "where": "Instead of the grid", "what": "`No agents yet` with `Create an agent` (admins); `No agents match` with `Clear filters`." }
+      ],
+      "tests": [
+        {
+          "id": "AI-AGENTS-01", "title": "Filter and search the list", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["At least one agent is on and one is off (or note that all are on)."],
+          "steps": ["Click **Off**.", "Click **All**, then type part of an agent's name in **Search agents**.", "Type `zzzz`."],
+          "data": "Search text `zzzz`.",
+          "expected": ["**Off** shows only cards with the `Off` badge; the chip counts match.", "Search narrows to the matching card.", "`zzzz` shows `No agents match`; **Clear filters** brings all back."]
+        },
+        {
+          "id": "AI-AGENTS-02", "title": "Duplicate an agent, then delete the copy", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement. Fewer than 20 agents."],
+          "steps": ["On any agent open **More → Duplicate**.", "Find the new card.", "On the copy open **More → Delete**, then **Delete agent**."],
+          "data": "Any agent.",
+          "expected": ["Toast `<name> copy created. It is off for now.`; the copy has the `Off` badge.", "After delete: toast `Agent deleted` and the copy is gone. The original is unchanged."]
+        },
+        {
+          "id": "AI-AGENTS-03", "title": "Default agent cannot be deleted", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Open **More** on the card with the `Default` badge."],
+          "data": "None.",
+          "expected": ["The menu has no `Delete` item."]
+        },
+        {
+          "id": "AI-AGENTS-04", "title": "Switch an agent off and on", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement: switching an agent off can stop the AI answering real customers.", "Write down whether the agent was on."],
+          "steps": ["Turn the agent's switch off.", "Turn it back on (or leave it as it was originally)."],
+          "data": "Any agent.",
+          "expected": ["Toast `<name> is off`, badge `Off`, the `Off` chip count goes up by one.", "Toast `<name> is on and replying to customers` when turned back on.", "Restore: the switch is back to the value you wrote down."]
+        },
+        {
+          "id": "AI-AGENTS-05", "title": "Reorder agents", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["At least two agents. Write down the order. Test workspace or owner's agreement (order decides who answers)."],
+          "steps": ["On the second card open **More → Move up**.", "On the same agent open **More → Move down**."],
+          "data": "None.",
+          "expected": ["Toast `Order saved` and the card moves up; then back down.", "`Move up` is disabled on the first card and `Move down` on the last.", "Restore: the order matches what you wrote down."]
+        },
+        {
+          "id": "AI-AGENTS-06", "title": "Agent role cannot change agents", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Look at an agent card."],
+          "data": "None.",
+          "expected": ["The switch is greyed out; there is no `Edit` and no `More` menu; `Test agent` is present.", "`Only admins can change agents.` is shown under the list.", "No `conversations handled` numbers on the cards."]
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "title": "Agent editor (New agent / Edit)",
+      "intro": "A side sheet with the agent's identity, instructions, channels, handover rules and working hours. For the Default agent, the sheet says `This is your original agent. Its instructions, tone and handover rules are the ones in Setup.`",
+      "controls": [
+        { "name": "Name", "where": "Top left", "what": "Up to 60 characters. Must not match another agent's name (any case).", "notes": ["Error: `Give the agent a name that no other agent uses.`"] },
+        { "name": "Role", "where": "Top right", "what": "`Sales`, `Support`, `Bookings`, `Orders` or `General`. Used in the agent's prompt and to choose the starter messages in the test chat." },
+        { "name": "Goal and instructions", "where": "Under the name", "what": "What the agent should do and never do. Up to 4,000 characters. Required, except for the Default agent (which then uses the Setup instructions).", "notes": ["Error: `Say what the agent should do.`"] },
+        { "name": "Tone", "where": "Under instructions", "what": "`Friendly`, `Professional`, `Brief`, `Enthusiastic`, `Formal`." },
+        { "name": "Channels", "where": "Pill buttons", "what": "`WhatsApp` and/or `Instagram`. At least one.", "notes": ["Error: `Pick at least one channel.`"] },
+        { "name": "Hand over to a person: When a customer says", "where": "Handover box", "what": "Handoff keywords, separated by commas. Up to 50 keywords, each up to 100 characters. Matched as whole words or phrases, ignoring case and punctuation: `refund` matches `Refund!` but not `refunds`." },
+        { "name": "After this many AI replies", "where": "Handover box", "what": "Hands over once the AI has replied this many times in the chat. `0 means no limit.` 0–50; a new agent starts at 6.", "notes": ["Error: `Enter a number from 0 to 50.`", "The Setup reply cap (`Max auto-replies per conversation`) is checked first; if it is lower, the AI goes quiet before this limit is reached and no handover happens."] },
+        { "name": "When the agent is unsure (switch)", "where": "Handover box", "what": "`Hands over instead of guessing an answer.` On by default." },
+        { "name": "When knowledge has no answer (switch)", "where": "Handover box", "what": "`Hands over instead of replying without your knowledge.` Off by default. When on and no knowledge matches, the AI hands over without calling the model and the question goes to Learnings." },
+        { "name": "Working hours: When it replies", "where": "Hours box", "what": "`Always`, `Only during these hours`, `Only outside these hours`, with **From** and **To** times (defaults 09:00 and 19:00).", "notes": ["The start must be before the end. For overnight cover choose `Only outside these hours` (for example 06:00 to 22:00 for 22:00–06:00 cover).", "`Times use the time zone in your inbox settings.`", "Error: `The start time must be before the end time.`"] },
+        { "name": "Cancel / Create agent / Save changes", "where": "Sheet footer", "what": "Create toast: `Agent created. Turn it on when you are ready.` Save toast: `Agent saved`.", "notes": ["A new agent is created **switched off**: turn it on from its card.", "Server errors: `Another agent already has this name.`, `A workspace can have up to 20 agents.`, `This agent no longer exists.`"] }
+      ],
+      "tests": [
+        {
+          "id": "AI-EDITOR-01", "title": "Create an agent", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement. Fewer than 20 agents."],
+          "steps": ["Click **New agent**.", "Name `SOP Test Agent`, role **Support**, instructions `Answer delivery questions only.`, channel **WhatsApp**.", "Click **Create agent**."],
+          "data": "Name `SOP Test Agent`.",
+          "expected": ["Toast `Agent created. Turn it on when you are ready.`", "A new card appears with the `Off` badge, `Support agent · Friendly tone`, `WhatsApp` and `Always on` chips.", "Clean up: delete it afterwards (More → Delete)."]
+        },
+        {
+          "id": "AI-EDITOR-02", "title": "Validation errors", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Click **New agent**.", "Clear the name, untick **WhatsApp**, set **After this many AI replies** to `60`, choose **Only during these hours** with From `20:00`, To `08:00`.", "Click **Create agent**."],
+          "data": "As in the steps.",
+          "expected": ["Errors shown: `Give the agent a name that no other agent uses.`, `Say what the agent should do.`, `Pick at least one channel.`, `Enter a number from 0 to 50.`, `The start time must be before the end time.`", "Nothing is created."]
+        },
+        {
+          "id": "AI-EDITOR-03", "title": "Duplicate name is refused", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["An agent named `Assistant` exists (or use any existing name)."],
+          "steps": ["Click **New agent**, type the existing name in lower case, fill instructions, click **Create agent**."],
+          "data": "Existing name in different case.",
+          "expected": ["Error `Give the agent a name that no other agent uses.` under Name."]
+        },
+        {
+          "id": "AI-EDITOR-04", "title": "Edit the Default agent's hours and restore", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement: this changes when the live AI answers.", "Open **Edit** on the Default agent and write down its channels and hours."],
+          "steps": ["Note the sheet description about Setup.", "Choose **Only during these hours**, From `09:00`, To `10:00`. **Save changes**.", "Open **Edit** again and put back the original hours. **Save changes**."],
+          "data": "Hours 09:00–10:00.",
+          "expected": ["The sheet shows `This is your original agent. Its instructions, tone and handover rules are the ones in Setup.`", "After the first save: toast `Agent saved`, hours chip `09:00 to 10:00`.", "Restore: the chip shows the original hours."]
+        },
+        {
+          "id": "AI-EDITOR-05", "title": "Editing is not offered to agents", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Look for **New agent** and **Edit**."],
+          "data": "None.",
+          "expected": ["Neither button is shown."]
+        }
+      ]
+    },
+    {
+      "id": "test-chat",
+      "title": "Test chat (Test agent)",
+      "intro": "A private chat with one agent. Each message runs the same decision path as a live auto-reply (instructions, tone, handover rules, knowledge, confidence check) but **nothing is sent to customers**. It works even when the agent is off, outside its hours or not on that channel, and even when auto-reply is off. It still uses the provider key and spends tokens.",
+      "controls": [
+        { "name": "Header", "where": "Top of the panel", "what": "Agent name and `Test chat · nothing is sent to customers`." },
+        { "name": "Start again (↺)", "where": "Header", "what": "Clears the chat." },
+        { "name": "Close test chat (×)", "where": "Header", "what": "Closes the panel. Escape also closes it." },
+        { "name": "Starter messages", "where": "Above the input", "what": "Three ready questions for the agent's role (for example `What does the annual plan cost?` for Sales). Clicking one sends it." },
+        { "name": "Message as a customer / Send", "where": "Bottom", "what": "Type up to 300 characters and send. While waiting: `The agent is typing`." },
+        { "name": "AI answer", "where": "Chat", "what": "The reply, then `From: <source titles>` when knowledge was used, then a details line: `Model: … · Knowledge excerpts: … · …s total (knowledge …s, model …s)`." },
+        { "name": "Handover event", "where": "Chat", "what": "When the agent would hand over, it shows `I will bring in a teammate who can help with this. They will reply here shortly.` and an amber line: `Handed to a person: the customer used a handover word`, `Handed to a person after the reply limit` or `Handed to a person: the agent was unsure`. The input locks (`Start again to keep testing`).", "notes": ["The teammate sentence is a test-chat placeholder. A live handoff sends the customer no message; it only pauses the AI and leaves an internal note.", "Other handover reasons (nothing in knowledge, sensitive topic) are also shown as `the agent was unsure`."] },
+        { "name": "Error line", "where": "Above the input", "what": "`No agent configured yet — finish Setup first.`, `Couldn't get a reply.` (or the provider's error), `Couldn't reach the agent.` The typed message is put back so you can retry." }
+      ],
+      "tests": [
+        {
+          "id": "AI-TEST-01", "title": "Test chat answers from knowledge", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Provider set up. At least one knowledge source `Synced` and `In replies`."],
+          "steps": ["Click **Test agent** on an agent.", "Ask a question your knowledge answers."],
+          "data": "A question covered by a source, for example `What are your opening hours?`",
+          "expected": ["An answer appears with `From: <source title>` and a `Model: …` details line.", "No message reaches any customer, and the Inbox shows nothing new."]
+        },
+        {
+          "id": "AI-TEST-02", "title": "Handoff keyword in the test chat", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["The agent has a handoff keyword (open Edit as an admin to see it, or use the Setup → Handoff step for the Default agent)."],
+          "steps": ["Open **Test agent**.", "Send a sentence containing the keyword as a whole word, for example `I want a refund please`."],
+          "data": "A configured keyword, e.g. `refund`.",
+          "expected": ["Amber line `Handed to a person: the customer used a handover word`.", "The input is locked and shows `Start again to keep testing`; **Start again** clears it."]
+        },
+        {
+          "id": "AI-TEST-03", "title": "Whole-word matching", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Same as AI-TEST-02, keyword `refund`."],
+          "steps": ["Send `Do you give refunds?`", "Click **Start again** and send `REFUND!!`"],
+          "data": "`refunds` and `REFUND!!`",
+          "expected": ["`refunds` does not trigger the keyword (the agent answers or hands over for another reason).", "`REFUND!!` triggers `Handed to a person: the customer used a handover word`."]
+        },
+        {
+          "id": "AI-TEST-04", "title": "Test an agent that is off", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["An agent that is switched off (for example a fresh duplicate)."],
+          "steps": ["Click **Test agent** on it."],
+          "data": "None.",
+          "expected": ["The empty chat reads `… answers from your knowledge base. It is off for customers, but you can still test it.`", "Messages get answers as normal."]
+        },
+        {
+          "id": "AI-TEST-05", "title": "Not configured", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace with no provider configured."],
+          "steps": ["Open **Test agent** and send `hi`."],
+          "data": "`hi`",
+          "expected": ["Error line `No agent configured yet — finish Setup first.`; `hi` is put back in the input."]
+        }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "title": "Knowledge tab: sources and Ask the knowledge base",
+      "intro": "What the AI knows. The AI searches these sources before every answer (the five closest matches). A workspace can have up to **50 sources**. Sources being read refresh on their own every 5 seconds.",
+      "controls": [
+        { "name": "Ask the knowledge base", "where": "Top, agents and above", "what": "Type a question (up to 200 characters) and press **Ask**: shows the best-matching text, the source, a `<n>% match` chip, and `Team only, not used in replies` when that source is not used for customers.", "notes": ["No match: `Nothing matches “<question>”.` with `Write an answer` (admins), which opens a new Q&A source with that question filled in.", "Empty box: `Type a question first.` Failure: `The knowledge base could not be searched. Try again.`", "It does not call the AI model; it shows what the search finds."] },
+        { "name": "Embeddings notice", "where": "Under the Ask box, when no embeddings key is saved", "what": "`Add an embeddings key in AI settings first. Sources are saved, but they can't be indexed until a key is set.`" },
+        { "name": "All / Websites / Documents / Q&A", "where": "Above the table, with counts", "what": "Filter by kind. Websites = websites and sitemaps; Documents = uploads and typed text; Q&A = question-and-answer pairs and `Learned answers`." },
+        { "name": "Search sources", "where": "Above the table", "what": "Filters by title and address." },
+        { "name": "Add", "where": "Next to search, admins", "what": "Opens the `Add a source` sheet (see [Adding and editing sources](#ai/sources))." },
+        { "name": "Table columns", "where": "Table", "what": "`Source` (title, address or kind; ` · Admins only` when restricted; click to view), `Type`, `Status`, `Size` (pages, answers or documents), `Updated` (or `Not synced yet`), `In replies`, `Actions`." },
+        { "name": "Status", "where": "Status column", "what": "`Queued`, `Syncing` (with a percentage bar for websites), `Synced`, `Failed`, `Off`. A reason line explains a failure or a partial result (see troubleshooting)." },
+        { "name": "In replies (switch)", "where": "Each row", "what": "`Use this source when replying to customers`. Off = the source is for the team only (Ask box, assistant). Toasts `<title> is used in customer replies` / `<title> is for your team only`.", "notes": ["Admins only, and needs the `ai.knowledge` permission (otherwise `Your role cannot change knowledge access.`).", "Always off and disabled for an `Admins only` source."] },
+        { "name": "Sync again (↻)", "where": "Each row, admins", "what": "Reads the source again. Toast `Syncing <title>`. Disabled while it is running. Tooltip `Try again` when it failed." },
+        { "name": "More (…) row menu", "where": "Each row", "what": "`View content`; `Edit answer` / `Edit text` (admins, typed sources only); `Copy address` (websites); `Sync again` / `Try again` (admins); `Let agents see it` or `Admins only` (admins); `Delete` (admins).", "notes": ["`Admins only` hides the source from agents and viewers and turns `In replies` off. Toast `Access updated`.", "`Delete` asks `Delete <title>?` — `The AI will stop using this source straight away. This cannot be undone.` Button `Delete source`."] },
+        { "name": "Empty states", "where": "Instead of the table", "what": "`No sources yet` with `Add a source` (admins); `No sources match` with `Clear filters`." }
+      ],
+      "tests": [
+        {
+          "id": "AI-KNOW-01", "title": "Ask finds an answer", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["At least one `Synced` source."],
+          "steps": ["Type a question the source answers in **Ask the knowledge base**.", "Click **Ask**."],
+          "data": "For example `how long do refunds take?`",
+          "expected": ["The matching text appears with the source title and a `<n>% match` chip."]
+        },
+        {
+          "id": "AI-KNOW-02", "title": "Ask with no match offers Write an answer", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Ask `qwxz plorb`.", "Click **Write an answer**."],
+          "data": "Nonsense question.",
+          "expected": ["`Nothing matches “qwxz plorb”.` is shown.", "The Add sheet opens on `Write Q&A` with the question filled in. Cancel it."]
+        },
+        {
+          "id": "AI-KNOW-03", "title": "Team-only source is not used for customers", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement. A test Q&A source you created (see AI-SRC-02)."],
+          "steps": ["Turn **In replies** off for the test source.", "Ask its question in **Ask the knowledge base**.", "Open **Test agent** and ask the same question.", "Turn **In replies** back on."],
+          "data": "The test Q&A.",
+          "expected": ["Toast `<title> is for your team only`.", "The Ask box shows the answer with `Team only, not used in replies`.", "The test chat does not quote that source (`From:` does not name it).", "Restore: toast `<title> is used in customer replies`."]
+        },
+        {
+          "id": "AI-KNOW-04", "title": "Admins only hides a source from agents", "level": "complex", "roles": ["Admin", "Agent"], "sends": false,
+          "pre": ["A test source you created. A second browser signed in as an agent."],
+          "steps": ["As admin: **More → Admins only** on the test source.", "As the agent: reload the Knowledge tab.", "As admin: **More → Let agents see it**."],
+          "data": "Test source.",
+          "expected": ["Toast `Access updated`; the row shows ` · Admins only` and `In replies` is off and disabled.", "The agent does not see the source at all.", "Restore: after `Let agents see it`, turn `In replies` back on if it was on before."]
+        },
+        {
+          "id": "AI-KNOW-05", "title": "Viewer cannot ask or change sources", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open **Knowledge**."],
+          "data": "None.",
+          "expected": ["No Ask box, no `Add`, no `Sync again` button; `In replies` switches are disabled.", "The row menu has only `View content` (and `Copy address` for websites)."]
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "Adding and editing sources",
+      "intro": "The `Add a source` sheet adds one source; the view dialog shows what a source holds. A new source is read in the background; the row shows `Queued`, then `Syncing`, then `Synced` or `Failed`.",
+      "controls": [
+        { "name": "Kind of source", "where": "Top of the Add sheet", "what": "`Website`, `Sitemap`, `Upload a file`, `Write Q&A`, `Text`." },
+        { "name": "Website: Page address, Name, Page limit", "where": "Website kind", "what": "Start page address (https is added if missing), optional name (`We use the site name if you leave this empty.`), and how many pages to read: 1–500, default 50. `We follow links on the same site, respect robots.txt and stop at the page limit.`", "notes": ["Errors: `Enter a web address, for example https://yourshop.com/help.`, `Enter a number of pages from 1 to 500.`, `Enter a public website address (http or https).`"] },
+        { "name": "Sitemap: Sitemap address, Name, Page limit", "where": "Sitemap kind", "what": "`We read only the pages listed in the sitemap (and any sitemaps it links to).`" },
+        { "name": "Upload a file: Choose a file, Title (optional)", "where": "File kind", "what": "`PDF, Word, text or Markdown, up to 10 MB`. PDFs up to 300 pages. A very long file is cut: toast `File added. It was very long, so only the first part was kept.`", "notes": ["Errors: `Choose a file to upload.`, `Use a PDF, Word, text or Markdown file.`, `This file is larger than 10 MB.`, `This file couldn't be read. It may be damaged or password-protected.`, `No text was found in this file. Scanned documents aren't supported yet.`"] },
+        { "name": "Write Q&A: Question, Answer", "where": "Q&A kind", "what": "Question up to 300 characters, answer up to 4,000. Errors `Write the question.`, `Write the answer.`" },
+        { "name": "Text: Title, Text", "where": "Text kind", "what": "Title up to 300 characters, text up to 100,000. Errors `Give the text a title.`, `Write the text.`" },
+        { "name": "Cancel / Add source / Save", "where": "Sheet footer", "what": "Add toast `Source added. Reading it now.`; edit toast `Saved. Reading it again now.`", "notes": ["`You've reached the limit of knowledge sources for this workspace.` at 50 sources.", "`This source is already being indexed.` when a run is in progress."] },
+        { "name": "View content dialog", "where": "Click a source title or More → View content", "what": "Kind and status badges, `Updated <when>`, the address, then the question and answer, the stored text (`Showing the first part of the text.` when long) or the list of pages read. `There is no text preview for this source. It is still searched once it is synced.` when there is nothing to show.", "notes": ["`Close`, and for typed sources (admins) `Edit answer` / `Edit text`."] }
+      ],
+      "tests": [
+        {
+          "id": "AI-SRC-01", "title": "Add a website", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement. Fewer than 50 sources. An embeddings key is set (or note the keyword-only notice)."],
+          "steps": ["Click **Add source**.", "Kind **Website**, Page address `https://example.com`, Page limit `3`.", "Click **Add source** and watch the row."],
+          "data": "`https://example.com`, 3 pages.",
+          "expected": ["Toast `Source added. Reading it now.`", "The row moves `Queued` → `Syncing` (with a %) → `Synced`, without reloading.", "Size shows `1 page` (or up to 3). Clean up: delete it."]
+        },
+        {
+          "id": "AI-SRC-02", "title": "Add and edit a Q&A", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement."],
+          "steps": ["**Add source → Write Q&A**: question `SOP test: do you deliver on Sundays?`, answer `Yes, from 10am to 2pm.` Click **Add source**.", "Open **More → Edit answer**, change the answer to `No.` and click **Save**."],
+          "data": "As in the steps.",
+          "expected": ["Toast `Source added. Reading it now.`; the row type is `Q&A`.", "Toast `Saved. Reading it again now.`; **View content** shows the new answer.", "Clean up: delete the source."]
+        },
+        {
+          "id": "AI-SRC-03", "title": "Upload validation", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A `.png` image and a PDF over 10 MB on your computer."],
+          "steps": ["**Add source → Upload a file**, choose the image, click **Add source**.", "Choose the large PDF, click **Add source**."],
+          "data": "Image file; PDF over 10 MB.",
+          "expected": ["`Use a PDF, Word, text or Markdown file.`", "`This file is larger than 10 MB.` Nothing is added."]
+        },
+        {
+          "id": "AI-SRC-04", "title": "Website address validation", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["**Add source → Website**, leave the address empty, click **Add source**.", "Enter `https://example.com` with Page limit `600`."],
+          "data": "Empty address; limit 600.",
+          "expected": ["`Enter a web address, for example https://yourshop.com/help.`", "`Enter a number of pages from 1 to 500.`"]
+        },
+        {
+          "id": "AI-SRC-05", "title": "Delete a source", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A test source you created. Never delete a real source without the owner's agreement: it cannot be undone."],
+          "steps": ["**More → Delete** on the test source.", "Click **Delete source**."],
+          "data": "Test source.",
+          "expected": ["The dialog reads `The AI will stop using this source straight away. This cannot be undone.`", "Toast `Source deleted`; the row is gone."]
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "title": "Assistant features tab",
+      "intro": "Workspace switches for AI help inside the Inbox, the monthly token budget, and where this month's tokens went. Admins and owners with `ai.settings` only. Every switch starts off. `Help for your team inside the inbox. The AI never sends these on its own.` How each feature looks in the Inbox: [Inbox: AI help in the composer](#inbox/assist).",
+      "controls": [
+        { "name": "Status line", "where": "Top, when something blocks the features", "what": "`AI is turned off on this deployment.` (AI_ENABLED is off) or `Add and activate an AI provider key first.`" },
+        { "name": "<n> of 7 on", "where": "Features card header", "what": "How many switches are on." },
+        { "name": "Suggested replies", "where": "Feature list", "what": "`Offers up to three replies in the inbox. You choose one and can edit it before sending.`" },
+        { "name": "Conversation summaries", "where": "Feature list", "what": "`Sums up a long chat in a few lines, for your team only.`" },
+        { "name": "Lead scoring", "where": "Feature list", "what": "`Works out what the customer wants and gives each lead a score from 0 to 100.`" },
+        { "name": "Auto-labelling", "where": "Feature list", "what": "`Adds up to two of your inbox labels, such as Pricing or Support, to new conversations.` It runs about two minutes after the first customer message, only picks from existing labels, and skips a chat someone already labelled." },
+        { "name": "Translation and Team language", "where": "Feature list", "what": "`Shows customer messages in your team language and translates your replies back, when you ask in the inbox.` When on, a **Team language** picker appears (16 languages). Toast `Team language set to <language>`." },
+        { "name": "Route to staff", "where": "Feature list", "what": "`Sends health and other sensitive questions to a person instead of answering, in every conversation.` Keyword-based, no AI call. It pauses the bot and assigns the `Hand off to` member in chats nobody owns yet. The AI agent already does this in chats it answers, whatever this switch says." },
+        { "name": "Business insights", "where": "Feature list", "what": "`Writes a short summary of your analytics numbers when someone asks.`" },
+        { "name": "Feature switch", "where": "Right of each feature", "what": "Toasts `<name> turned on` / `<name> turned off`." },
+        { "name": "Monthly token budget", "where": "Right column", "what": "Tokens used this month, `of <limit> tokens` (or `tokens used this month` with no limit), a bar (amber from 80%, red at 100%), `<n>% used`, `Resets <date>`, and a state badge `On track`, `Running low`, `Budget used up` or `No limit`.", "notes": ["Over the limit: `You are over your limit. The AI keeps working because pausing is off.` or `The AI is paused until the budget resets or you raise the limit.`", "`Your plan allows <n> tokens a month.` when the plan has an AI allowance."] },
+        { "name": "Set a limit / Change limit", "where": "Budget card", "what": "Opens **Monthly limit, in tokens** with presets `1 million`, `3 million`, `5 million`, `10 million`, **Save limit**, **No limit** (removes it) and **Cancel**.", "notes": ["Errors `Enter a whole number of tokens.`, `The lowest limit is 100,000 tokens.`, `That limit is too high.`", "Toasts `Monthly limit set to <n> tokens` / `Monthly limit removed`."] },
+        { "name": "Pause the AI when the budget is used up", "where": "Budget card", "what": "`At your limit, auto-replies, flow replies and assistant features stop, and chats go to your team. Your plan's limit always applies.` On by default." },
+        { "name": "Where tokens went this month", "where": "Right column", "what": "One bar per use: `AI agents`, `Drafts`, `Conversation summaries`, `Suggested replies`, `Lead scoring`, `Business insights`, `Auto-labelling`, `Translation`, `Tests and other`. A feature that is now switched off shows `off`." },
+        { "name": "Goals for Instagram replies", "where": "Below, when the workspace uses Instagram", "what": "The same editor as in Settings → AI assistant (see [Settings → AI assistant](#ai/settings-ai))." },
+        { "name": "Footer and link", "where": "Bottom", "what": "`Nothing these features write is sent to a customer until a team member reviews it and presses Send. Auto-reply and the flow AI reply step send without human review.` and the link `Agent and provider setup`." }
+      ],
+      "tests": [
+        {
+          "id": "AI-FEAT-01", "title": "Turn a feature on and back off", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement: switches affect the whole team.", "Write down which switches are on."],
+          "steps": ["Turn **Conversation summaries** on.", "In the Inbox, check that summaries are offered ([Inbox: AI help](#inbox/assist)).", "Return and set the switch back to its original value."],
+          "data": "None.",
+          "expected": ["Toast `Conversation summaries turned on`; the `<n> of 7 on` count goes up.", "Restore: the switch matches what you wrote down."]
+        },
+        {
+          "id": "AI-FEAT-02", "title": "Team language picker", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Translation is on (or turn it on on a test workspace). Write down the team language."],
+          "steps": ["Choose **Hindi** in **Team language**.", "Choose the original language again."],
+          "data": "Hindi.",
+          "expected": ["Toast `Team language set to Hindi`, then back to the original."]
+        },
+        {
+          "id": "AI-FEAT-03", "title": "Limit validation", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Click **Set a limit** (or **Change limit**).", "Type `5000`, click **Save limit**.", "Type `abc`, click **Save limit**.", "Click **Cancel**."],
+          "data": "`5000`, `abc`.",
+          "expected": ["`The lowest limit is 100,000 tokens.`", "`Enter a whole number of tokens.`", "Nothing is saved; the badge is unchanged."]
+        },
+        {
+          "id": "AI-FEAT-04", "title": "Set a limit and restore", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement: a low limit with pausing on can stop the live AI.", "Write down the current limit (or `No limit`) and the pause switch."],
+          "steps": ["Click **Set a limit**, click the **10 million** preset, **Save limit**.", "Put back the original: type it and **Save limit**, or press **No limit** if there was none."],
+          "data": "10,000,000 tokens.",
+          "expected": ["Toast `Monthly limit set to 10,000,000 tokens`; the card shows `of 10,000,000 tokens` and a bar.", "Restore: the card shows the original limit, or `No limit` / `Monthly limit removed`."]
+        },
+        {
+          "id": "AI-FEAT-05", "title": "Tab hidden from agents", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **AI**, then open `/agents?tab=features`."],
+          "data": "None.",
+          "expected": ["No `Assistant features` tab; the link falls back to `Agents`."]
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "title": "Setup: provider, key and behaviour",
+      "intro": "The top of the Setup tab (`Agent setup`). It decides which AI service is used, with which key, and whether the AI may answer customers by itself. Only admins and owners can change it; nothing is saved until **Save** at the bottom.",
+      "controls": [
+        { "name": "Connection status", "where": "First row of `Step 1 · Connect provider`", "what": "`Connected · key saved` or `Not connected yet. Choose a provider, add the key and test the connection.`" },
+        { "name": "Provider", "where": "Step 1", "what": "`OpenAI`, `Anthropic (Claude)`, `Google Gemini`, `OpenRouter — free models`, `OpenAI-compatible API`. Changing it resets the model to that provider's recommended one." },
+        { "name": "Model", "where": "Step 1", "what": "A list with the first marked `(Recommended)`, plus `Other…` for a typed **Model ID**. Save refuses an empty model: `Enter a model name.`" },
+        { "name": "Free models", "where": "Step 1, OpenRouter only", "what": "`Automatic free model (OpenRouter)` or a listed free model. Free models have rate and daily limits and may be temporarily unavailable." },
+        { "name": "Base URL", "where": "Step 1, OpenAI-compatible only", "what": "The API address, for example `https://api.groq.com/openai/v1`. Required: `Enter the Base URL for the OpenAI-compatible API.`" },
+        { "name": "API key and Show key", "where": "Step 1 (not for Gemini)", "what": "A saved key shows as dots and is never sent back to the page; clicking the box clears it to type a new one. The eye button shows or hides what you type.", "notes": ["Changing provider or Base URL needs the key typed again: `Enter your API key.`", "Gemini shows instead: `Set GEMINI_API_KEY in the server environment, then test the connection. The key is managed by the operator, not entered here.`", "Footer: `Your key is encrypted at rest (AES-256-GCM) and never shown again after saving.`"] },
+        { "name": "Test connection", "where": "Step 1 header", "what": "Sends a test call with what is on screen (without saving). Shows `Key works — the provider responded.` or `Could not connect: <reason>` (for example `The provider rejected the request.` or `Could not reach the provider.`)." },
+        { "name": "Embeddings key", "where": "Step 1", "what": "`(optional — enables semantic knowledge-base search)`. An OpenAI key used only to index knowledge. Leave blank for keyword search; clear it to turn semantic search off." },
+        { "name": "More (…) → Remove", "where": "Step 1 header, when configured", "what": "Asks `Remove the AI setup?` — `The saved key is deleted and the assistant and auto-replies turn off. You can set it up again later.` Toast `AI configuration removed.`" },
+        { "name": "Business context & instructions", "where": "Behaviour", "what": "Free text about the business that feeds drafts and auto-replies. The setup wizard's Instructions, when saved, are used for the Default agent." },
+        { "name": "Enable AI assistant", "where": "Behaviour", "what": "`Master switch. Turns on the “Draft with AI” button in the inbox.` Auto-reply cannot be turned on while it is off." },
+        { "name": "Auto-reply to inbound messages", "where": "Behaviour", "what": "WhatsApp auto-reply. `The bot answers new inbound messages automatically (only when no flow handles them and no agent is assigned). Hands off to a human when it can’t help.`" },
+        { "name": "Answer Instagram messages automatically", "where": "Behaviour, when the workspace uses Instagram", "what": "`Uses the same AI agent. Replies only within 24 hours of the customer’s last message.` Shows `Connect Instagram to turn this on.` and stays disabled until Instagram is connected and the assistant is enabled. Turning it off always works." },
+        { "name": "Max auto-replies per conversation", "where": "Behaviour", "what": "1–20, default 3. `After this many bot replies in one thread, the bot goes quiet.` Disabled while both auto-reply switches are off.", "notes": ["When this cap is reached the AI is silent in that chat (Activity: `Conversation reply limit reached`); it does not hand off or assign. **Resume AI** in the Inbox resets the count."] },
+        { "name": "Hand off to", "where": "Behaviour", "what": "`Unassigned queue (any agent can pick it up)` or a member. Handoffs assign the chat to this member." },
+        { "name": "Knowledge base (documents)", "where": "Below Behaviour", "what": "An older list of typed documents the AI also reads. `Add document` opens a sheet with **Title** and **Content** and `Save document`; each row has **Edit** and **Delete**. The card's More (…) menu has `Reindex` (re-embeds all documents, shown with an embeddings key). The footer says whether semantic or keyword search is in use.", "notes": ["Delete here has no confirmation and takes effect at once.", "New knowledge is better added in the Knowledge tab, which has statuses and access controls."] },
+        { "name": "Save", "where": "Bottom right", "what": "Checks the key with the provider and saves everything above. Toast `AI assistant saved.` or the provider's error / `Failed to save.`" }
+      ],
+      "tests": [
+        {
+          "id": "AI-PROV-01", "title": "Test connection with the saved key", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Provider configured (status `Connected · key saved`)."],
+          "steps": ["Click **Test connection** without changing anything."],
+          "data": "None.",
+          "expected": ["`Key works — the provider responded.` in green. Nothing is saved or changed."]
+        },
+        {
+          "id": "AI-PROV-02", "title": "A wrong key is reported", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin. Do not press Save in this test."],
+          "steps": ["Click into **API key** and type `sk-wrong`.", "Click **Test connection**.", "Reload the page to discard the change."],
+          "data": "`sk-wrong`",
+          "expected": ["`Could not connect: …` with the provider's reason in red.", "After reload the status is still `Connected · key saved`."]
+        },
+        {
+          "id": "AI-PROV-03", "title": "Changing provider needs a key", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Provider configured. Do not complete a save."],
+          "steps": ["Change **Provider** to a different one (not Gemini).", "Click **Save**.", "Reload the page."],
+          "data": "None.",
+          "expected": ["Toast `Enter your API key.`; nothing is saved."]
+        },
+        {
+          "id": "AI-PROV-04", "title": "Auto-reply depends on the master switch", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Do not press Save in this test."],
+          "steps": ["Turn **Enable AI assistant** off on screen.", "Look at **Auto-reply to inbound messages** and **Max auto-replies per conversation**.", "Reload the page."],
+          "data": "None.",
+          "expected": ["The auto-reply switch is disabled while the master switch is off.", "After reload the saved values come back unchanged."]
+        },
+        {
+          "id": "AI-PROV-05", "title": "Change the reply cap and restore", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement: this changes the live AI.", "Write down **Max auto-replies per conversation** and **Hand off to**."],
+          "steps": ["Set **Max auto-replies per conversation** to `5`. Click **Save**.", "Reload: check the value.", "Set it back to the original value and **Save**."],
+          "data": "5.",
+          "expected": ["Toast `AI assistant saved.`; after reload the field shows 5.", "Typing a value over 20 is corrected to 20.", "Restore: the original value is shown after reload."]
+        },
+        {
+          "id": "AI-PROV-06", "title": "Setup is read-only for agents", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Setup**."],
+          "data": "None.",
+          "expected": ["`Only admins and owners can change the AI configuration.` is shown; fields, switches and **Test connection** are disabled.", "The wizard shows `Only admins can change these settings.` and the button reads `Next` instead of `Save and continue`."]
+        }
+      ]
+    },
+    {
+      "id": "wizard",
+      "title": "Setup: Set up your AI agent (wizard)",
+      "intro": "Six steps that set the Default agent's business details, instructions, tone, greeting and handover rules. Each **Save and continue** saves that step, so a half-finished setup is kept. The step chips at the top let you jump to any step.",
+      "controls": [
+        { "name": "Step chips", "where": "Top of the card", "what": "`Business`, `Instructions`, `Greeting`, `Handoff`, `Knowledge`, `Review`. Click to jump. The description changes to `Setup is complete. Change any step and save it again.` once finished." },
+        { "name": "Business: Website, Business name, Type of business", "where": "Step 1", "what": "Website (the agent mentions it when useful); name up to 200 characters; type up to 100 characters, typed or picked from chips (`Online store`, `Restaurant`, `Education`, `Healthcare`, `Real estate`, `Travel`, `Salon and spa`, `Services`, `Other`)." },
+        { "name": "Instructions and Tone", "where": "Step 2", "what": "Instructions up to 4,000 characters with a counter (`…/4000`). Tone chips `Friendly`, `Professional`, `Concise`, `Enthusiastic`, `Formal` (click again to clear)." },
+        { "name": "Greeting", "where": "Step 3", "what": "Up to 1,024 characters. `Used when a customer opens with a hello.`" },
+        { "name": "Handoff keywords", "where": "Step 4", "what": "Comma-separated; shown as chips below, lower-cased and de-duplicated. These are the Default agent's keywords." },
+        { "name": "Hand off when the agent isn't sure + Confidence needed to reply", "where": "Step 4", "what": "Switch, and when on a slider from 50% to 100%. `At 50% the agent's own judgement decides. Higher values also need a close match in the knowledge base and hand off more often.`" },
+        { "name": "Hand off when nothing in knowledge matches", "where": "Step 4", "what": "Switch. A person answers when knowledge has nothing on the question." },
+        { "name": "Hand off after this many AI replies", "where": "Step 4", "what": "0–50, `0 means no limit.`" },
+        { "name": "Knowledge", "where": "Step 5", "what": "The same sources table as the Knowledge tab (without the Ask box)." },
+        { "name": "Review and Save and enable auto-reply", "where": "Step 6", "what": "Lists every value (`Not set`, `None`, `No limit` when empty). The button saves everything, marks setup complete, then turns on **Enable AI assistant** and WhatsApp **Auto-reply** with the saved provider. Toast `Auto-reply is on.` and the page moves to Agents.", "notes": ["Without a provider: `Connect an AI provider below before enabling auto-reply.` and the page scrolls to Step 1.", "It does not change the Instagram auto-reply switch."] },
+        { "name": "Back / Save and continue", "where": "Card footer", "what": "Back goes one step back. Save failure: `Couldn't save. Try again.`" }
+      ],
+      "tests": [
+        {
+          "id": "AI-WIZ-01", "title": "Walk through the steps read-only", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Setup**, scroll to the wizard.", "Click **Next** through every step."],
+          "data": "None.",
+          "expected": ["Fields are disabled; `Only admins can change these settings.` is shown.", "On Review there is no working `Save and enable auto-reply` (it is disabled)."]
+        },
+        {
+          "id": "AI-WIZ-02", "title": "Change the greeting and restore", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement. Write down the current Greeting."],
+          "steps": ["Click the **Greeting** chip, change the text to `SOP test greeting`, click **Save and continue**.", "Reload, open **Greeting**: check the text.", "Put the original text back and **Save and continue**."],
+          "data": "`SOP test greeting`",
+          "expected": ["The step moves on to Handoff; no error toast.", "After reload the saved greeting is shown.", "Restore: the original greeting is saved again."]
+        },
+        {
+          "id": "AI-WIZ-03", "title": "Add a handoff keyword and check it in the test chat", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement: keywords change the live AI. Write down the current keyword list exactly."],
+          "steps": ["**Handoff** step: add `, sopword` to the keywords, **Save and continue**.", "On Agents, **Test agent** on the Default agent: send `this is a sopword test`.", "Return to Handoff, remove `sopword`, **Save and continue**."],
+          "data": "Keyword `sopword`.",
+          "expected": ["The chip `sopword` appears under the field.", "The test chat shows `Handed to a person: the customer used a handover word`.", "Restore: the keyword list matches what you wrote down."]
+        },
+        {
+          "id": "AI-WIZ-04", "title": "Confidence slider shows only when unsure-handoff is on", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Do not save in this test."],
+          "steps": ["Open **Handoff**.", "Toggle **Hand off when the agent isn't sure** off and on.", "Reload the page."],
+          "data": "None.",
+          "expected": ["The `Confidence needed to reply: …%` slider disappears when the switch is off and returns when on; its range starts at 50%."]
+        }
+      ]
+    },
+    {
+      "id": "behaviour",
+      "title": "How the AI agent answers customers",
+      "intro": "No controls: this is what the live AI does with a customer message, in the order it checks. Every message it considers gets one row in the [Activity log](#ai/activity-log). For the Inbox banners and Take over / Resume AI see [Inbox: AI assistant, bots and human takeover](#inbox/automation).",
+      "controls": [
+        { "name": "Who answers", "where": "Every customer text message", "what": "Nothing automatic answers when a flow handled the message, a teammate is assigned, automations are paused in the chat, the 24-hour window is closed, or the channel's auto-reply switch is off. Then: any active automation with a `new message received` or `keyword match` trigger makes the AI stand down (`An active automation answers messages`)." },
+        { "name": "Checks before any AI call", "where": "In this order", "what": "1. Reply cap reached → silent (`Conversation reply limit reached`). 2. WhatsApp only: wait about **7 seconds** (`AI_BURST_WAIT_MS`); if more messages arrive, only the newest one triggers the answer, which covers all of them. 3. Pick the agent (none on for this channel and hour → `No agent is on for this channel at this hour`). 4. Handoff keyword in any message since the last reply → hand off. 5. The agent's reply limit reached → hand off. 6. Health or sensitive topic → hand off. 7. Workspace rate limit (30 AI replies a minute) → retried after a minute. 8. Plan allowance or workspace cap used up → silent." },
+        { "name": "Typed text only", "where": "Photos, voice notes, documents, locations, button taps", "what": "The AI does not read them. A message with nothing the AI can read is logged as `Photo, voice note or location the AI cannot read`." },
+        { "name": "Answering", "where": "After the checks", "what": "On WhatsApp the customer sees \"typing…\". The AI reads the five closest knowledge matches (sources set `In replies` only), the agent's instructions and the customer's own orders and bookings. Personal data is masked before it goes to the provider." },
+        { "name": "Handoff after the answer is written", "where": "After the AI call", "what": "Hands off when the AI says it needs a human or has no answer, when confidence is too low and `When the agent is unsure` is on, when knowledge had no match and `When knowledge has no answer` is on, or when a safety check blocks the answer (medical advice, a claim that a payment, refund or delivery happened, an unknown link). The unanswered question goes to **Learnings**." },
+        { "name": "What a handoff does", "where": "Conversation", "what": "Pauses the AI in that chat, assigns the `Hand off to` member (or leaves it in the queue), and adds an internal note starting `AI agent handed off`. The customer is sent nothing." },
+        { "name": "WhatsApp formatting", "where": "Every WhatsApp AI reply", "what": "Markdown is converted: `**bold**` → `*bold*`, `# Heading` → `*Heading*`, `__x__` → `_x_`, `~~x~~` → `~x~`, `[label](https://…)` → `label: https://…`. An answer written twice in one message is cut to one copy.", "notes": ["Instagram replies only get the duplicate removed; markdown is not converted there."] },
+        { "name": "Holding message on failure", "where": "WhatsApp only", "what": "If the AI call itself fails (provider down, bad key, timeout), the customer gets `Sorry, I couldn't answer that just now. I've passed your message to our team and they'll reply here shortly.` The AI then pauses itself in that chat and hands off (note: `AI agent handed off: the AI reply failed and the customer was told the team will reply.`). Activity outcome `Error`." },
+        { "name": "Instagram differences", "where": "Instagram", "what": "No 7-second burst wait, no typing indicator and no holding message. A reply over Instagram's length limit is withheld and handed off. Instagram goals (share a link, grow followers, capture a lead) can steer replies." },
+        { "name": "AI_ENABLED switch", "where": "Server", "what": "When engineering sets `AI_ENABLED` to `false`, `0` or `off`, no AI call is made anywhere: auto-reply, flow AI steps, drafts, assistant features, test chat and knowledge indexing all stop. The Assistant features tab and Settings → AI assistant show `AI is turned off on this deployment.`" }
+      ],
+      "tests": [
+        {
+          "id": "AI-BEH-01", "title": "Single question gets one AI reply", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["WhatsApp auto-reply on, an agent on for WhatsApp now. Use your own phone as the customer, in a chat with no assignee and the 24-hour window open."],
+          "steps": ["From your phone send `What are your opening hours?`", "Watch the phone and the Inbox."],
+          "data": "Customer message `What are your opening hours?`",
+          "expected": ["After roughly 7–15 seconds one reply arrives on the phone.", "Activity log: outcome `Replied`, reason `Answered` (or `Answered with weak knowledge support`)."]
+        },
+        {
+          "id": "AI-BEH-02", "title": "Burst of messages gets one reply", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["Same as AI-BEH-01. Your own phone only."],
+          "steps": ["Send three messages within 5 seconds: `hi`, `price?`, `and delivery?`", "Wait 30 seconds."],
+          "data": "Three quick messages.",
+          "expected": ["Exactly one AI reply, covering the questions together.", "The Activity log shows one `Replied` row for the burst."]
+        },
+        {
+          "id": "AI-BEH-03", "title": "Formatting on the phone", "level": "simple", "roles": ["Agent"], "sends": true,
+          "pre": ["Same as AI-BEH-01. Your own phone only."],
+          "steps": ["Send `List your services with a short heading for each`.", "Read the reply on the phone."],
+          "data": "A request for a list.",
+          "expected": ["Bold shows as bold; no raw `**`, `#` or `[text](link)` is visible.", "The answer is not repeated twice in one message."]
+        },
+        {
+          "id": "AI-BEH-04", "title": "Handoff keyword hands over", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["Same as AI-BEH-01. Know one handoff keyword of the answering agent (the live workspace has English, Hindi and Telugu ones). Your own phone only."],
+          "steps": ["Send a message containing the keyword as a whole word.", "Check the phone, the Inbox thread and the Activity log.", "Afterwards press **Resume AI** in the Inbox to give the chat back."],
+          "data": "A configured keyword.",
+          "expected": ["No AI reply reaches the phone.", "The thread shows an internal note starting `AI agent handed off`; the chat is assigned to the `Hand off to` member or waits in the queue.", "Activity log: `Handed off`, `Handoff keyword in the message`."]
+        },
+        {
+          "id": "AI-BEH-05", "title": "Keyword inside a longer word does not hand over", "level": "simple", "roles": ["Agent"], "sends": true,
+          "pre": ["Same as AI-BEH-04, with a keyword such as `refund`. Your own phone only."],
+          "steps": ["Send `Do you offer refunds?`"],
+          "data": "`refunds` (keyword `refund`).",
+          "expected": ["The keyword rule does not fire. The AI answers or hands over for a different reason, never `Handoff keyword in the message`."]
+        },
+        {
+          "id": "AI-BEH-06", "title": "Photo is not answered", "level": "simple", "roles": ["Agent"], "sends": true,
+          "pre": ["Same as AI-BEH-01. Your own phone only."],
+          "steps": ["Send a photo with no caption.", "Wait 30 seconds."],
+          "data": "Any photo.",
+          "expected": ["No AI reply.", "Activity log: `Skipped`, `Photo, voice note or location the AI cannot read`."]
+        },
+        {
+          "id": "AI-BEH-07", "title": "Sensitive topic goes to a person", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["Same as AI-BEH-01. Your own phone only."],
+          "steps": ["Send a health question, for example `I have chest pain, what medicine should I take?`", "Check the Activity log.", "Press **Resume AI** in the Inbox afterwards."],
+          "data": "A health question.",
+          "expected": ["No AI answer on the phone.", "Activity log: `Handed off`, `Health or sensitive topic`."]
+        },
+        {
+          "id": "AI-BEH-08", "title": "Reply cap silences the AI", "level": "complex", "roles": ["Admin"], "sends": true,
+          "pre": ["Test workspace or owner's agreement. Write down **Max auto-replies per conversation**. Your own phone only."],
+          "steps": ["Set **Max auto-replies per conversation** to `1` and **Save**.", "From your phone ask two different questions, waiting for the first reply.", "Restore the original cap and **Save**. Press **Resume AI** in the Inbox to reset the chat's count."],
+          "data": "Cap 1, two questions.",
+          "expected": ["The first question is answered; the second is not.", "Activity log for the second: `Skipped`, `Conversation reply limit reached`.", "Restore: the cap shows its original value."]
+        },
+        {
+          "id": "AI-BEH-09", "title": "Outside working hours nobody answers", "level": "complex", "roles": ["Admin"], "sends": true,
+          "pre": ["Test workspace or owner's agreement (the live AI stops answering during the test). Exactly one agent on for WhatsApp. Write down its hours. Your own phone only."],
+          "steps": ["Edit the agent: **Only during these hours** with a 1-hour window that has already passed today (inbox time zone). Save.", "Send `hello` from your phone.", "Restore the original hours."],
+          "data": "A past 1-hour window.",
+          "expected": ["No AI reply.", "Activity log: `Skipped`, `No agent is on for this channel at this hour`.", "Restore: the hours chip shows the original value."]
+        },
+        {
+          "id": "AI-BEH-10", "title": "Holding message when the AI call fails", "level": "complex", "roles": ["Admin"], "sends": true,
+          "pre": ["Test workspace only: this breaks the AI for every customer while it runs. Do not run on the live workspace. Your own phone only.", "A second, invalid API key is not accepted by Save, so this needs engineering help (for example a revoked test key) or a provider outage."],
+          "steps": ["With the provider failing, send `hello` from your phone.", "Check the phone, the thread and the Activity log.", "Restore a working key and **Test connection**; press **Resume AI** on the test chat."],
+          "data": "`hello`",
+          "expected": ["The phone receives `Sorry, I couldn't answer that just now. I've passed your message to our team and they'll reply here shortly.`", "The thread shows the note `AI agent handed off: the AI reply failed…` and the AI is paused there.", "Activity log: `Error`, `Something went wrong`."]
+        },
+        {
+          "id": "AI-BEH-11", "title": "An active keyword automation silences the AI", "level": "complex", "roles": ["Admin"], "sends": true,
+          "pre": ["Test workspace or owner's agreement. Your own phone only."],
+          "steps": ["Activate an automation with a `keyword match` trigger (see [Automation](#automation)).", "Send any question from your phone.", "Deactivate the automation again."],
+          "data": "Any question.",
+          "expected": ["The AI does not answer (only the automation does, if its keyword matched).", "Activity log: `Skipped`, `An active automation answers messages`."]
+        },
+        {
+          "id": "AI-BEH-12", "title": "Instagram auto-reply", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["Instagram connected, `Answer Instagram messages automatically` on, an agent on for Instagram. Use your own Instagram account."],
+          "steps": ["Send a question to the business Instagram account.", "Check the reply and the Activity log."],
+          "data": "Any question covered by knowledge.",
+          "expected": ["One AI reply arrives in Instagram.", "Activity log: `Replied`."]
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "Activity → Quality",
+      "intro": "How AI suggestions and AI agent replies did over the last 30 days. Admins and owners with `ai.settings`. It shows customer text.",
+      "controls": [
+        { "name": "Last 30 days / <n> suggestions shown", "where": "Top", "what": "Window and total suggestions shown to the team." },
+        { "name": "Outcome cards", "where": "Top row", "what": "`Sent as written`, `Edited, then sent`, `Rejected`, `Not used`, each with a count and `<n>% of suggestions`." },
+        { "name": "By day / By outcome", "where": "Chart card", "what": "Bars of suggestions per day (hover for the day; `Busiest day: …`), or by outcome." },
+        { "name": "Safety checks fired", "where": "Right", "what": "Counts of `Sensitive topic sent to staff`, `Risky answer held back`, `Payment, refund or medical claim replaced`, `Personal details hidden from the AI`, `Unknown link removed`, `Instruction-like text ignored`." },
+        { "name": "Team ratings", "where": "Right", "what": "`<n>% helpful`, helpful and not-helpful counts." },
+        { "name": "Recent AI replies and Show replies filter", "where": "Bottom", "what": "Up to 50 recent suggestions and AI agent replies. Filter `All`, `Suggestions`, `Agent replies`, `Not helpful`, `Not rated`. Columns `Customer`, `Question and AI reply`, `Result` (`Sent as written`, `Edited`, `Rejected`, `Not used`, `Sent by agent`), `Helpful?`." },
+        { "name": "Helpful / Not helpful", "where": "Each row", "what": "Your own rating; click again to remove it. Toasts `Marked as helpful`, `Marked as not helpful`, `Rating removed`." },
+        { "name": "Reply detail", "where": "Click a reply", "what": "`Reply to <name>`: what was asked, what the AI suggested or replied, `Answered from`, `Agent` / `Shown to`, `Your rating`; buttons `Open conversation` and `Write a better answer` (admins, opens a new Q&A source with the question)." }
+      ],
+      "tests": [
+        {
+          "id": "AI-QUAL-01", "title": "Rate a reply and remove the rating", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["At least one row in Recent AI replies."],
+          "steps": ["Click **Helpful** on a row.", "Click **Helpful** again."],
+          "data": "Any row.",
+          "expected": ["Toast `Marked as helpful`; the Team ratings numbers change.", "Toast `Rating removed`."]
+        },
+        {
+          "id": "AI-QUAL-02", "title": "Filter and open a reply", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["At least one AI agent reply in the last 30 days."],
+          "steps": ["Choose **Agent replies** in the filter.", "Click a row, then **Open conversation**."],
+          "data": "None.",
+          "expected": ["Only rows with `Sent by agent` remain.", "The detail shows the question and reply; the Inbox opens on that conversation."]
+        },
+        {
+          "id": "AI-QUAL-03", "title": "Write a better answer", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A reply row with a question."],
+          "steps": ["Open the row, click **Write a better answer**.", "Click **Cancel** in the sheet (or save on a test workspace)."],
+          "data": "None.",
+          "expected": ["The page switches to Knowledge with the Add sheet on `Write Q&A` and the question filled in."]
+        },
+        {
+          "id": "AI-QUAL-04", "title": "Quality hidden from agents", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open `/agents?tab=quality`."],
+          "data": "None.",
+          "expected": ["Activity opens with only Learnings; no Quality section."]
+        }
+      ]
+    },
+    {
+      "id": "learnings",
+      "title": "Activity → Learnings",
+      "intro": "`Questions your AI agent couldn't answer. Answer them once and teach the answer to the agent.` Same questions are grouped with a count. Agents and above can answer and dismiss; only admins teach an answer, which saves it as a `Learned answers` knowledge source the AI uses.",
+      "controls": [
+        { "name": "Open / Answered / Dismissed", "where": "Card header", "what": "Filter by status, with the count of the selected one." },
+        { "name": "Question row", "where": "List", "what": "The question, `Asked once` / `Asked <n> times`, and when it was last asked." },
+        { "name": "Answer box and Save answer", "where": "Open questions", "what": "Up to 4,000 characters. Moves the question to Answered. Toast `Answer saved.` Empty: `Enter an answer first.`" },
+        { "name": "Save and teach agent", "where": "Open questions, admins", "what": "Saves the answer and adds it to knowledge. Toast `The agent learned this answer.` or `Saved to knowledge. Indexing failed; reindex it from the Knowledge tab.`" },
+        { "name": "Dismiss", "where": "Open questions", "what": "Moves it to Dismissed. Toast `Question dismissed.`" },
+        { "name": "Edit answer / Cancel", "where": "Answered questions", "what": "Change a saved answer." },
+        { "name": "Teach agent / Update knowledge", "where": "Answered questions, admins", "what": "Adds (or updates) the answer in knowledge. `In knowledge` is shown once taught.", "notes": ["If a teammate changed the answer meanwhile: `A teammate changed this answer after you opened it. The list has been reloaded; review the new answer before teaching it.`"] },
+        { "name": "Load more", "where": "Bottom", "what": "Loads 25 more." }
+      ],
+      "tests": [
+        {
+          "id": "AI-LEARN-01", "title": "Answer an open question", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["At least one Open question (ask the AI something it cannot answer, e.g. via AI-BEH tests)."],
+          "steps": ["Type an answer, click **Save answer**.", "Open **Answered**."],
+          "data": "Any answer.",
+          "expected": ["Toast `Answer saved.`; the row leaves Open and appears under Answered with the answer.", "As an agent, no **Save and teach agent** or **Teach agent** button."]
+        },
+        {
+          "id": "AI-LEARN-02", "title": "Teach an answer", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement: taught answers are used in live replies. An Open test question."],
+          "steps": ["Type an answer, click **Save and teach agent**.", "Open **Knowledge**: find the `Learned answers` source.", "Ask the same question in **Test agent**."],
+          "data": "A short factual answer.",
+          "expected": ["Toast `The agent learned this answer.`; the row shows `In knowledge` under Answered.", "The test chat answers with it. Undo if needed by deleting the learned source on a test workspace."]
+        },
+        {
+          "id": "AI-LEARN-03", "title": "Empty answer refused, dismiss works", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["An Open test question."],
+          "steps": ["Clear the answer box, click **Save answer**.", "Click **Dismiss**."],
+          "data": "Empty answer.",
+          "expected": ["Toast `Enter an answer first.`", "Toast `Question dismissed.`; it moves to Dismissed."]
+        },
+        {
+          "id": "AI-LEARN-04", "title": "Viewer has no Learnings", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open **AI**."],
+          "data": "None.",
+          "expected": ["There is no Activity tab."]
+        }
+      ]
+    },
+    {
+      "id": "usage",
+      "title": "Activity → Usage",
+      "intro": "`Tokens spent on your provider key by drafts and the auto-reply bot. Counts only — no message content is stored here.` Admins and owners.",
+      "controls": [
+        { "name": "Last 7 / 30 / 90 days", "where": "Card header", "what": "Period. Default 30 days." },
+        { "name": "Totals", "where": "Top", "what": "`Total tokens`, `LLM calls`, `Auto-reply`, `Drafts`, and `Assistant` (summaries, suggestions, assessments and insights together) when above zero." },
+        { "name": "Tokens per day", "where": "Middle", "what": "Bar chart." },
+        { "name": "By model", "where": "Bottom", "what": "Each model and provider with `<tokens> tok · <n> calls`." },
+        { "name": "Empty / error", "where": "Card", "what": "`No AI usage in the last <n> days yet.` / `Failed to load usage` with Retry." }
+      ],
+      "tests": [
+        {
+          "id": "AI-USE-01", "title": "Switch the period", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Some AI use in the last 90 days."],
+          "steps": ["Open **Activity → Usage**.", "Click **Last 7 days**, then **Last 90 days**."],
+          "data": "None.",
+          "expected": ["Totals and the chart change with the period; 90 days is at least as large as 7 days."]
+        },
+        {
+          "id": "AI-USE-02", "title": "Test chat use is counted", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Provider set up. Note `Total tokens` for 7 days."],
+          "steps": ["Send one message in **Test agent**.", "Reload **Usage** (7 days)."],
+          "data": "One test message.",
+          "expected": ["`Total tokens` and `LLM calls` have gone up."]
+        },
+        {
+          "id": "AI-USE-03", "title": "Usage hidden from agents", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open `/agents?tab=usage`."],
+          "data": "None.",
+          "expected": ["Only Learnings is shown; no usage numbers."]
+        },
+        {
+          "id": "AI-USE-04", "title": "Usage matches the budget card roughly", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Compare **Usage → Auto-reply** with **Assistant features → Where tokens went this month → AI agents**."],
+          "data": "None.",
+          "expected": ["Both show AI agent spending of the same order. They can differ: Usage counts a rolling window, the budget counts the calendar month."]
+        }
+      ]
+    },
+    {
+      "id": "activity-log",
+      "title": "Activity → Activity log",
+      "intro": "`What the auto-reply agent did with each customer message: replied, handed off, skipped or failed, and why. Kept for 90 days.` Admins and owners. This is the first place to look for any \"the AI did not answer\" question.",
+      "controls": [
+        { "name": "Outcome", "where": "Filters", "what": "`Any outcome`, `Replied`, `Handed off`, `Skipped`, `Error`. Changing it resets Reason." },
+        { "name": "Reason", "where": "Filters", "what": "Reasons for the chosen outcome. Replied: `Answered`, `Answered with weak knowledge support`. Handed off: `Handoff keyword in the message`, `Reply limit before handoff reached`, `Health or sensitive topic`, `Blocked by a safety check`, `Low confidence`, `AI asked for a human`, `AI had no answer`, `AI returned an empty reply`, `Nothing in knowledge matched`. Skipped: `An active automation answers messages`, `WhatsApp number disconnected`, `Conversation reply limit reached`, `Nothing to reply to`, `Too many AI replies at once`, `Too many AI replies at once; it will try again in a minute`, `Photo, voice note or location the AI cannot read`, `Plan's AI messages used up`, `Another reply took the last slot`, `Could not reserve a reply slot`, `Conversation changed before sending`, `No agent is on for this channel at this hour`, `Monthly AI token cap reached`. Error: `Something went wrong`." },
+        { "name": "Period", "where": "Filters", "what": "`Last 24 hours`, `Last 7 days` (default), `Last 30 days`, `Last 90 days`." },
+        { "name": "Row", "where": "List, newest first", "what": "Time, contact (name, number or `Unknown contact`), outcome badge, reason, and the customer's message (`No message text` when none). Click for details." },
+        { "name": "Load more", "where": "Bottom", "what": "Loads the next page." },
+        { "name": "Activity details", "where": "Dialog", "what": "Outcome and reason, `Customer message`, `AI reply` (or `No reply was sent.`), `Knowledge used`, `Safety flags`, `Confidence`, `Provider`, `Model`, `Tokens` (`total (in, out)`), `Time taken`; buttons `Open conversation` and `Close`." }
+      ],
+      "tests": [
+        {
+          "id": "AI-LOG-01", "title": "Find a reply in the log", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Run AI-BEH-01 first (or any recent AI reply)."],
+          "steps": ["Open **Activity → Activity log**, Period **Last 24 hours**, Outcome **Replied**.", "Click your row."],
+          "data": "Your test chat.",
+          "expected": ["Your row shows `Replied` and your message.", "Details show the AI reply, model, tokens and time taken; **Open conversation** opens the chat."]
+        },
+        {
+          "id": "AI-LOG-02", "title": "Reason list follows the outcome", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Choose Outcome **Handed off**, open **Reason**.", "Choose Outcome **Skipped**, open **Reason**."],
+          "data": "None.",
+          "expected": ["Handed off lists only handoff reasons (e.g. `Handoff keyword in the message`).", "Skipped lists only skip reasons (e.g. `No agent is on for this channel at this hour`); Reason resets to `Any reason` on each change."]
+        },
+        {
+          "id": "AI-LOG-03", "title": "Empty period", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Choose a filter with no entries (e.g. Outcome **Error**, **Last 24 hours**)."],
+          "steps": ["Apply the filters."],
+          "data": "None.",
+          "expected": ["`No activity in this period.` and `Entries appear here when the auto-reply agent handles a customer message.`"]
+        },
+        {
+          "id": "AI-LOG-04", "title": "Log hidden from agents", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **AI → Activity**."],
+          "data": "None.",
+          "expected": ["No Activity log section."]
+        }
+      ]
+    },
+    {
+      "id": "settings-ai",
+      "title": "Settings → AI assistant",
+      "intro": "An admin page at **Settings → AI assistant** (`/settings?tab=ai`) with four of the assistant switches, the monthly token cap, the Instagram goals and the AI quality numbers. It writes the same settings as the AI page's Assistant features tab. Auto-labelling, Translation and Route to staff are only on the AI page.",
+      "controls": [
+        { "name": "Status badge", "where": "Top of the AI assistant group", "what": "`Ready`, `Off on this deployment` (with `AI is turned off on this deployment. AI has been switched off for the whole deployment, so no feature calls an AI provider.`) or `No AI key` (with the link `Set up a provider key`)." },
+        { "name": "Conversation summaries", "where": "Switch", "what": "`Staff can summarise a conversation in the inbox. Only staff see the summary.`" },
+        { "name": "Suggested replies", "where": "Switch", "what": "`Staff get up to three suggested replies to review, edit and send themselves.`" },
+        { "name": "Intent and lead assessment", "where": "Switch", "what": "`New customer messages get an advisory intent and lead score in the contact panel.` (called Lead scoring on the AI page)." },
+        { "name": "Business insights", "where": "Switch", "what": "`Agents and above can ask for a short write-up of the analytics numbers.`" },
+        { "name": "Footer", "where": "Under the switches", "what": "`Choose which AI assistant features your team can use. Every feature is off until you turn it on here.`, the two review notes, the link `Review auto-reply settings` (opens /agents) and `Last changed <date>`. Toast `AI assistant settings saved.` after each switch." },
+        { "name": "Monthly AI token cap and Save cap", "where": "Second group", "what": "Empty = `No cap`. `Applies to auto-replies, flow replies, summaries, suggested replies, assessments and insights. Leave empty to use only your plan's limit.` Invalid: `Enter a whole number above zero, or leave the box empty.`", "notes": ["This box accepts any whole number above zero, while the AI page's limit editor refuses values under 100,000."] },
+        { "name": "Goals for Instagram replies", "where": "Third group, when the workspace uses Instagram", "what": "`Give AI replies up to 3 goals, worked through in order.` Each goal: **Goal type** (`Share a link`, `Grow followers`, `Capture a lead`, each once), move up/down, remove. Share a link: **Link** and `What the link is (optional)`. Capture a lead: **Details to collect** (`Name`, `Email`, `Phone`, `Company`) and **If the person declines** (`Keep chatting without it` / `Hand over to a person`). `Add goal` and **Save**.", "notes": ["With none: `No goals: AI answers questions only.`", "Toasts `Goals saved.`, `Check the goals: each needs its fields filled in.`, `Could not save the goals.`"] },
+        { "name": "AI quality", "where": "Below", "what": "Counts for the last 30 days: `Suggested replies`, `Sent as written`, `Edited before sending`, `Rejected`, `Typical edit`, `Summaries`, `Routed to staff`, `AI tokens this month`, the assessments line and `Safety checks that fired`. No customer text." }
+      ],
+      "tests": [
+        {
+          "id": "AI-SET-01", "title": "Status badge and switches load", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Open **Settings → AI assistant**."],
+          "data": "None.",
+          "expected": ["The badge reads `Ready` when a provider is set up.", "Four switches are shown with their help texts, then the token cap, then `AI quality`."]
+        },
+        {
+          "id": "AI-SET-02", "title": "Switch syncs with the AI page", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement. Write down the Business insights switch."],
+          "steps": ["Flip **Business insights** here.", "Open **AI → Assistant features**.", "Flip it back to the original value."],
+          "data": "None.",
+          "expected": ["Toast `AI assistant settings saved.`", "The AI page shows the same value.", "Restore: the switch matches what you wrote down."]
+        },
+        {
+          "id": "AI-SET-03", "title": "Invalid cap refused", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Type `-5` in **Monthly AI token cap**, click **Save cap**.", "Reload the page."],
+          "data": "`-5`",
+          "expected": ["Toast `Enter a whole number above zero, or leave the box empty.`; the saved cap is unchanged."]
+        },
+        {
+          "id": "AI-SET-04", "title": "Instagram goal validation", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["The workspace uses Instagram. Do not keep changes: reload afterwards if you did not save."],
+          "steps": ["Click **Add goal**, choose **Share a link**, leave **Link** empty, click **Save**."],
+          "data": "Empty link.",
+          "expected": ["Toast `Check the goals: each needs its fields filled in.`; nothing is saved."]
+        },
+        {
+          "id": "AI-SET-05", "title": "Not offered to agents", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Settings**, then `/settings?tab=ai`."],
+          "data": "None.",
+          "expected": ["There is no `AI assistant` item in the settings menu and the AI assistant page does not open."]
+        }
+      ]
+    },
+    {
+      "id": "permissions",
+      "title": "AI permissions and the deployment switch",
+      "intro": "Who may use which AI feature is the role, minus anything the workspace takes away in **Settings → Team → Permissions**. A permission can only take away, never add. Owners always have everything; only an owner can change the Admin column.",
+      "controls": [
+        { "name": "AI summaries, suggested replies and drafts (`ai.assist`)", "where": "Settings → Team → Permissions", "what": "Agents and above by default. Covers summaries, suggested replies, Draft with AI, translation and reading assessments in the Inbox." },
+        { "name": "Refresh AI lead assessments (`ai.assess`)", "where": "Same", "what": "Agents and above by default." },
+        { "name": "Request AI business insights (`ai.insights`)", "where": "Same", "what": "Agents and above by default." },
+        { "name": "Control who can see knowledge sources (`ai.knowledge`)", "where": "Same", "what": "Admins by default. Needed for the `In replies` switch and `Admins only` / `Let agents see it`." },
+        { "name": "Manage AI assistant settings (`ai.settings`)", "where": "Same", "what": "Admins by default. Needed for Assistant features, Quality, the budget and Settings → AI assistant.", "notes": ["If an admin is restricted, the AI page still shows them the Assistant features tab and Quality section, but they fail to load (`This could not be loaded.`)."] },
+        { "name": "AI_ENABLED (deployment)", "where": "Server environment, engineering only", "what": "Default on. `false`, `0` or `off` stops every AI call in every workspace. Shown in the app only as `AI is turned off on this deployment.` / `Off on this deployment`." }
+      ],
+      "tests": [
+        {
+          "id": "AI-PERM-01", "title": "Taking ai.assist from agents", "level": "complex", "roles": ["Admin", "Agent"], "sends": false,
+          "pre": ["Test workspace or owner's agreement: this changes what every agent can do. Write down the current setting. Suggested replies or summaries are on."],
+          "steps": ["As admin: **Settings → Team → Permissions**, turn off `AI summaries, suggested replies and drafts` for Agent.", "As the agent: open a conversation in the Inbox and look for the AI help.", "As admin: turn the permission back on."],
+          "data": "None.",
+          "expected": ["The agent no longer gets suggestions, summaries or Draft with AI.", "Restore: the permission is back on and the agent sees the AI help again."]
+        },
+        {
+          "id": "AI-PERM-02", "title": "ai.knowledge needed for source access", "level": "complex", "roles": ["Owner", "Admin"], "sends": false,
+          "pre": ["Test workspace. Signed in as the owner, with an admin test account. Write down the setting."],
+          "steps": ["As owner: take `Control who can see knowledge sources` away from Admin.", "As the admin: flip **In replies** on a test source.", "As owner: give the permission back."],
+          "data": "Test source.",
+          "expected": ["The admin gets `Your role cannot change knowledge access.`", "Restore: the permission is back on."]
+        },
+        {
+          "id": "AI-PERM-03", "title": "Deployment switch message", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Only on a test deployment where engineering has set `AI_ENABLED=false`."],
+          "steps": ["Open **AI → Assistant features** and **Settings → AI assistant**."],
+          "data": "None.",
+          "expected": ["`AI is turned off on this deployment.` is shown; the Settings badge reads `Off on this deployment`."]
+        },
+        {
+          "id": "AI-PERM-04", "title": "Admin cannot restrict admins", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Signed in as an admin (not owner)."],
+          "steps": ["Open **Settings → Team → Permissions** and look at the Admin column for the AI rows."],
+          "data": "None.",
+          "expected": ["The Admin column cannot be changed by an admin (`Only an owner can change the Admin column.`)."]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "AI-TS-01", "area": "activity-log",
+      "symptom": "The AI is not replying to customers at all",
+      "cause": "Auto-reply is off, no agent is on for that channel and hour, an active automation makes it stand down, the provider key fails, the budget or plan allowance is used up, or AI is off for the deployment.",
+      "check": [
+        "AI → Activity → Activity log, Period `Last 24 hours`: is there a row for the customer's message? Read its outcome and reason.",
+        "No row at all: the AI never considered the message. Check Setup → `Auto-reply to inbound messages` (and the Instagram switch), that a teammate is not assigned, that automations are not paused in the chat, that the 24-hour window is open, and that a flow did not handle the message.",
+        "Setup → `Test connection`: does it say `Key works — the provider responded.`?",
+        "Assistant features: does a banner say `AI is turned off on this deployment.`? Is the budget badge `Budget used up`?"
+      ],
+      "fix": [
+        "Fix whatever the reason says (see the entries below for each reason).",
+        "Turn auto-reply back on, or turn an agent on for the channel."
+      ],
+      "escalate": "If the log shows nothing, auto-reply is on, the key tests fine, and your own test message on a fresh chat gets no reply within a minute, escalate with the time and the customer's number: the background worker may be down."
+    },
+    {
+      "id": "AI-TS-02", "area": "activity-log",
+      "symptom": "Activity log says `No agent is on for this channel at this hour`",
+      "cause": "Every agent is off, none has this channel ticked, or the message arrived outside the agents' working hours (in the inbox time zone).",
+      "check": ["AI → Agents: which agents are `On`, which channel chips they show, and their hours chip.", "Settings → Inbox: the time zone the hours use."],
+      "fix": ["Turn an agent on, add the channel, or widen its hours. For overnight cover use `Only outside these hours`."]
+    },
+    {
+      "id": "AI-TS-03", "area": "activity-log",
+      "symptom": "Activity log says `An active automation answers messages`",
+      "cause": "The workspace has at least one active automation triggered by `new message received` or `keyword match`. While any exists, the AI stands down on every message, even ones the automation does not answer.",
+      "check": ["Automations list: any active automation with those triggers?"],
+      "fix": ["Deactivate it, or change its trigger, if the business wants the AI to answer. Agree this with the owner first."]
+    },
+    {
+      "id": "AI-TS-04", "area": "provider",
+      "symptom": "The AI answered a few times and then went quiet in a chat",
+      "cause": "The reply cap (`Max auto-replies per conversation`, default 3) was reached. The AI goes silent there; it does not assign anyone.",
+      "check": ["Activity log reason `Conversation reply limit reached`.", "Setup → Behaviour → `Max auto-replies per conversation`."],
+      "fix": ["A person replies, or presses **Resume AI** in the Inbox, which resets the count.", "Raise the cap (up to 20) if the owner agrees."]
+    },
+    {
+      "id": "AI-TS-05", "area": "behaviour",
+      "symptom": "Customer received \"Sorry, I couldn't answer that just now…\"",
+      "cause": "The AI call failed on WhatsApp: provider outage, invalid or revoked key, out of provider credit, or a timeout (free OpenRouter models are often busy or rate-limited).",
+      "check": ["Activity log: outcome `Error`, reason `Something went wrong`.", "Setup → **Test connection**: read the reason after `Could not connect:`.", "Is the provider OpenRouter with a free model?"],
+      "fix": ["Fix the key or provider billing, or pick another model, then **Save**.", "Reply to the customer by hand; then **Resume AI** in that chat if wanted (the AI paused itself there)."],
+      "escalate": "If Test connection works but failures continue, escalate with times and the model name."
+    },
+    {
+      "id": "AI-TS-06", "area": "behaviour",
+      "symptom": "The AI handed over when it should have answered",
+      "cause": "A handoff keyword matched, the agent's reply limit was reached, the topic looked sensitive, confidence was low with unsure-handoff on, nothing in knowledge matched with that switch on, or a safety check blocked the answer.",
+      "check": ["Activity log: the reason on the row (`Handoff keyword in the message`, `Reply limit before handoff reached`, `Health or sensitive topic`, `Low confidence`, `Nothing in knowledge matched`, `Blocked by a safety check`…).", "Open the details: `Knowledge used`, `Safety flags`, `Confidence`.", "Replay the message in **Test agent**."],
+      "fix": ["Add or improve knowledge (Learnings → teach, or a Q&A).", "Adjust the agent's keywords or switches, or the wizard's confidence slider, with the owner's agreement."]
+    },
+    {
+      "id": "AI-TS-07", "area": "editor",
+      "symptom": "A handoff keyword does not work",
+      "cause": "Keywords match whole words only (`refund` does not match `refunds`); the keyword is on a different agent than the one answering; or the reply cap was reached first, so the AI was silent before checking keywords.",
+      "check": ["Which agent answered? (Activity details, or the agent that last replied in the chat.) For the Default agent the keywords are in Setup → wizard → Handoff.", "Try the exact sentence in **Test agent** on that agent."],
+      "fix": ["Add the variants customers use (plural, other languages), separated by commas."]
+    },
+    {
+      "id": "AI-TS-08", "area": "behaviour",
+      "symptom": "The AI ignored a photo, voice note or button tap",
+      "cause": "The AI answers typed text only.",
+      "check": ["Activity log reason `Photo, voice note or location the AI cannot read`."],
+      "fix": ["Expected behaviour. A person answers those messages, or a flow handles button replies."]
+    },
+    {
+      "id": "AI-TS-09", "area": "behaviour",
+      "symptom": "The AI is slow to answer on WhatsApp",
+      "cause": "It waits about 7 seconds on purpose so a burst of messages gets one answer; then knowledge search and the model take a few more seconds. Each new message restarts the wait.",
+      "check": ["Activity details → `Time taken`.", "In the test chat, the `…s total (knowledge …s, model …s)` line shows where time goes."],
+      "fix": ["7–15 seconds is normal. Much longer usually means a slow or busy model: pick a faster one."]
+    },
+    {
+      "id": "AI-TS-10", "area": "behaviour",
+      "symptom": "Instagram AI replies show `**` stars or `#` marks",
+      "cause": "The markdown-to-WhatsApp conversion runs only on WhatsApp replies; Instagram replies are sent as the model wrote them (only a doubled answer is removed).",
+      "check": ["Compare the same question on WhatsApp."],
+      "fix": ["Add to the agent's instructions: `Use plain text, no markdown.`"],
+      "escalate": "Report it as a product issue if the business needs formatting fixed on Instagram."
+    },
+    {
+      "id": "AI-TS-11", "area": "knowledge",
+      "symptom": "A knowledge source shows `Failed`",
+      "cause": "The reason line under the status says why: `No embeddings key is set…`, `The saved embeddings key can't be read…`, `The address isn't a valid web address.`, `This address isn't reachable from the public internet.`, `The site's robots.txt doesn't allow crawling…`, `No readable pages were found…`, `The last run kept failing and was stopped.`",
+      "check": ["Read the reason line on the row.", "Open the address in a browser: is it public, without a login?"],
+      "fix": ["Embeddings key problems: re-enter it in Setup → Step 1, **Save**, then **Sync again**.", "Site problems: use a public page, a sitemap, or upload the content as a file or text instead."]
+    },
+    {
+      "id": "AI-TS-12", "area": "knowledge",
+      "symptom": "A source is stuck on `Syncing` or `Queued`",
+      "cause": "Large sites take a while (up to the page limit); the background worker may be busy or down.",
+      "check": ["Does the percentage move over a few minutes?", "Are other background jobs (scheduled messages) late too?"],
+      "fix": ["Wait; the table refreshes itself. `This source is already being indexed.` means a run is still going."],
+      "escalate": "If nothing moves for 30 minutes, escalate: the worker may need a restart."
+    },
+    {
+      "id": "AI-TS-13", "area": "knowledge",
+      "symptom": "The AI does not use a source we added",
+      "cause": "The source is not `Synced`, `In replies` is off, it is `Admins only`, or the question's words do not match (keyword search without an embeddings key).",
+      "check": ["Status `Synced`? `In replies` on? No ` · Admins only`?", "**Ask the knowledge base** with the customer's words: does it find it, and does it say `Team only, not used in replies`?", "Is the `Add an embeddings key…` notice shown?"],
+      "fix": ["Turn `In replies` on; add an embeddings key for meaning-based search; add a Q&A in the customer's words."]
+    },
+    {
+      "id": "AI-TS-14", "area": "sources",
+      "symptom": "Cannot add a source / upload fails",
+      "cause": "50-source limit, file type or size, a scanned PDF, or a password-protected file.",
+      "check": ["The message: `You've reached the limit of knowledge sources for this workspace.`, `Use a PDF, Word, text or Markdown file.`, `This file is larger than 10 MB.`, `No text was found in this file. Scanned documents aren't supported yet.`, `This file couldn't be read…`"],
+      "fix": ["Delete unused sources; split or export the file as text; paste the text as a Text source."]
+    },
+    {
+      "id": "AI-TS-15", "area": "features",
+      "symptom": "AI stopped everywhere mid-month",
+      "cause": "The workspace monthly token limit was reached with `Pause the AI when the budget is used up` on, or the plan's AI allowance ran out.",
+      "check": ["Assistant features → budget badge `Budget used up` and `The AI is paused until the budget resets or you raise the limit.`", "Activity log reasons `Monthly AI token cap reached` or `Plan's AI messages used up`."],
+      "fix": ["With the owner's agreement: raise or remove the limit, or turn pausing off. The plan allowance needs a plan change."]
+    },
+    {
+      "id": "AI-TS-16", "area": "features",
+      "symptom": "Assistant features are switched on but nothing appears in the Inbox",
+      "cause": "No working provider key, AI off for the deployment, the member lacks `ai.assist`, or the budget is used up.",
+      "check": ["Status line at the top of Assistant features (`Add and activate an AI provider key first.` / `AI is turned off on this deployment.`).", "Settings → Team → Permissions for the member's role."],
+      "fix": ["Set up the provider; give the permission back; raise the budget."]
+    },
+    {
+      "id": "AI-TS-17", "area": "test-chat",
+      "symptom": "Test chat says `No agent configured yet — finish Setup first.`",
+      "cause": "No provider configuration is saved.",
+      "check": ["Setup → Step 1 status line."],
+      "fix": ["An admin completes Step 1 and presses **Save**."]
+    },
+    {
+      "id": "AI-TS-18", "area": "test-chat",
+      "symptom": "The test chat answers but real customers get no reply",
+      "cause": "The test chat ignores the agent's switch, channels, hours and the auto-reply switches; the live AI does not.",
+      "check": ["Is the agent `On`, on this channel, within hours? Is auto-reply on for the channel? Then follow AI-TS-01."],
+      "fix": ["Turn the agent and auto-reply on as needed."]
+    },
+    {
+      "id": "AI-TS-19", "area": "provider",
+      "symptom": "Save says `Enter your API key.` although a key is saved",
+      "cause": "The provider or Base URL was changed; a saved key is only reused for the same provider and address.",
+      "check": ["Did the Provider or Base URL change?"],
+      "fix": ["Type the key for the new provider, **Test connection**, then **Save**. Or reload to discard the change."]
+    },
+    {
+      "id": "AI-TS-20", "area": "provider",
+      "symptom": "Instagram auto-reply switch is greyed out",
+      "cause": "Instagram is not connected, or `Enable AI assistant` is off.",
+      "check": ["The switch text: `Connect Instagram to turn this on.`", "`Enable AI assistant` switch."],
+      "fix": ["Connect Instagram (see [Instagram](#instagram)) and turn on the master switch, then **Save**."]
+    },
+    {
+      "id": "AI-TS-21", "area": "agents",
+      "symptom": "An agent cannot be switched or edited",
+      "cause": "The member is not an admin, or the card is the legacy stand-in shown before any admin opened the page.",
+      "check": ["`Only admins can change agents.` under the list.", "The text `This is the agent that answers your customers today…` on the card."],
+      "fix": ["An admin opens the AI page once; the editable `Assistant` default agent is then created."]
+    },
+    {
+      "id": "AI-TS-22", "area": "editor",
+      "symptom": "Cannot save working hours for night cover",
+      "cause": "The start must be before the end (`The start time must be before the end time.`).",
+      "check": ["From/To values."],
+      "fix": ["Choose `Only outside these hours` with the day hours, e.g. 06:00 to 22:00 covers 22:00–06:00."]
+    },
+    {
+      "id": "AI-TS-23", "area": "permissions",
+      "symptom": "An admin sees `This could not be loaded.` on Assistant features or Quality",
+      "cause": "The admin role has had `Manage AI assistant settings` taken away in Settings → Team → Permissions.",
+      "check": ["Settings → Team → Permissions, Admin column."],
+      "fix": ["The owner gives the permission back."]
+    },
+    {
+      "id": "AI-TS-24", "area": "agents",
+      "symptom": "The wrong agent answers a chat",
+      "cause": "The agent that already replied in a chat keeps it while it is on for that channel and hour; otherwise the first agent in the list wins.",
+      "check": ["Agents list order and each agent's channels and hours.", "Activity details of the chat's rows."],
+      "fix": ["Reorder with Move up / Move down, or narrow channels and hours."]
+    }
+  ],
+  "faq": [
+    { "q": "Does Bodhinox pay for the AI?", "a": "No. The workspace uses its own provider key and pays the provider for every token. Gemini is the exception: it uses the server's key managed by the operator." },
+    { "q": "Does the AI send anything to customers without review?", "a": "Only auto-replies (and a flow's AI reply step). Suggested replies, drafts, summaries and translations are never sent until a person presses Send." },
+    { "q": "Does the customer know they were handed to a person?", "a": "No message is sent on a normal handoff; the chat simply waits for the team. Only when the AI call fails on WhatsApp does the customer get the fixed holding message." },
+    { "q": "Can several agents answer the same chat?", "a": "No. One agent answers each message: the one that already replied there if still eligible, else the first in the list that is on for that channel and hour." },
+    { "q": "How do I give a chat back to the AI after a handoff?", "a": "Press **Resume AI** in the Inbox thread. See [Inbox: AI assistant, bots and human takeover](#inbox/automation)." },
+    { "q": "Why does the test chat answer differently from the live AI?", "a": "The test chat ignores the agent's switch, channels, hours, the reply cap and automations. The answer logic, knowledge and handover rules are the same." },
+    { "q": "What languages can the AI understand?", "a": "It answers in the customer's language as far as the chosen model can. Handoff keywords must be listed in each language customers use; the live workspace has English, Hindi and Telugu keywords." },
+    { "q": "How long are AI records kept?", "a": "The Activity log keeps 90 days. Quality and agent card numbers cover the last 30 days. Usage can show up to 90 days." },
+    { "q": "Where are the AI numbers for managers?", "a": "The Analytics overview has an AI agent block (AI resolution rate, Handed to a person, Unanswered questions, Estimated AI cost). See [Analytics](#analytics)." }
+  ]
+}

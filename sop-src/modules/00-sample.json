@@ -1,0 +1,87 @@
+{
+  "id": "sample",
+  "order": 0,
+  "title": "Sample module",
+  "route": "/sample",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "A tiny module used only to build and test the page. The build script skips it when a real module exists.",
+  "overview": {
+    "purpose": [
+      "First paragraph with **bold** text and `code` text.",
+      "Second paragraph."
+    ],
+    "users": [
+      { "role": "Owner", "uses": "Sets things up." },
+      { "role": "Agent", "uses": "Works in it every day." }
+    ],
+    "layout": [
+      { "name": "Left column", "text": "The list." },
+      { "name": "Middle column", "text": "The detail." }
+    ],
+    "glossary": [
+      { "term": "24-hour window", "meaning": "WhatsApp's rule for free-form replies." }
+    ],
+    "connections": [
+      { "module": "Contacts", "how": "The side panel reads the contact record." }
+    ],
+    "settings": [
+      { "setting": "Business hours", "where": "Settings → Inbox", "effect": "Decides when the away message is sent.", "live": "9am–9pm daily, Asia/Kolkata" }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      { "action": "Read conversations", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Send messages", "values": ["Yes", "Yes", "Yes", "No"], "note": "Viewer sees a read-only composer." }
+    ]
+  },
+  "areas": [
+    {
+      "id": "list",
+      "title": "Conversation list",
+      "intro": "What this part of the screen is for.",
+      "controls": [
+        { "name": "More views", "where": "Top left of the list", "what": "Opens a menu of ready-made views.", "notes": ["Note one.", "Note two with **bold**."] },
+        { "name": "Search conversations…", "where": "Under the toolbar", "what": "Filters the list by name or text." }
+      ],
+      "tests": [
+        {
+          "id": "SMP-LIST-01",
+          "title": "Unread view shows only unread chats",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["You are signed in.", "At least one chat has an unread badge."],
+          "steps": ["Open **More views**.", "Choose **Unread**."],
+          "data": "Any chat with an unread count.",
+          "expected": ["Only chats with an unread badge are listed.", "The address bar shows `?filter=unread`."]
+        },
+        {
+          "id": "SMP-LIST-02",
+          "title": "Reply reaches the customer's phone",
+          "level": "complex",
+          "roles": ["Owner", "Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer."],
+          "steps": ["Send `hello` from the test phone.", "Reply `hi` from the Inbox."],
+          "data": "Test phone number of the tester.",
+          "expected": ["The reply arrives on the phone within a few seconds."]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "SMP-TS-01",
+      "symptom": "Inbox does not update",
+      "cause": "The live connection dropped.",
+      "check": ["Press Refresh.", "Check the network tab."],
+      "fix": ["Reload the page."],
+      "escalate": "If it still fails, raise it with engineering and attach the time and the chat link."
+    }
+  ],
+  "faq": [
+    { "q": "Can the customer see notes?", "a": "No." }
+  ]
+}

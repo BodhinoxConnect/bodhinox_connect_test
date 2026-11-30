@@ -1,0 +1,1373 @@
+{
+  "id": "automation",
+  "order": 6,
+  "title": "Automation (flows and automations)",
+  "route": "/automation",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "One list for every flow, rule and sequence on WhatsApp and Instagram; the visual flow builder with triggers, steps, testing and versions; the rules builder; sequences; and how all of them hand over to people and the AI.",
+  "overview": {
+    "purpose": [
+      "Automation is where a business makes the chat answer by itself. There are three kinds of automation and they all list on one page, **Automation** (`/automation`): a **Flow** is a conversation built on a canvas (messages, questions, buttons, branches, handoff); a **Rule** is \"when something happens, do something\" with no conversation needed (send a message, add a tag, assign, notify the team, call a webhook); a **Sequence** sends messages spaced out over hours or days to people who subscribed.",
+      "Flows are versioned. You edit a **draft**, and **Publish** freezes it into a numbered version (`Live v1`, `Live v2`…). Customers already in a flow finish on the version they started. Rules have no versions: their **Active** switch decides whether they run.",
+      "When a customer message arrives, one thing answers it. The order is: a flow run already waiting for this customer, then a template-button flow, then a keyword or pattern flow, then a first-message flow. Rules and the AI assistant only get messages no flow took. Automation always stops when a person is involved (someone replied by hand, took over, was assigned or paused automations), see [Inbox](#inbox/automation).",
+      "How to use this guide: tests marked **Sends a real message** send WhatsApp or Instagram messages from the live number. Use only your own phone or test Instagram account as the customer. Every test that publishes a flow uses a **unique test keyword** that only you will send (for example `zqtest-aut-01`), so no real customer can start your test flow. Pause or archive every test flow when you finish."
+    ],
+    "users": [
+      { "role": "Owner / Admin", "uses": "Build and publish flows and rules, decide which number a flow listens on, add API steps that use secret workspace values, replay failed runs, and restrict who may publish." },
+      { "role": "Agent", "uses": "Build, test and publish flows and rules (unless the workspace turned **Publish flows** or **Publish automations** off for agents), read runs and logs." },
+      { "role": "Viewer", "uses": "Read-only: can open the list, the editors, runs and logs, but every change is refused." },
+      { "role": "Support engineer", "uses": "Explains why a flow did or did not start, reads runs and logs, and checks publish, version and handover problems." }
+    ],
+    "layout": [
+      { "name": "Section tabs", "text": "Under the Automation sidebar item: **Automation** (this list) and, when Instagram is on for the workspace, **Instagram tools** (the Instagram home and its tools)." },
+      { "name": "Instagram rail", "text": "When Instagram is on, a rail on the left of the list (on top on phones) links **My automations**, **Basics** and **Sequences**." },
+      { "name": "Automation list", "text": "Title `Automation`, the **New automation** button, the type tabs **All / Flows / Rules / Sequences** with counts, channel chips, status and trigger filters, a search box and one row per automation with a **Live** switch and a **More actions** menu." },
+      { "name": "Flow editor", "text": "Opens at `/whatsapp/flows/<id>` or `/instagram/flows/<id>`. One top bar (back, name, save state, Undo, Redo, Preview, Canvas / Simple builder, Flow settings, Save now, the version bar, more menu), the canvas or simple builder in the middle, and the validation bar at the bottom." },
+      { "name": "Rules builder", "text": "Opens full screen at `/whatsapp/automations/<id>/edit` (or `/instagram/…`, or `/…/automations/new` for a new one): top bar with the channel chip, name, **Active** switch and **Save**; the trigger card under **When…**, the steps under **Then…**, and a phone preview on wide screens." },
+      { "name": "Runs and logs", "text": "A flow's runs at `/flows/<id>/runs` and each run's detail; a rule's **Execution logs** at `/whatsapp/automations/<id>/logs`." }
+    ],
+    "glossary": [
+      { "term": "Flow", "meaning": "A visual conversation: a trigger, then steps joined by arrows. Runs on one channel (WhatsApp or Instagram)." },
+      { "term": "Rule", "meaning": "An automation from the rules builder: one trigger and a list of steps (with If/Else branches). Called `Rule` in the list and `Automation` in its own editor." },
+      { "term": "Sequence", "meaning": "Messages sent one after another with waits between them to contacts who subscribed." },
+      { "term": "Trigger", "meaning": "What starts the automation (a keyword, the first message, an ad click, an Instagram comment, a tag added…)." },
+      { "term": "Step (node)", "meaning": "One box in a flow: send a message, ask a question, branch, wait, hand off and so on. Its internal id is the node key, shown in the side panel and in runs." },
+      { "term": "Entry step", "meaning": "The first step a new run goes to. Shown with an `Entry` badge." },
+      { "term": "Draft / Live / Stopped / Archived / Testing", "meaning": "The list's statuses. Testing is a draft flow with test numbers or test usernames: it runs only for those." },
+      { "term": "Version", "meaning": "A frozen copy of a flow made by each Publish. Runs are pinned to the version they started on." },
+      { "term": "Run", "meaning": "One customer going through a flow, from start to end (Completed, Handed off, Timed out, Failed, Cancelled…)." },
+      { "term": "Dry run", "meaning": "A server walk-through of a flow that sends, saves and charges nothing." },
+      { "term": "24-hour window", "meaning": "WhatsApp and Instagram allow free-form messages only within 24 hours of the customer's last message. A WhatsApp template can be sent outside it." },
+      { "term": "Variable", "meaning": "A value saved during a run, such as an answer, used later as `{{vars.name}}`." }
+    ],
+    "connections": [
+      { "module": "Inbox", "how": "Flow, rule and sequence messages appear in the thread with the sender label `Automation`. A manual reply, Take over, an assignee or **Pause automations** stops automation in that chat. See [Inbox](#inbox/automation)." },
+      { "module": "AI assistant", "how": "The AI only answers messages no flow or rule took. Flows can call it with the **AI reply** step or the **Let AI answer business questions** fallback." },
+      { "module": "Contacts", "how": "Steps add or remove tags, save answers to contact and custom fields; the **Tag is added** trigger starts flows; scheduled rules can target a saved segment." },
+      { "module": "Templates", "how": "**Send template** steps and the **Reply to a template button** trigger use approved WhatsApp templates." },
+      { "module": "WhatsApp Forms", "how": "The **Send form** step sends a published form and saves the answers; **Form Submitted** is a trigger. See [WhatsApp Forms](#forms)." },
+      { "module": "Sales pipelines", "how": "Steps create deals and move deal stages; **Deal Stage Changed** is a trigger." },
+      { "module": "Store, Payments, Appointments", "how": "Order, payment and appointment events are triggers; payment link, storefront link and booking steps need those features set up." },
+      { "module": "Instagram", "how": "Instagram flows, comment and story triggers, Basics and Instagram tools. See [Instagram](#instagram)." }
+    ],
+    "settings": [
+      { "setting": "Feature permissions: Publish flows, Publish automations, Replay failed flow runs", "where": "Settings → Teams → Feature permissions", "effect": "Takes publishing (and test numbers, run migrate/cancel) or rule activation away from a role. Replay is admin and owner only by default." },
+      { "setting": "Working hours", "where": "Settings → Inbox", "effect": "Decides when the **Message outside working hours** trigger fires. With no hours set it never fires." },
+      { "setting": "Pause after an agent reply", "where": "Settings → Inbox", "effect": "How long automation stays paused in a chat after a person replies by hand." },
+      { "setting": "AI auto-reply and AI agent", "where": "AI section", "effect": "Needed for the **AI reply** step, **Match meaning** triggers and the **Let AI answer business questions** fallback." },
+      { "setting": "Payment gateway, bookable services, store checkout, Conversions API, Google Sheets, Zoom, courier", "where": "Settings (Payments, Ads, Connections), Appointments, Store", "effect": "Steps that need them are shown with a **Set up** link and block publishing until they are set up." },
+      { "setting": "Ice breakers", "where": "Settings → WhatsApp", "effect": "Listed under **Your ice breakers** in the keyword trigger." },
+      { "setting": "Instagram on for the workspace", "where": "Settings → Instagram / workspace channels", "effect": "Shows the Instagram rail, Instagram tools, Instagram flows and Instagram sequences." }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      { "action": "Open the Automation list, flows, rules, sequences, versions, runs and logs", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "New automation, Duplicate, Rename, Delete", "values": ["Yes", "Yes", "Yes", "No"], "note": "Viewers see **New automation** greyed out and the row menu shows only **Edit** (and **View logs** for rules)." },
+      { "action": "Edit and save a flow draft or a rule", "values": ["Yes", "Yes", "Yes", "No"], "note": "A viewer can open the editors but every save is refused by the server." },
+      { "action": "Publish or resume a flow, Live switch on a flow, add test numbers or test usernames", "values": ["Yes", "Yes", "Yes", "No"], "note": "Needs **Publish flows**. A workspace can take it away from agents (and an owner from admins)." },
+      { "action": "Pause or archive a flow", "values": ["Yes", "Yes", "Yes", "No"], "note": "Also ending the customers' runs (the **Also cancel** box) needs **Publish flows**." },
+      { "action": "Move or cancel runs of an old version; cancel one run", "values": ["Yes", "Yes", "Yes", "No"], "note": "Needs **Publish flows**." },
+      { "action": "Replay a failed run", "values": ["Yes", "Yes", "No", "No"], "note": "Needs **Replay failed flow runs** (admin ceiling)." },
+      { "action": "Dry run, Test request in an API step", "values": ["Yes", "Yes", "Yes", "No"], "note": "Only an admin's test request sends secret workspace values." },
+      { "action": "Add or change an API request or webhook step that uses a secret workspace value", "values": ["Yes", "Yes", "No", "No"], "note": "An agent may keep an admin's step unchanged." },
+      { "action": "Turn a rule on (Active switch, Live switch)", "values": ["Yes", "Yes", "Yes", "No"], "note": "Needs **Publish automations**." },
+      { "action": "Change which number a flow triggers on", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Change sequences (messages, pause, exit rules, unsubscribe someone)", "values": ["Yes", "Yes", "Yes", "No"], "note": "Viewers see `You can view sequences. An agent or admin can change them.`" }
+    ]
+  },
+  "areas": [
+    {
+      "id": "hub",
+      "title": "Automation list",
+      "intro": "The first screen of the section. Every flow, rule and sequence of the workspace, newest edit first, with what starts it and whether it is live. Old links `/flows`, `/whatsapp/flows` and `/instagram/flows` open this list (the last two filtered to that channel).",
+      "controls": [
+        { "name": "Automation (title)", "where": "Top left", "what": "Page title with the subtitle `Flows, rules and sequences for WhatsApp and Instagram in one place.`" },
+        { "name": "New automation", "where": "Top right", "what": "Opens the New automation dialog (see [Creating an automation](#automation/create)).", "notes": ["Greyed out for viewers; hovering explains that their role cannot create flows."] },
+        { "name": "My automations / Basics / Sequences", "where": "Rail on the left (top on phones)", "what": "Shown only when Instagram is on. **My automations** is this list filtered to Instagram; **Basics** and **Sequences** open those Instagram pages." },
+        { "name": "All / Flows / Rules / Sequences", "where": "Under the title, left", "what": "Type tabs, each with a count. Counts are of all rows, before the other filters.", "notes": ["`?kind=flow`, `?kind=rule` or `?kind=sequence` in the address opens a tab directly. The rules builder's back arrow returns to the Rules tab."] },
+        { "name": "All channels / WhatsApp / Instagram", "where": "Right of the tabs", "what": "Channel chips. Shown only when both channels are on. A legacy flow that runs on both channels shows under either chip.", "notes": ["`?channel=whatsapp` or `?channel=instagram` presets it."] },
+        { "name": "Filter by status", "where": "Right of the chips", "what": "`Any status`, `Live`, `Stopped`, `Draft`, `Testing`, `Archived`." },
+        { "name": "Trigger", "where": "Right of the status filter", "what": "`Any trigger` or one trigger type (Keyword, First message, Ad click, Default reply, Post or reel comment…). Lists only types your flows use. Hidden on the Rules and Sequences tabs." },
+        { "name": "Search automations", "where": "Right end of the filter row", "what": "Searches names, descriptions, keywords, ref keys and template names." },
+        { "name": "Clear filters", "where": "Centre, when nothing matches", "what": "Shown with `Nothing matches. Try another search or clear the filters.` Resets every filter and the tab." },
+        { "name": "Row: name", "where": "Name column", "what": "Opens the automation: a flow in the flow editor, a rule in the rules builder, a sequence in the sequence editor.", "notes": ["Under the name: the status (`Live` in green), `Edited <time>`, and `Created by <name>` (or `a teammate` / `a former member`).", "A legacy flow that runs on both channels shows a `Both channels` chip."] },
+        { "name": "Type", "where": "Type column (wide screens)", "what": "`Flow`, `Rule` or `Sequence` with its icon." },
+        { "name": "Starts when", "where": "Starts when column", "what": "The trigger in plain words, for example `Triggers on: hello, price` or `Triggers on a contact's first-ever inbound message`; `+N more` when a flow has several triggers. A sequence shows `N messages over days`. A channel dot (green WhatsApp, gradient Instagram) shows the channel." },
+        { "name": "Runs", "where": "Runs column", "what": "How many times the flow or rule ran. For a sequence the column is **Subscribers**." },
+        { "name": "CTR", "where": "CTR column", "what": "Flows only: share of runs with at least one link click, out of runs that were sent a tracked link. `—` when no tracked link was sent." },
+        { "name": "Live", "where": "Live column", "what": "Switch on publishes a flow, turns a rule on or resumes a sequence. Switch off pauses a flow (runs in progress finish), turns a rule off or pauses a sequence.", "notes": ["Toasts: `“<name>” is live` and `“<name>” is stopped. Nobody new starts it.`", "If the server finds problems the switch stays off and the toast says `“<name>” has N problems. Open it to fix.` with an **Open** button. A sequence with no messages is refused the same way.", "Disabled for archived flows (`Restore it first to turn it on.`) and for viewers. A spinner `Saving…` shows while it works."] },
+        { "name": "More actions", "where": "Last column (•••)", "what": "**Edit** (opens it), **View logs** (rules only), **Duplicate** (flows and rules), **Rename**, **Split into WhatsApp and Instagram copies** (legacy both-channel flows only), **Restore** (archived flows), **Delete**.", "notes": ["Viewers see only Edit and View logs.", "Duplicate of a flow opens the copy; Duplicate of a rule adds it to the list."] },
+        { "name": "Rename automation (dialog)", "where": "More actions → Rename", "what": "One **Name** field, **Cancel** and **Save**. Empty name shows `Give it a name.` Success toast `Renamed`." },
+        { "name": "Delete this automation? (dialog)", "where": "More actions → Delete", "what": "Shows the name and `These triggers stop with it:` with the list of triggers, then a note and **Cancel** / **Delete**.", "notes": ["A flow that was ever published is archived instead: `An automation that was ever live is archived instead, and you can restore it from the Archived state.` Toast `Archived. You can restore it from the Archived state.`", "A draft or an archived flow is deleted for good: `This deletes the automation for good. It cannot be undone.`", "A rule is deleted for good (`Rule deleted.`). A sequence is archived and its subscribers stop (`Sequence archived. Its subscribers stop getting messages.`)."] },
+        { "name": "Restore", "where": "More actions on an archived flow", "what": "Brings the flow back. A flow that was published comes back stopped. Toast `Restored. Open it to set it live again.`" },
+        { "name": "Empty state", "where": "Centre, when the workspace has no automations", "what": "`No flows yet` with **Create your first flow**." },
+        { "name": "Load error", "where": "Centre", "what": "`Couldn't load flows.` with a Retry button. Never shown as an empty list." }
+      ],
+      "tests": [
+        {
+          "id": "AUT-HUB-01",
+          "title": "Type tabs and counts",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The workspace has at least one flow and one rule."],
+          "steps": ["Open **Automation**.", "Note the counts on **All**, **Flows**, **Rules** and **Sequences**.", "Click **Rules**.", "Change the address to end with `?kind=flow` and press Enter."],
+          "data": "Any workspace with flows and rules.",
+          "expected": ["All's count equals the sum of the other three.", "On Rules only rows with type `Rule` are listed and the **Trigger** filter is hidden.", "With `?kind=flow` the page opens on the Flows tab."]
+        },
+        {
+          "id": "AUT-HUB-02",
+          "title": "Search and filters narrow the list and Clear filters resets them",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A flow with a keyword trigger exists."],
+          "steps": ["Type one of the flow's keywords in **Search automations**.", "Set **Filter by status** to `Archived`.", "Press **Clear filters**."],
+          "data": "A keyword used by an existing flow.",
+          "expected": ["Step 1 lists the flow whose trigger uses that keyword.", "Step 2 shows `Nothing matches. Try another search or clear the filters.` unless that flow is archived.", "Step 3 empties the search, resets the status to `Any status` and the tab to All."]
+        },
+        {
+          "id": "AUT-HUB-03",
+          "title": "Live switch refuses a flow with problems",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Create a blank flow (New automation → Start from scratch → Flow) and leave it with no steps and no keyword."],
+          "steps": ["Go back to **Automation**.", "Turn on the **Live** switch of the blank flow."],
+          "data": "A new blank flow named `zqtest blank`.",
+          "expected": ["A red toast says `“zqtest blank” has N problems. Open it to fix.` with an **Open** button.", "The switch stays off and the status stays `Draft`.", "**Open** opens the flow editor."]
+        },
+        {
+          "id": "AUT-HUB-04",
+          "title": "Rename, duplicate and delete a draft rule",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A draft rule you created for testing exists (never turned on)."],
+          "steps": ["Open its **More actions** → **Rename**, enter `zqtest rule renamed`, **Save**.", "Open **More actions** → **Duplicate**.", "On the copy open **More actions** → **Delete** and confirm **Delete**."],
+          "data": "A test rule.",
+          "expected": ["Toast `Renamed` and the new name in the row.", "Toast `Created \"…\"` and a second rule row appears.", "The delete dialog says `The rule and its steps are deleted. This cannot be undone.`; after Delete the toast is `Rule deleted.` and the copy is gone."]
+        },
+        {
+          "id": "AUT-HUB-05",
+          "title": "Deleting a flow that was published archives it, and Restore brings it back stopped",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test flow you published earlier with a unique test keyword, now stopped (see [Publish](#automation/publish)). Run only on your own test flow."],
+          "steps": ["Open its **More actions** → **Delete** and read the dialog.", "Press **Delete**.", "Set **Filter by status** to `Archived`.", "Open **More actions** → **Restore**."],
+          "data": "Test flow `zqtest-aut-01`.",
+          "expected": ["The dialog lists the flow's triggers and says it will be archived instead.", "Toast `Archived. You can restore it from the Archived state.`; the row shows `Archived` and its Live switch is disabled.", "After Restore the toast is `Restored. Open it to set it live again.` and the status is `Stopped`."]
+        },
+        {
+          "id": "AUT-HUB-06",
+          "title": "Viewer cannot create or switch automations",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open **Automation**.", "Hover **New automation**.", "Try the **Live** switch on any row.", "Open a row's **More actions**."],
+          "data": "Any workspace with automations.",
+          "expected": ["New automation is greyed out and explains the role cannot create flows.", "Every Live switch is disabled.", "The menu shows only **Edit** (and **View logs** on rules)."]
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "title": "Creating an automation",
+      "intro": "**New automation** opens a large dialog. It starts on a gallery of ready-made starting points and offers **Start from scratch** for a blank flow, rule or sequence.",
+      "controls": [
+        { "name": "New automation (dialog title)", "where": "Top of the dialog", "what": "Subtitle `Choose the channel, then start from a template or from scratch.`" },
+        { "name": "Channel tabs (WhatsApp / Instagram)", "where": "Under the title", "what": "Which channel the new automation is for. Shown only when both channels are on. The gallery below changes with it.", "notes": ["The tab starts on the list's channel chip if one is chosen, else the first enabled channel."] },
+        { "name": "Start from scratch (card)", "where": "First card", "what": "Opens the short form: Name, Type, Channel." },
+        { "name": "Rule template cards", "where": "Next to Start from scratch", "what": "`Welcome Message`, `Out of Office`, `Lead Qualifier`, `Follow-up Reminder`, each labelled `Rule · <channel>`. Opens the rules builder pre-filled (a draft, off).", "notes": ["`Follow-up Reminder` is offered for WhatsApp only."] },
+        { "name": "Flow templates (WhatsApp)", "where": "Under the cards", "what": "A gallery with **Search templates** (`Search by name or description`), category chips (`All`, `General`, `E-commerce`, `Restaurants`, `Clinics`, `Education`, `Real estate`, `Travel`, `Finance`, `Salon & spa`, `Events`, `Services`, `Journeys`), and per template **Details** and **Use this**.", "notes": ["**Details** shows why it helps, how it works, the step count, a phone preview and **Use template** / **Back to templates**.", "**Use this** creates a draft flow from the template and opens it. A template that does not fit the channel is refused with `This template doesn't work on <channel>.`"] },
+        { "name": "Flow templates (Instagram)", "where": "Under the cards, Instagram tab", "what": "`More Instagram automations`: **By goal** / **By trigger** filters, `Search Instagram templates`, `Recommended`, badges `Quick`, `Flow`, `Uses AI`, `Needs payments`. Covered in [Instagram](#instagram)." },
+        { "name": "Generate with AI", "where": "Dialog footer, WhatsApp tab only", "what": "Opens `Generate a flow with AI`: a **Goal** box, **Cancel** and **Generate draft**. Builds a draft flow and opens it.", "notes": ["`The flow is saved as a draft and is never activated automatically. Each attempt uses one AI message.`", "Results: `Draft flow created. Review it before activating.`, `Draft created with N issues to fix before activating.` or `Could not generate a flow. Try again.`"] },
+        { "name": "Name", "where": "Start from scratch form", "what": "Up to 100 characters. Empty shows `Give it a name.`" },
+        { "name": "Type: Flow / Rule / Sequence", "where": "Start from scratch form", "what": "With hints: `A conversation with messages, questions and buttons.`, `When something happens, do something. No conversation needed.`, `Messages spaced out over hours or days.`", "notes": ["Sequence is disabled on Instagram while Instagram sequences are not available; the form then shows `Sequences run on Instagram.`"] },
+        { "name": "Channel", "where": "Start from scratch form", "what": "WhatsApp or Instagram. Shown only when both are on. A flow or rule stays on its channel for good." },
+        { "name": "Create blank flow / Create blank rule / Create sequence", "where": "Form footer", "what": "Creates the draft and opens its editor. A blank rule starts with the trigger `New Contact Created`, off." },
+        { "name": "Templates (back link)", "where": "Top of the scratch form", "what": "Returns to the gallery." }
+      ],
+      "tests": [
+        {
+          "id": "AUT-NEW-01",
+          "title": "Start from scratch creates a blank flow",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent or above."],
+          "steps": ["Press **New automation**.", "Choose **Start from scratch**.", "Leave **Name** empty and press **Create blank flow**.", "Type `zqtest blank flow`, keep **Flow**, choose **WhatsApp**, press **Create blank flow**."],
+          "data": "Name `zqtest blank flow`.",
+          "expected": ["Step 3 shows `Give it a name.` and nothing is created.", "Step 4 opens the flow editor on a `/whatsapp/flows/…` address with the name in the top bar and the status pill `Draft`."]
+        },
+        {
+          "id": "AUT-NEW-02",
+          "title": "Rule template opens a pre-filled draft rule",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["WhatsApp is connected."],
+          "steps": ["Press **New automation**, choose the WhatsApp tab.", "Click the **Welcome Message** card.", "Look at the trigger and steps, then press the back arrow without saving."],
+          "data": "Template Welcome Message.",
+          "expected": ["The rules builder opens with the name `Welcome Message`, the trigger `First Message from Contact`, a Send Message step and an Add Tag step.", "The **Active** switch is off and the button says **Save Draft**.", "Nothing is saved until you press Save Draft."]
+        },
+        {
+          "id": "AUT-NEW-03",
+          "title": "Flow template gallery search, Details and Use this",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["WhatsApp tab of New automation."],
+          "steps": ["Type `order` in **Search templates**.", "Click a category chip, then **All**.", "Press **Details** on a template, then **Back to templates**.", "Press **Use this** on a template."],
+          "data": "Search word `order`.",
+          "expected": ["Only matching templates stay; with no match `No templates match your search.`", "Details shows the steps and a phone preview.", "Use this opens a new draft flow built from the template, status `Draft`."]
+        },
+        {
+          "id": "AUT-NEW-04",
+          "title": "Generate a flow with AI creates a draft only",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["AI is set up for the workspace. Each attempt uses one AI message."],
+          "steps": ["Press **New automation**, WhatsApp tab, **Generate with AI**.", "Enter the goal `Greet people who say zqtest-ai, ask if they want prices or a person, and hand off for a person.`", "Press **Generate draft**."],
+          "data": "The goal above.",
+          "expected": ["The button shows `Generating…`, then a draft flow opens.", "The toast is `Draft flow created. Review it before activating.` or `Draft created with N issues to fix before activating.`", "The status pill is `Draft`; nothing is live."]
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "title": "Flow editor: top bar and layout",
+      "intro": "The flow editor fills the content area. Everything you change is saved automatically about 1.5 seconds after your last edit. The top bar holds every editor-wide control; labels turn into icons as the window narrows. On phones only the Simple builder is shown.",
+      "controls": [
+        { "name": "Back to Flows (arrow)", "where": "Top left", "what": "Returns to the Automation list. While a save is still running you are asked `Your latest changes are still saving. Leave anyway?` with **Leave**." },
+        { "name": "Automations › name", "where": "Top left", "what": "Breadcrumb and the flow name, editable in place (placeholder `Flow name`). Saved by autosave." },
+        { "name": "Save state", "where": "Right of the name", "what": "`Saving…`, `Saved`, or in amber `Not saved: <reason>` (for example `you are offline`, `the last save failed`, or the server's message such as a role or validation refusal)." },
+        { "name": "Undo / Redo", "where": "Right side", "what": "Undo (Ctrl+Z) and Redo (Ctrl+Shift+Z; ⌘ on a Mac). Greyed with `Nothing to undo` / `Nothing to redo`." },
+        { "name": "Preview", "where": "Right side", "what": "Opens the phone preview beside the canvas (see [Testing a flow](#automation/test))." },
+        { "name": "Canvas / Simple builder", "where": "Right side", "what": "Switches the view. The choice is remembered in this browser. Hidden on phones (Simple builder only)." },
+        { "name": "Flow settings", "where": "Right side (gear)", "what": "Opens the settings popover (see [Flow settings](#automation/settings))." },
+        { "name": "Save now", "where": "Right side (disk icon)", "what": "Saves at once instead of waiting for autosave. Disabled while the conflict dialog is open." },
+        { "name": "Version bar", "where": "Right side", "what": "Status pill, Unpublished changes dot, Dry run, Versions, Pause, Archive and Publish (see [Publish, versions and validation](#automation/publish))." },
+        { "name": "More actions (•••)", "where": "Top right", "what": "**Duplicate** (saves first, copies to the same channel and opens the copy: `Copied as \"<name>\"`), **Version history** (opens the versions drawer), **Runs** with the run count (opens the runs page) and **Delete**.", "notes": ["Delete asks `Delete \"<name>\"? Any active runs end immediately. This can't be undone.` A published flow is refused with `A published flow must be archived, with no customers still in it, before it can be deleted.`"] },
+        { "name": "This draft changed somewhere else (dialog)", "where": "Centre", "what": "Shown when someone else saved a newer draft. Autosave stops until you choose **Reload** (see theirs, drop yours) or **Overwrite** (replace theirs with yours)." },
+        { "name": "Channel chip", "where": "Simple builder, top", "what": "`WhatsApp flow` or `Instagram flow`. A flow stays on its channel. A legacy flow on both channels shows `Both channels`, **Split into WhatsApp and Instagram copies** and, while never published, `Move this draft to`." },
+        { "name": "Channel banner", "where": "Above the editor", "what": "Shown when the channel needs attention (for example turned off or disconnected)." },
+        { "name": "Validation bar", "where": "Bottom", "what": "`No issues. Ready to activate.` or `N errors, N warnings` (click to expand the list). See [Publish, versions and validation](#automation/publish)." },
+        { "name": "Flow not found", "where": "Centre", "what": "`Flow not found.` with `← Back to flows` when the id is wrong, deleted or from another workspace. Opening an Instagram flow at a WhatsApp address moves to the right address." }
+      ],
+      "tests": [
+        {
+          "id": "AUT-EDIT-01",
+          "title": "Autosave and save state",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A draft test flow is open in the editor."],
+          "steps": ["Change the name to `zqtest autosave`.", "Wait 3 seconds.", "Reload the page."],
+          "data": "Name `zqtest autosave`.",
+          "expected": ["The save state shows `Saving…` then `Saved`.", "After reload the new name is still there."]
+        },
+        {
+          "id": "AUT-EDIT-02",
+          "title": "Undo and redo",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A draft test flow with at least one step is open."],
+          "steps": ["Delete a step.", "Press **Undo** (or Ctrl+Z).", "Press **Redo** (or Ctrl+Shift+Z)."],
+          "data": "Any step.",
+          "expected": ["Undo brings the step back with its links.", "Redo removes it again.", "With nothing left, the buttons are greyed with `Nothing to undo` / `Nothing to redo`."]
+        },
+        {
+          "id": "AUT-EDIT-03",
+          "title": "Two people editing the same draft get the conflict dialog",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Open the same draft test flow in two browser windows (or two members)."],
+          "steps": ["In window A rename the flow to `zqtest A` and wait for `Saved`.", "In window B (not reloaded) change something and wait."],
+          "data": "Test flow.",
+          "expected": ["Window B shows `This draft changed somewhere else` with **Reload** and **Overwrite**.", "Nothing is overwritten until you choose. **Reload** shows `zqtest A`; **Overwrite** keeps B's version."]
+        },
+        {
+          "id": "AUT-EDIT-04",
+          "title": "Duplicate from the editor",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test flow is open."],
+          "steps": ["Open **More actions** (•••) → **Duplicate**."],
+          "data": "Test flow `zqtest autosave`.",
+          "expected": ["Toast `Copied as \"Copy of zqtest autosave\"` (or the server's copy name).", "The copy opens as a `Draft` on the same channel."]
+        },
+        {
+          "id": "AUT-EDIT-05",
+          "title": "Viewer cannot save changes",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer. A flow exists."],
+          "steps": ["Open the flow from the list.", "Change the name.", "Wait a few seconds."],
+          "data": "Any flow.",
+          "expected": ["The editor opens and shows the flow.", "The save state turns amber `Not saved: …` and a reload shows the old name."]
+        }
+      ]
+    },
+    {
+      "id": "canvas",
+      "title": "Canvas and Simple builder",
+      "intro": "Two views of the same flow. The **Canvas** shows steps as cards joined by arrows. The **Simple builder** lists the trigger under **When…** and the steps in order under **Then…**. Use whichever you prefer; both edit the same draft.",
+      "controls": [
+        { "name": "Trigger card (When… / Then)", "where": "Canvas, left", "what": "Shows the trigger. Click it to open the trigger panel; click **Then** to add the first step." },
+        { "name": "Step card", "where": "Canvas", "what": "Shows the step's channel (WhatsApp / Instagram), type and a summary. Click it to open **Step settings** on the right. The `Entry` badge marks the first step.", "notes": ["On a published flow each card shows `Waiting N` and `Passed N` run counts."] },
+        { "name": "Outputs (Next step, buttons, condition ports)", "where": "Right edge of a card", "what": "Click an output to open the next-step menu beside it; the chosen step is placed to the right and linked. Dragging an output to another card connects them; dropping on empty canvas opens `Add a step here`.", "notes": ["Ports include `Skip`, `Attempts used up`, `Timeout`, `Fallback`, `Paid`, `Expired`, `Failed`, `Answered`, `Handoff`, `Booked`, `Unavailable`, `Cancelled`, `Goals finished`."] },
+        { "name": "+ (Add step)", "where": "Canvas toolbar", "what": "The step menu: search box `Search blocks…` and folding groups **Starting step**, **Content**, **AI**, **Logic**, **Extras** (one open at a time, Content first). `No matching blocks.` when the search finds nothing.", "notes": ["**Starting step** holds **New trigger** (Instagram flows only; on WhatsApp it is disabled with `Only Instagram flows can have more than one trigger.`).", "**Extras** holds **Note**.", "A step whose provider is not set up shows **Set up** and a reason such as `Connect a payment gateway to use this step.`"] },
+        { "name": "Note", "where": "+ menu → Extras", "what": "A sticky note on the canvas (`Write a note`). Not sent to anyone. **Delete note** removes it." },
+        { "name": "Canvas tools", "where": "Right toolbar", "what": "**Zoom in**, **Zoom out**, **Fit to screen**, **Arrange steps** (tidies the layout), **Show map** / **Hide map**, **Lock canvas** / **Unlock canvas**, and **?** (Canvas help)." },
+        { "name": "Canvas help", "where": "? button", "what": "`Moving around the canvas`: how to pan, zoom, select several steps (Shift + drag, or Ctrl/⌘ + click) and undo, for Mouse and Trackpad." },
+        { "name": "Lock canvas", "where": "Canvas tools", "what": "Stops accidental moves and edits. Step settings show `Canvas is locked. Unlock it to edit this step.`" },
+        { "name": "Automation details panel", "where": "Chevron on the canvas edge, nothing selected", "what": "`Automation details`: name, channel, status, trigger and step counts and the description. **Hide panel** collapses it." },
+        { "name": "Step settings (side panel)", "where": "Right, after clicking a step", "what": "The step's form (see [Steps](#automation/steps)), **Set as entry**, **Delete node** and **Close step settings**. Shows the step's internal id (node key)." },
+        { "name": "Delete connection", "where": "On an arrow", "what": "Removes that link." },
+        { "name": "Simple builder: Steps / Not connected", "where": "Simple builder", "what": "`Steps (N)` lists reachable steps as `Step X of Y`; `Not connected (N)` lists steps nothing leads to: `Nothing leads to these steps, so they never run.`", "notes": ["Empty: `No step yet. Add one below; the first step you add starts the flow.`", "A step with problems shows `Has errors`."] },
+        { "name": "Move up / Move down / Duplicate step / Delete", "where": "Simple builder step header", "what": "Reorders a step in a straight line and rewires the links; copies a step (`Step duplicated. Undo removes the copy.`); deletes it.", "notes": ["A step in a branch cannot move: `Only a step in a straight line can move. Change its links to reorder a branch.`"] },
+        { "name": "What the customer sees", "where": "Simple builder, right (wide screens)", "what": "A phone showing the selected step as the customer will see it. `This step sends nothing the customer sees. It works behind the scenes.` for logic steps." }
+      ],
+      "tests": [
+        {
+          "id": "AUT-CNV-01",
+          "title": "Add and link a step by clicking Then",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A blank draft test flow is open on the Canvas."],
+          "steps": ["Click **Then** on the trigger card.", "Choose **Content → Send message**.", "Click the new card's **Next step** output and choose **Logic → End**."],
+          "data": "Blank test flow.",
+          "expected": ["A Send message card appears to the right, linked from the trigger, with the `Entry` badge.", "An End card appears linked after it.", "The Automation details step count shows 2 steps."]
+        },
+        {
+          "id": "AUT-CNV-02",
+          "title": "Step search and Set up link",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A draft test flow is open on the Canvas."],
+          "steps": ["Press **+**.", "Type `pay` in `Search blocks…`.", "Type `zzzz`."],
+          "data": "Search words `pay`, `zzzz`.",
+          "expected": ["Payment link is listed; if no payment gateway is connected it shows **Set up** and `Connect a payment gateway to use this step.`", "With `zzzz` the menu says `No matching blocks.`"]
+        },
+        {
+          "id": "AUT-CNV-03",
+          "title": "Lock canvas blocks edits",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A draft test flow with a step is open on the Canvas."],
+          "steps": ["Press **Lock canvas**.", "Click a step and try to edit its text.", "Press **Unlock canvas**."],
+          "data": "Any step.",
+          "expected": ["Step settings show `Canvas is locked. Unlock it to edit this step.` and the fields are disabled.", "After unlocking, the fields can be edited."]
+        },
+        {
+          "id": "AUT-CNV-04",
+          "title": "Simple builder reorder and unconnected steps",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A draft test flow with three steps in a straight line (Send message → Send message → End) and one extra unlinked step."],
+          "steps": ["Switch to **Simple builder**.", "On step 2 press **Move up**.", "Look at the `Not connected` section.", "Press **Duplicate step** on step 1, then **Undo**."],
+          "data": "Test flow with 4 steps.",
+          "expected": ["Steps 1 and 2 swap and the links follow (the new first step has the `Entry` badge).", "The unlinked step is listed under `Not connected (1)` with the hint that it never runs.", "Duplicate shows `Step duplicated. Undo removes the copy.` and Undo removes it."]
+        }
+      ]
+    },
+    {
+      "id": "triggers",
+      "title": "Flow triggers",
+      "intro": "The trigger decides what starts a flow. Click the trigger card, then **Edit**. While a flow has one trigger you can change its type in **Starts when**. Which triggers are offered depends on the flow's channel. Only Instagram flows can have more than one trigger (up to 5).",
+      "controls": [
+        { "name": "Starts when", "where": "Trigger panel", "what": "The trigger type. Shown only while the flow has a single trigger." },
+        { "name": "Edit", "where": "Trigger panel", "what": "Opens the trigger's fields." },
+        { "name": "A message contains a keyword (Keyword)", "where": "Starts when", "what": "WhatsApp and Instagram. **Keywords** (type and press Enter or a comma; each chip has a remove ×), **Match** and **Case-sensitive**.", "notes": ["Match options: `Message contains a keyword`, `Message is exactly a keyword`, `Message contains a keyword as a whole word`, `Message begins with a keyword`, `Message contains none of the keywords`, `Message matches a pattern (regex)`.", "`Message contains none of the keywords` starts on almost every message; the validator warns `This trigger starts the flow on almost every message, ahead of the default reply. Check that this is what you want.`", "Regex: **Pattern** of 1 to 256 characters, `Searched anywhere in the message. Checked when you save; slow patterns never match.`", "**Your ice breakers** lists the WhatsApp ice breakers; adding one sets the match to exact.", "**Match words / Match meaning**: meaning is offered when the workspace has AI. Then **If the message is about** (up to 300 characters): `AI checks whether each message means this, after your other triggers. Uses your AI allowance.`"] },
+        { "name": "Customer's first ever inbound message", "where": "Starts when", "what": "Starts on a contact's first message ever." },
+        { "name": "Manual only (no auto-trigger)", "where": "Starts when", "what": "Never starts by itself. Started by other automations (Connect flow, Start a Flow, Start another automation)." },
+        { "name": "Reply to a template button", "where": "Starts when", "what": "WhatsApp only. **Template** (`Pick a template with quick-reply buttons`) and **Buttons that start this flow** (none ticked means any button). The tapped button's text is saved as `{{vars.trigger_button}}`. Works for taps on broadcast templates too." },
+        { "name": "A customer sends a cart from the catalogue", "where": "Starts when", "what": "WhatsApp only. Starts when a customer sends a WhatsApp cart, before any keyword flow. Lists the order variables you can use." },
+        { "name": "A customer messages you from an ad", "where": "Starts when", "what": "Click-to-WhatsApp or click-to-Instagram-Direct ads. **Ad IDs (optional)**: digits only; empty means any ad. Lists the ad variables. Starts before any keyword flow; an active conversation flow keeps running." },
+        { "name": "A message no other flow answers (default reply)", "where": "Starts when", "what": "Runs when a message starts no other flow and no flow is waiting for a reply. `Only one default reply can be live per channel.`" },
+        { "name": "New contact is created", "where": "Starts when", "what": "The first message from someone who was not a contact yet." },
+        { "name": "Tag is added", "where": "Starts when", "what": "**Tag** (`Choose a tag`). Starts when the tag is added by a person, a rule, a flow or the API, in the conversation it was added in or the contact's latest one. A contact with no conversation is skipped." },
+        { "name": "Message outside working hours", "where": "Starts when", "what": "Starts on a message while Settings → Inbox working hours say closed. `With no working hours set, it never starts.` Once a day per person by default (**How often**)." },
+        { "name": "Event triggers", "where": "Starts when", "what": "WhatsApp only: `Order Created`, `Order Paid`, `Order Shipped`, `Order Delivered`, `Order Returned`, `Payment Received`, `Form Submitted`, `Deal Stage Changed`, `Appointment booked`, `Appointment cancelled`, `Appointment rescheduled`, `Appointment completed`, `Appointment no-show`. Optional filters (order source, form, pipeline, stage) default to Any." },
+        { "name": "Instagram triggers", "where": "Starts when, Instagram flows", "what": "`Someone comments on your post`, `Someone replies to your story`, `Someone mentions you in their story`, `Someone comments on your Live`, `Someone opens a chat from your ref link` and (when available) `Someone shares your post to their story`. Their fields (account, posts, keywords, public replies, reply delay, ref keys) are described in [Instagram](#instagram).", "notes": ["`Customers need “Allow access to messages” turned on in Instagram, or these triggers do not run.`"] },
+        { "name": "New trigger", "where": "+ menu → Starting step", "what": "Adds another trigger (Instagram flows only), up to 5. A trigger that must work alone shows `This trigger works on its own and cannot be combined with others.` Each extra trigger has **Remove trigger**." },
+        { "name": "Triggers on (number picker)", "where": "Flow settings", "what": "WhatsApp: which number's incoming messages can start this flow, or `All numbers`. Shown when the workspace has more than one number (or one was already chosen). Saved right away, separately from autosave.", "notes": ["Failure toast `Could not change the number this flow triggers on.`", "A removed number shows as `A disconnected number` or `<name> (disconnected)`."] }
+      ],
+      "tests": [
+        {
+          "id": "AUT-TRG-01",
+          "title": "Keyword trigger needs a keyword",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A blank draft test flow is open."],
+          "steps": ["Open the trigger card, **Edit**, keep **A message contains a keyword** with no keywords.", "Expand the validation bar.", "Add the keyword `zqtest-aut-01`."],
+          "data": "Keyword `zqtest-aut-01`.",
+          "expected": ["The validation bar lists `Keyword triggers need at least one keyword.`", "After adding the keyword that issue disappears."]
+        },
+        {
+          "id": "AUT-TRG-02",
+          "title": "Unique keyword flow starts from your phone",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer. A WhatsApp number is connected.", "Build a test flow: keyword `zqtest-aut-02` (match `Message is exactly a keyword`) → Send message `Test flow reached` → End."],
+          "steps": ["Press **Publish**.", "From your phone send `zqtest-aut-02` to the business number.", "From your phone send `ZQTEST-AUT-02` again after the run ends."],
+          "data": "Your phone → business number: `zqtest-aut-02`.",
+          "expected": ["Your phone receives `Test flow reached` within a few seconds.", "In the Inbox the reply carries the sender label `Automation`.", "With **Case-sensitive** off, the capital version also starts the flow.", "Afterwards pause or archive the test flow."]
+        },
+        {
+          "id": "AUT-TRG-03",
+          "title": "Whole-word match does not fire inside other words",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. A published test flow with keyword `zqaut` and match `Message contains a keyword as a whole word`."],
+          "steps": ["From your phone send `zqautx please`.", "Send `hi zqaut please`."],
+          "data": "Messages above.",
+          "expected": ["The first message does not start the flow.", "The second message starts it.", "Pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-TRG-04",
+          "title": "Triggers on number picker limits the flow to one number",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["The workspace has two WhatsApp numbers and you can message both from your own phone.", "A published test flow with keyword `zqtest-aut-04`."],
+          "steps": ["Open **Flow settings**, set **Triggers on** to number A.", "From your phone send `zqtest-aut-04` to number B.", "Send `zqtest-aut-04` to number A.", "Set **Triggers on** back to `All numbers`."],
+          "data": "Keyword `zqtest-aut-04`.",
+          "expected": ["The change saves at once (no `Could not change…` toast).", "Number B's message does not start the flow; number A's does.", "Pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-TRG-05",
+          "title": "Only one default reply per channel",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Run on a test workspace or with the owner's agreement: a live default reply answers every unmatched customer message. Another default-reply flow on WhatsApp is already live, or create two test flows."],
+          "steps": ["Set a test flow's trigger to **A message no other flow answers (default reply)**, add a Send message and End.", "Press **Publish**."],
+          "data": "Two default-reply flows on WhatsApp.",
+          "expected": ["The second publish is refused and the validation lists `Only one default reply can be live per channel.` (or the server's message).", "Undo: pause or archive your test flow."]
+        },
+        {
+          "id": "AUT-TRG-06",
+          "title": "Multiple triggers are Instagram only",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A WhatsApp draft test flow is open on the Canvas."],
+          "steps": ["Press **+** and open **Starting step**.", "Hover **New trigger**."],
+          "data": "WhatsApp test flow.",
+          "expected": ["New trigger is disabled with `Only Instagram flows can have more than one trigger.`"]
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "title": "Steps",
+      "intro": "Every step a flow can use, grouped as in the **+** menu. The side panel of a step holds its fields; most steps end with **Next step** (or `Advances to`). Some steps exist only on one channel: Ask for location, Ask for address, Send template, Send form and the catalogue steps are WhatsApp only; Reply to comment, Private reply, Send card and Send gallery are Instagram only. Messages other than templates can be sent only within the 24-hour window.",
+      "controls": [
+        { "name": "Send message", "where": "Content", "what": "**Text sent to the customer**, with **Insert a variable** (Contact, Custom fields, Workspace, From earlier steps; `If empty, use` sets a fallback). Instagram text is limited to 1000 bytes." },
+        { "name": "Send buttons", "where": "Content", "what": "**Body text**, `Footer (optional, 60 chars)`, and 1 to 3 buttons (`Visible title (≤20 chars)`), each with its own next step. On Instagram, **Link buttons** (`Add link button`) open a link and do not continue the flow.", "notes": ["Errors: `Send-buttons node needs a text body.`, `Send-buttons needs at least one button.`, `Button N needs a title.`, `Button N title is over 20 chars (WhatsApp limit).`, `Button N needs a next node.`"] },
+        { "name": "Send list", "where": "Content", "what": "`Tap-to-expand button label (≤20 chars)`, sections (`Add section`, optional title) and rows (`Row title (≤24)`, 1 to 10 rows in all), each row with its next step. On Instagram it is sent as quick replies only when it fits." },
+        { "name": "Send media", "where": "Content", "what": "**Media type**: Image (PNG, JPEG, WebP), Video (MP4, 3GP), Document (PDF, Word, Excel, PowerPoint, TXT), Audio (AAC, M4A; MP3 and OGG on WhatsApp only). `Click to upload (max 16 MB)`, optional caption and, for documents, the file name shown to the customer.", "notes": ["`File is N MB — limit is 16 MB.` for a larger file.", "Instagram takes only image, video, PDF and its audio formats."] },
+        { "name": "Ask question", "where": "Content", "what": "**Prompt sent to the customer**, **Input validation** (`Any text`, `Number` with Minimum/Maximum, `Date`, `Yes / No`, `Email address`, `Phone number`, `Custom pattern`), **Save answer to** (`Don't save`, a flow variable, `Contact field`, `Custom field`) and the next step.", "notes": ["**When the answer doesn't fit**: `Attempts allowed`, `Error message (optional)`, `When attempts are used up, go to`.", "`Skip button text (optional)` adds a Skip button with its own path (text and media questions only).", "Dates accept `2026-11-02` or `02/11/2026` (day first) and are stored as YYYY-MM-DD; Yes/No accepts yes/no, y/n, true/false.", "Saving a phone or email that another contact already has keeps the answer in the flow only."] },
+        { "name": "Ask for media / location / address", "where": "Content", "what": "Ask for media accepts chosen file kinds and stores the file link; Ask for location sends a Send location button and stores coordinates; Ask for address uses WhatsApp's address form for Indian numbers (others type it) and stores address fields." },
+        { "name": "Send template", "where": "Content", "what": "WhatsApp only. **Template** (`Pick an approved template`), the body values, and a next step for each quick-reply button. Can be sent outside the 24-hour window. Location headers, limited-time offers, coupons and carousel cards have their own fields." },
+        { "name": "Send form", "where": "Content", "what": "WhatsApp only. **Form** (`Pick a published form`), header, message, footer and **Button label**, the variable to save answers in, and `After the form is submitted, go to`. See [WhatsApp Forms](#forms)." },
+        { "name": "Payment link, Book appointment, Storefront link", "where": "Content", "what": "Send a Razorpay payment link and wait (`When paid`, `When it expires or is cancelled`, `When the link cannot be created or sent`); offer free times and book one; send a secure store or latest-order link. Each needs its feature set up." },
+        { "name": "Send product, Send products, Send catalogue", "where": "Content", "what": "WhatsApp only. Show one product, up to 30 products in sections, or the whole WhatsApp catalogue of the number." },
+        { "name": "Connect flow", "where": "Content", "what": "**Flow to start** (`Pick a flow`). This flow ends and the chosen active flow starts for the same contact with the same variables. Connect Flow steps that loop with no customer reply are refused at publish." },
+        { "name": "Reply to comment, Private reply, Send card, Send gallery", "where": "Content, Instagram flows", "what": "Instagram-only steps. See [Instagram](#instagram)." },
+        { "name": "AI reply", "where": "AI", "what": "Answers with the workspace's AI agent: optional instructions, `Answer from the knowledge base`, `Answers in this step`, `Confidence threshold (0–1)`, a variable for the last answer, and two paths: `When answered, go to` and `When it hands off, go to`.", "notes": ["It hands off when the AI is not confident, cannot answer, the customer asks for a person, or AI is unavailable.", "Only within the 24-hour window; counts towards the plan's AI messages."] },
+        { "name": "If / else (Condition)", "where": "Logic", "what": "**Match** `All rules` or `Any rule`, up to 10 rules. Subjects include a captured variable, `Contact has tag`, a contact field, `Time of day` and `Today's date` (with a **Timezone**). Operators: equals, is not, contains, is present, is absent, greater than, at least, less than, at most, between. Paths: `If true → advance to` and `If false → advance to`." },
+        { "name": "Actions", "where": "Logic", "what": "`Perform these actions` without sending a message: Add tag, Remove tag, Set contact field, Set workspace field, Start another automation, Stop another automation, Pause automations, Resume automations, Log conversion event, Mark conversation open or resolved, Notify the team, Create deal, Move deal stage. Instagram flows also get Subscribe or unsubscribe on Instagram, Subscribe to sequence and Unsubscribe from sequence.", "notes": ["**Pause automations** pauses automation in the customer's chat like the Inbox control; the run stops sending.", "`An automation cannot start or stop itself.`"] },
+        { "name": "Randomizer", "where": "Logic", "what": "`Split the traffic`: 2 to 6 paths with a `Share of contacts`; shares must add up to 100%. `Same path for the same contact` keeps each contact on one path." },
+        { "name": "Smart delay", "where": "Logic", "what": "`Wait` for a duration, until a date, or until a date from a contact field (`Plus or minus (minutes)`), optionally `Only continue within these hours` (from, to, days, time zone). At most 365 days. A past date stops the automation." },
+        { "name": "Timing (any step)", "where": "Step settings, Timing", "what": "`Wait before this step` up to 24 hours (replies during the wait are ignored). For steps that wait for a reply: `Stop waiting for a reply after (minutes)` up to 7 days and `On timeout, go to`." },
+        { "name": "Tag contact, Set attribute", "where": "Logic", "what": "Add or remove a tag; save a value to a flow variable, contact field or custom field (`Text, or insert {{vars.name}} or {{workspace.key}}.`)." },
+        { "name": "Conversion event", "where": "Logic", "what": "Reports a conversion to Meta for a customer who came from an ad within 7 days. Needs the Conversions API set up. The flow always continues." },
+        { "name": "API request (webhook)", "where": "Logic", "what": "**Method**, **URL**, Query parameters, Headers, JSON body (variables allowed), `Save from the reply` (dot paths such as `data.items.0.id`), `Route by status` (up to 5) and `Otherwise (other status, timeout or error), go to`. **Test request** runs it once with sample values.", "notes": ["`Requests time out after 10 seconds, never follow redirects and refuse private addresses. A reply over 256 KB counts as an error.`", "Test errors: `The URL is not a valid http(s) address.`, `That address is not allowed (a private or local network).`, `No reply within 10 seconds.`, `The reply is larger than 256 KB.`, `Could not connect.`", "Secret workspace values work only in headers and body; only an admin can add or change such a step."] },
+        { "name": "Google Sheets", "where": "Logic", "what": "`Add a row`, `Find a row` or `Update a row` in a chosen spreadsheet and sheet, with an `If it fails` path. `Connect Google Sheets in Settings to use this step.`" },
+        { "name": "Assign agent", "where": "Logic", "what": "**Assign to** `Next agent (round robin)` or `A specific agent`. `The bot keeps going. Use Handoff to pause it.`" },
+        { "name": "Handoff to agent", "where": "Logic", "what": "Hands the conversation to a human: pauses automation in that chat and leaves an **Internal note (for the agent picking up)**. The run ends as `Handed off`." },
+        { "name": "End", "where": "Logic", "what": "`Terminal node. When the runner reaches this node the run is marked complete. No config needed.`" }
+      ],
+      "tests": [
+        {
+          "id": "AUT-STP-01",
+          "title": "Buttons route to different steps",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. Build a test flow: keyword `zqtest-aut-10` → Send buttons `Pick one` with buttons `Red` and `Blue` → Red goes to Send message `You chose red`, Blue to Send message `You chose blue` → End."],
+          "steps": ["Publish the flow.", "From your phone send `zqtest-aut-10`.", "Tap **Blue** on your phone."],
+          "data": "Keyword `zqtest-aut-10`.",
+          "expected": ["Your phone receives `Pick one` with two buttons.", "After tapping Blue you receive `You chose blue` only.", "Pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-STP-02",
+          "title": "Ask question validates and saves an email",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone and your own test contact. Test flow: keyword `zqtest-aut-11` → Ask question `Your email?` with **Input validation** `Email address`, **Save answer to** `Contact field` → Email, **Attempts allowed** 2, error message `That is not an email` → Send message `Thanks {{vars.…}}` → End."],
+          "steps": ["Publish and send `zqtest-aut-11` from your phone.", "Reply `not-an-email`.", "Reply with a test email address of yours.", "Open your contact in Contacts."],
+          "data": "Replies `not-an-email` and a test email.",
+          "expected": ["After the bad reply you receive `That is not an email` and the question again.", "After the valid reply the flow continues.", "Your contact's Email field shows the address (unless another contact already has it).", "Pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-STP-03",
+          "title": "Condition on a tag picks the right path",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. A tag `zqtest-vip` exists. Test flow: keyword `zqtest-aut-12` → If / else `Contact has tag zqtest-vip` → true: `VIP path`, false: `Normal path` → End."],
+          "steps": ["Publish and send `zqtest-aut-12` without the tag on your contact.", "Add `zqtest-vip` to your contact and send `zqtest-aut-12` again."],
+          "data": "Tag `zqtest-vip`.",
+          "expected": ["First run: `Normal path`.", "Second run: `VIP path`.", "Remove the tag and pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-STP-04",
+          "title": "Handoff pauses the bot and shows in the Inbox",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. Test flow: keyword `zqtest-aut-13` → Send message `Connecting you` → Handoff to agent with note `zqtest handoff`."],
+          "steps": ["Publish and send `zqtest-aut-13` from your phone.", "Open the conversation in the Inbox.", "Send `zqtest-aut-13` again from your phone."],
+          "data": "Keyword `zqtest-aut-13`.",
+          "expected": ["You receive `Connecting you`.", "The Inbox shows the chat waiting for a person, automations paused, and the internal note.", "The second message does not start the flow again while automations are paused.", "Resume automations in the Inbox and pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-STP-05",
+          "title": "API request test refuses a private address",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A draft test flow is open."],
+          "steps": ["Add **API request**, **Method** GET, **URL** `http://127.0.0.1/`.", "Press **Test request**.", "Change the URL to `not a url` and test again."],
+          "data": "URLs above.",
+          "expected": ["First test: `That address is not allowed (a private or local network).`", "Second test: `The URL is not a valid http(s) address.`", "Nothing is called on a private network."]
+        },
+        {
+          "id": "AUT-STP-06",
+          "title": "Agent cannot add an API step that uses a secret",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A secret workspace value exists (set by an admin). Signed in as an agent."],
+          "steps": ["In a draft test flow add an API request with a header that inserts the secret workspace value.", "Wait for autosave."],
+          "data": "Any secret workspace value.",
+          "expected": ["The save is refused with `Only an admin can add or change an API request step that uses a secret workspace value.` (shown as `Not saved: …`).", "Undo the change."]
+        },
+        {
+          "id": "AUT-STP-07",
+          "title": "Randomizer shares must total 100%",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A draft test flow is open."],
+          "steps": ["Add **Randomizer** with two paths at 60% and 30%.", "Change the second to 40%."],
+          "data": "60 / 30, then 60 / 40.",
+          "expected": ["With 90% it shows `Assigned: 90%` and `The shares must add up to 100%.`", "With 100% the message goes away."]
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Flow settings",
+      "intro": "The gear button in the top bar opens settings that apply to the whole flow.",
+      "controls": [
+        { "name": "Flow description", "where": "Top of the popover", "what": "Internal note (`customers don't see this`). Shown in the list under the name." },
+        { "name": "Triggers on", "where": "Popover (WhatsApp, several numbers)", "what": "See [Flow triggers](#automation/triggers). Saved at once." },
+        { "name": "When a customer types instead of choosing a menu option", "where": "Popover", "what": "What an off-script reply does: `Repeat the menu`, `Hand over to a human`, `Allow other automations`, `Let AI answer business questions`.", "notes": ["`AI keeps the menu open. Unsupported questions go to a human. Enable AI auto-reply in AI settings first.`"] },
+        { "name": "Default fallback message (optional)", "where": "Popover", "what": "Up to 1024 characters, sent with every off-script reply before the action above. **Add image** / **Add video** attaches media (`Image attached` / `Video attached`, × to remove)." },
+        { "name": "Live test (sends real messages)", "where": "Popover, WhatsApp drafts only", "what": "Up to 3 numbers with country code, separated by commas. While the flow is a draft it runs only for these numbers, and they receive real messages. The list then shows the flow as `Testing`. **Stop testing** clears them.", "notes": ["Adding numbers needs **Publish flows** and the flow must pass the publish checks.", "A draft with test numbers wins over a live flow with the same trigger for those numbers.", "Publishing clears the test numbers."] },
+        { "name": "Test usernames", "where": "Popover, Instagram drafts only", "what": "Up to 3 Instagram usernames without @. Invalid entries show `Use the username without @: letters, numbers, dots and underscores.`; more than 3 shows `Up to 3 test usernames.`" }
+      ],
+      "tests": [
+        {
+          "id": "AUT-SET-01",
+          "title": "Live test numbers run a draft only for the tester",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. A valid draft test flow with keyword `zqtest-aut-20` (never published)."],
+          "steps": ["Open **Flow settings**, enter your phone number with country code in **Live test (sends real messages)**, press Enter.", "Go to the list.", "From your phone send `zqtest-aut-20`.", "Back in the editor press **Stop testing**."],
+          "data": "Your own number, for example `91…`.",
+          "expected": ["The list shows the flow as `Testing`.", "Your phone gets the flow's first message.", "After Stop testing the flow is `Draft` and no longer starts."]
+        },
+        {
+          "id": "AUT-SET-02",
+          "title": "Off-script reply repeats the menu with the fallback message",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. A published test flow with keyword `zqtest-aut-21` → Send buttons with two buttons. In Flow settings the fallback is `Repeat the menu` and the default fallback message is `Please tap a button`."],
+          "steps": ["Send `zqtest-aut-21` from your phone.", "Instead of tapping, type `hello`."],
+          "data": "Off-script reply `hello`.",
+          "expected": ["You receive `Please tap a button` and the buttons again.", "Pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-SET-03",
+          "title": "Invalid test usernames are dropped",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An Instagram draft test flow is open."],
+          "steps": ["In **Test usernames** type `@good_name, bad name!, a, b, c` and leave the field."],
+          "data": "The text above.",
+          "expected": ["The @ is removed, invalid entries are dropped, at most 3 stay.", "An amber note explains the problem (invalid or limit)."]
+        },
+        {
+          "id": "AUT-SET-04",
+          "title": "Viewer cannot change settings",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer; a flow exists."],
+          "steps": ["Open the flow and **Flow settings**.", "Change the description and wait."],
+          "data": "Any flow.",
+          "expected": ["The save state turns to `Not saved: …` and nothing is stored."]
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "title": "Testing a flow: Preview, Dry run, Live test",
+      "intro": "Three ways to try a flow. **Preview** runs in your browser and sends nothing. **Dry run** walks the saved flow on the server and also sends nothing. **Live test** (test numbers) sends real messages to up to 3 numbers while the flow is a draft.",
+      "controls": [
+        { "name": "Preview", "where": "Top bar", "what": "A phone beside the editor: `What a customer sees. Nothing is sent.` Type in `Type a reply` and press **Send reply**, or tap buttons.", "notes": ["At a condition it asks `Pick which way the preview continues` (`Condition is true`, `Condition is false`, `Any other result`).", "`Restart preview`, `Close preview`, `End of preview`. With no entry step: `Choose an entry step to preview this flow.`"] },
+        { "name": "Dry run", "where": "Version bar", "what": "`Walks the flow on the server and shows what would happen. Nothing is sent, saved or charged, and no run is created.`" },
+        { "name": "Version (dry run)", "where": "Dry run panel", "what": "`Saved draft`, `Live version` or `Version N`. `The dry run uses the saved draft. Save to include your latest edits.`" },
+        { "name": "Sample contact (optional)", "where": "Dry run panel", "what": "`Search contacts by name` to fill variables from a real contact, or `No contact`." },
+        { "name": "API results", "where": "Dry run panel", "what": "For each API step pick the result to pretend, or `Ask me at that step`." },
+        { "name": "Start dry run / Restart / Undo last step", "where": "Dry run panel", "what": "Runs the walk and shows lines such as `Would send this message`, `Would send the template <name>`, `Would call GET <host>`, `Would add a tag`, `Would hand the chat to a human agent`, ending with `End of dry run`.", "notes": ["The top shows how many issues block publishing.", "`A choice no longer fits the flow; the walk stopped there.`", "`The dry run did not work. Try again.` on failure.", "Viewers cannot run it."] }
+      ],
+      "tests": [
+        {
+          "id": "AUT-TST-01",
+          "title": "Preview walks the flow without sending",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test flow with Send buttons and two paths."],
+          "steps": ["Press **Preview**.", "Tap one button in the phone.", "Press **Restart preview**."],
+          "data": "Test flow.",
+          "expected": ["The phone shows the messages and buttons as the customer will see them.", "Tapping continues on that button's path; nothing appears in the Inbox.", "Restart starts again from the entry step."]
+        },
+        {
+          "id": "AUT-TST-02",
+          "title": "Dry run with a sample contact",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A saved test flow with a message that uses `{{contact.name}}`."],
+          "steps": ["Press **Dry run**.", "Choose `Saved draft` and your own test contact.", "Press **Start dry run**, answer any step, then **Undo last step**."],
+          "data": "Your test contact.",
+          "expected": ["The lines say `Would send this message` with your contact's name filled in.", "Undo removes the last step's result.", "No run appears in Runs and no message is sent."]
+        },
+        {
+          "id": "AUT-TST-03",
+          "title": "Dry run warns about unsaved edits",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test flow open in the editor."],
+          "steps": ["Change a message text and immediately press **Dry run** before `Saved` appears."],
+          "data": "Any edit.",
+          "expected": ["The panel shows `The dry run uses the saved draft. Save to include your latest edits.`"]
+        },
+        {
+          "id": "AUT-TST-04",
+          "title": "Dry run of the live version",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A published test flow with unpublished draft changes."],
+          "steps": ["Press **Dry run**, choose `Live version`, **Start dry run**.", "Choose `Saved draft`, **Restart**."],
+          "data": "Test flow with a changed draft.",
+          "expected": ["The first walk follows the published steps; the second follows the draft.", "For a never-published flow `Live version` is refused with `This flow has no published version yet.`"]
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "title": "Publish, versions and validation",
+      "intro": "A flow goes live by **Publish**. The server checks it first (the same checks the validation bar shows, plus provider set-up and Connect flow loops). Each publish is kept as a version; customers stay on the version they started.",
+      "controls": [
+        { "name": "Validation bar", "where": "Bottom of the editor", "what": "`No issues. Ready to activate.` or `N errors, N warnings`. Expand it to see each issue; issues on a step show its node key and jump to the step when clicked (`Jump to node <key>`).", "notes": ["Errors block publishing; warnings do not. Typical: `Pick an entry node before activating.`, `Node \"x\" is unreachable from the entry node.`, `Keyword triggers need at least one keyword.`, `Button N needs a next node.`, `Choose a template.`, `Connect Flow steps form a loop with no customer reply in between: …`"] },
+        { "name": "Status pill", "where": "Version bar", "what": "`Draft`, `Live vN`, `Live (republish to pin)`, `Paused vN` / `Paused`, `Archived`." },
+        { "name": "Unpublished changes", "where": "Next to the pill (amber dot)", "what": "The draft differs from the live version. Customers still get the live version until you publish again." },
+        { "name": "Publish / Publish changes / Resume", "where": "Version bar", "what": "Saves pending edits, then publishes exactly what was saved. `Publish` for a draft, `Publish changes` for a live flow, `Resume` for a paused one. Toast `Published`.", "notes": ["Disabled with `Fix the issues below before publishing` while there are errors.", "If someone changed the draft since you loaded it: `The draft changed since you opened it. Review it, then publish again.` and the editor reloads.", "Needs **Publish flows**. A refusal for a missing provider names it."] },
+        { "name": "Pause", "where": "Version bar (live flows)", "what": "Dialog `Pause this flow?`: `No new customers will start it. Customers already in it finish on the version they started.` Tick `Also cancel the N runs in progress` to end them now. **Back** / **Pause**. Toast `Paused`." },
+        { "name": "Archive", "where": "Version bar", "what": "Dialog `Archive this flow?`: `An archived flow stops for everyone. You can delete it once no customers are in it.` With runs in progress you must tick the cancel box (`N customers are still in this flow; cancel their runs to archive it.`)." },
+        { "name": "Pause / Archive disabled", "where": "Version bar", "what": "Disabled with `Save your changes first` while there are unsaved edits." },
+        { "name": "Versions (N)", "where": "Version bar", "what": "Opens the **Versions** drawer: `Each publish is kept. Customers stay on the version they started.` Each version shows `vN`, a `Live` or `Paused` tag, the date, `By <name> · N steps · N in progress` and **View** (read only).", "notes": ["On an old version with runs in progress: **Move waiting runs to vN** (moves runs waiting at a step the live version also has; toast `N moved, N left on this version`) and **Cancel runs** (`Cancel N runs on version N? Those customers get no further messages from this flow.`).", "Version history in the more menu opens the same drawer."] }
+      ],
+      "tests": [
+        {
+          "id": "AUT-PUB-01",
+          "title": "Publish blocked by errors, then published",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A draft test flow with keyword `zqtest-aut-30` and a Send buttons step whose second button has no next step."],
+          "steps": ["Expand the validation bar.", "Hover **Publish**.", "Click the issue line.", "Link the button to an End step, then press **Publish**."],
+          "data": "Keyword `zqtest-aut-30`.",
+          "expected": ["The bar lists `Button 2 needs a next node.` and Publish is disabled with `Fix the issues below before publishing`.", "Clicking the issue jumps to and flashes the step.", "After fixing: `No issues. Ready to activate.`, toast `Published` and the pill reads `Live v1`.", "Pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-PUB-02",
+          "title": "Unpublished changes and Publish changes make v2",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. The published test flow `zqtest-aut-30` (Live v1) sends `Version one`."],
+          "steps": ["Change the message to `Version two` and wait for `Saved`.", "From your phone send `zqtest-aut-30`.", "Press **Publish changes**, then send `zqtest-aut-30` again after the first run ends."],
+          "data": "Keyword `zqtest-aut-30`.",
+          "expected": ["The amber `Unpublished changes` dot appears.", "Before publishing your phone still gets `Version one`.", "After publishing the pill reads `Live v2` and you get `Version two`.", "Versions (2) lists v1 and v2. Pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-PUB-03",
+          "title": "Pause stops new starts",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. A live test flow with a unique keyword."],
+          "steps": ["Press **Pause**, leave the cancel box unticked, press **Pause**.", "From your phone send the keyword."],
+          "data": "The test flow's unique keyword.",
+          "expected": ["Toast `Paused`; the pill reads `Paused vN` and the button becomes **Resume**.", "Your phone gets nothing from the flow."]
+        },
+        {
+          "id": "AUT-PUB-04",
+          "title": "Archive needs runs cancelled",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. A live test flow with keyword `zqtest-aut-33` that asks a question (so your run waits)."],
+          "steps": ["Send `zqtest-aut-33` from your phone and do not answer.", "In the editor press **Archive**.", "Tick `Also cancel the 1 run in progress` and press **Archive**."],
+          "data": "Keyword `zqtest-aut-33`.",
+          "expected": ["Without the tick the dialog says `1 customer is still in this flow; cancel their runs to archive it.` and Archive is disabled.", "After ticking, the flow is archived (`Archived`) and answering the question on your phone gets no reply from the flow."]
+        },
+        {
+          "id": "AUT-PUB-05",
+          "title": "Agent without Publish flows cannot publish",
+          "level": "complex",
+          "roles": ["Owner", "Agent"],
+          "sends": false,
+          "pre": ["Run on a test workspace or with the owner's agreement: this changes a workspace-wide permission. Undo by turning it back on."],
+          "steps": ["As owner, in Settings → Teams → Feature permissions turn **Publish flows** off for Agent.", "As an agent open a valid draft test flow and press **Publish**.", "As owner turn **Publish flows** back on."],
+          "data": "Valid draft test flow.",
+          "expected": ["The agent's publish is refused with a permission error toast and the pill stays `Draft`.", "After the owner turns it back on the agent can publish."]
+        },
+        {
+          "id": "AUT-PUB-06",
+          "title": "Move waiting runs to the live version",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. A live test flow v1 that asks a question; your run waits at that question."],
+          "steps": ["Change a later message, **Publish changes** (v2).", "Wait at least one minute.", "Open **Versions**, on v1 press **Move waiting runs to v2**.", "Answer the question from your phone."],
+          "data": "Test flow with a question step.",
+          "expected": ["v1 shows `… · 1 in progress` and the Move button.", "Toast `1 moved, 0 left on this version`.", "Your answer continues on v2 (you get the changed later message). Pause the test flow afterwards."]
+        }
+      ]
+    },
+    {
+      "id": "runs",
+      "title": "Runs and run detail",
+      "intro": "Every time a customer goes through a flow is a run. The runs page (editor more menu → **Runs**) is the first place to look when someone asks \"why did the bot do that\".",
+      "controls": [
+        { "name": "Runs (page)", "where": "/flows/<id>/runs", "what": "`The 50 most recent times this flow ran. Expand a row to see the engine's per-step log.` **Load more** shows older runs." },
+        { "name": "Filter by status", "where": "Top", "what": "`All statuses`, `Active`, `Completed`, `Handed off`, `Timed out`, `Paused by agent`, `Failed`, `Cancelled`." },
+        { "name": "Filter by version", "where": "Top", "what": "`All versions`, `vN`, or `Draft and older runs` (test-number runs and runs from before versions)." },
+        { "name": "Run row", "where": "List", "what": "Contact (or `Unknown contact`), version, status, `at <step>`, `Started <time>`, `N re-prompts`, `ran for <duration>`. Expanding shows `Captured vars (N)` and the per-step events (`No events recorded for this run.` when none). **Details** opens the run page." },
+        { "name": "Run detail: header", "where": "Run page", "what": "Contact, version, start time, `Ended: <reason>` and `Failed at <step>`. **Back to runs**." },
+        { "name": "Replay failed step", "where": "Run page, failed runs", "what": "Re-sends from the failed step. Admins and owners (Replay failed flow runs). Toast `Replay queued`.", "notes": ["Refusals shown under the header: `Only a failed run can be replayed.`, `Failed more than 7 days ago; it can no longer be replayed.`, `A message from this step may already have been delivered. Check the conversation; it will not be re-sent.`, `This step's message was already sent.`, `Another flow is running in this conversation.`, `The contact replied STOP after this run failed, so it will not be replayed.` and others."] },
+        { "name": "Cancel run", "where": "Run page, active runs", "what": "`Cancel this run? The customer gets no further messages from this flow.` Toast `Run cancelled`. Needs Publish flows." },
+        { "name": "Messages and calls", "where": "Run page", "what": "Table of every message and API call: **Step**, **Kind** (`Message`, `API call`, `AI answer`, `Fallback message`), **Transition / attempt**, **Status**, **Updated**.", "notes": ["`\"unknown\" means the provider did not confirm the send: check the conversation; it is never re-sent automatically.`"] },
+        { "name": "Timeline", "where": "Run page", "what": "Every engine event of the run in order." }
+      ],
+      "tests": [
+        {
+          "id": "AUT-RUN-01",
+          "title": "A completed run appears with its variables",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. Run AUT-STP-02 first."],
+          "steps": ["Open that flow, more menu → **Runs**.", "Expand your run.", "Press **Details**."],
+          "data": "Your run from AUT-STP-02.",
+          "expected": ["Your run is listed as `Completed` with `ran for …`.", "Captured vars show the saved email.", "Details lists the messages with status and the timeline."]
+        },
+        {
+          "id": "AUT-RUN-02",
+          "title": "Filters on the runs page",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["A flow with runs on more than one version."],
+          "steps": ["Open Runs.", "Set **Filter by status** to `Completed`.", "Set **Filter by version** to `v1`."],
+          "data": "Any flow with runs.",
+          "expected": ["Only completed runs, then only v1 runs, are listed. Viewers can read the page."]
+        },
+        {
+          "id": "AUT-RUN-03",
+          "title": "Cancel an active run",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. Your run waits at a question in a live test flow."],
+          "steps": ["Open the run's **Details**.", "Press **Cancel run** and confirm.", "Answer the question from your phone."],
+          "data": "Your waiting run.",
+          "expected": ["Toast `Run cancelled`, the run's status is `Cancelled`.", "Your answer gets no reply from the flow."]
+        },
+        {
+          "id": "AUT-RUN-04",
+          "title": "Agent cannot replay a failed run",
+          "level": "simple",
+          "roles": ["Agent", "Admin"],
+          "sends": false,
+          "pre": ["A failed run exists (for example an API request step pointing to a URL that returns an error with no Otherwise path)."],
+          "steps": ["As an agent open the failed run's Details.", "As an admin open it."],
+          "data": "A failed test run.",
+          "expected": ["The agent sees no **Replay failed step** button.", "The admin sees it, or a refusal reason under the header if it cannot be replayed safely."]
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "title": "Rules builder and logs",
+      "intro": "Rules are the simpler kind of automation: one trigger, then a list of steps with optional If/Else branches. They have no versions: whatever is saved runs while **Active** is on. The editor covers the whole screen.",
+      "controls": [
+        { "name": "Back to automations", "where": "Top bar, left", "what": "Returns to the Automation list on the Rules tab, filtered to the rule's channel. Unsaved changes are lost." },
+        { "name": "Runs on <channel>", "where": "Top bar", "what": "Read-only chip. `An automation stays on its channel. Duplicate it to use it on another channel.`" },
+        { "name": "Name", "where": "Top bar", "what": "Placeholder `Untitled automation`; saved as that if left empty." },
+        { "name": "Active", "where": "Top bar", "what": "Switch. Saving with it on turns the rule on after the server checks (needs **Publish automations**). Drafts may be incomplete while it is off." },
+        { "name": "Save / Save Draft", "where": "Top bar, right", "what": "`Save Draft` for a new rule, `Save` for an existing one. Toasts `Automation created` / `Automation saved`. A refusal shows the first problem, for example `active automations need at least one step` with `at <path>`." },
+        { "name": "Instagram window hint", "where": "Above the trigger, Instagram rules", "what": "`Instagram automations can reply only within 24 hours of the customer's last message.`" },
+        { "name": "Trigger card (When…)", "where": "Canvas", "what": "Opens the list of triggers with a hint each: `New Message Received`, `First Message from Contact`, `Keyword Match`, `Button / List Reply`, `New Contact Created`, `Conversation Assigned`, `Tag Added`, `Tag Removed`, `Field Changed`, `Time-Based`, `Message from an Ad`, appointment, order, payment, form, deal and cart events.", "notes": ["Instagram rules get only message, keyword, button/list reply, new contact, assigned, tag added/removed and field changed (Time-Based only where enabled)."] },
+        { "name": "Keyword Match fields", "where": "Trigger card", "what": "**Keywords** (comma-separated) and **Match type** `Contains`, `Whole word` or `Exact`. A new keyword rule starts on Whole word, so `k` does not fire on `thanks`." },
+        { "name": "Button / List Reply fields", "where": "Trigger card", "what": "**Reply IDs**: comma-separated button or list-row ids, matched exactly (use the ids set on a Send Buttons / Send List step)." },
+        { "name": "Message from an Ad fields", "where": "Trigger card", "what": "**Ad IDs** (comma-separated); empty means any ad." },
+        { "name": "Time-Based fields", "where": "Trigger card", "what": "**Schedule** (`Cron expression or HH:mm`) and **Scheduled recipients**: `No contacts (webhook only)`, `All contacts`, `Contacts with selected tags`, `Contacts matching a custom field`, `Contacts in a saved segment`; plus **Run once per contact**.", "notes": ["`Each occurrence supports up to 10,000 contacts; narrow larger selections with a filter.`", "A segment is checked again at every run."] },
+        { "name": "Event filters", "where": "Trigger card, event triggers", "what": "Optional `Order source`, `Form`, `Pipeline`, `Moved to stage` (each `Any …` by default) and `Values you can use in messages`." },
+        { "name": "Steps (Then… (N))", "where": "Canvas", "what": "**Add step** (+) between steps: `Send Message`, `Send Buttons`, `Send List`, `Send Template`, `Add Tag`, `Remove Tag`, `Assign Conversation`, `Update Contact Field`, `Create Deal`, `Move Deal Stage`, `Wait`, `Condition (If/Else)`, `Send Webhook`, `Resolve conversation`, `Notify Team`, `Start a Flow`. Each step has **Move up**, **Move down** and **Delete**.", "notes": ["Send Template and Send List are not offered on Instagram.", "Send Buttons / Send List have `Wait for reply before continuing` (up to 24h); later steps then use the reply."] },
+        { "name": "Wait", "where": "Step", "what": "**Amount** and **Unit** (Minutes, Hours, Days)." },
+        { "name": "Condition (If/Else)", "where": "Step", "what": "**Subject**: Tag presence, Contact field, Message content, Time of day (with **Timezone**); **Operand**; then `Yes` and `No` branches with their own steps." },
+        { "name": "Assign Conversation", "where": "Step", "what": "**Mode** `Round-robin` or `Specific agent`." },
+        { "name": "Send Webhook", "where": "Step", "what": "**Method**, **URL**, **Headers** (JSON), **Body template** (JSON, placeholders inside quoted strings) and **Keep values from the reply**. Private addresses, workspace values in the URL and some headers are refused; secrets need an admin." },
+        { "name": "Notify Team", "where": "Step", "what": "**Notify** `The conversation's assignee` or `Workspace owners and admins`, **Notice text** up to 200 characters using only the contact and automation name placeholders. In-app notice, never with message content." },
+        { "name": "Start a Flow", "where": "Step", "what": "Starts an active flow of this channel for the contact." },
+        { "name": "Phone preview", "where": "Right (wide screens)", "what": "Shows what the rule sends, in order." },
+        { "name": "Execution logs", "where": "List → More actions → View logs", "what": "Each run with contact (or `Unknown contact`), time, `N steps` and status `success`, `partial` or `failed`; expand for the steps. Empty: `No executions yet`." }
+      ],
+      "tests": [
+        {
+          "id": "AUT-RUL-01",
+          "title": "Draft rule saves incomplete; activation is checked",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["New automation → Start from scratch → Rule → Create blank rule."],
+          "steps": ["Name it `zqtest rule`, press **Save** with no steps.", "Turn **Active** on and press **Save**."],
+          "data": "Rule with no steps.",
+          "expected": ["The draft saves (`Automation saved`).", "Activation is refused with `active automations need at least one step`. The rule stays off."]
+        },
+        {
+          "id": "AUT-RUL-02",
+          "title": "Keyword rule replies and logs",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. No live flow uses the keyword below."],
+          "steps": ["Create a rule with trigger **Keyword Match**, keyword `zqtest-rule-01`, match **Exact**, step **Send Message** `Rule reached`.", "Turn **Active** on and **Save**.", "Send `zqtest-rule-01` from your phone.", "Open the list → rule **More actions** → **View logs**."],
+          "data": "Keyword `zqtest-rule-01`.",
+          "expected": ["Your phone gets `Rule reached`.", "Execution logs show a `success` row with 1 step.", "Turn the rule off afterwards."]
+        },
+        {
+          "id": "AUT-RUL-03",
+          "title": "Webhook to a private address is refused",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A test rule open in the builder."],
+          "steps": ["Add **Send Webhook** with URL `http://10.0.0.1/hook`.", "Turn **Active** on and **Save**."],
+          "data": "URL above.",
+          "expected": ["Save is refused with `The webhook URL points to a private or reserved address. Use a public address.`"]
+        },
+        {
+          "id": "AUT-RUL-04",
+          "title": "Tag loop is refused",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A tag `zqtest-loop` exists."],
+          "steps": ["Create a rule with trigger **Tag Added** = `zqtest-loop` and step **Add Tag** `zqtest-loop`.", "Turn **Active** on and **Save**."],
+          "data": "Tag `zqtest-loop`.",
+          "expected": ["Save is refused with `This automation would start a loop: … Change a tag so the chain ends.` and the rule stays off."]
+        },
+        {
+          "id": "AUT-RUL-05",
+          "title": "Notify Team sends an in-app notice",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Use your own phone. A test rule with keyword `zqtest-rule-05` and step **Notify Team** to `Workspace owners and admins` with text `zqtest notice`."],
+          "steps": ["Activate and save.", "Send `zqtest-rule-05` from your phone.", "Open the notification bell."],
+          "data": "Keyword `zqtest-rule-05`.",
+          "expected": ["Owners and admins get an in-app notice `zqtest notice` (subject to each member's notice preferences).", "No message content is in the notice. Turn the rule off afterwards."]
+        },
+        {
+          "id": "AUT-RUL-06",
+          "title": "Viewer cannot save a rule",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer; a rule exists."],
+          "steps": ["Open the rule from the list.", "Change its name and press **Save**."],
+          "data": "Any rule.",
+          "expected": ["Save is refused with an error toast and the name is unchanged after reload."]
+        }
+      ]
+    },
+    {
+      "id": "sequences",
+      "title": "Sequences",
+      "intro": "A sequence sends messages one after another, each after a wait, to contacts who subscribed. WhatsApp sequences list only in the Automation list; Instagram sequences also have their own page (rail → **Sequences**). Instagram sequences need Instagram on.",
+      "controls": [
+        { "name": "Sequences (Instagram page)", "where": "Rail → Sequences", "what": "Title `Sequences`, `A series of messages sent over time to subscribed contacts.`, **New sequence**, and a table with **Name**, **Subscribers**, **Messages**, **Open rate**, **CTR**. Empty: `No sequences yet.`" },
+        { "name": "Sequence editor title and more menu", "where": "Top", "what": "Name, status (`Draft`, `Live`, `Paused`), **Add message**, and the more menu with **Rename sequence**, **Pause** / **Resume** and **Delete sequence**.", "notes": ["Delete asks `Delete this sequence?`: `Everyone subscribed stops receiving it straight away. The automations used as messages are kept.`", "Viewers see `You can view sequences. An agent or admin can change them.`"] },
+        { "name": "Channel", "where": "Editor", "what": "Instagram or WhatsApp. `The channel can be changed only while the sequence has no messages.`" },
+        { "name": "Add message", "where": "Editor", "what": "Instagram: `Each Instagram message is an automation. Create a new draft one or choose one you already have.` (**Create new** with a name, or **Select existing**). WhatsApp: opens the `WhatsApp message` sheet. Up to 50 messages." },
+        { "name": "WhatsApp message sheet", "where": "Editor, WhatsApp sequences", "what": "**Message** (`Use {{contact.name}} to fill in the contact's name.`), **Attachment** (Image, Video, Document), **Template after 24 hours** with its values, and when it is sent.", "notes": ["`WhatsApp allows free-form messages only within 24 hours of the person's last message. Later, the step's approved template is sent instead. A step without a template is skipped then.`", "The row shows `Skipped N times: no template` when that happened."] },
+        { "name": "Message row", "where": "Editor", "what": "`Message N`, when it is sent (`Immediately` or `After N <unit>`, from `After subscribing` / `After the previous message`), drag handle and Move up / Move down, the **Active** switch (`Send message N`), **Open message**, and Sent / Clicks / Open rate / CTR.", "notes": ["`This automation is not live yet. Set it live so the message can be sent.`", "`The automation for this message was deleted. Remove this message and add another.`", "Instagram waits longer than 24 hours carry `Longer than 24 hours: skipped unless the person wrote in the last 24 hours.`", "Wait: a whole number up to 365 days."] },
+        { "name": "Remove message", "where": "Message row", "what": "`Remove message N?`: `Subscribers who have not had it yet skip it. Messages already sent are not affected.`" },
+        { "name": "Exit when", "where": "Editor", "what": "`They reply`, `They get a tag` (choose the tag), `They buy`. A subscriber leaves as soon as one happens." },
+        { "name": "Subscribers", "where": "Editor, bottom", "what": "Each subscriber with status `Subscribed`, `Sending now`, `Finished` or `Unsubscribed` (and the exit reason), `Next message <time>`, and **Unsubscribe**." },
+        { "name": "How people join", "where": "Editor hint", "what": "`People join with the \"Subscribe to sequence\" action in an automation and leave with \"Unsubscribe from sequence\".` That action is in the flow **Actions** step of Instagram flows." }
+      ],
+      "tests": [
+        {
+          "id": "AUT-SEQ-01",
+          "title": "Create a WhatsApp sequence with a templated step",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An approved WhatsApp template exists."],
+          "steps": ["New automation → Start from scratch → Sequence, channel WhatsApp, name `zqtest seq`, **Create sequence**.", "Press **Add message**, write `Hello {{contact.name}}`, choose a **Template after 24 hours**, save.", "Go back to the list and switch the sequence **Live**."],
+          "data": "Sequence `zqtest seq`.",
+          "expected": ["The editor opens on `/whatsapp/sequences/…`.", "Message 1 shows the template summary `Template after 24 hours: <name>`.", "The list row is `Sequence`, `1 message over days`, Live on. Delete it afterwards."]
+        },
+        {
+          "id": "AUT-SEQ-02",
+          "title": "Empty sequence cannot go live",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test sequence with no messages."],
+          "steps": ["In the Automation list turn its **Live** switch on."],
+          "data": "Empty test sequence.",
+          "expected": ["Toast `“<name>” has 1 problem. Open it to fix.` and the switch stays off."]
+        },
+        {
+          "id": "AUT-SEQ-03",
+          "title": "Instagram subscriber exits on reply",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own test Instagram account. Instagram is on. An Instagram test flow (keyword `zqtest-seq-03`) whose Actions step does **Subscribe to sequence** on a live test sequence with 2 messages, the second after 1 hour, and **Exit when** `They reply` ticked."],
+          "steps": ["Send `zqtest-seq-03` from your test Instagram account.", "Open the sequence's **Subscribers**.", "Reply anything from the test account.", "Reload Subscribers."],
+          "data": "Keyword `zqtest-seq-03`.",
+          "expected": ["You appear as `Subscribed` with a next message time, and receive message 1.", "After replying you are `Unsubscribed` with reason `Replied` and message 2 never arrives.", "Pause the test flow and delete the test sequence afterwards."]
+        },
+        {
+          "id": "AUT-SEQ-04",
+          "title": "Viewer is read-only in sequences",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer; a sequence exists."],
+          "steps": ["Open the sequence."],
+          "data": "Any sequence.",
+          "expected": ["`You can view sequences. An agent or admin can change them.` is shown and there is no Add message, more menu or Unsubscribe."]
+        }
+      ]
+    },
+    {
+      "id": "basics",
+      "title": "Instagram Basics",
+      "intro": "Rail → **Basics**: the always-on Instagram replies, one card each with its state (`On` / `Off`) and a **Set up** or **Edit** button that opens the tool. Shown only when Instagram is on. The tools themselves are described in [Instagram](#instagram).",
+      "controls": [
+        { "name": "Default reply", "where": "Card", "what": "`Answers any message that no other automation handles.` Opens the default-reply tool." },
+        { "name": "Conversation starters", "where": "Card", "what": "`Questions people can tap when they message you for the first time.`" },
+        { "name": "Story mention reply", "where": "Card", "what": "`Thanks people when they mention you in their story.` When none exists, **Set up** creates a draft flow from the story-mention starter and opens it (agents and above); review it and publish." },
+        { "name": "Main menu", "where": "Card", "what": "`A menu in the chat with links and quick answers.`" },
+        { "name": "Subscribe and unsubscribe keywords", "where": "Card", "what": "`Words people send to start or stop your automated messages.`" },
+        { "name": "Say hi to new followers", "where": "Card (greyed)", "what": "`Not available`: `Instagram does not let apps message new followers automatically.`" },
+        { "name": "Load error", "where": "Top", "what": "`Couldn’t load your Instagram basics.` with Retry." }
+      ],
+      "tests": [
+        {
+          "id": "AUT-BAS-01",
+          "title": "Basics shows each card's state",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Instagram is on for the workspace."],
+          "steps": ["Open **Automation** → rail **Basics**."],
+          "data": "Any Instagram workspace.",
+          "expected": ["Five cards with `On` or `Off` badges and **Set up** / **Edit**, and the greyed `Say hi to new followers` card marked `Not available`."]
+        },
+        {
+          "id": "AUT-BAS-02",
+          "title": "Story mention Set up creates a draft flow",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Instagram is on and no story mention flow exists."],
+          "steps": ["On Basics press **Set up** on Story mention reply."],
+          "data": "None.",
+          "expected": ["A new Instagram flow opens in the editor with the story-mention trigger, status `Draft`. Nothing is live until published."]
+        },
+        {
+          "id": "AUT-BAS-03",
+          "title": "Viewer cannot create the story mention flow",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer; no story mention flow exists."],
+          "steps": ["Open Basics and look at Story mention reply."],
+          "data": "None.",
+          "expected": ["Its **Set up** button is disabled."]
+        },
+        {
+          "id": "AUT-BAS-04",
+          "title": "Instagram rail and tab hidden without Instagram",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A workspace with Instagram off."],
+          "steps": ["Open **Automation**."],
+          "data": "WhatsApp-only workspace.",
+          "expected": ["No rail with My automations / Basics / Sequences, no **Instagram tools** tab and no channel chips."]
+        }
+      ]
+    },
+    {
+      "id": "instagram-tools",
+      "title": "Instagram tools tab",
+      "intro": "When Instagram is on, the Automation section has a second tab, **Instagram tools**, which opens the Instagram home with its tools (comments, conversation starters, default reply, quick automations, ref links, main menu, insights). Those screens are documented in [Instagram](#instagram); this guide covers only how they connect to automation.",
+      "controls": [
+        { "name": "Instagram tools (tab)", "where": "Section tabs, next to Automation", "what": "Opens the Instagram home. Its tool pages show the breadcrumb `Automation › Instagram tools › <tool>`." },
+        { "name": "Automations behind the tools", "where": "Automation list", "what": "Many Instagram tools (quick automations, story mention reply, default reply) create or edit Instagram flows. Those flows appear in the Automation list under the Instagram chip and follow the same Publish, Pause and Runs rules." }
+      ],
+      "tests": [
+        {
+          "id": "AUT-IGT-01",
+          "title": "Instagram tools tab opens the Instagram home",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Instagram is on."],
+          "steps": ["Open **Automation**, then the **Instagram tools** tab.", "Open any tool from there."],
+          "data": "None.",
+          "expected": ["The Instagram home opens and the tab is highlighted.", "The tool page's breadcrumb shows `Automation › Instagram tools › <tool>`."]
+        },
+        {
+          "id": "AUT-IGT-02",
+          "title": "A flow made by an Instagram tool lists under Instagram",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An Instagram flow made from a tool or from Basics exists."],
+          "steps": ["Open **Automation** and choose the **Instagram** chip."],
+          "data": "None.",
+          "expected": ["The flow is listed with the Instagram dot and its trigger in Starts when."]
+        }
+      ]
+    },
+    {
+      "id": "handover",
+      "title": "Handover to people and the AI",
+      "intro": "How flows, rules, sequences and the AI share a conversation, and how the Inbox stops them. Read this before answering \"the bot did not reply\" or \"the bot replied over my agent\".",
+      "controls": [
+        { "name": "Who answers a message (behaviour)", "where": "No control", "what": "In order: a flow run already waiting for this customer; then a template-button flow; then a keyword or pattern flow; then a first-message flow (ad click and cart flows start before keyword flows); then rules and the AI assistant, which only get what no flow took. A default-reply flow answers what nothing else started.", "notes": ["One run per conversation at a time.", "An error after a flow took a message ends that run as failed, and the message still counts as taken, so rules and the AI do not answer it too."] },
+        { "name": "Pause automations (Inbox)", "where": "Inbox: thread More actions and contact panel", "what": "Pauses flows, rules, AI replies and other automatic messages in that chat. A running flow ends (`automations_paused`); a rule waiting in a Wait step is dropped. See [Inbox](#inbox/automation)." },
+        { "name": "Manual reply pauses automation", "where": "Inbox composer", "what": "Any message sent by hand pauses automation in that chat and pauses the running flow (runs show `Paused by agent`). How long is set by the workspace's pause-after-agent-reply setting." },
+        { "name": "Handoff step and AI handoff", "where": "Flows", "what": "The Handoff to agent step pauses automation in the chat and leaves an internal note. The AI reply step's handoff path and the AI assistant's own handoff do the same for the AI." },
+        { "name": "Pause automations / Resume automations actions", "where": "Flow Actions step", "what": "A flow can pause or resume automation in its own chat." },
+        { "name": "Blocking and STOP", "where": "Inbox / customer", "what": "Blocking a contact or a STOP reply ends their waiting rule runs and stops sequence messages; nothing more is sent." },
+        { "name": "24-hour window", "where": "Behaviour", "what": "Free-form flow, rule and sequence messages are not sent when the window is closed. Only templates (Send template step, sequence template) go out later." }
+      ],
+      "tests": [
+        {
+          "id": "AUT-HND-01",
+          "title": "Paused chat does not start a flow",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. A live test flow with keyword `zqtest-aut-50`."],
+          "steps": ["In the Inbox open your own test chat and use **Pause automations**.", "Send `zqtest-aut-50` from your phone.", "Resume automations, send `zqtest-aut-50` again."],
+          "data": "Keyword `zqtest-aut-50`.",
+          "expected": ["While paused nothing automatic answers.", "After Resume the flow starts.", "Pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-HND-02",
+          "title": "Manual reply pauses a running flow",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. A live test flow with keyword `zqtest-aut-51` that asks a question."],
+          "steps": ["Send `zqtest-aut-51` from your phone; the flow asks its question.", "In the Inbox reply by hand `zqtest manual`.", "Answer the flow's question from your phone.", "Open the flow's Runs."],
+          "data": "Keyword `zqtest-aut-51`.",
+          "expected": ["After the manual reply the flow does not continue on your answer.", "Your run shows `Paused by agent` (or ended because automations were paused).", "Resume automations and pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-HND-03",
+          "title": "A flow takes the message before the AI",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Use your own phone. AI auto-reply is on. A live test flow with keyword `zqtest-aut-52`."],
+          "steps": ["Send `zqtest-aut-52` from your phone.", "Look at the Inbox thread."],
+          "data": "Keyword `zqtest-aut-52`.",
+          "expected": ["Only the flow answers (label `Automation`); the AI does not answer the same message.", "Pause the test flow afterwards."]
+        },
+        {
+          "id": "AUT-HND-04",
+          "title": "Keyword flow beats a keyword rule",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone. A live test flow and an active test rule, both with keyword `zqtest-aut-53`, sending different texts."],
+          "steps": ["Send `zqtest-aut-53` from your phone."],
+          "data": "Keyword `zqtest-aut-53`.",
+          "expected": ["Only the flow's message arrives; the rule does not run for that message.", "Pause the flow and turn the rule off afterwards."]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "AUT-TS-01",
+      "area": "triggers",
+      "symptom": "My flow does not start when the customer sends the keyword",
+      "cause": "The flow is not live (draft, stopped, archived), the match type does not fit the message, another flow or a waiting run took the message, the flow listens on another number, or automations are paused in that chat.",
+      "check": [
+        "In the Automation list: is the row `Live`? `Testing` runs only for its test numbers.",
+        "Open the trigger: which **Match** is set? `Message is exactly a keyword` needs the whole message to be the keyword; whole word does not match inside other words.",
+        "Flow settings → **Triggers on**: is it the number the customer wrote to?",
+        "Inbox: is there an `Automation paused for this chat.` banner, an assignee, or was there a recent manual reply?",
+        "Runs of other flows: is the customer in another flow's active run (it gets the message first)?"
+      ],
+      "fix": ["Publish or resume the flow, fix the match or keyword, set Triggers on to `All numbers` or the right number, or resume automations in the chat."],
+      "escalate": "If all checks pass and no run appears in Runs, collect the time, the number written to and the exact text, and escalate."
+    },
+    {
+      "id": "AUT-TS-02",
+      "area": "publish",
+      "symptom": "Publish button is greyed out",
+      "cause": "The validation found errors.",
+      "check": ["Hover Publish: `Fix the issues below before publishing`.", "Expand the validation bar at the bottom and click each error to jump to the step."],
+      "fix": ["Fix every error (warnings may stay). Common ones: no entry step, unreachable steps, empty keywords, buttons without a next step, no template chosen."]
+    },
+    {
+      "id": "AUT-TS-03",
+      "area": "publish",
+      "symptom": "Publish fails with a permission error",
+      "cause": "**Publish flows** was turned off for the member's role.",
+      "check": ["Ask an owner or admin to look at Settings → Teams → Feature permissions."],
+      "fix": ["An admin or owner publishes, or turns the permission back on for that role (only an owner can change the Admin column)."]
+    },
+    {
+      "id": "AUT-TS-04",
+      "area": "publish",
+      "symptom": "\"The draft changed since you opened it\" when publishing",
+      "cause": "Someone else (or another tab) saved the draft after you loaded it.",
+      "check": ["The editor reloads after the message; look at the draft now shown."],
+      "fix": ["Review the reloaded draft and publish again. Agree with teammates who edits a flow."]
+    },
+    {
+      "id": "AUT-TS-05",
+      "area": "publish",
+      "symptom": "I changed the flow but customers still get the old message",
+      "cause": "Edits change only the draft. Customers get the live version until you publish, and customers already in a run stay on their version.",
+      "check": ["Is the amber `Unpublished changes` dot shown?", "Versions drawer: how many runs are `in progress` on the older version?"],
+      "fix": ["Press **Publish changes**. For customers waiting on an old version use **Move waiting runs to vN** or let them finish."]
+    },
+    {
+      "id": "AUT-TS-06",
+      "area": "hub",
+      "symptom": "The Live switch turns itself back off with \"has N problems\"",
+      "cause": "The server checks the automation before turning it on and refused it.",
+      "check": ["Press **Open** in the toast and read the validation bar (flows) or the save error (rules)."],
+      "fix": ["Fix the problems, then publish or activate again. A sequence needs at least one message."]
+    },
+    {
+      "id": "AUT-TS-07",
+      "area": "editor",
+      "symptom": "Save state says \"Not saved\"",
+      "cause": "Offline, a failed save, a server refusal (viewer role, a secret workspace value added by a non-admin, invalid test numbers), or a conflict with someone else's save.",
+      "check": ["Hover the amber text for the reason.", "Check the member's role.", "Check the network connection."],
+      "fix": ["Reconnect and press **Save now**; undo the refused change; choose Reload or Overwrite in the conflict dialog."],
+      "escalate": "If saves keep failing for an agent with no clear reason, note the flow id and time and escalate."
+    },
+    {
+      "id": "AUT-TS-08",
+      "area": "editor",
+      "symptom": "I cannot delete a flow",
+      "cause": "A published flow must be archived, with no customers in it, before it can be deleted.",
+      "check": ["Error `A published flow must be archived, with no customers still in it, before it can be deleted.`"],
+      "fix": ["Archive it (tick the cancel box if runs are in progress), then delete it from the list (Archived filter → More actions → Delete)."]
+    },
+    {
+      "id": "AUT-TS-09",
+      "area": "steps",
+      "symptom": "The flow stopped in the middle and the customer got nothing more",
+      "cause": "The 24-hour window closed during a wait, a question timed out with no timeout path, a step failed (API error with no Otherwise path), a person replied or paused automation, or a Handoff ran.",
+      "check": ["Open the run's Details: `Ended: <reason>`, `Failed at <step>`, Messages and calls statuses, Timeline.", "Look at the Inbox for manual replies or pause banners."],
+      "fix": ["Add timeout and fallback paths, use Send template after long waits, and replay a failed run (admin) if it is allowed."]
+    },
+    {
+      "id": "AUT-TS-10",
+      "area": "runs",
+      "symptom": "A message shows status \"unknown\" in the run",
+      "cause": "WhatsApp or Instagram did not confirm the send (timeout or unclear reply). It is never re-sent automatically, to avoid duplicates.",
+      "check": ["Open the conversation in the Inbox: did the customer get it?"],
+      "fix": ["If it did not arrive, send it by hand. Replay is refused for such a step (`A message from this step may already have been delivered…`)."],
+      "escalate": "Many unknown sends at once suggest a provider problem: escalate with the times."
+    },
+    {
+      "id": "AUT-TS-11",
+      "area": "runs",
+      "symptom": "Replay failed step is missing or refused",
+      "cause": "Only admins and owners can replay; the run must be failed, under 7 days old, on a published version, with no other flow running and no unclear send.",
+      "check": ["Member role; the refusal text under the run header."],
+      "fix": ["Ask an admin, or continue the conversation by hand when replay is not safe."]
+    },
+    {
+      "id": "AUT-TS-12",
+      "area": "handover",
+      "symptom": "The bot stopped replying in one chat",
+      "cause": "Automation is paused in that chat (manual reply, Take over, Pause automations, Handoff step, AI handoff) or a teammate is assigned (the AI stays quiet).",
+      "check": ["Inbox banner `Automation paused for this chat.`", "Assignee in the header.", "Last internal notes (handoff)."],
+      "fix": ["Press **Resume** (flows and rules) or **Resume AI** in the Inbox. See [Inbox](#inbox/automation)."]
+    },
+    {
+      "id": "AUT-TS-13",
+      "area": "handover",
+      "symptom": "The bot answered while my agent was talking",
+      "cause": "The agent had not replied by hand yet (only manual replies, Take over, assignment or pause stop automation), or the pause after an agent reply expired.",
+      "check": ["Times of the agent's reply versus the bot's message.", "Settings → Inbox pause-after-agent-reply value."],
+      "fix": ["Use **Take over** or **Pause automations** before talking; lengthen the pause setting."]
+    },
+    {
+      "id": "AUT-TS-14",
+      "area": "handover",
+      "symptom": "Both a rule and a flow should answer the same message, but only the flow did",
+      "cause": "By design, rules and the AI only get messages no flow took.",
+      "check": ["Is a flow with the same keyword live?"],
+      "fix": ["Do the rule's work inside the flow (Actions step) or use different keywords."]
+    },
+    {
+      "id": "AUT-TS-15",
+      "area": "rules",
+      "symptom": "Rule saved but never runs",
+      "cause": "Active was off when saved, the trigger does not match (match type Whole word / Exact), a flow took the message, the chat is paused, or a Time-Based schedule found no recipients.",
+      "check": ["List: is the rule `Live`?", "View logs: any rows? A failed row explains the reason.", "Trigger match type and keywords."],
+      "fix": ["Turn Active on and save, adjust the trigger, or check the scheduled recipients."]
+    },
+    {
+      "id": "AUT-TS-16",
+      "area": "rules",
+      "symptom": "Rule activation refused with a loop message",
+      "cause": "An Add Tag step would start a Tag Added rule that leads back (`This automation would start a loop: …`).",
+      "check": ["Read the chain of names in the message."],
+      "fix": ["Change one of the tags so the chain ends."]
+    },
+    {
+      "id": "AUT-TS-17",
+      "area": "rules",
+      "symptom": "Webhook step is refused when saving",
+      "cause": "Private or reserved address, workspace values in the URL, a forbidden header, invalid JSON body, or a secret added by a non-admin.",
+      "check": ["The toast gives the exact reason, for example `The webhook body must be valid JSON. Put placeholders inside quoted strings.`"],
+      "fix": ["Use a public https address, move values to headers or body, fix the JSON, or ask an admin."]
+    },
+    {
+      "id": "AUT-TS-18",
+      "area": "steps",
+      "symptom": "A step shows Set up and the flow cannot be published",
+      "cause": "The step needs a provider or feature that is not set up (payment gateway, bookable service, AI agent, Conversions API, store checkout, Google Sheets).",
+      "check": ["The step's text, for example `Connect a payment gateway to use this step.`"],
+      "fix": ["Follow **Set up**, or remove the step."]
+    },
+    {
+      "id": "AUT-TS-19",
+      "area": "settings",
+      "symptom": "Test numbers do not get the draft flow",
+      "cause": "Number entered without country code, more than 3 numbers, the member lacks Publish flows, the draft fails publish checks, or the trigger does not match.",
+      "check": ["Is the row `Testing` in the list?", "Error `Enter up to 3 phone numbers with country code (8–15 digits each).`"],
+      "fix": ["Enter digits with country code, fix the flow's errors, or ask someone with Publish flows."]
+    },
+    {
+      "id": "AUT-TS-20",
+      "area": "triggers",
+      "symptom": "The outside-hours flow never fires",
+      "cause": "No working hours are set, or the message came inside working hours, or it already fired today for that person.",
+      "check": ["Settings → Inbox working hours and time zone.", "The trigger's **How often**."],
+      "fix": ["Set working hours; change How often to Every time if needed."]
+    },
+    {
+      "id": "AUT-TS-21",
+      "area": "sequences",
+      "symptom": "A WhatsApp sequence message was skipped",
+      "cause": "The 24-hour window had closed and the step has no template.",
+      "check": ["Row text `Skipped N times: no template`."],
+      "fix": ["Choose a **Template after 24 hours** for that step."]
+    },
+    {
+      "id": "AUT-TS-22",
+      "area": "sequences",
+      "symptom": "Nobody is subscribed to my sequence",
+      "cause": "Contacts join only through the Subscribe to sequence action of a live automation; that action is in the Actions step of Instagram flows.",
+      "check": ["Is there a live flow whose Actions step subscribes to this sequence?", "Contacts who opted out are skipped."],
+      "fix": ["Add the action to a live Instagram flow and publish it."],
+      "escalate": "For a WhatsApp sequence there is no Subscribe action in WhatsApp flows; escalate if a customer needs WhatsApp subscriptions."
+    },
+    {
+      "id": "AUT-TS-23",
+      "area": "hub",
+      "symptom": "An automation is missing from the list",
+      "cause": "A tab, channel chip, status or trigger filter hides it, it was deleted, or (Instagram sequences) Instagram is off.",
+      "check": ["Press **Clear filters**.", "Status filter `Archived`."],
+      "fix": ["Clear filters or restore the archived flow."]
+    }
+  ],
+  "faq": [
+    { "q": "What is the difference between a flow and a rule?", "a": "A flow is a conversation with branches, questions and versions. A rule reacts to an event with a list of steps and has no versions. Flows take a message first; rules only get messages no flow took." },
+    { "q": "Do edits to a live flow change it at once?", "a": "No. Edits change the draft. Customers get the new behaviour only after **Publish changes**, and customers already in a run finish on their version." },
+    { "q": "Can a flow run on both WhatsApp and Instagram?", "a": "New flows run on one channel. Older flows marked `Both channels` can be split into a WhatsApp and an Instagram copy. Duplicate a flow to reuse it on the other channel." },
+    { "q": "How do I test without messaging customers?", "a": "Use Preview or Dry run (nothing is sent), or add your own number as a live test number while the flow is a draft. When publishing for a test, use a unique keyword only you will send." },
+    { "q": "Why does a flow not answer after a day?", "a": "WhatsApp and Instagram allow free-form messages only within 24 hours of the customer's last message. Use a Send template step (WhatsApp) for later messages." },
+    { "q": "What happens to customers in a flow when I pause it?", "a": "They finish on the version they started, unless you tick the box to cancel their runs." },
+    { "q": "Who can replay a failed run?", "a": "Admins and owners (the Replay failed flow runs permission), within 7 days, and only when it is safe." },
+    { "q": "Does deleting a flow remove its history?", "a": "A flow that was ever published is archived first and can be restored. A draft or archived flow with no runs can be deleted for good." }
+  ]
+}

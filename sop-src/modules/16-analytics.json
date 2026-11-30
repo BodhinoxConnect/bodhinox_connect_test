@@ -1,0 +1,1283 @@
+{
+  "id": "analytics",
+  "order": 16,
+  "title": "Analytics",
+  "route": "/analytics",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "Charts, figures and downloadable reports that show how conversations, the team, campaigns, automations, the AI agent and sales performed over a chosen period, and how each number is worked out.",
+  "overview": {
+    "purpose": [
+      "Analytics answers \"how did we do?\" for a period you choose: how many conversations started and ended, how fast customers got a reply, what each team member handled, how broadcasts and automations performed, what the AI agent did and how much money came in. It also produces report files (CSV or PDF) that can be downloaded, shared inside the workspace or emailed on a schedule.",
+      "Every figure is calculated live from the workspace's own records each time a tab loads, in the workspace time zone. Nothing is typed in by hand, so when a number \"looks wrong\" the answer is almost always a definition (what is counted, from when to when, credited to whom) or a filter. The definitions are spelled out in the controls below and summarised in Troubleshooting; read them before escalating.",
+      "How to use this guide: the five tabs (Overview, Conversations, Team, Campaign results, Reports) share one set of filters at the top, described first. Most test cases only read figures and are safe on the live workspace. Tests that create report files, shares or email schedules say so in their preconditions; delete what you create afterwards. Tests marked **Sends a real message** send email (report links), only ever to the tester's own admin account."
+    ],
+    "users": [
+      { "role": "Owner / Admin", "uses": "Reads every tab, sees the estimated AI cost, and is the only role that can use Reports: build saved reports, export them, create report files, share them and schedule emails." },
+      { "role": "Agent", "uses": "Reads every tab including Commerce revenue, the AI agent panel and product comparisons, and can generate AI insights. Cannot open Reports." },
+      { "role": "Viewer", "uses": "Reads the Overview, Conversations, Team and Campaign results tabs and can export their tables as CSV. Does not see commerce, AI or product figures and cannot open Reports." },
+      { "role": "Support engineer", "uses": "Uses the definitions in this module to explain why a figure differs from what the customer expects (a filter, the time zone, the 72-hour reply window, who a resolve is credited to) before treating it as a bug." }
+    ],
+    "layout": [
+      { "name": "Section tabs", "text": "A strip at the top of the page: Overview, Conversations, Team, Campaign results, Reports. The first four share one header and one set of filters; Reports is a separate page at `/reports`." },
+      { "name": "Header and filters", "text": "Tab title and description, then the date range buttons (Today, 7 days, 30 days, 90 days), Custom, Calendar period, Channel and (with two or more WhatsApp numbers) Number, then a caption naming the period shown and the period it is compared with." },
+      { "name": "Tab body", "text": "A row of headline cards, then a grid of chart cards. Each tab's cards are described in its own section below." },
+      { "name": "Reports page", "text": "Saved reports (the library you build and email), then Reports (one-off report files built in the background), Recent reports, and Scheduled reports." }
+    ],
+    "glossary": [
+      { "term": "Range / period", "meaning": "The days the figures cover, from local midnight of the first day to the end of the last day (or now, when the range ends today), in the workspace time zone. At most 366 days." },
+      { "term": "Previous period", "meaning": "What the change percentages compare with: the same number of days immediately before (Today compares with yesterday up to the same time; This week with last week; This month with the same days of last month)." },
+      { "term": "New conversation", "meaning": "A conversation created inside the range. A customer who keeps writing in an old chat does not make a new conversation." },
+      { "term": "Resolved", "meaning": "A conversation whose resolve time falls inside the range, whenever it was started." },
+      { "term": "Median first reply", "meaning": "The one response-time measure used everywhere. Each time a customer starts waiting (their first message after a reply, or their first message ever), the clock runs until the next reply by a team member or the AI agent. Flow and automation messages, templates and system notes do not stop the clock. Wall-clock time, no business hours. The median (middle value) is shown." },
+      { "term": "90th percentile", "meaning": "The wait that 9 out of 10 customers beat. Shows the slow tail that a median hides." },
+      { "term": "Median resolution time", "meaning": "For conversations resolved in the range: from the start of the resolved cycle (creation, or the last reopen) to the resolve." },
+      { "term": "Campaign reply", "meaning": "A customer message in the same WhatsApp number's conversation within 72 hours after a campaign message was delivered (or sent)." },
+      { "term": "Attribution cutoff", "meaning": "Before 3 November 2026 messages did not record which member sent them, so older member figures are credited to whoever is assigned to the conversation now." },
+      { "term": "Report file", "meaning": "A CSV or PDF built in the background from a fixed report type or a saved report. Kept for 30 days, then it expires." },
+      { "term": "Saved report", "meaning": "A named definition (metrics, grouping, channel, date range, file type) that can be previewed, exported at any time or emailed on a schedule." }
+    ],
+    "connections": [
+      { "module": "Inbox", "how": "Almost every conversation figure comes from Inbox activity. Headline cards, Needs attention rows and the state chart open the Inbox on the matching filter (for example `/inbox?filter=unassigned`)." },
+      { "module": "Campaigns (broadcasts)", "how": "The Campaign results tab and the Compare panel read campaign recipients: sent, delivered, read, replied (72 hours), clicked, failed. WhatsApp only." },
+      { "module": "Flows and automations", "how": "Top automations, Runs by type and Flow performance count flow runs, rule executions and sequence messages; each row opens its editor. Switched-off automations appear in Needs attention." },
+      { "module": "AI agents and AI settings", "how": "The AI agent panel counts AI replies, handoffs and AI-resolved chats. AI insights needs the workspace switch in AI settings and the `ai.insights` feature permission." },
+      { "module": "Commerce and payments", "how": "Commerce revenue and the Products comparison read verified paid orders, captured payments and processed refunds (including Razorpay dashboard refunds)." },
+      { "module": "Appointments", "how": "The Services comparison and the Appointments by service report count bookings per service." },
+      { "module": "Templates", "how": "Each template row has an Analytics button that opens the template analytics dialog described in this module." },
+      { "module": "Ads", "how": "Conversations that started from a click-to-WhatsApp ad are counted as the source `Started from an ad`; the Meta ads summary report file lists ad campaigns." },
+      { "module": "Settings", "how": "Inbox time zone (day boundaries), conversation labels (By label chart), team members and roles (Team tab, report recipients), feature permissions (AI insights)." }
+    ],
+    "settings": [
+      { "setting": "Time zone", "where": "Settings → Inbox", "effect": "Decides where every day, week and month starts and ends, the busiest-hours chart and schedule send times. When unset or invalid, UTC is used." },
+      { "setting": "AI insights switch", "where": "AI settings", "effect": "When off, the AI insights card shows `AI insights are not enabled for this workspace. An admin can turn them on in AI settings.`" },
+      { "setting": "Feature permission `ai.insights`", "where": "Settings → Team members (feature permissions)", "effect": "When restricted for a role, the AI insights card is hidden for that role." },
+      { "setting": "Conversation labels", "where": "Inbox labels", "effect": "Name and colour of the bars in the By label chart and the Label grouping of saved reports." },
+      { "setting": "Member roles", "where": "Settings → Team members", "effect": "Who sees which cards, who can open Reports, and who may receive scheduled report emails (admins and owners only)." }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      { "action": "Open Overview, Conversations, Team and Campaign results; use all filters", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Export CSV from the Conversations, Team and Campaign results tables", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "The file is built in the browser from the table on screen." },
+      { "action": "See Commerce revenue and the AI agent panel on Overview", "values": ["Yes", "Yes", "Yes", "No"], "note": "The API refuses viewers (agent and above)." },
+      { "action": "See Estimated AI cost", "values": ["Yes", "Yes", "No", "No"], "note": "The server returns no cost to agents, so the card is not drawn." },
+      { "action": "Products tab of the Compare panel", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Generate AI insights", "values": ["Yes", "Yes", "Yes", "No"], "note": "Also needs the workspace switch and the `ai.insights` permission not restricted for the role. Members see their own runs; admins and owners see everyone's." },
+      { "action": "Open Reports: saved reports, report files, downloads, shares, schedules", "values": ["Yes", "Yes", "No", "No"], "note": "Agents and viewers still see the Reports tab but get `Only admins and owners can create and download reports.`" },
+      { "action": "Receive scheduled report emails", "values": ["Yes", "Yes", "No", "No"], "note": "Each recipient is checked again at send time." },
+      { "action": "Download a shared report link", "values": ["Yes", "Yes", "Depends", "Depends"], "note": "Only if the member's role is at least the share's `Who can open it`." },
+      { "action": "Template analytics dialog (Templates page)", "values": ["Yes", "Yes", "Yes", "Yes"] }
+    ]
+  },
+  "areas": [
+    {
+      "id": "filters",
+      "title": "Section tabs, date range, channel and number filters",
+      "intro": "The header is shared by Overview, Conversations, Team and Campaign results. The range, channel and number you choose stay set while you move between these four tabs, and reset to 30 days, All channels, All numbers when the page is reloaded.",
+      "controls": [
+        { "name": "Section tabs: Overview, Conversations, Team, Campaign results, Reports", "where": "Strip at the top of the page", "what": "Switch between the Analytics pages. The page title shows `Analytics`, `Conversations`, `Team` or `Campaigns` with a one-line description.", "notes": ["Reports opens `/reports`, a separate page with no shared filters."] },
+        { "name": "Today / 7 days / 30 days / 90 days", "where": "Header, segmented buttons", "what": "Rolling ranges that end today. `7 days` means today and the six days before it. The default is `30 days`.", "notes": ["`Today` is shown hour by hour, up to the current hour.", "Ranges over 90 days are charted by week instead of by day."] },
+        { "name": "Custom (calendar icon)", "where": "Header, after the range buttons", "what": "Opens the `Custom dates` dialog (`Pick any range of up to 366 days. One day is shown hour by hour.`) with From and To date fields, Cancel and Apply. After Apply the button shows the chosen dates.", "notes": ["Errors: `Pick both dates.`, `The start date is after the end date.`, `The end date cannot be in the future.`, `Pick a range of 366 days or less.`"] },
+        { "name": "Calendar period", "where": "Header menu", "what": "This week, Last week, This month, Last month. Weeks start on Monday in the workspace time zone.", "notes": ["This week and This month are compared with the same elapsed part of the previous week or month."] },
+        { "name": "Channel (All channels / WhatsApp / Instagram)", "where": "Header menu", "what": "Limits conversation figures to one channel. A conversation with no recorded channel counts as WhatsApp.", "notes": ["Choosing Instagram hides the Number menu, Commerce revenue, and all broadcast figures on Campaign results (campaigns are WhatsApp only).", "The Channel split card on Overview sets the same filter."] },
+        { "name": "Number (All numbers / one WhatsApp number)", "where": "Header menu, only when the workspace has two or more WhatsApp numbers (or one is already chosen) and the channel is not Instagram", "what": "Limits conversation, team and attention figures to conversations on one WhatsApp number. Numbers show their display name, or `Number 1`, `Number 2`…, with `(default)` after the default number.", "notes": ["No phone number is shown in this menu.", "It does not change campaign, automation, flow, AI or commerce figures."] },
+        { "name": "Caption", "where": "Under the header", "what": "`{from} to {to} · {channel}.` then `Changes are compared with {from} to {to}.` Tells you exactly which days the figures cover.", "notes": ["On Campaign results the comparison sentence is not shown."] },
+        { "name": "Change badge (+12%, −8%, New, No change)", "where": "Under the value on headline cards", "what": "Percent change against the previous period. Green is good, red is bad: for times, a drop is good. `New` means the previous period had zero; `No change` means less than 0.5% difference." },
+        { "name": "This report could not be loaded. / Try again", "where": "Inside any card that failed to load", "what": "The figure's request failed (too many requests, a timeout on a heavy range, or a lost session). Try again repeats it." }
+      ],
+      "tests": [
+        {
+          "id": "ANL-FLT-01",
+          "title": "Range buttons change the caption and figures",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in to a workspace with some conversations in the last 90 days."],
+          "steps": ["Open **Analytics → Overview**.", "Read the caption under the header.", "Press **7 days**, then **Today**, then **90 days**."],
+          "data": "None.",
+          "expected": ["With the default `30 days` the caption names 30 days ending today, and a comparison with the 30 days before.", "`7 days` covers today and the six days before; `Today` shows the trend chart by hour; `90 days` shows it by day.", "Headline figures reload each time."]
+        },
+        {
+          "id": "ANL-FLT-02",
+          "title": "Custom dates dialog validates input",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Analytics open."],
+          "steps": ["Press **Custom**.", "Clear both dates and press **Apply**.", "Pick a From date later than the To date and press **Apply**.", "Pick 1 Jan of last year to today (more than 366 days) and press **Apply**.", "Pick the first and last day of last month and press **Apply**."],
+          "data": "Dates as listed.",
+          "expected": ["Errors in turn: `Pick both dates.`, `The start date is after the end date.`, `Pick a range of 366 days or less.`", "The last attempt closes the dialog; the Custom button shows the two dates and the caption names them."]
+        },
+        {
+          "id": "ANL-FLT-03",
+          "title": "Calendar period compares with the previous calendar period",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Analytics open."],
+          "steps": ["Open **Calendar period** and choose **Last month**.", "Read the caption.", "Choose **This week**."],
+          "data": "None.",
+          "expected": ["Last month: the caption covers the 1st to the last day of last month and compares with the month before.", "This week: the range starts on Monday and the comparison is the same days of last week."]
+        },
+        {
+          "id": "ANL-FLT-04",
+          "title": "Channel filter hides WhatsApp-only parts for Instagram",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Workspace has WhatsApp and Instagram connected (or at least WhatsApp)."],
+          "steps": ["On **Overview** choose **Channel → Instagram**.", "Open **Campaign results**.", "Set **Channel → All channels**."],
+          "data": "None.",
+          "expected": ["The Number menu disappears and Commerce revenue is hidden on Overview.", "Campaign results shows `Broadcast figures are WhatsApp only. Automations show for the chosen channel.` and only the automation cards and Flow performance.", "All channels brings the broadcast cards back."]
+        },
+        {
+          "id": "ANL-FLT-05",
+          "title": "Number filter appears only with two or more numbers",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Note how many WhatsApp numbers the workspace has (Settings → WhatsApp)."],
+          "steps": ["Open **Analytics → Overview** with Channel set to All channels.", "If a Number menu is shown, choose one number, then open **Team**."],
+          "data": "None.",
+          "expected": ["With one number there is no Number menu. With two or more, `All numbers` and each number by name are listed, the default marked `(default)`.", "The chosen number stays selected on the Team tab and the figures change."]
+        }
+      ]
+    },
+    {
+      "id": "overview-tab",
+      "title": "Overview tab: headline cards, trends, Needs attention, channel split, busiest hours",
+      "intro": "The first Analytics page (`/analytics`, titled `Analytics`). It gives the period's headline numbers and what needs someone right now. Every headline card is a link to the place that explains it.",
+      "controls": [
+        { "name": "New conversations", "where": "Headline card 1", "what": "Conversations created in the range (on the chosen channel and number). Opens the Inbox on open chats.", "notes": ["Split by who started them on the Conversations tab (Conversations by source)."] },
+        { "name": "Resolved", "where": "Headline card 2", "what": "Conversations whose resolve time falls in the range, including ones started before it. Opens the Inbox on closed chats.", "notes": ["Can be higher than New conversations."] },
+        { "name": "Median first reply", "where": "Headline card 3", "what": "The middle customer wait (see the glossary). Includes replies by team members and the AI agent; flow, automation and template messages do not count. Opens the Inbox on waiting chats." },
+        { "name": "Median resolution time", "where": "Headline card 4", "what": "Middle time from the start of the resolved cycle (created, or last reopened) to the resolve, for conversations resolved in the range. Opens Conversations.", "notes": ["A conversation reopened before the reopen time was recorded is counted as resolved but not timed."] },
+        { "name": "Messages sent", "where": "Headline card 5", "what": "Messages sent in the range by team members and bots (the AI, flows, automations), including templates; failed messages and system notes are not counted. Opens Campaign results." },
+        { "name": "New and resolved conversations (chart)", "where": "First chart card, subtitle `By hour`, `By day` or `By week`", "what": "Line of new conversations (filled) and resolved conversations (dashed) per bucket. Hover or use the arrow keys for values.", "notes": ["Legend items New and Resolved switch each line on and off."] },
+        { "name": "Needs attention (Right now)", "where": "Card beside the trend chart", "what": "Live counts, not affected by the date range, each a link: chats with no owner (`/inbox?filter=unassigned`), unread chats (`unread`), WhatsApp reply windows closing within 2 hours (`expiring-soon`), WhatsApp chats whose 24-hour window has closed while the customer waits (`waiting`), messages that failed since local midnight (`failed`), and automations or flows that ran before and are now switched off (Automation).", "notes": ["Rows with zero are hidden; with all zero it reads `All clear. Nothing is waiting on your team.`", "Counts above 999 show `999+`.", "The switched-off row lists up to three names.", "Needs a template counts only chats whose last message is between 24 hours and 30 days old."] },
+        { "name": "Channel split", "where": "Donut card, subtitle `New conversations. Pick a channel to filter every tab.`", "what": "New conversations per channel with share percentages. Clicking a segment or a key row sets the Channel filter; clicking it again clears it.", "notes": ["The donut always shows both channels, whatever the Channel filter."] },
+        { "name": "Busiest hours", "where": "Heat strip card", "what": "New conversations by hour of the day (workspace time zone), with the sentence `Most new conversations start around {hour}.` Hover a cell for `{from} to {to}: N new conversations`.", "notes": ["`No new conversations in this range.` when empty."] }
+      ],
+      "tests": [
+        {
+          "id": "ANL-OVW-01",
+          "title": "Headline cards load and link to their explanation",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Analytics → Overview, 30 days."],
+          "steps": ["Note the five headline values and change badges.", "Click **New conversations**, go back, click **Median resolution time**, go back, click **Messages sent**."],
+          "data": "None.",
+          "expected": ["Five cards: New conversations, Resolved, Median first reply, Median resolution time, Messages sent; times look like `4m 12s` or `3h 5m`, or `–` when nothing was measured.", "Links open the Inbox (open chats), Conversations tab and Campaign results tab."]
+        },
+        {
+          "id": "ANL-OVW-02",
+          "title": "A new customer conversation increases New conversations",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own test phone, which has never written to this business number (or whose old conversation was deleted on a test workspace).", "Range Today."],
+          "steps": ["Note **New conversations** and the latest hour on the trend chart.", "From the test phone send `analytics test` to the business WhatsApp number.", "Reload Analytics → Overview (Today)."],
+          "data": "Customer message `analytics test`.",
+          "expected": ["New conversations is one higher; the current hour on the chart shows one more new conversation.", "Busiest hours has one more in the current hour.", "If the phone already had a conversation, the count does not change: an existing chat is not new."]
+        },
+        {
+          "id": "ANL-OVW-03",
+          "title": "First reply time includes a team reply, not a flow message",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Test phone with a conversation where no flow, automation or AI answers (pause automation on the chat first).", "Range Today; note Median first reply on Conversations → Response and resolution time (Conversations measured)."],
+          "steps": ["From the test phone send `wait test`.", "Wait about two minutes, then reply `ok` from the Inbox.", "Reload Analytics → Conversations and open **Show data as a table** under Response and resolution time."],
+          "data": "Customer `wait test`, reply `ok`.",
+          "expected": ["Conversations measured for Median first reply is one higher and the median moves toward about 2 minutes (depending on other waits today).", "A flow or automation message alone would not have stopped the clock; the wait would show as still waiting (`… still waiting for a first reply.`)."]
+        },
+        {
+          "id": "ANL-OVW-04",
+          "title": "Needs attention rows link to the matching Inbox filter",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["At least one open unassigned chat exists."],
+          "steps": ["Read the **Needs attention** card.", "Click the row `N chats have no owner`."],
+          "data": "None.",
+          "expected": ["The Inbox opens with the Unassigned view and lists about the same number of open chats (subject to visibility rules for agents).", "Changing the date range does not change the Needs attention counts."]
+        },
+        {
+          "id": "ANL-OVW-05",
+          "title": "All clear when nothing waits",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Test workspace with no open unassigned, unread or failed chats and no switched-off automations."],
+          "steps": ["Open Analytics → Overview."],
+          "data": "None.",
+          "expected": ["Needs attention reads `All clear. Nothing is waiting on your team.`"]
+        },
+        {
+          "id": "ANL-OVW-06",
+          "title": "Channel split segment filters every tab",
+          "level": "complex",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Range with new conversations on WhatsApp (and Instagram if connected)."],
+          "steps": ["Click the **WhatsApp** row of Channel split.", "Check the Channel menu and caption.", "Open **Conversations** and **Team**.", "Return to Overview and click **WhatsApp** again."],
+          "data": "None.",
+          "expected": ["Channel menu shows WhatsApp, caption ends `· WhatsApp.`, figures reload; the donut itself still shows both channels.", "Conversations and Team keep the WhatsApp filter.", "Clicking again resets to `All channels`."]
+        },
+        {
+          "id": "ANL-OVW-07",
+          "title": "Trend legend hides and shows a line",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Range 30 days with activity."],
+          "steps": ["Click **Resolved** in the legend of New and resolved conversations.", "Click it again."],
+          "data": "None.",
+          "expected": ["The dashed Resolved line disappears, then returns. New stays visible."]
+        },
+        {
+          "id": "ANL-OVW-08",
+          "title": "Failed message appears in Needs attention",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Test workspace or the tester's own conversation only. A conversation whose 24-hour window is closed, or a test contact whose number cannot receive WhatsApp."],
+          "steps": ["Send a message to the test contact that fails (shown with a failed mark in the thread).", "Open Analytics → Overview."],
+          "data": "Any failed send to the tester's own test contact.",
+          "expected": ["Needs attention shows `1 message failed today` (or one more than before) with `Check the number, then send again`; clicking it opens the Inbox Failed view.", "After local midnight in the workspace time zone the row resets."]
+        },
+        {
+          "id": "ANL-OVW-09",
+          "title": "Switched-off automation is named",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace or owner's agreement. An automation that has run at least once.", "Undo: switch it back on afterwards."],
+          "steps": ["Switch the automation off in Automation.", "Open Analytics → Overview."],
+          "data": "One automation that has run before.",
+          "expected": ["Needs attention shows `1 automation is switched off` with the automation's name under it; clicking opens Automation.", "An automation that never ran is not listed."]
+        },
+        {
+          "id": "ANL-OVW-10",
+          "title": "Today is compared with yesterday up to the same time",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Range Today, some activity today and yesterday."],
+          "steps": ["Read the caption and the change badge on New conversations."],
+          "data": "None.",
+          "expected": ["The caption compares today with yesterday. The badge compares today so far with yesterday up to the same hour, not with all of yesterday."]
+        }
+      ]
+    },
+    {
+      "id": "commerce-ai",
+      "title": "Overview tab: Commerce revenue, AI agent and AI insights",
+      "intro": "Below the overview grid, for agents, admins and owners only. These cards follow the date range only: they ignore the Number filter, and the AI cards also ignore the Channel filter. Commerce revenue is hidden when Channel is Instagram.",
+      "controls": [
+        { "name": "Commerce revenue", "where": "Panel under the overview grid", "what": "`Verified paid orders and money collected in this period. Refunds include those made in the Razorpay dashboard.` One block per currency (with the currency code when there are several).", "notes": ["`No activity in this period` / `Try a longer date range.` when there are no paid orders, payments or refunds."] },
+        { "name": "Net merchandise revenue", "where": "Commerce revenue, card 1", "what": "Orders whose verified payment time falls in the range: item subtotal less discounts (and less item tax when prices include tax), less that order's processed refunds (capped at its merchandise). Subtitle `Gross {gross}, discounts {discounts}`.", "notes": ["Refunds made later reduce the figure for the period in which the order was paid."] },
+        { "name": "Average order value", "where": "Commerce revenue, card 2", "what": "Net merchandise divided by paid orders; subtitle `N paid orders`. `–` with no paid orders." },
+        { "name": "Collected", "where": "Commerce revenue, card 3", "what": "Payments captured in the range (by capture time), including appointment payments and plain payment links. Subtitle `Online {gateway}, recorded by staff {offline}`." },
+        { "name": "Net collections", "where": "Commerce revenue, card 4", "what": "Collected less refunds processed in the range. Subtitle `Refunds {refunds} (Razorpay dashboard {external})`." },
+        { "name": "Tax, Shipping, Item refunds, Paid orders", "where": "Line under the four cards", "what": "Tax and shipping of the paid orders, refunds counted against merchandise, and the paid order count." },
+        { "name": "AI agent", "where": "Panel after Commerce revenue", "what": "`Conversations the AI agent replied in, and how many it resolved without a person.`", "notes": ["`No activity in this period` when there were no AI replies, handoffs or tokens."] },
+        { "name": "AI resolution rate", "where": "AI agent, card 1", "what": "Conversations resolved in the range that the AI closed without a person, divided by conversations with an AI reply in the range (at most 100%). Subtitle `N conversations resolved by AI`. Opens the Inbox on resolved chats.", "notes": ["\"Resolved by AI\" means: the resolved cycle had an AI reply, and no member message and no AI handoff came between the first AI reply and the resolve."] },
+        { "name": "AI replies", "where": "AI agent, card 2", "what": "AI-written messages sent (not failed) in the range." },
+        { "name": "Conversations with AI", "where": "AI agent, card 3", "what": "Conversations with at least one AI reply in the range." },
+        { "name": "Handed to a person", "where": "AI agent, card 4", "what": "Conversations whose AI handoff time falls in the range. A later handoff in the same conversation replaces the earlier one. Opens the Inbox on chats waiting for an agent (current state, not the counted ones)." },
+        { "name": "Unanswered questions", "where": "AI agent, card 5", "what": "Questions the AI could not answer, first recorded in the range. Opens the AI agent's activity." },
+        { "name": "Estimated AI cost", "where": "AI agent, card 6, admins and owners only", "what": "Tokens used in the range multiplied by list prices, in US dollars. Subtitle `Estimate from {tokens} tokens at list prices`, or `Estimate at list prices; {tokens} tokens of unpriced models left out` when a model has no price.", "notes": ["Never the provider's invoice."] },
+        { "name": "AI insights", "where": "Last panel on Overview", "what": "`Short summaries of your reporting numbers for the selected range.` Choose an insight in **Insight** (Conversation volume, Response times, Agent workload, Campaign funnel, Flow outcomes, Template delivery, AI agent performance, Sales) and press **Generate**. `Uses the date range selected above.`", "notes": ["Hidden for a role whose `ai.insights` permission is restricted.", "At most 3 insights can be queued or working per workspace at once.", "Shows the 20 newest runs: your own, or everyone's for admins and owners. Refreshes every 3 seconds while one is working."] },
+        { "name": "Insight run card", "where": "AI insights list", "what": "Insight name, range, status badge (`Queued`, `Working`, `Ready`, `Skipped`, `Failed`), uncertainty badge (`Low`, `Medium`, `High uncertainty`), a badge `Written by AI` or `Summary from the numbers`, the summary text, the metric grid, an optional table, `Data from … to …, N records, as of …`, coverage, caveats in amber, and `Open the source report`.", "notes": ["`Written by AI` adds `Every number in this summary was checked against the data below. Check the source report before acting on it.`", "When AI could not write it, a reason is shown, for example `This month's AI usage limit is reached, so this summary was written from the numbers.`", "High uncertainty: few records, or the workspace existed for under half the range. Medium: the range crosses the 3 November 2026 attribution cutoff."] }
+      ],
+      "tests": [
+        {
+          "id": "ANL-CAI-01",
+          "title": "Viewer does not see commerce or AI panels",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["A viewer account in the workspace."],
+          "steps": ["Sign in as the viewer and open Analytics → Overview; scroll to the bottom."],
+          "data": "None.",
+          "expected": ["Busiest hours is the last card. Commerce revenue, AI agent and AI insights are not shown."]
+        },
+        {
+          "id": "ANL-CAI-02",
+          "title": "Estimated AI cost shows for admins only",
+          "level": "simple",
+          "roles": ["Admin", "Agent"],
+          "sends": false,
+          "pre": ["The AI agent replied in the range."],
+          "steps": ["As an admin, read the AI agent panel.", "As an agent, read the same panel."],
+          "data": "None.",
+          "expected": ["Admin sees six cards including `Estimated AI cost` in US dollars with a tokens subtitle.", "Agent sees five cards; no cost card."]
+        },
+        {
+          "id": "ANL-CAI-03",
+          "title": "AI-resolved conversation raises the AI resolution figures",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["The AI agent answers WhatsApp on this workspace. Use the tester's own phone only.", "Range Today; note AI replies, Conversations with AI and the resolved-by-AI subtitle."],
+          "steps": ["From the test phone ask a question the AI can answer.", "Wait for the AI reply. Do not reply as a member.", "Resolve the conversation from the Inbox.", "Reload Analytics → Overview."],
+          "data": "A question covered by the AI knowledge.",
+          "expected": ["AI replies and Conversations with AI go up.", "`N conversations resolved by AI` goes up by one and the rate is recalculated.", "If you had replied as a member before resolving, it would not count as resolved by AI."]
+        },
+        {
+          "id": "ANL-CAI-04",
+          "title": "Handoff is counted",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["AI agent on; the tester's own phone; know one handoff keyword set on the AI agent."],
+          "steps": ["From the test phone send the handoff keyword.", "Reload Overview (Today)."],
+          "data": "The agent's handoff keyword.",
+          "expected": ["`Handed to a person` is one higher; clicking it opens the Inbox on chats waiting for an agent, which includes the test chat."]
+        },
+        {
+          "id": "ANL-CAI-05",
+          "title": "Commerce revenue matches a test paid order",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test workspace with Razorpay in test mode, or the owner's agreement to use a real small payment from the tester.", "Range Today."],
+          "steps": ["Create an order for the tester's own contact and send a payment link.", "Pay it with the provider's test card (test mode).", "Wait until the order shows paid, then reload Overview."],
+          "data": "One order of a known amount.",
+          "expected": ["Paid orders +1; Net merchandise revenue and Collected increase by the order amounts; Average order value is recalculated.", "A payment marked paid only on a success page or by staff does not count as a verified paid order."]
+        },
+        {
+          "id": "ANL-CAI-06",
+          "title": "Commerce revenue hidden for Instagram",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Overview open."],
+          "steps": ["Set Channel to **Instagram**."],
+          "data": "None.",
+          "expected": ["Commerce revenue disappears; AI agent and AI insights stay, with unchanged figures (they are not filtered by channel)."]
+        },
+        {
+          "id": "ANL-CAI-07",
+          "title": "Generate an AI insight",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["AI insights switched on in AI settings; range 30 days with activity."],
+          "steps": ["In **AI insights** choose **Conversation volume** and press **Generate**.", "Wait without reloading."],
+          "data": "None.",
+          "expected": ["A run appears as `Queued`, then `Working`, then `Ready` without a reload.", "It shows `Written by AI` or `Summary from the numbers`, metrics such as Conversations started, `Data from … to …`, and `Open the source report`.", "Conversations started matches New conversations on the headline card for the same range and All channels."]
+        },
+        {
+          "id": "ANL-CAI-08",
+          "title": "AI insights switched off",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace or owner's agreement. Undo: switch insights back on."],
+          "steps": ["Switch AI insights off in AI settings.", "Open Overview."],
+          "data": "None.",
+          "expected": ["The panel reads `AI insights are not enabled for this workspace. An admin can turn them on in AI settings.`"]
+        },
+        {
+          "id": "ANL-CAI-09",
+          "title": "Pending insight limit",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["AI insights on."],
+          "steps": ["Press **Generate** four times quickly with different insights."],
+          "data": "Four insights.",
+          "expected": ["Three runs are accepted; the fourth shows an error toast while three are still queued or working."]
+        }
+      ]
+    },
+    {
+      "id": "conversations",
+      "title": "Conversations tab: reply times, open and closed, resolution, channel, label, breakdown",
+      "intro": "`How fast customers get a reply and how chats end.` Uses the shared range, channel and number filters.",
+      "controls": [
+        { "name": "Median first reply", "where": "Headline card 1", "what": "Same figure as on Overview." },
+        { "name": "90th percentile response", "where": "Headline card 2", "what": "The wait that 90% of waits beat; shows the slow cases." },
+        { "name": "Median resolution time", "where": "Headline card 3", "what": "Same figure as on Overview." },
+        { "name": "Resolution rate", "where": "Headline card 4", "what": "Of the conversations created in the range, the share that is resolved or closed now. No change badge.", "notes": ["Not the same base as the Resolved count, which counts resolves in the range of any conversation."] },
+        { "name": "Median first reply (chart)", "where": "First chart, `How long a customer waits for a reply from your team or the AI`", "what": "Median and 90th percentile per bucket, in minutes. Legend toggles each line." },
+        { "name": "Open and closed", "where": "Donut card, `Conversations started in this range`", "what": "Of conversations created in the range: Closed (resolved now) and Still open. The centre shows the closed percentage." },
+        { "name": "Resolution time", "where": "Bar card, `How long resolved conversations took`", "what": "Resolved conversations in buckets: Under 1h, 1 to 4h, 4 to 12h, 12 to 24h, Over a day. Untimed resolves are left out." },
+        { "name": "By channel", "where": "Bar card", "what": "New and resolved per channel; with a Channel filter only that channel is shown." },
+        { "name": "By label", "where": "Bar list", "what": "New conversations per conversation label in the label's colour, then `No label`. A conversation with two labels counts under both." },
+        { "name": "Breakdown by hour / day / week", "where": "Table card, `Select a column to sort`", "what": "One row per bucket: New, Resolved, Median first reply, Resolution time, Failed messages. Click a column heading to sort; click again to reverse.", "notes": ["Shows 10 rows; `Show all {count} rows` / `Show fewer rows`."] },
+        { "name": "Export CSV", "where": "Breakdown card, top right", "what": "Downloads the breakdown as `conversations-<start>-<end>.csv`, with times in seconds (`Median first reply (seconds)`, `Median resolution time (seconds)`). Disabled when there are no rows.", "notes": ["Built in the browser from the table; cells that could start a spreadsheet formula get a leading apostrophe."] },
+        { "name": "Conversations by state", "where": "Panel under the grid", "what": "Current state of conversations active in the period (created in it, or with a message in it): With bot, Waiting for an agent, Assigned, Resolved. Buttons `Open With bot`, `Open Waiting for an agent`, `Open Assigned`, `Open Resolved` open the Inbox on that state.", "notes": ["The state is today's state, not the state at the end of the range."] },
+        { "name": "Conversations by source", "where": "Panel", "what": "Who started each new conversation: Customer started, Business started, Campaign reply (a customer's first message within 72 hours of a campaign from the same number), Started from an ad (the first message carried a click-to-WhatsApp ad referral). Each conversation is in exactly one bucket: ad first, then campaign reply." },
+        { "name": "Response and resolution time", "where": "Full-width panel", "what": "Median and 90th percentile for first reply and resolution, with `Conversations measured`, and `N conversations are still waiting for a first reply.` when some waits had no reply.", "notes": ["A wait with no reply within 7 days after the range is counted as still waiting."] },
+        { "name": "Show data as a table", "where": "Under each chart panel", "what": "Expands the same numbers as a table." }
+      ],
+      "tests": [
+        {
+          "id": "ANL-CNV-01",
+          "title": "Headline cards and charts load",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Range 30 days with activity."],
+          "steps": ["Open **Conversations**."],
+          "data": "None.",
+          "expected": ["Four cards: Median first reply, 90th percentile response, Median resolution time, Resolution rate.", "Charts: Median first reply, Open and closed, Resolution time, By channel, By label, Breakdown by day, then the three panels."]
+        },
+        {
+          "id": "ANL-CNV-02",
+          "title": "Breakdown sorts, expands and exports",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Range 30 days."],
+          "steps": ["Click the **New** heading twice.", "Press **Show all 30 rows**.", "Press **Export CSV** and open the file."],
+          "data": "None.",
+          "expected": ["The first click sorts busiest first (▼), the second reverses (▲).", "All 30 days are listed, then `Show fewer rows`.", "File `conversations-<start>-<end>.csv` opens in a spreadsheet with seconds columns and the same counts."]
+        },
+        {
+          "id": "ANL-CNV-03",
+          "title": "Open and closed matches Resolution rate",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Range 7 days."],
+          "steps": ["Read the Resolution rate card and the Open and closed donut."],
+          "data": "None.",
+          "expected": ["The donut centre percentage equals Resolution rate; Closed + Still open equals New conversations on Overview for the same filters."]
+        },
+        {
+          "id": "ANL-CNV-04",
+          "title": "State chart buttons open the Inbox",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Range 30 days."],
+          "steps": ["Under Conversations by state press **Open Waiting for an agent**."],
+          "data": "None.",
+          "expected": ["The Inbox opens on the requesting state filter (`/inbox?filter=lifecycle-requesting`)."]
+        },
+        {
+          "id": "ANL-CNV-05",
+          "title": "Label counts follow labels on new chats",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["A label exists. A conversation from the tester's own phone created today."],
+          "steps": ["Range Today; note the label's count in **By label**.", "In the Inbox add the label to the test conversation.", "Reload Conversations."],
+          "data": "Tester's own new conversation.",
+          "expected": ["The label's bar is one higher and `No label` one lower.", "Labelling an older conversation (created before today) does not change Today's chart."]
+        },
+        {
+          "id": "ANL-CNV-06",
+          "title": "Campaign reply source",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test workspace or owner's agreement. A campaign sent only to the tester's own contact, which had no conversation before."],
+          "steps": ["Send the campaign to the test contact.", "Within 72 hours reply from the test phone.", "Open Conversations → Conversations by source (range covering today)."],
+          "data": "A one-recipient campaign to the tester.",
+          "expected": ["If the reply created a new conversation, `Campaign reply` is one higher (not Customer started).", "A reply after 72 hours would count as Customer started."]
+        },
+        {
+          "id": "ANL-CNV-07",
+          "title": "Unanswered wait is reported",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Tester's own conversation with automation paused, so nothing answers."],
+          "steps": ["From the test phone send `still waiting?` and do not reply.", "Reload Conversations (Today)."],
+          "data": "Customer message only.",
+          "expected": ["The Response and resolution time panel shows `1 conversation is still waiting for a first reply.` (or one more than before).", "Reply from the Inbox and reload: the line goes down and Conversations measured goes up."]
+        },
+        {
+          "id": "ANL-CNV-08",
+          "title": "Resolution time counts from the reopen",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Tester's own conversation resolved days ago."],
+          "steps": ["From the test phone write again (the chat reopens).", "After a few minutes, resolve it from the Inbox.", "Open Conversations (Today), **Resolution time** chart."],
+          "data": "Tester's own conversation.",
+          "expected": ["The resolve is counted in `Under 1h`: the time runs from the reopen, not from the original creation."]
+        },
+        {
+          "id": "ANL-CNV-09",
+          "title": "Number filter scopes the tab",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Workspace with two WhatsApp numbers."],
+          "steps": ["Note New on the Breakdown total for All numbers.", "Choose each number in turn."],
+          "data": "None.",
+          "expected": ["Each number shows its own figures; together they are close to the All numbers figure (older conversations with no recorded number are only in All numbers)."]
+        },
+        {
+          "id": "ANL-CNV-10",
+          "title": "Hourly view for one day",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Range Today."],
+          "steps": ["Open Conversations and read the breakdown card title."],
+          "data": "None.",
+          "expected": ["The card reads `Breakdown by hour` and lists hours up to the current hour."]
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "title": "Team tab: what each member handled",
+      "intro": "`What each person handled and how quickly.` Lists every member of the workspace, including viewers and members with no activity (zeros). Bots, flows and the AI agent are never counted here. Uses the shared range, channel and number filters.",
+      "controls": [
+        { "name": "Handled by people", "where": "Headline card 1", "what": "Sum over members of the conversations each member sent at least one message in during the range.", "notes": ["A conversation two members both wrote in counts twice."] },
+        { "name": "Resolved by the team", "where": "Headline card 2", "what": "Conversations resolved in the range, credited to whoever is assigned to them now. Resolves of unassigned conversations are not included." },
+        { "name": "Median first reply", "where": "Headline card 3", "what": "The members' own medians averaged, weighted by how many waits each answered. Waits answered by the AI are not included.", "notes": ["So it usually differs from Median first reply on Overview."] },
+        { "name": "Messages sent by the team", "where": "Headline card 4", "what": "Messages sent by members in the range (failed ones and system notes excluded)." },
+        { "name": "Online now", "where": "Headline card 5", "what": "`{online} of {total}` members online now (seen within the last 75 seconds)." },
+        { "name": "Resolved by member", "where": "Bar list", "what": "Resolved per member, most first. Clicking a member opens their detail.", "notes": ["`No members yet.` when empty."] },
+        { "name": "Members table", "where": "Table card with search and export", "what": "Member (name and role), Handled, Messages sent, Resolved, Median first reply, Status (Online, Away, Offline). Sorted by Resolved; headings sort. Clicking a row or name opens the member detail." },
+        { "name": "Search members", "where": "Members card, top right", "what": "Filters by name or role. No match: `No one matches` / `Try a different name or role.` with **Clear search**." },
+        { "name": "Export CSV", "where": "Members card, top right", "what": "Downloads `team-<start>-<end>.csv`: Member, Role, Handled, Messages sent, Resolved, Median first reply (seconds), Status. All members, not just the searched ones." },
+        { "name": "Attribution note", "where": "Under the table", "what": "`Messages and first responses are credited to the member who sent them; resolutions to the current assignee. Bots, flows and the AI agent are not counted here.`" },
+        { "name": "Member detail", "where": "Dialog after clicking a member", "what": "Name, role and status; cards Handled, Resolved, Median first reply, Messages sent; chart `Handled and resolved` over time; `By channel`; Median resolution time; Resolution rate (resolved ÷ handled, at most 100%).", "notes": ["**Export CSV** downloads the member's handled and resolved per bucket.", "**Open their chats** opens `/inbox?agent=<member>`."] }
+      ],
+      "tests": [
+        {
+          "id": "ANL-TEAM-01",
+          "title": "Every member is listed",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Know the member count (Settings → Team members)."],
+          "steps": ["Open **Team**."],
+          "data": "None.",
+          "expected": ["Every member appears in the Members table, idle ones with zeros and `–` for first reply. `Online now` reads `{online} of {total}` with total equal to the member count."]
+        },
+        {
+          "id": "ANL-TEAM-02",
+          "title": "A member reply is credited to that member",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Tester's own conversation, assigned to someone else; automation paused."],
+          "steps": ["Range Today: note your Handled and Messages sent.", "From the test phone send `team test`; reply from the Inbox as yourself.", "Reload Team."],
+          "data": "Tester's own conversation.",
+          "expected": ["Your Handled +1 (if you had not written in it today) and Messages sent +1; your Median first reply includes this wait.", "The assignee's figures do not change."]
+        },
+        {
+          "id": "ANL-TEAM-03",
+          "title": "Resolved follows the current assignee",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A test conversation resolved today while assigned to member A."],
+          "steps": ["Note Resolved for A and B (Today).", "Reopen, assign to B, resolve again (or reassign the resolved chat to B).", "Reload Team."],
+          "data": "Tester's own conversation.",
+          "expected": ["The resolve now counts for B, not A: resolves are credited to the current assignee."]
+        },
+        {
+          "id": "ANL-TEAM-04",
+          "title": "Search, sort and export",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Team tab open."],
+          "steps": ["Type part of a member name in **Search members**.", "Type `zzzz`, then press **Clear search**.", "Click the **Handled** heading.", "Press **Export CSV**."],
+          "data": "Search text.",
+          "expected": ["Only matching members show; `zzzz` shows `No one matches`; Clear search restores all.", "Handled sorts high to low.", "`team-<start>-<end>.csv` downloads with all members."]
+        },
+        {
+          "id": "ANL-TEAM-05",
+          "title": "Member detail and Open their chats",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A member with activity in the range."],
+          "steps": ["Click the member's name.", "Press **Export CSV** in the dialog.", "Press **Open their chats**."],
+          "data": "None.",
+          "expected": ["The dialog shows four cards, the Handled and resolved chart, By channel, Median resolution time and Resolution rate.", "A CSV named after the member downloads.", "The Inbox opens filtered to that member's chats."]
+        }
+      ]
+    },
+    {
+      "id": "campaigns",
+      "title": "Campaign results tab: broadcasts, automations, flow performance and Compare",
+      "intro": "`How your broadcasts and automations performed.` Broadcast figures are WhatsApp only, cover campaigns scheduled (or, if never scheduled, created) in the range, and ignore the Channel and Number filters. Automation figures follow the Channel filter. Flow performance follows the range only.",
+      "controls": [
+        { "name": "Broadcasts sent", "where": "Headline card 1", "what": "Number of campaigns whose scheduled time (or creation time) falls in the range." },
+        { "name": "Messages sent", "where": "Headline card 2", "what": "Campaign recipients that were sent (sent time or a later status)." },
+        { "name": "Delivered", "where": "Headline card 3", "what": "Delivered ÷ sent, as a percentage." },
+        { "name": "Read", "where": "Headline card 4", "what": "Read ÷ delivered (not ÷ sent)." },
+        { "name": "Replied", "where": "Headline card 5", "what": "Replied ÷ delivered. A reply is a customer message in the same number's conversation within 72 hours after delivery." },
+        { "name": "Automation runs", "where": "Headline card 6 (the only card when Channel is Instagram)", "what": "Flow runs started + rule executions logged + sequence messages sent in the range." },
+        { "name": "Broadcast performance", "where": "Card with Counts / Rates toggle", "what": "Funnel Sent, Delivered, Read, Replied, Clicked, Failed for all campaigns in the range. **Rates** shows every stage as a share of sent.", "notes": ["Empty: `No broadcasts in this range` with **Open campaigns**.", "Clicked = recipients who tapped a tracked link, once each."] },
+        { "name": "Top automations", "where": "Card with Runs / Click rate toggle", "what": "Up to 10 busiest automations with a Flow, Rule or Sequence tag; each row opens its editor. **Click rate** ranks flows by the share of runs that showed a tracked link or button in which one was tapped.", "notes": ["`No automation runs here` / `No flow with a tracked link ran in this range.`"] },
+        { "name": "Broadcasts table", "where": "Card with Export CSV", "what": "Broadcast (name and template), Sent on, Sent, Delivered %, Read %, Replied % (same denominators as the cards). Newest first; headings sort; a row opens its funnel.", "notes": ["Lists at most 100 campaigns; the totals cover all.", "`Nothing was sent in this range.`"] },
+        { "name": "Export CSV (broadcasts)", "where": "Broadcasts card", "what": "Downloads `broadcasts-<start>-<end>.csv` with Broadcast, Template, Sent on and raw counts for every stage." },
+        { "name": "Broadcast dialog", "where": "After clicking a broadcast", "what": "Template and `sent {date}`, cards Sent, Delivered, Read, Replied, and the funnel as `count · % of sent`. **Export CSV** saves Step, People, Share of sent; **Open campaigns** goes to Campaigns." },
+        { "name": "Runs by type", "where": "Donut card", "what": "Runs split into Flows, Rules, Sequences." },
+        { "name": "Flow performance", "where": "Panel under the grid, with a Flow menu (All flows or one flow)", "what": "Runs started in the range by outcome: Started, Completed, Handed to a person, Timed out, Failed, Cancelled, Still running. Then `Drop-off by step`: for runs that did not complete, the last step reached, as `Flow name · step key (step type)`.", "notes": ["`Every finished run in this period completed.` when nothing dropped.", "A deleted flow shows `Deleted flow`.", "The chart shows the top 12 steps; Show data as a table lists all."] },
+        { "name": "Compare: Campaigns", "where": "Compare panel, first tab (hidden when Channel is Instagram)", "what": "Pick 2 to 5 of the period's campaigns (`Choose 2 to 5 campaigns`); the chart and table show Recipients, Sent and each later stage as a share of sent.", "notes": ["`At least two campaigns in the period are needed to compare. Choose a longer period.`", "`Select at least two campaigns.`"] },
+        { "name": "Compare: Services", "where": "Compare panel", "what": "Appointments per service: Booked, Confirmed, Cancelled, Completed, No-shows, No-show rate (no-shows ÷ (completed + no-shows); `N/A` when neither)." },
+        { "name": "Compare: Products", "where": "Compare panel, agents and above", "what": "Top products by net revenue from paid orders in the range, per currency: Orders, Units, Gross, Discounts, Refunds, Net.", "notes": ["`Order discounts and refunds are shared across lines by value, so totals can differ by rounding.`"] }
+      ],
+      "tests": [
+        {
+          "id": "ANL-CMP-01",
+          "title": "Campaign cards use the stated denominators",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["At least one campaign in the range."],
+          "steps": ["Read the Delivered, Read and Replied cards.", "Switch Broadcast performance to **Rates**."],
+          "data": "None.",
+          "expected": ["Cards: Delivered = delivered ÷ sent; Read and Replied = ÷ delivered.", "Rates mode shows every stage ÷ sent, so Read and Replied there are lower than on the cards."]
+        },
+        {
+          "id": "ANL-CMP-02",
+          "title": "Test campaign appears with its funnel",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test workspace or owner's agreement. A campaign to the tester's own contact only."],
+          "steps": ["Send the campaign; open it on the test phone; reply `yes`.", "Open Campaign results (Today) and click the campaign in the Broadcasts table."],
+          "data": "One-recipient campaign.",
+          "expected": ["Broadcasts sent +1; the row shows Sent 1 and 100% Delivered, Read and Replied once the statuses arrive.", "The dialog funnel shows `1 · 100.0%` for each reached stage."]
+        },
+        {
+          "id": "ANL-CMP-03",
+          "title": "Campaign is counted by its scheduled day",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A campaign scheduled for a past day that is not today."],
+          "steps": ["Set a Custom range of only the scheduled day.", "Set range Today."],
+          "data": "Existing campaign.",
+          "expected": ["The campaign appears in the scheduled-day range and not in Today, even if replies came today."]
+        },
+        {
+          "id": "ANL-CMP-04",
+          "title": "Top automations link to the editor",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Some automation ran in the range."],
+          "steps": ["Click the first row in **Top automations**.", "Go back and switch to **Click rate**."],
+          "data": "None.",
+          "expected": ["A flow opens `/flows/<id>`, a rule opens its automation editor, a sequence opens its sequence.", "Click rate lists only flows that showed a tracked link, with a percentage, or `No flow with a tracked link ran in this range.`"]
+        },
+        {
+          "id": "ANL-CMP-05",
+          "title": "Flow performance filter and drop-off",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["A flow with a question step that the tester can trigger from their own phone."],
+          "steps": ["Trigger the flow from the test phone; stop answering at the question.", "Cancel the run or let it time out (or a member replies to stop it).", "In Flow performance choose the flow in the **Flow** menu."],
+          "data": "Tester's own run.",
+          "expected": ["Started +1 and the matching outcome +1 (Cancelled, Timed out, or Handed to a person).", "Drop-off by step lists the question step with one run more."]
+        },
+        {
+          "id": "ANL-CMP-06",
+          "title": "Compare two campaigns",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Two or more campaigns in the range."],
+          "steps": ["In **Compare → Campaigns** tick one campaign.", "Tick a second.", "Try to tick a sixth when five are ticked."],
+          "data": "None.",
+          "expected": ["One tick: `Select at least two campaigns.`", "Two: chart and table appear, stages as % of sent.", "After five, the remaining chips are disabled."]
+        },
+        {
+          "id": "ANL-CMP-07",
+          "title": "Products tab only for agents and above",
+          "level": "simple",
+          "roles": ["Viewer", "Agent"],
+          "sends": false,
+          "pre": ["Viewer and agent accounts."],
+          "steps": ["Open Compare as a viewer, then as an agent."],
+          "data": "None.",
+          "expected": ["Viewer sees Campaigns and Services tabs only; agent also sees Products."]
+        },
+        {
+          "id": "ANL-CMP-08",
+          "title": "Services no-show rate",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Appointments with completed and no-show outcomes in the range."],
+          "steps": ["Open **Compare → Services** and press **Show data as a table**."],
+          "data": "None.",
+          "expected": ["No-show rate = No-shows ÷ (Completed + No-shows); `N/A` for a service with neither."]
+        },
+        {
+          "id": "ANL-CMP-09",
+          "title": "Broadcast export",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Campaigns in the range."],
+          "steps": ["Press **Export CSV** on the Broadcasts card.", "Open a broadcast and press **Export CSV** in the dialog."],
+          "data": "None.",
+          "expected": ["`broadcasts-<start>-<end>.csv` with raw counts per stage.", "A file named after the broadcast with Step, People, Share of sent."]
+        },
+        {
+          "id": "ANL-CMP-10",
+          "title": "Instagram channel shows automations only",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Campaign results open."],
+          "steps": ["Set Channel to **Instagram**."],
+          "data": "None.",
+          "expected": ["Only `Automation runs`, Top automations, Runs by type and Flow performance remain, with `Broadcast figures are WhatsApp only. Automations show for the chosen channel.`", "Flow performance numbers do not change (it is not filtered by channel)."]
+        }
+      ]
+    },
+    {
+      "id": "saved-reports",
+      "title": "Reports page: saved reports",
+      "intro": "The Reports page (`/reports`, titled `Reports`, `Saved reports you can preview, export or send by email, and report files built in the background.`) is for admins and owners. Saved reports hold a definition and recalculate every time they are opened, exported or emailed. They use the same definitions as the Conversations and Team tabs.",
+      "controls": [
+        { "name": "Build report", "where": "Page header, primary button (also in the empty state)", "what": "Opens the builder sheet `Build report` (`Counts and durations only, never message content.`)." },
+        { "name": "Name", "where": "Builder", "what": "Up to 60 characters, placeholder `Weekly support summary`. Must be unique in the workspace (ignoring case).", "notes": ["`Give the report a name.`, `A report with this name already exists.`"] },
+        { "name": "Metrics", "where": "Builder, chips", "what": "New conversations, Resolved, Median first response, Median resolution time, Messages sent, Failed messages. Default: New conversations and Resolved.", "notes": ["`Pick at least one metric.`", "Median first response is the same measure as Median first reply."] },
+        { "name": "Group by", "where": "Builder menu", "what": "Day, Week, Channel, Member, Label. Member credits replies and first responses to members as on the Team tab; Label counts a conversation under each of its labels." },
+        { "name": "Date range", "where": "Builder menu", "what": "Today, Last 7 days, Last 30 days, Last 90 days, This week, Last week, This month, Last month, Custom dates (From and To; same errors as the Custom dialog).", "notes": ["Relative ranges are worked out on the day the report is opened or sent."] },
+        { "name": "Channel", "where": "Builder", "what": "All channels, WhatsApp or Instagram." },
+        { "name": "File type", "where": "Builder", "what": "CSV or PDF; also the file type of its emails." },
+        { "name": "Save report / Save changes, Cancel", "where": "Builder footer", "what": "Saves. Toasts `Report \"{name}\" saved` or `Report updated`.", "notes": ["A workspace keeps at most 50 saved reports: `This workspace already has 50 saved reports. Delete one first.`"] },
+        { "name": "Search reports", "where": "Above the list", "what": "Filters by name; count reads `{shown} of {total} reports · {scheduled} sent by email`." },
+        { "name": "Report row", "where": "List", "what": "Name and summary (`N metrics by day · Last 7 days · All channels`); clicking it opens the preview. Created date on wide screens." },
+        { "name": "Email badge", "where": "Report row", "what": "`Not scheduled`, or the schedule such as `Every Monday, 9:00 AM · 2 people` (with `· paused` when paused). Opens the schedule sheet." },
+        { "name": "Export (Export CSV / Export PDF)", "where": "Report row", "what": "Builds and downloads the file now; a toast shows the file name. Each export is audit-logged." },
+        { "name": "More actions (…)", "where": "Report row", "what": "Open, Schedule email / Change email schedule, Edit, Duplicate (`Report duplicated`), Delete.", "notes": ["Delete asks `Delete this report?` and, if it has a schedule, `\"{name}\" will be removed and its emails will stop.`; toast `Report deleted`."] },
+        { "name": "Preview dialog", "where": "After Open", "what": "Report name, `{from} to {to} · {channel} · N rows` and the schedule, the table (rows named by day, `Week of {date}`, channel, member or label, `No label`, `Former member`), **Export PDF**, **Export CSV**, **Done**." },
+        { "name": "Schedule email sheet", "where": "From the badge or the menu", "what": "`Email \"{name}\" as a {format} file. Each email covers the period that just ended and holds a sign-in link, never the file.` How often (Every day, Every Monday, On the 1st of each month), Time (workspace time zone, to the minute, default 09:00), Send to (admins and owners, up to 10).", "notes": ["**Save schedule**: `\"{name}\" will be emailed on this schedule`.", "**Stop sending** (existing schedule): `Schedule removed`.", "Errors `Pick a time.`, `Pick at least one person.`"] }
+      ],
+      "tests": [
+        {
+          "id": "ANL-SAV-01",
+          "title": "Agent and viewer cannot use Reports",
+          "level": "simple",
+          "roles": ["Agent", "Viewer"],
+          "sends": false,
+          "pre": ["Agent and viewer accounts."],
+          "steps": ["Open the **Reports** tab as each role."],
+          "data": "None.",
+          "expected": ["The page shows only `Only admins and owners can create and download reports.`"]
+        },
+        {
+          "id": "ANL-SAV-02",
+          "title": "Builder validation",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Reports page open."],
+          "steps": ["Press **Build report**, clear the name, untick both metrics, press **Save report**.", "Enter the name of an existing saved report and save.", "Choose **Custom dates** with To before From and save."],
+          "data": "Existing report name.",
+          "expected": ["`Give the report a name.` and `Pick at least one metric.`", "`A report with this name already exists.`", "`The start date is after the end date.`"]
+        },
+        {
+          "id": "ANL-SAV-03",
+          "title": "Build, preview and compare with the Conversations tab",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace or delete the report afterwards (undo)."],
+          "steps": ["Build `SOP test` with New conversations and Resolved, Group by Day, Last 7 days, All channels, CSV; save.", "Open it.", "On Analytics → Conversations set 7 days and All channels; compare the Breakdown by day."],
+          "data": "Report name `SOP test`.",
+          "expected": ["Toast `Report \"SOP test\" saved`; row summary `2 metrics by day · Last 7 days · All channels`.", "Preview lists 7 days with the same New and Resolved values as the Conversations breakdown."]
+        },
+        {
+          "id": "ANL-SAV-04",
+          "title": "Export CSV and PDF",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A saved report exists."],
+          "steps": ["Open **Export → Export CSV**.", "Open **Export → Export PDF**."],
+          "data": "None.",
+          "expected": ["Each downloads a file and a toast shows its name; the CSV opens in a spreadsheet with one row per group."]
+        },
+        {
+          "id": "ANL-SAV-05",
+          "title": "Edit, duplicate, delete",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["`SOP test` saved report."],
+          "steps": ["More actions → **Edit**, change Group by to Member, **Save changes**.", "More actions → **Duplicate**.", "More actions → **Delete** on the copy and confirm."],
+          "data": "None.",
+          "expected": ["`Report updated`; summary says `by member`.", "`Report duplicated`; a copy appears below.", "`Report deleted`; the copy disappears."]
+        },
+        {
+          "id": "ANL-SAV-06",
+          "title": "Schedule email and receive it",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Use only the tester's own admin account as recipient. Undo: Stop sending afterwards."],
+          "steps": ["On `SOP test` click **Not scheduled**.", "Choose **Every day**, a time two minutes ahead, tick only yourself, **Save schedule**.", "Wait for the email; open its link while signed in."],
+          "data": "Tester's own admin account.",
+          "expected": ["Toast `\"SOP test\" will be emailed on this schedule`; badge reads `Every day, {time} · 1 person`.", "An email with a sign-in link (no attachment) arrives; the link downloads the file covering yesterday.", "The run also appears in Recent reports marked `Scheduled`."]
+        },
+        {
+          "id": "ANL-SAV-07",
+          "title": "Stop sending removes the schedule",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["`SOP test` has a schedule."],
+          "steps": ["Click the badge and press **Stop sending**."],
+          "data": "None.",
+          "expected": ["Toast `Schedule removed`; the badge returns to `Not scheduled`."]
+        },
+        {
+          "id": "ANL-SAV-08",
+          "title": "Schedule needs a recipient",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A saved report without schedule."],
+          "steps": ["Open the schedule sheet, untick everyone and press **Save schedule**."],
+          "data": "None.",
+          "expected": ["`Pick at least one person.`; nothing is saved."]
+        },
+        {
+          "id": "ANL-SAV-09",
+          "title": "Search the library",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Two or more saved reports."],
+          "steps": ["Type part of one name in **Search reports**.", "Type `zzzz`, then press **Clear search**."],
+          "data": "Search text.",
+          "expected": ["Only matching rows show and the count updates; `No report matches` for `zzzz`; Clear search restores the list."]
+        },
+        {
+          "id": "ANL-SAV-10",
+          "title": "Delete a scheduled report stops its emails",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A test saved report with a schedule."],
+          "steps": ["More actions → **Delete**.", "Read the confirmation and confirm.", "Look at Scheduled reports below."],
+          "data": "None.",
+          "expected": ["The confirmation says the report will be removed and its emails will stop.", "The schedule no longer appears in Scheduled reports."]
+        }
+      ]
+    },
+    {
+      "id": "report-files",
+      "title": "Reports page: report files, downloads, shares and scheduled reports",
+      "intro": "Under the saved reports: `Download CSV reports for a date range. Reports contain counts and names only, never message content, and are kept for 30 days.` Files are built by the background worker and then downloaded, shared inside the workspace by role, or produced on a schedule. Admins and owners only.",
+      "controls": [
+        { "name": "Report", "where": "Reports form", "what": "Campaigns by day, Campaign summary, Campaigns by team member, Agent performance by day, Product sales, Appointments by service, Collections by day, Meta ads summary. Default Campaign summary.", "notes": ["Campaign reports cover campaigns scheduled (or created) in the range; in Campaigns by day a recipient counts on the local day it was sent.", "In the files, read and reply rates are ÷ delivered, as on the campaign cards."] },
+        { "name": "Date range", "where": "Reports form", "what": "Last 7, 30 or 90 days, This week, Last week, This month, Last month, Custom range (From, To).", "notes": ["`Choose a start and end date.` when custom dates are missing."] },
+        { "name": "Format (CSV / PDF)", "where": "Reports form", "what": "CSV holds up to 100,000 rows. PDF shows `PDF shows at most 2,000 rows. Characters the PDF font cannot show (for example Korean) appear as \"?\"; use CSV for the complete report.`" },
+        { "name": "Email me a download link when it is ready", "where": "Reports form, checkbox", "what": "Emails the requester a sign-in link (never the file) when the file is built." },
+        { "name": "Create report", "where": "Reports form", "what": "Queues the file; it appears at the top of Recent reports.", "notes": ["At most 5 files can be queued or building per workspace: `Several reports are still being built. Wait for them to finish, then try again.`"] },
+        { "name": "Recent reports", "where": "Card", "what": "The 50 newest files: Report (name, CSV or PDF, `Scheduled` when made by a schedule), Date range, Requested (time and member, or `Former member`), Status (`Queued`, `Building`, `Ready`, `Failed`, `Expired`).", "notes": ["Ready rows show `N rows` (with `first 100,000 rows only` or `first 2,000 rows only` when cut) and `Available until {date}`.", "The list refreshes every 5 seconds while something is building."] },
+        { "name": "Download", "where": "Ready row", "what": "Downloads the file. Requires being signed in; every download is recorded." },
+        { "name": "Share", "where": "Ready row", "what": "Opens the share panel: `Who can open it` (Viewers and above, Agents and above, Admins and owners; product, collections and ads files start at Agents), `Link expires after` (1 day, 3 days, 7 days, never after the file expires), **Create link**, then the link with **Copy link** (`Copied`).", "notes": ["Existing links: `{role} · until {date} · N opens` with Active, Expired or Revoked, and **Copy link** / **Revoke** on active ones.", "`This report has not been shared.` when none."] },
+        { "name": "Shared report page", "where": "Opening a share link (`/reports/shared/…`)", "what": "`Shared report`, `{kind} ({format}). Opens until {expires}.`, **Download report** (`Your download has started.`), and `Every download is recorded. Shared reports contain counts and names only, never message content.`", "notes": ["Refused for any reason: `This report is not available to you. The link may have expired or been revoked, your role may not include it, or it belongs to another workspace: switch to that workspace and open the link again.`", "Not signed in: sent to the sign-in page and back."] },
+        { "name": "Scheduled reports", "where": "Card at the bottom", "what": "`Email a report automatically for the previous day, week (Monday to Sunday) or month.` Form: Report, Format, Repeat (Daily, Weekly (Monday), Monthly (1st)), Send at (workspace time, 00:00 to 23:00, default 08:00), Recipients (admins and owners, up to 10), **Schedule report**.", "notes": ["`Choose at least one recipient.`; at most 10 schedules per workspace.", "Saved reports' email schedules are listed here too, by report name."] },
+        { "name": "Schedule row", "where": "Scheduled reports table", "what": "Report and format, When (`{cadence} at {hour}`), Recipients, Status (`Next: {date}` or a pause reason), Pause/Resume and Delete (`Delete this schedule? Reports it already produced are kept until they expire.`).", "notes": ["Pause reasons: `Paused`, `Paused: its creator is no longer an admin. Create a new schedule.`, `Paused: no recipients left`."] }
+      ],
+      "tests": [
+        {
+          "id": "ANL-FILE-01",
+          "title": "Create and download a CSV",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Reports page open."],
+          "steps": ["Choose **Campaign summary**, **Last 30 days**, **CSV**; press **Create report**.", "Wait without reloading until Ready; press **Download**."],
+          "data": "None.",
+          "expected": ["The row goes Queued → Building → Ready with `N rows` and `Available until` 30 days ahead.", "The CSV opens in a spreadsheet with readable non-English names (UTF-8)."]
+        },
+        {
+          "id": "ANL-FILE-02",
+          "title": "Email me a download link",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["The tester's own admin account (the email goes to the requester)."],
+          "steps": ["Tick **Email me a download link when it is ready** and press **Create report**.", "Open the email link while signed in."],
+          "data": "Tester's own mailbox.",
+          "expected": ["Email `Your report is ready: {report}` with a sign-in link and no attachment; the link downloads the file."]
+        },
+        {
+          "id": "ANL-FILE-03",
+          "title": "Custom range needs both dates",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Reports page open."],
+          "steps": ["Choose **Custom range**, leave To empty, press **Create report**."],
+          "data": "None.",
+          "expected": ["`Choose a start and end date.`; nothing is queued."]
+        },
+        {
+          "id": "ANL-FILE-04",
+          "title": "PDF note and truncation",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Reports page open."],
+          "steps": ["Choose **PDF**.", "Create **Agent performance by day** for Last 90 days."],
+          "data": "None.",
+          "expected": ["The PDF note appears under the form.", "The Ready row says `first 2,000 rows only` if the report is longer."]
+        },
+        {
+          "id": "ANL-FILE-05",
+          "title": "Share link opens for an agent",
+          "level": "complex",
+          "roles": ["Admin", "Agent"],
+          "sends": false,
+          "pre": ["A Ready Campaign summary file; an agent account. Undo: revoke the link."],
+          "steps": ["Press **Share**, choose **Agents and above**, **1 day**, **Create link**, **Copy link**.", "Sign in as the agent and open the link; press **Download report**.", "Back as admin, read the share row."],
+          "data": "None.",
+          "expected": ["The agent sees the kind, format and expiry and gets `Your download has started.`", "The share row shows `1 open`."]
+        },
+        {
+          "id": "ANL-FILE-06",
+          "title": "Share refused below its role and after revoke",
+          "level": "complex",
+          "roles": ["Admin", "Viewer"],
+          "sends": false,
+          "pre": ["An active share with `Agents and above`; a viewer account."],
+          "steps": ["Open the link as the viewer and press **Download report**.", "As admin press **Revoke**; open the link as the agent and download."],
+          "data": "None.",
+          "expected": ["Both attempts show `This report is not available to you…`; the admin row shows `Revoked`."]
+        },
+        {
+          "id": "ANL-FILE-07",
+          "title": "Product sales cannot be shared with viewers",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A Ready Product sales file."],
+          "steps": ["Press **Share** on it."],
+          "data": "None.",
+          "expected": ["`Who can open it` offers only Agents and above and Admins and owners."]
+        },
+        {
+          "id": "ANL-FILE-08",
+          "title": "Create, pause and delete a schedule",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Only the tester's own admin account as recipient. Undo: delete the schedule."],
+          "steps": ["In **Scheduled reports** choose Campaign summary, CSV, **Daily**, an hour, tick yourself, **Schedule report**.", "Press **Pause**, then **Resume**.", "Press **Delete** and confirm."],
+          "data": "Tester's own account.",
+          "expected": ["The row shows `Daily at HH:00`, your name and `Next: {date}`.", "Pause shows `Paused`; Resume shows `Next:` again.", "Delete removes the row; files already made stay in Recent reports."]
+        },
+        {
+          "id": "ANL-FILE-09",
+          "title": "Schedule without recipients is refused",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Scheduled reports card."],
+          "steps": ["Press **Schedule report** with no recipient ticked."],
+          "data": "None.",
+          "expected": ["`Choose at least one recipient.`"]
+        },
+        {
+          "id": "ANL-FILE-10",
+          "title": "Pending limit",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace; nothing building."],
+          "steps": ["Quickly create six Last 90 days reports."],
+          "data": "None.",
+          "expected": ["The sixth shows `Several reports are still being built. Wait for them to finish, then try again.` (if the first ones have not finished yet)."]
+        }
+      ]
+    },
+    {
+      "id": "template-analytics",
+      "title": "Template analytics (from the Templates page)",
+      "intro": "Each template row on the Templates page has an **Analytics** button (bar chart icon). It opens `Analytics: {name}`, `Sends, deliveries, reads, replies, clicks and failures for this template.` Any member can open it.",
+      "controls": [
+        { "name": "Range (7 days, 30 days, 90 days, Custom)", "where": "Top of the dialog", "what": "Default 30 days. Custom shows Start date and End date. The summary line reads `{start} to {end} ({timezone})`." },
+        { "name": "Totals", "where": "Under the range", "what": "Sent, then Delivery rate, Read rate, Reply rate, Click rate, Failure rate, each with `{count} messages`.", "notes": ["All rates here are shares of sent."] },
+        { "name": "Daily performance / Weekly performance", "where": "Chart with Counts / Rates toggle", "what": "Per day (per week for ranges over 90 days, labelled `Week of {date}`). `No sends of this template in this range.` when empty.", "notes": ["`Rates are shares of messages sent. A reply is a customer message within 72 hours. Clicks are tracked for campaigns only.`"] },
+        { "name": "Status and quality", "where": "Right column", "what": "Approval status badge, Meta quality (`High quality`, `Medium quality`, `Low quality`, `Quality not rated`), language, and `Counts include every language of this template name.`" },
+        { "name": "Status history", "where": "Right column", "what": "The template's status timeline." }
+      ],
+      "tests": [
+        {
+          "id": "ANL-TPL-01",
+          "title": "Open template analytics",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["An approved template that was used in the last 30 days."],
+          "steps": ["Open Templates and press the **Analytics** icon on the template."],
+          "data": "None.",
+          "expected": ["Dialog `Analytics: {name}` with Sent, five rates, the daily chart, quality and status history."]
+        },
+        {
+          "id": "ANL-TPL-02",
+          "title": "Counts and rates toggle",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Dialog open."],
+          "steps": ["Switch the chart to **Rates**, then **Counts**."],
+          "data": "None.",
+          "expected": ["Rates shows percentages up to 100%; Counts shows message numbers."]
+        },
+        {
+          "id": "ANL-TPL-03",
+          "title": "Template sent from the Inbox is counted",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Tester's own conversation; an approved template."],
+          "steps": ["Send the template to the tester from the Inbox.", "Open its analytics (range 7 days)."],
+          "data": "Tester's own contact.",
+          "expected": ["Sent is one higher; after the phone opens it, Read rate includes it. Click rate does not change (clicks are tracked for campaigns only)."]
+        },
+        {
+          "id": "ANL-TPL-04",
+          "title": "Long range switches to weeks",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Dialog open."],
+          "steps": ["Choose **Custom** and pick a range longer than 90 days."],
+          "data": "None.",
+          "expected": ["Chart title `Weekly performance`, bars labelled `Week of …`."]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "ANL-TS-01",
+      "area": "filters",
+      "symptom": "Today's numbers are wrong / conversations from this morning are counted under yesterday",
+      "cause": "Days are cut at midnight in the workspace time zone (Settings → Inbox). If none is set, UTC is used, which shifts the day by several hours for most customers.",
+      "check": ["Read the caption under the header: which days are shown?", "Settings → Inbox: what time zone is set?", "Template analytics shows the time zone in its summary line `({timezone})`."],
+      "fix": ["Set the correct time zone in Settings → Inbox. Figures recalculate immediately; nothing needs to be rebuilt."],
+      "escalate": "If the time zone is correct and day totals still disagree with the Inbox, send engineering the range, filters and two example conversations."
+    },
+    {
+      "id": "ANL-TS-02",
+      "area": "filters",
+      "symptom": "Cards show \"This report could not be loaded.\"",
+      "cause": "Each member may make 60 analytics requests a minute (a tab load makes about five, more when clicking filters quickly); each request has a 15-second limit, which a very long range on a large workspace can reach; or the session expired.",
+      "check": ["Does **Try again** after a few seconds work?", "Does a shorter range load?", "Do other pages work (session still valid)?"],
+      "fix": ["Wait a moment and press Try again; avoid rapid filter clicking.", "Use a shorter range or a saved report file for long periods.", "Sign in again if the session expired."],
+      "escalate": "If even 7 days fails for every member, escalate: the database or app may be unhealthy."
+    },
+    {
+      "id": "ANL-TS-03",
+      "area": "overview-tab",
+      "symptom": "Median first reply on Overview is different from the Team tab",
+      "cause": "Overview includes waits answered by the AI agent. The Team card averages each member's own median, weighted by waits answered, and excludes AI-answered waits.",
+      "check": ["Is the AI agent answering chats in this period (AI agent panel)?"],
+      "fix": ["Explain the two definitions. Both are correct for what they measure."]
+    },
+    {
+      "id": "ANL-TS-04",
+      "area": "overview-tab",
+      "symptom": "Our welcome flow answers instantly but first reply time is long (or chats show as still waiting)",
+      "cause": "Flow and automation messages, templates and system notes do not end a wait. Only a team member's message or an AI reply does.",
+      "check": ["Open an example chat: was the first non-flow reply long after the customer's message?"],
+      "fix": ["Expected behaviour; the figure measures how long customers wait for a real answer."]
+    },
+    {
+      "id": "ANL-TS-05",
+      "area": "overview-tab",
+      "symptom": "Resolved is higher than New conversations",
+      "cause": "Resolved counts every resolve in the range, including conversations started earlier (and a conversation resolved, reopened and resolved again). New counts only conversations created in the range.",
+      "check": ["Compare with Conversations → Open and closed, which only looks at conversations started in the range."],
+      "fix": ["Explain the definitions."]
+    },
+    {
+      "id": "ANL-TS-06",
+      "area": "conversations",
+      "symptom": "Resolution rate is low although the team resolved a lot",
+      "cause": "Resolution rate is the share of conversations created in the range that are closed now. Resolves of older conversations do not raise it; very recent conversations still open lower it.",
+      "check": ["Look at Open and closed: the donut uses the same base."],
+      "fix": ["Use a range that ends a few days ago to see a settled rate."]
+    },
+    {
+      "id": "ANL-TS-07",
+      "area": "team",
+      "symptom": "A member's Resolved count is too low / credited to someone else",
+      "cause": "Resolves are credited to whoever is assigned to the conversation now. A chat reassigned after it was resolved moves to the new assignee; resolves of unassigned chats count for no one.",
+      "check": ["Open an example resolved chat and check its current assignee."],
+      "fix": ["Ask the team to assign chats before resolving and not to reassign resolved chats."]
+    },
+    {
+      "id": "ANL-TS-08",
+      "area": "team",
+      "symptom": "Older member figures look wrong, or replies sent through the API are not credited to anyone",
+      "cause": "Before 3 November 2026 messages did not record the sender, so those replies are credited to the current assignee. After that date, messages without a sender (public API, integrations) are not credited to any member.",
+      "check": ["Does the range include days before 3 November 2026? AI insights show the caveat about agent attribution in that case."],
+      "fix": ["Use ranges after 3 November 2026 for per-member comparisons. API traffic is counted in Messages sent on Overview but not on Team."]
+    },
+    {
+      "id": "ANL-TS-09",
+      "area": "team",
+      "symptom": "Handled by people adds up to more than the number of conversations",
+      "cause": "It is summed over members: a conversation two members wrote in counts once for each.",
+      "check": ["Compare with New conversations on Overview."],
+      "fix": ["Expected; explain the definition."]
+    },
+    {
+      "id": "ANL-TS-10",
+      "area": "campaigns",
+      "symptom": "Read % and Replied % on the cards do not match the funnel or Compare",
+      "cause": "The headline cards, the broadcasts table and report files divide Read and Replied by delivered. The funnel in Rates mode, the broadcast dialog, Compare and template analytics divide every stage by sent.",
+      "check": ["Read the card label and the toggle: Counts or Rates."],
+      "fix": ["Explain which denominator each screen uses."]
+    },
+    {
+      "id": "ANL-TS-11",
+      "area": "campaigns",
+      "symptom": "A campaign is missing from Campaign results",
+      "cause": "Campaigns are placed by their scheduled time (or creation time if never scheduled), not by when replies came. Channel Instagram hides all campaign figures. The table lists at most 100 campaigns.",
+      "check": ["Set a Custom range that includes the campaign's scheduled day and Channel All channels.", "Is the campaign in the totals but not the table (more than 100 in the range)?"],
+      "fix": ["Choose the right range or a shorter one; use the Campaign summary report file for long lists."]
+    },
+    {
+      "id": "ANL-TS-12",
+      "area": "campaigns",
+      "symptom": "Campaign replies keep going up days after sending / a reply is not counted",
+      "cause": "A reply is a customer message within 72 hours after delivery, in the conversation on the same WhatsApp number. Recent campaigns keep gaining replies for three days; replies after 72 hours or on another number do not count.",
+      "check": ["When did the customer reply relative to delivery? Which number did they write to?"],
+      "fix": ["Wait 72 hours before judging a campaign's reply rate."]
+    },
+    {
+      "id": "ANL-TS-13",
+      "area": "filters",
+      "symptom": "The Number filter is missing, or choosing a number drops some conversations",
+      "cause": "The menu appears only with two or more WhatsApp numbers and is hidden for Instagram. Conversations from before numbers were recorded have no number, so they appear only under All numbers.",
+      "check": ["How many numbers are connected? Is Channel set to Instagram?"],
+      "fix": ["Use All numbers for long-term totals."]
+    },
+    {
+      "id": "ANL-TS-14",
+      "area": "overview-tab",
+      "symptom": "Needs attention counts differ from the Inbox",
+      "cause": "Needs attention is live and ignores the range. `Needs a template` counts only WhatsApp chats whose last message is between 24 hours and 30 days old; counts are capped at 999+; agents' Inbox may hide chats by visibility rules.",
+      "check": ["Click the row and compare with the opened Inbox view as an owner."],
+      "fix": ["Explain the limits; compare as an owner or admin."]
+    },
+    {
+      "id": "ANL-TS-15",
+      "area": "commerce-ai",
+      "symptom": "Commerce revenue does not match Razorpay or the orders list",
+      "cause": "Order figures count only verified paid orders by their paid time; later refunds reduce the period in which the order was paid. Collected counts captured payments by capture time (including appointments, plain links and staff-recorded payments). Each currency is shown separately.",
+      "check": ["Which figure is compared: Net merchandise (orders) or Collected (money)?", "Were there Razorpay dashboard refunds (shown in the Net collections subtitle)?", "Is the time zone right?"],
+      "fix": ["Compare like with like: Collected against Razorpay captured payments for the same local days."],
+      "escalate": "If a verified paid order is missing for its day, escalate with the order number."
+    },
+    {
+      "id": "ANL-TS-16",
+      "area": "commerce-ai",
+      "symptom": "A viewer says commerce, AI or product figures are missing",
+      "cause": "These are for agents and above; viewers would otherwise see misleading zeros.",
+      "check": ["The member's role in Settings → Team members."],
+      "fix": ["Change the role if they should see them."]
+    },
+    {
+      "id": "ANL-TS-17",
+      "area": "commerce-ai",
+      "symptom": "AI resolution rate looks too low",
+      "cause": "A conversation counts as resolved by AI only if, in the resolved cycle, no member wrote and no AI handoff happened after the first AI reply. Any member message, even \"thanks\", makes it a team resolve.",
+      "check": ["Open an example AI chat: did a member write before it was resolved?"],
+      "fix": ["Explain the rule."]
+    },
+    {
+      "id": "ANL-TS-18",
+      "area": "commerce-ai",
+      "symptom": "Estimated AI cost does not match the provider invoice",
+      "cause": "It is tokens multiplied by list prices, labelled an estimate. Discounts, caching and other plans are not seen, and models without a listed price are left out (the subtitle says how many tokens).",
+      "check": ["Read the subtitle for unpriced tokens."],
+      "fix": ["Use the provider invoice as the record."]
+    },
+    {
+      "id": "ANL-TS-19",
+      "area": "commerce-ai",
+      "symptom": "AI insights panel is missing or says it is not enabled",
+      "cause": "Hidden for viewers and for roles whose `ai.insights` permission is restricted; shows the not-enabled message when the workspace switch is off.",
+      "check": ["Role; feature permissions; AI settings switch."],
+      "fix": ["An admin switches insights on or lifts the restriction."]
+    },
+    {
+      "id": "ANL-TS-20",
+      "area": "commerce-ai",
+      "symptom": "Insight says \"Summary from the numbers\", Skipped or Failed",
+      "cause": "AI could not write the text (AI off on the deployment, no provider key, monthly usage limit, timeout, provider error, unusable answer, safety check, or the AI quoted a number not in the data), so a fixed summary was used. Skipped or Failed means the insight could not be computed or the requester lost access.",
+      "check": ["Read the reason line under the summary."],
+      "fix": ["The numbers are still correct. Try again later, or check AI settings and usage limits."],
+      "escalate": "Escalate `This insight could not be computed. Try again later.` if it repeats."
+    },
+    {
+      "id": "ANL-TS-21",
+      "area": "report-files",
+      "symptom": "A report file stays on Queued or Building",
+      "cause": "Files are built by the background worker. If the worker is down they wait; a request stuck for six hours is marked Failed.",
+      "check": ["Do other background tasks lag (scheduled messages, reminders)?", "Is the range very long?"],
+      "fix": ["Wait, or create the report again with a shorter range."],
+      "escalate": "If several files stay queued for more than 15 minutes, escalate: the worker may be down."
+    },
+    {
+      "id": "ANL-TS-22",
+      "area": "report-files",
+      "symptom": "A download link or emailed report no longer works",
+      "cause": "Files expire 30 days after the request; share links expire after 1, 3 or 7 days or when revoked; downloads need a signed-in admin or owner, or a share whose role you meet.",
+      "check": ["Status in Recent reports (Expired?); the share row (Expired or Revoked?); the member's role and current workspace."],
+      "fix": ["Create the report again or a new share link. For `not available`, switch to the right workspace and reopen the link."]
+    },
+    {
+      "id": "ANL-TS-23",
+      "area": "report-files",
+      "symptom": "Scheduled report emails stopped arriving",
+      "cause": "The schedule was paused (manually, its creator is no longer an admin, or no recipients are left), or a recipient is no longer an admin or owner and is skipped.",
+      "check": ["Scheduled reports: Status column and pause reason; recipients' roles."],
+      "fix": ["Resume it, or create a new schedule when the creator lost access."]
+    },
+    {
+      "id": "ANL-TS-24",
+      "area": "report-files",
+      "symptom": "PDF shows question marks or is missing rows",
+      "cause": "PDF shows at most 2,000 rows, and characters its fonts cannot print appear as `?`.",
+      "check": ["Does the Ready row say `first 2,000 rows only`?"],
+      "fix": ["Use CSV for the complete report."]
+    },
+    {
+      "id": "ANL-TS-25",
+      "area": "saved-reports",
+      "symptom": "A saved report's numbers differ from the tab or from last week's email",
+      "cause": "Saved reports recalculate on each open, export or send; relative ranges move with the day. The report keeps its own channel. Label grouping counts a conversation under each label; Member grouping excludes bot and AI messages.",
+      "check": ["Compare with the tab using the same range and the report's channel (row summary)."],
+      "fix": ["Use Custom dates for a fixed period."]
+    }
+  ],
+  "faq": [
+    { "q": "Are the figures live?", "a": "Yes. Every tab is calculated from the workspace's records when it loads. Reload or change a filter to refresh." },
+    { "q": "Do outgoing campaign messages make a conversation \"new\"?", "a": "Only if they create a conversation. A customer's first message within 72 hours of a campaign is counted as a Campaign reply source." },
+    { "q": "Does first reply time respect business hours?", "a": "No. It is wall-clock time, so waits overnight count in full." },
+    { "q": "Why does the Channel split donut not change when I pick a channel?", "a": "It always shows both channels so you can choose between them; the rest of the page follows the filter." },
+    { "q": "Why are Instagram campaigns not shown?", "a": "Broadcasts exist only on WhatsApp. On Instagram the Campaign results tab shows automations and flows only." },
+    { "q": "Can a customer's message text end up in a report?", "a": "No. Reports and exports hold counts, durations and names of campaigns, templates, labels and members only." },
+    { "q": "Who can receive scheduled reports?", "a": "Only admins and owners, up to 10 per schedule, checked again each time the email is sent. The email holds a sign-in link, never the file." },
+    { "q": "Is customer satisfaction (CSAT) shown?", "a": "No. CSAT is not collected, so it is not part of Analytics." }
+  ]
+}

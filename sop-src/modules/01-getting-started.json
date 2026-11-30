@@ -1,0 +1,1149 @@
+{
+  "id": "getting-started",
+  "order": 1,
+  "title": "Getting started",
+  "route": "/dashboard",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "Signing up and signing in (password, Google, two-step verification, password reset), workspaces, the app shell (left navigation, top bar, search, notifications, light/dark), the Home dashboard with every card, the Notifications page and the member's own profile settings.",
+  "overview": {
+    "purpose": [
+      "This module covers everything a person meets before and around the real work: creating an account, signing in, the frame of the app (left navigation and top bar), the **Home** page that opens after sign-in, the **Notifications** page, and the member's own settings (**Your profile**, **Login & security**, **Notifications**, **Appearance**).",
+      "Home answers \"what needs attention right now\": who is waiting for a reply, which messages failed, how the team is doing, and what setup is still missing. Most of its numbers are links into the Inbox, Sales, Campaigns or Settings, so support engineers use it as the starting point for most investigations.",
+      "How to use this guide: sign-in and two-step tests change the tester's own login. Use a test account (a separate email address you control), never a real member's login. Tests that change workspace channels or create another workspace must run only on a test workspace."
+    ],
+    "users": [
+      { "role": "Everyone (Owner, Admin, Agent, Viewer)", "uses": "Signs in, moves around with the left navigation and search, reads Home and Notifications, and keeps their own profile, password, two-step verification, language and notification choices up to date." },
+      { "role": "Owner / Admin", "uses": "Also picks the workspace's channels on first use, follows the Get started checklist, watches the Operations panel and receives workspace-wide alerts (overdue first replies, WhatsApp number health)." },
+      { "role": "Agent", "uses": "Uses Home's Reply queue and attention counts to decide what to answer first, and the Create new shortcuts in search." },
+      { "role": "Viewer", "uses": "Read-only. Sees Home without money figures and without Create new shortcuts." },
+      { "role": "Support engineer", "uses": "Diagnoses sign-in problems (unverified email, expired links, two-step codes, rate limits), missing menu items (channel or role), and wrong or empty Home cards." }
+    ],
+    "layout": [
+      { "name": "Sign-in pages", "text": "`/login`, `/signup`, `/forgot-password`, `/reset-password`, `/verify-email`, `/mfa` and the invitation page `/join/<token>`. They show one card in the middle of the screen, outside the app frame." },
+      { "name": "Left navigation (sidebar)", "text": "Logo, then Home, Inbox, Contacts; the groups Grow (Automation, Campaigns, AI), Sell (Sales, Products, Store) and Insights (Analytics); Settings at the bottom with Collapse/Expand and the account menu. On phones it is a drawer opened from the menu button." },
+      { "name": "Top bar (header)", "text": "Menu button (phones), breadcrumb, Search (⌘ / Ctrl K), Notifications bell, light/dark switch, and on phones the account menu. On the Inbox the open-windows strip sits in the middle." },
+      { "name": "Section tabs", "text": "A row of tabs above the page for sections with more than one page (for example Sales: Pipelines, Appointments, Orders, Payments)." },
+      { "name": "Home (`/dashboard`)", "text": "Title and Open inbox, channel picker (first use), Get started / Next moves checklists, four metric cards, four business cards, quick actions, the KHAGA card, the Operations panel, then the charts and Recent Activity." },
+      { "name": "Notifications (`/notifications`)", "text": "Your own alerts, newest first, with Mark all as read." },
+      { "name": "Your settings", "text": "Settings → You: Your profile, Login & security, Appearance, Notifications, Privacy & access." }
+    ],
+    "glossary": [
+      { "term": "Workspace (account)", "meaning": "One business in Bodhinox. All contacts, chats, settings and members belong to one workspace. A person can be a member of several workspaces with a different role in each." },
+      { "term": "Member", "meaning": "A person who belongs to the workspace with a role: Owner, Admin, Agent or Viewer. See [Team and roles](#team-roles/members)." },
+      { "term": "Two-step verification (MFA)", "meaning": "An optional second sign-in step: a six-digit code from an authenticator app, or a one-time recovery code. Each person turns it on for their own login on the `/mfa` page." },
+      { "term": "Recovery code", "meaning": "One of a set of codes shown once when two-step verification is turned on. Each works once in place of the authenticator code." },
+      { "term": "Session", "meaning": "One signed-in browser or device. Login & security lists them and can sign them out." },
+      { "term": "Channel", "meaning": "WhatsApp or Instagram. The workspace's enabled channels decide which menu items, tabs, checklist steps and Home cards appear." },
+      { "term": "Reply target", "meaning": "The number of minutes the team aims to give a first reply in. It drives Over reply target on Home and the target line on the Median first reply chart. It is edited in Settings → Inbox." },
+      { "term": "Waiting", "meaning": "An open chat where the customer wrote last and nobody (person, flow or AI) has replied since." },
+      { "term": "Session closing soon", "meaning": "A waiting chat whose 24-hour WhatsApp/Instagram reply window closes within 2 hours." }
+    ],
+    "connections": [
+      { "module": "Inbox", "how": "Home's attention counts, Reply queue and Failed message details open Inbox views and chats. The sidebar Inbox badge counts unread conversations. See [Inbox views](#inbox/views)." },
+      { "module": "Team and roles", "how": "Roles decide what each person sees on Home, in search and in the menu. Invitations bring new people to the sign-up and join pages. See [Team and roles](#team-roles/members)." },
+      { "module": "Settings", "how": "Channels (which channels the workspace uses), Inbox (reply target), WhatsApp (number health) and the member's own sections (profile, security, notifications, appearance)." },
+      { "module": "Sales, Store and Payments", "how": "Revenue today, Open Deals Value, Pipeline Value and Pipeline results read orders and deals. Bookings today reads appointments." },
+      { "module": "Campaigns and Automation", "how": "Campaign health shows automation runs and failures, template approvals and the latest broadcast. Quick actions open New Broadcast and New Automation." },
+      { "module": "AI", "how": "AI handled today counts chats the AI closed without a person. The KHAGA card opens the AI section." },
+      { "module": "Analytics", "how": "Home's Median first reply uses the same definition as Analytics. Home is a short view; Analytics has ranges, filters and reports." }
+    ],
+    "settings": [
+      { "setting": "Channels (WhatsApp, Instagram)", "where": "Settings → Channels (first time: the channel picker on Home)", "effect": "Decides which menu items, section tabs, checklist steps, quick actions and Home panels appear." },
+      { "setting": "Reply target (first-reply alert)", "where": "Settings → Inbox", "effect": "Sets Over reply target, the `Reply target: N minutes.` line and the target chip on Median first reply. Also triggers the First reply overdue notification." },
+      { "setting": "Workspace time zone", "where": "Settings → Workspace", "effect": "Business cards (Revenue today, Bookings today, AI handled today) count 'today' in this time zone." },
+      { "setting": "Default currency", "where": "Settings → Deals & currency", "effect": "Currency used for Open Deals Value, Pipeline Value and the headline amount on Revenue today." },
+      { "setting": "Workspace default language", "where": "Settings → Workspace", "effect": "The interface language for members whose own Language is `Workspace default`." },
+      { "setting": "Google sign-in", "where": "Server configuration (not a screen)", "effect": "When it is not set up, `Continue with Google` and the Google sign-in card are hidden." },
+      { "setting": "Terms of service version", "where": "Server configuration (not a screen)", "effect": "When set, sign-up asks to accept the terms, and members who have not accepted the current version see a banner with Accept and Later." }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      { "action": "Sign in, sign out, change own profile, password, language, notifications, appearance", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Turn on own two-step verification", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Choose the workspace's channels (Home channel picker)", "values": ["Yes", "Yes", "No", "No"], "note": "Agents and viewers see `Your admin hasn't picked channels yet.`" },
+      { "action": "See Home metric cards, charts, Operations panel, Recent Activity", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "See money cards on Home (Revenue today, Ad spend, AI handled today)", "values": ["Yes", "Yes", "Yes", "No"], "note": "Viewers get only Bookings today." },
+      { "action": "Get started step `Create your first comment automation` (Instagram)", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Search: pages and contacts, bookings", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Search: orders and products, and Create new shortcuts", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Sidebar `Add Instagram` link (WhatsApp-only workspace)", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Receive First reply overdue and WhatsApp number alerts for every chat/number", "values": ["Yes", "Yes", "No", "No"], "note": "An agent gets First reply overdue only for chats assigned to them." },
+      { "action": "Send verification delivery test (Login & security)", "values": ["Yes", "No", "No", "No"] },
+      { "action": "Create another workspace", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Leave this workspace", "values": ["No", "Yes", "Yes", "Yes"], "note": "The owner must transfer ownership first." }
+    ]
+  },
+  "areas": [
+    {
+      "id": "sign-up",
+      "title": "Sign up, email verification and invitations",
+      "intro": "A new person creates a login at `/signup`. Without an invitation, verifying the email creates a new workspace that they own. With an invitation link, the same form joins the inviting workspace with the invited role instead (no personal workspace is created). Nothing works until the email is verified.",
+      "controls": [
+        { "name": "Create account (page)", "where": "`/signup`, linked from `Create account` on the sign-in page", "what": "Title `Create account` and `Get started with Bodhinox Chat`. With an invitation the title is `Create account & join` and the text names the workspace and role: `You're joining <workspace> as <role>. Verify your email and you're in.`" },
+        { "name": "Continue with Google", "where": "Top of the sign-up card", "what": "Creates the account with a Google login instead of a password. A new Google user gets their own workspace, or joins the invited one when the page was opened from an invitation.", "notes": ["Hidden when Google sign-in is not set up on the server.", "While terms of service apply, the button stays disabled until the terms box is ticked."] },
+        { "name": "Full name", "where": "Sign-up form", "what": "The person's name, shown to teammates. Required: an empty name is refused with `Enter your name`." },
+        { "name": "Email", "where": "Sign-up form", "what": "The login address. The confirmation link is sent here." },
+        { "name": "Password / Confirm password", "where": "Sign-up form", "what": "The password, typed twice. The rule is shown under the field: `At least 8 characters, including one uppercase letter, one number, and one special character.`", "notes": ["Mismatch shows `Passwords do not match`.", "The eye button shows or hides the password (`Show password` / `Hide password`)."] },
+        { "name": "Terms checkbox", "where": "Sign-up form, only when the server has a terms version set", "what": "`I accept the terms of service and the privacy policy.` Required: without it the form shows `Accept the terms of service and privacy policy to create an account.`" },
+        { "name": "Create account (button)", "where": "Bottom of the form", "what": "Sends the form. The page then shows `Check your email` with the address the link was sent to, and `Back to sign in`.", "notes": ["The same screen appears when the address is already registered. That person receives an email saying they already have an account (with the invitation link, if any) instead of a new confirmation link. This hides which emails are registered.", "Limit: 5 sign-ups per email address per hour."] },
+        { "name": "Invitation no longer valid", "where": "Sign-up form, when the invitation link was used, expired or is malformed", "what": "`This invitation link is no longer valid: it was already used or has expired. Ask your team for a new link.` with the link `Sign up without the invitation`. The form never silently creates a new workspace instead." },
+        { "name": "Confirm your email (page)", "where": "`/verify-email`, opened from the confirmation email", "what": "Asks for the **Password** chosen at sign-up and **Verify email**. On success the person is sent to sign in.", "notes": ["Wrong password: `That is not the password you chose at sign-up.`", "Expired or used link: `This link is no longer valid` with `Verification links work once and expire after a while. Sign up again with the same email to get a new link.`", "`Forgot it? Sign up again with this email, then use the new password with the link you receive.`"] },
+        { "name": "Invitation page", "where": "`/join/<token>`, the link an admin shares", "what": "Shows `You're invited to <workspace>` and `You'll join as <role>. Link valid until <date>.` Signed out: **Create account & join** and **I already have an account**. Signed in: **Accept invitation**, which adds the workspace and switches to it (`Welcome to the team`).", "notes": ["Failures: `Invite not found`, `Invite already used`, `Invite expired`, `Something went wrong` (with Try again).", "Already a member: `Can't join <workspace> with this account` with **Stay signed in** and **Sign out & use a different email**."] }
+      ],
+      "tests": [
+        {
+          "id": "GS-SIGNUP-01",
+          "title": "New account without an invitation creates an owned workspace",
+          "level": "complex",
+          "roles": ["Owner"],
+          "sends": true,
+          "pre": ["Use a new email address you control that has never been used in Bodhinox.", "This creates a real new workspace; delete it afterwards from Settings → Privacy & access if it is not needed."],
+          "steps": ["Open `/signup`.", "Enter **Full name**, **Email** and a valid **Password** twice.", "Tick the terms box if it is shown.", "Press **Create account**.", "Open the confirmation email and click the link.", "On `Confirm your email`, enter the same password and press **Verify email**.", "Sign in with the new email and password."],
+          "data": "Name `Test Owner`, password `Bodhi-test1!`.",
+          "expected": ["After step 4 the page shows `Check your email` and the address.", "After step 6 you are sent to the sign-in page.", "After step 7 Home opens. The account menu shows the role chip `Owner`."]
+        },
+        {
+          "id": "GS-SIGNUP-02",
+          "title": "Weak or mismatched password is refused",
+          "level": "simple",
+          "roles": ["Owner"],
+          "sends": false,
+          "pre": ["Signed out."],
+          "steps": ["Open `/signup`.", "Enter a name and email, password `password`, confirm `password`.", "Press **Create account**.", "Change the confirmation to something different and press **Create account** again."],
+          "data": "Password `password`.",
+          "expected": ["Step 3 shows `At least 8 characters, including one uppercase letter, one number, and one special character.`", "Step 4 shows `Passwords do not match`.", "No email is sent."]
+        },
+        {
+          "id": "GS-SIGNUP-03",
+          "title": "Signing up again with a registered email does not reveal it",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["An email address you control that already has a verified Bodhinox login."],
+          "steps": ["Open `/signup` and sign up with that email and any valid password.", "Check that mailbox."],
+          "data": "Your existing test login's email.",
+          "expected": ["The page shows the same `Check your email` screen as a new sign-up.", "The mailbox receives an email saying an account already exists (not a confirmation link).", "The existing password is unchanged: signing in with the old password still works."]
+        },
+        {
+          "id": "GS-SIGNUP-04",
+          "title": "Verification link with the wrong password",
+          "level": "simple",
+          "roles": ["Owner"],
+          "sends": true,
+          "pre": ["A fresh sign-up whose confirmation email has not been opened yet."],
+          "steps": ["Open the confirmation link.", "Enter a different password and press **Verify email**.", "Enter the correct password and press **Verify email**."],
+          "data": "Any wrong password.",
+          "expected": ["Step 2 shows `That is not the password you chose at sign-up.`", "Step 3 succeeds and goes to the sign-in page."]
+        },
+        {
+          "id": "GS-SIGNUP-05",
+          "title": "Used invitation link on sign-up",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An invitation link that was already accepted or revoked (see [Invitations](#team-roles/invite))."],
+          "steps": ["Open the invitation link while signed out.", "Press **Create account & join**."],
+          "data": "A used invitation link.",
+          "expected": ["The join page shows `Invite already used` (or `Invite not found` for a revoked link), or the sign-up form shows `This invitation link is no longer valid…` with `Sign up without the invitation`.", "No workspace is joined or created."]
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "title": "Sign in, Google sign-in, password reset and sign out",
+      "intro": "Members sign in at `/login` with email and password, or with Google when it is set up. If they turned on two-step verification, they also type a code. After sign-in they land on Home, or on the page they were trying to open, or on the invitation they were accepting.",
+      "controls": [
+        { "name": "Welcome back (sign-in page)", "where": "`/login`", "what": "Title `Welcome back`, `Sign in to your account`. Opened from an invitation it says `Sign in to accept` and returns to the invitation after sign-in." },
+        { "name": "Continue with Google", "where": "Top of the sign-in card (only when Google sign-in is set up)", "what": "Signs in with the Google account linked to the login. If that login has two-step verification, the page then asks `Google confirmed your identity. Enter the code from your authenticator app or a recovery code to finish signing in.` with **Verify and sign in**.", "notes": ["`An account with this email already exists. Sign in with your password, then link Google in Settings → Login & security.`: the Google account is not linked yet.", "`Your account isn't a member of any workspace.`, `Google sign-in was cancelled.`, `Google sign-in is unavailable right now…`, `Too many attempts. Try again later.`", "`This sign-in step expired. Continue with Google again.`: the code step was left too long."] },
+        { "name": "Email / Password", "where": "Sign-in form", "what": "The login. `Forgot password?` beside Password opens `/forgot-password`." },
+        { "name": "Authenticator or recovery code (if enabled)", "where": "Sign-in form, under Password", "what": "Leave empty unless two-step verification is on for this login. Then type the six-digit authenticator code or one recovery code.", "notes": ["Missing code: `Enter your authenticator or recovery code`.", "Wrong or already used code: `Invalid or already used authentication code`."] },
+        { "name": "Sign in", "where": "Sign-in form", "what": "Signs in and opens the destination with a full page load.", "notes": ["Wrong email or password: `Invalid email or password` (the same message for an unknown email).", "`Verify your email before signing in`: then **Resend verification email** appears under the form.", "Limit: 10 attempts per email per 15 minutes, then `Too many attempts. Try again later.`"] },
+        { "name": "Link error banners", "where": "Top of the sign-in form", "what": "Shown after an emailed link failed. `That link has expired…` or `That link couldn't be used to sign you in…` with what to do next." },
+        { "name": "Reset password", "where": "`/forgot-password`", "what": "Enter **Email** and press **Send reset link**. The page always shows `Check your email`.", "notes": ["No email is sent for an address that is not registered or not yet verified.", "Limit: 5 requests per email per hour."] },
+        { "name": "Choose a new password", "where": "`/reset-password`, opened from the reset email", "what": "**New password**, **Confirm new password**, the code field when two-step verification is on, then **Update password**. Success shows `Password updated` and the button `Sign in with your new password`.", "notes": ["Expired or used link, or opened in a different browser: `This link is no longer valid` with **Request a new link**. Reset links work once and must be opened in the same browser that requested them."] },
+        { "name": "Sign out", "where": "Account menu (sidebar bottom on desktop, top bar avatar on phones)", "what": "Signs this browser out and returns to the sign-in page. Other devices stay signed in (use Login & security to sign them out)." },
+        { "name": "Signed-out redirect", "where": "Any app page", "what": "Opening an app page while signed out sends the browser to `/login`." }
+      ],
+      "tests": [
+        {
+          "id": "GS-SIGNIN-01",
+          "title": "Sign in with email and password",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A verified test login without two-step verification."],
+          "steps": ["Open `/login`.", "Enter **Email** and **Password**, leave the code empty.", "Press **Sign in**."],
+          "data": "Your test login.",
+          "expected": ["The button shows `Signing in...` and then Home opens.", "The sidebar account card shows your name and the workspace name."]
+        },
+        {
+          "id": "GS-SIGNIN-02",
+          "title": "Wrong password and unknown email give the same message",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed out."],
+          "steps": ["Sign in with your email and a wrong password.", "Sign in with an email that has no account."],
+          "data": "Wrong password `Wrong-pass1!`; email `nobody@example.com`.",
+          "expected": ["Both attempts show `Invalid email or password`.", "Note: each failed try counts toward the 10-per-15-minutes limit; stop after a few tries."]
+        },
+        {
+          "id": "GS-SIGNIN-03",
+          "title": "Unverified email cannot sign in and can resend the link",
+          "level": "simple",
+          "roles": ["Owner"],
+          "sends": true,
+          "pre": ["A fresh sign-up whose confirmation link was not opened."],
+          "steps": ["Sign in with that email and password.", "Press **Resend verification email**."],
+          "data": "Fresh test sign-up.",
+          "expected": ["Step 1 shows `Verify your email before signing in` and the **Resend verification email** button.", "Step 2 shows a message and a new confirmation email arrives."]
+        },
+        {
+          "id": "GS-SIGNIN-04",
+          "title": "Password reset end to end",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["A verified test login you control. Use the same browser for every step."],
+          "steps": ["On `/login` press **Forgot password?**.", "Enter the email and press **Send reset link**.", "Open the reset email in the same browser and click the link.", "Enter a new valid password twice (and the code if two-step verification is on) and press **Update password**.", "Press **Sign in with your new password** and sign in with the new password.", "Try the old password."],
+          "data": "New password `Bodhi-reset2!`.",
+          "expected": ["Step 2 shows `Check your email`.", "Step 4 shows `Password updated`.", "Step 5 opens Home.", "Step 6 fails with `Invalid email or password`."]
+        },
+        {
+          "id": "GS-SIGNIN-05",
+          "title": "Reset link opened twice is refused",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["A reset link that was already used in GS-SIGNIN-04."],
+          "steps": ["Open the same reset link again."],
+          "data": "Used reset link.",
+          "expected": ["`This link is no longer valid` with **Request a new link** and **Back to sign in**."]
+        },
+        {
+          "id": "GS-SIGNIN-06",
+          "title": "Sign out returns to the sign-in page and protects app pages",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in."],
+          "steps": ["Open the account menu and choose **Sign out**.", "Type `/dashboard` in the address bar."],
+          "data": "None.",
+          "expected": ["Step 1 shows the sign-in page.", "Step 2 lands on `/login` again."]
+        },
+        {
+          "id": "GS-SIGNIN-07",
+          "title": "Google sign-in for a login that is not linked",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Google sign-in is set up (the button is visible).", "A password login whose Google account has not been linked in Login & security."],
+          "steps": ["Press **Continue with Google** and pick the Google account with the same email."],
+          "data": "Test login's Google account.",
+          "expected": ["You return to the sign-in page with `An account with this email already exists. Sign in with your password, then link Google in Settings → Login & security.`"]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Two-step verification and Login & security",
+      "intro": "Each person protects their own login. Settings → **Login & security** changes the password, links Google, lists signed-in devices and signs them out. Two-step verification is managed on its own page, `/mfa`, opened from the link at the bottom of Login & security. Two-step verification is optional; nobody is forced to turn it on.",
+      "controls": [
+        { "name": "Password (card)", "where": "Settings → Login & security", "what": "**Current password**, **New password**, **Confirm new password** and **Update password**. You stay signed in on this device.", "notes": ["`Current password is incorrect`, `New password and confirmation do not match`, `Password updated`."] },
+        { "name": "Google sign-in (card)", "where": "Settings → Login & security (only when Google sign-in is set up, or a Google account is already linked)", "what": "Type **Current password**, then **Link Google account** (goes to Google and back) or **Unlink Google**. The footer shows `Linked to <email>.` when linked.", "notes": ["A login created with Google has no password: the card says so and offers `Email me a link to set a password`.", "`That Google account is already linked to another user.`"] },
+        { "name": "Where you're signed in", "where": "Settings → Login & security", "what": "One row per active session: browser · device, `This device` on the current one, `Active … · Signed in …`, and **Sign out** per row. **Sign out of N other sessions** signs out every other session at once." },
+        { "name": "Active sessions → Sign out of all devices", "where": "Settings → Login & security", "what": "Opens `Sign out everywhere?`. **Sign out everywhere** signs out every device including this one and goes to the sign-in page." },
+        { "name": "Send verification delivery test", "where": "Settings → Login & security (owners only)", "what": "Sends one test email to your own address to check that sign-up and reset emails can be delivered. Shows `Test email accepted for delivery. Check your inbox.` or `Email test failed…`. Changes nothing else." },
+        { "name": "Manage two-step verification and recovery codes", "where": "Bottom of Login & security", "what": "Opens the `Account security` page (`/mfa`)." },
+        { "name": "Account security page", "where": "`/mfa`", "what": "Shows `Multi-factor authentication: Enabled` or `Disabled`. To turn it on: **Current password** (accounts with a password), **Set up authenticator**, add the shown **Authenticator setup secret** to an authenticator app, type its **Six-digit authenticator code**, **Verify and enable**.", "notes": ["After enabling, the recovery codes are shown once: `Save these recovery codes somewhere private. Each works once. They will be shown only here.` Press **I saved my codes**.", "A Google-only account confirms setup with a Google sign-in from the last 10 minutes; otherwise it shows **Sign in with Google again**."] },
+        { "name": "Disable MFA and sign out all sessions", "where": "`/mfa`, when enabled", "what": "Needs **Current password** and an **Authenticator or recovery code**. Turns two-step verification off and signs out every session." },
+        { "name": "Sign out all devices", "where": "`/mfa`", "what": "Signs out every session and returns to the sign-in page." },
+        { "name": "Back to settings / Continue", "where": "Bottom of `/mfa`", "what": "Returns to Settings (or continues to the page you came from)." }
+      ],
+      "tests": [
+        {
+          "id": "GS-SECURITY-01",
+          "title": "Turn on two-step verification and sign in with a code",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test login you control, an authenticator app on your phone.", "Undo with GS-SECURITY-03 at the end."],
+          "steps": ["Settings → **Login & security** → **Manage two-step verification and recovery codes**.", "Enter **Current password**, press **Set up authenticator**.", "Add the secret to the authenticator app, type the six-digit code, press **Verify and enable**.", "Copy the recovery codes, press **I saved my codes**.", "Sign out and sign in with email and password, code empty.", "Sign in again with the current authenticator code."],
+          "data": "Authenticator code from the app.",
+          "expected": ["Step 3 shows `Multi-factor authentication: Enabled` and the recovery codes.", "Step 5 shows `Enter your authenticator or recovery code`.", "Step 6 opens Home."]
+        },
+        {
+          "id": "GS-SECURITY-02",
+          "title": "A recovery code works once",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["GS-SECURITY-01 done; one saved recovery code."],
+          "steps": ["Sign out, sign in with the recovery code in the code field.", "Sign out, sign in again with the same recovery code."],
+          "data": "One recovery code.",
+          "expected": ["Step 1 opens Home.", "Step 2 shows `Invalid or already used authentication code`."]
+        },
+        {
+          "id": "GS-SECURITY-03",
+          "title": "Turn two-step verification off",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Two-step verification is on for your test login."],
+          "steps": ["Open `/mfa`.", "Enter **Current password** and a current authenticator code.", "Press **Disable MFA and sign out all sessions**.", "Sign in with email and password only."],
+          "data": "Authenticator code.",
+          "expected": ["Step 3 returns to the sign-in page.", "Step 4 opens Home without a code."]
+        },
+        {
+          "id": "GS-SECURITY-04",
+          "title": "Sign out another device",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in with the same test login in two browsers (A and B)."],
+          "steps": ["In browser A open Settings → **Login & security**.", "In `Where you're signed in`, press **Sign out** on the row that is not `This device`.", "In browser B, click any page."],
+          "data": "Two browsers.",
+          "expected": ["Browser A's list no longer shows that session.", "Browser B ends on the sign-in page."]
+        },
+        {
+          "id": "GS-SECURITY-05",
+          "title": "Change password with a wrong current password",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in."],
+          "steps": ["Settings → **Login & security** → Password.", "Enter a wrong **Current password** and a valid new password twice.", "Press **Update password**."],
+          "data": "Wrong current password.",
+          "expected": ["An error toast says the current password is incorrect.", "The old password still works."]
+        }
+      ]
+    },
+    {
+      "id": "workspaces",
+      "title": "Workspaces: which one you are in and how to move",
+      "intro": "A login can belong to several workspaces. There is **no workspace switcher menu** in the app. The workspace you are in shows under your name in the sidebar account card and in the account menu. You move between workspaces only in these ways: accepting an invitation (switches to the invited workspace), **Create another workspace** (switches to the new one), **Leave this workspace** (moves you to your other workspace), and signing in (returns to the workspace your last session used, else your oldest membership).",
+      "controls": [
+        { "name": "Current workspace name", "where": "Sidebar account card (second line) and the top of the account menu", "what": "The workspace you are working in now. Everything on screen belongs to it." },
+        { "name": "Role chip", "where": "Account menu, beside the workspace name", "what": "Your role in this workspace: `Owner`, `Admin`, `Agent` or `Viewer`." },
+        { "name": "Accept invitation", "where": "`/join/<token>` while signed in", "what": "Adds the invited workspace to your login and switches to it. Text under the button: `Accepting adds <workspace> to your workspaces. You can switch workspaces at any time.`" },
+        { "name": "Create another workspace", "where": "Settings → Privacy & access", "what": "**Workspace name** and **Create workspace**. Creates a workspace you own and switches to it straight away.", "notes": ["Limit: 5 new workspaces per person per hour."] },
+        { "name": "Leave this workspace", "where": "Settings → Privacy & access (not shown to the owner)", "what": "Confirms with **Leave now**, removes your membership and moves you to your other workspace.", "notes": ["Owner: `Transfer ownership before leaving this workspace`.", "Only workspace: `This is your only workspace; delete your account instead`."] },
+        { "name": "Account access alert", "where": "Top of every app page, only when something is wrong", "what": "`This user is not linked to an account` or `Could not load your permissions`, with **Retry**. While it shows, nothing you change is saved and buttons stay disabled." },
+        { "name": "Terms banner", "where": "Top of every app page, only when the server has a new terms version you have not accepted", "what": "`We have updated our terms of service. Please review and accept them.` with **Accept** and **Later**." }
+      ],
+      "tests": [
+        {
+          "id": "GS-WORKSPACE-01",
+          "title": "Accepting an invitation switches to the new workspace",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Your test login is a member of workspace A.", "An admin of test workspace B created an invitation link for you (see [Invitations](#team-roles/invite))."],
+          "steps": ["Signed in to A, open the invitation link.", "Check the role and expiry text, press **Accept invitation**.", "Look at the sidebar account card.", "Sign out and sign in again."],
+          "data": "Invitation link for workspace B, role Agent.",
+          "expected": ["Step 2 shows `Welcome to the team` and Home opens.", "Step 3 shows workspace B's name and the role chip `Agent`.", "Step 4 opens workspace B again (the last one used)."]
+        },
+        {
+          "id": "GS-WORKSPACE-02",
+          "title": "Create another workspace",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Test login only. This creates a real workspace; delete it afterwards (Settings → Privacy & access → delete workspace) if not needed."],
+          "steps": ["Settings → **Privacy & access** → **Create another workspace**.", "Enter **Workspace name** and press **Create workspace**."],
+          "data": "Name `SOP test workspace`.",
+          "expected": ["The app reloads in the new workspace; the account card shows `SOP test workspace` and the role chip `Owner`.", "Home shows the channel picker `Which channels do you use?`."]
+        },
+        {
+          "id": "GS-WORKSPACE-03",
+          "title": "Owner cannot leave; a member can",
+          "level": "simple",
+          "roles": ["Owner", "Agent"],
+          "sends": false,
+          "pre": ["A test login that owns workspace A and is an agent in test workspace B."],
+          "steps": ["In A open Settings → **Privacy & access**.", "Switch to B (sign in again or accept an invite) and open the same page.", "Press **Leave this workspace**, then **Leave now**."],
+          "data": "Two test workspaces.",
+          "expected": ["In A there is no `Leave this workspace` card.", "In B leaving moves you to workspace A.", "Undo: ask B's admin for a new invitation."]
+        },
+        {
+          "id": "GS-WORKSPACE-04",
+          "title": "Removed member signs in to their own workspace",
+          "level": "complex",
+          "roles": ["Admin", "Agent"],
+          "sends": false,
+          "pre": ["A test agent login that belongs only to test workspace B.", "Run only on a test workspace; undo by inviting the agent again."],
+          "steps": ["As B's admin, remove the agent (Team members → more menu → **Remove member**).", "In the agent's browser, click any page.", "Sign the agent in again."],
+          "data": "Test agent login.",
+          "expected": ["Step 2 ends on the sign-in page (the agent's sessions in B were ended).", "Step 3 opens a new personal workspace owned by the agent, not workspace B."]
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "title": "Left navigation (sidebar) and section tabs",
+      "intro": "The sidebar lists sections, not every page. Each section's pages appear as tabs above the page. Which items show depends on the workspace's channels and the member's role, so two people can see different menus.",
+      "controls": [
+        { "name": "Logo", "where": "Top of the sidebar", "what": "Opens Home." },
+        { "name": "Home", "where": "Top group", "what": "Opens `/dashboard`." },
+        { "name": "Inbox (with unread badge)", "where": "Top group", "what": "Opens the Inbox: `/inbox` (all inboxes) when both WhatsApp and Instagram are on, otherwise the one channel's inbox. The blue number is the count of unread conversations (shows `99+` above 99).", "notes": ["The badge hides while you are on the Inbox; the list itself shows what is unread."] },
+        { "name": "Contacts", "where": "Top group", "what": "Contacts, with tabs People, Segments, Custom fields." },
+        { "name": "Grow: Automation", "where": "Grow group", "what": "The one Automation list (flows, rules, sequences). Workspaces with Instagram also get the tab `Instagram tools`." },
+        { "name": "Grow: Campaigns", "where": "Grow group (only when WhatsApp is enabled)", "what": "Tabs Broadcasts, Templates, Ads, Forms." },
+        { "name": "Grow: AI", "where": "Grow group", "what": "Opens the AI section (`/agents`)." },
+        { "name": "Sell: Sales (with amber dot)", "where": "Sell group", "what": "Tabs Pipelines, Appointments, Orders, Payments. An amber dot means there are unread booking notifications from today." },
+        { "name": "Sell: Products", "where": "Sell group", "what": "Tabs Catalogue and WhatsApp sync." },
+        { "name": "Sell: Store", "where": "Sell group", "what": "Tabs Online store, Reviews, Store settings, Shop reports." },
+        { "name": "Insights: Analytics", "where": "Insights group", "what": "Tabs Overview, Conversations, Team, Campaign results, Reports." },
+        { "name": "Add Instagram (with Upgrade chip)", "where": "Below the groups, only for owners and admins of a WhatsApp-only workspace", "what": "Opens Settings → Channels to turn Instagram on. An `Upgrade` chip means the plan does not include Instagram.", "notes": ["Hidden while Instagram is switched off for the whole platform."] },
+        { "name": "Settings (with amber dot)", "where": "Bottom of the sidebar", "what": "Opens Settings. An amber dot (`Needs attention`) means an enabled WhatsApp or Instagram connection needs attention, for example a lost connection." },
+        { "name": "Collapse / Expand", "where": "Under Settings, desktop only", "what": "Shrinks the sidebar to an icon rail, or opens it again. Remembered in this browser only. Hover an icon to see its name.", "notes": ["The full-screen flow editor always shows the icon rail; its menu button opens the full sidebar."] },
+        { "name": "Account card and menu", "where": "Bottom of the sidebar (desktop)", "what": "Shows your photo or initial, name and workspace. The menu shows the workspace, your email and role chip, then **Profile** (Settings → Your profile), **Settings** and **Sign out**." },
+        { "name": "Menu button and drawer", "where": "Top bar, phones only", "what": "Opens the sidebar as a drawer. Close it with the X, a tap outside, Escape, or by choosing a page." },
+        { "name": "Section tabs", "where": "Above the page content", "what": "The pages of the current section as tabs; the current one is highlighted. Not shown for sections with one page or for pages outside every section (Notifications)." }
+      ],
+      "tests": [
+        {
+          "id": "GS-NAV-01",
+          "title": "Menu groups and tabs match the workspace's channels",
+          "level": "complex",
+          "roles": ["Owner"],
+          "sends": false,
+          "pre": ["A workspace with only WhatsApp enabled, and a test workspace with both WhatsApp and Instagram."],
+          "steps": ["In the WhatsApp-only workspace, read the sidebar groups.", "Click **Automation** and read the tabs.", "Switch to the two-channel test workspace and repeat.", "Click **Inbox** in both."],
+          "data": "Two workspaces.",
+          "expected": ["WhatsApp-only: Home, Inbox, Contacts; Grow: Automation, Campaigns, AI; Sell: Sales, Products, Store; Insights: Analytics; Settings. Automation has no `Instagram tools` tab. Owners/admins see `Add Instagram`.", "Both channels: Automation shows the `Instagram tools` tab; no `Add Instagram` link.", "Inbox opens `/inbox` with both channels, the WhatsApp inbox with one."]
+        },
+        {
+          "id": "GS-NAV-02",
+          "title": "Collapse is remembered in this browser",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Desktop browser wider than a tablet."],
+          "steps": ["Press **Collapse**.", "Reload the page.", "Press **Expand**."],
+          "data": "None.",
+          "expected": ["Step 1 shows only icons; the button now reads `Expand`.", "Step 2 keeps the icon rail.", "Step 3 shows labels again."]
+        },
+        {
+          "id": "GS-NAV-03",
+          "title": "Inbox badge counts unread chats",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer. You are not on the Inbox page."],
+          "steps": ["Note the Inbox badge number on Home.", "Send a WhatsApp message from your phone to the business number.", "Watch the badge, then open the chat in the Inbox."],
+          "data": "Your test phone.",
+          "expected": ["The badge goes up by one within a few seconds.", "On the Inbox page the badge is hidden.", "After reading the chat and returning to Home, the badge is one lower."]
+        },
+        {
+          "id": "GS-NAV-04",
+          "title": "Phone drawer opens and closes",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["A phone, or a browser window narrower than a tablet."],
+          "steps": ["Tap the menu button in the top bar.", "Tap **Contacts**.", "Open the drawer again and tap outside it."],
+          "data": "None.",
+          "expected": ["The drawer slides in over the page.", "Choosing a page closes it and opens Contacts.", "Tapping outside closes it."]
+        },
+        {
+          "id": "GS-NAV-05",
+          "title": "Account menu shows the right role and links",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open the account menu.", "Choose **Profile**."],
+          "data": "None.",
+          "expected": ["The menu shows the workspace name, your email and the chip `Viewer`.", "Profile opens Settings → Your profile (`/settings?tab=profile`)."]
+        }
+      ]
+    },
+    {
+      "id": "top-bar",
+      "title": "Top bar: breadcrumb, search, notifications bell and light/dark",
+      "intro": "The top bar is the same on every app page. Search is the fastest way to reach any page or record.",
+      "controls": [
+        { "name": "Breadcrumb", "where": "Left of the top bar", "what": "Where you are: Section › Tab (for example `Sales › Orders`). Earlier parts are links. On a record page (an order) the tab stays a link. Phones show only the last part." },
+        { "name": "Search (⌘ / Ctrl K)", "where": "Right of the top bar (wide screens show the word Search and the shortcut)", "what": "Opens the search dialog. Ctrl+K (Windows) or ⌘K (Mac) opens or closes it from anywhere." },
+        { "name": "Search pages, contacts, orders…", "where": "Search dialog", "what": "Type to filter. Results come in groups: **Pages** (matched by page, section or channel name), then **Contacts**, **Orders**, **Products**, **Bookings**, then **Create new**.", "notes": ["Records are searched from 2 characters; up to 5 per group.", "Orders and Products are searched only for agents and above.", "Down arrow moves into the results; Enter in the box opens the first result.", "`No results.` when nothing matches; `Search didn't load.` with **Retry** on an error."] },
+        { "name": "Create new", "where": "Bottom of the search results (agents and above)", "what": "`New contact`, `New order`, `New product`, `New booking`, `New broadcast`. Each opens the page whose New button creates that record (New broadcast opens the broadcast composer)." },
+        { "name": "Notifications bell (with badge)", "where": "Top bar", "what": "Opens the Notifications page. The badge is your unread count (`9+` above 9)." },
+        { "name": "Light/dark switch", "where": "Top bar", "what": "Sun icon in light mode, moon in dark mode. Click to switch (`Switch to dark mode` / `Switch to light mode`). Saved in this browser only." },
+        { "name": "Account menu (phones)", "where": "Avatar at the right of the top bar, phones only", "what": "Your name and email, **Profile**, **Settings**, **Sign out**." },
+        { "name": "Open-windows strip", "where": "Middle of the top bar, desktop Inbox only", "what": "See [Inbox rows and strip](#inbox/rows)." }
+      ],
+      "tests": [
+        {
+          "id": "GS-TOPBAR-01",
+          "title": "Keyboard shortcut opens search and finds a page",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in, any page."],
+          "steps": ["Press Ctrl+K (⌘K on Mac).", "Type `orders`.", "Press Enter."],
+          "data": "`orders`.",
+          "expected": ["The `Search` dialog opens with the cursor in the box.", "Pages lists `Orders`.", "Enter opens Sales › Orders and closes the dialog."]
+        },
+        {
+          "id": "GS-TOPBAR-02",
+          "title": "Search finds a contact by name",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test contact named `SOP Test` exists."],
+          "steps": ["Open search, type `SO`, then `SOP Te`.", "Click the contact."],
+          "data": "Contact `SOP Test`.",
+          "expected": ["Under Contacts the test contact appears.", "Clicking opens the contact."]
+        },
+        {
+          "id": "GS-TOPBAR-03",
+          "title": "Viewer gets no Create new and no orders in search",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer; the workspace has at least one order."],
+          "steps": ["Open search with an empty box.", "Type part of an order's customer name."],
+          "data": "An existing order's customer name.",
+          "expected": ["No `Create new` group appears.", "No `Orders` or `Products` group appears; contacts can appear."]
+        },
+        {
+          "id": "GS-TOPBAR-04",
+          "title": "Light/dark switch",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in."],
+          "steps": ["Click the sun/moon button.", "Reload the page.", "Open Settings → Appearance."],
+          "data": "None.",
+          "expected": ["The app changes mode at once.", "The choice survives a reload in this browser.", "Appearance shows the same mode as `Active`."]
+        },
+        {
+          "id": "GS-TOPBAR-05",
+          "title": "Breadcrumb follows the page",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["At least one order exists."],
+          "steps": ["Open Sales → **Orders**.", "Open one order.", "Click `Orders` in the breadcrumb."],
+          "data": "Any order.",
+          "expected": ["Step 1 shows `Sales › Orders` with Orders in bold.", "Step 2 shows `Orders` as a link.", "Step 3 returns to the orders list."]
+        }
+      ]
+    },
+    {
+      "id": "home-setup",
+      "title": "Home: header, channel picker and setup checklists",
+      "intro": "The top of Home helps a new workspace get set up. The cards here disappear once the work is done or when the member hides them.",
+      "controls": [
+        { "name": "Dashboard (title) and Open inbox", "where": "Top of Home", "what": "Title `Dashboard`, `Live analytics across conversations, contacts, deals, broadcasts, and automations.` **Open inbox** opens `/inbox`." },
+        { "name": "Which channels do you use? (channel picker)", "where": "Under the title, only while the workspace has never chosen channels and nothing is connected", "what": "Three options: **WhatsApp**, **Instagram**, **Both**, each with **Use this**. The choice turns channels on for the workspace; it can be changed later in Settings → Channels.", "notes": ["Agents and viewers see `Your admin hasn't picked channels yet.`", "`Coming soon` when Instagram is off for the platform; `Upgrade` (link to Settings → Plan) when the plan does not include it.", "Long-standing WhatsApp workspaces never see the picker."] },
+        { "name": "Get started (checklist)", "where": "Under the picker", "what": "Steps with a tick when done, `N of M done`. Unfinished steps are links. WhatsApp steps: `Connect a WhatsApp number`, `Add or import contacts`, `Create a message template`. Instagram steps: `Connect your Instagram account`, `Turn on \"Allow access to messages\" in Instagram`, `Create your first comment automation`. Shared: `Build a flow or automation`, `Invite a teammate`.", "notes": ["Ticks come from real data: a saved WhatsApp configuration, a contact, a template, a received Instagram message, a comment rule, any flow or automation, and a second member or an open invitation.", "`Create your first comment automation` is shown only to owners and admins.", "The X (**Hide checklist**) hides it for you in this workspace, in this browser only."] },
+        { "name": "Next moves (checklist)", "where": "Under Get started, Instagram workspaces only, after all Instagram setup steps are done", "what": "`Add conversation starters`, `Set up the chat menu`, `Turn on a default reply`, `Create a ref link`, `Reply to comments with AI`, `Collect leads with an automation`, with `N of M done`. Each open item links to its Instagram tool.", "notes": ["Its own X (**Hide checklist**) hides it separately from Get started."] }
+      ],
+      "tests": [
+        {
+          "id": "GS-HOMESETUP-01",
+          "title": "Admin picks channels on a new workspace",
+          "level": "complex",
+          "roles": ["Owner"],
+          "sends": false,
+          "pre": ["A brand-new test workspace (GS-WORKSPACE-02). Never on a live workspace."],
+          "steps": ["Open Home.", "On `Which channels do you use?` press **Use this** under WhatsApp.", "Look at the sidebar and the Get started card."],
+          "data": "New test workspace.",
+          "expected": ["The picker disappears.", "Campaigns appears in the sidebar.", "Get started lists the WhatsApp steps and the shared steps, `0 of 5 done` (or more done if data exists)."]
+        },
+        {
+          "id": "GS-HOMESETUP-02",
+          "title": "Agent sees the waiting message instead of the picker buttons",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test workspace where channels were never chosen; your test login is an agent there."],
+          "steps": ["Open Home."],
+          "data": "None.",
+          "expected": ["The card shows `Your admin hasn't picked channels yet.` and no **Use this** buttons."]
+        },
+        {
+          "id": "GS-HOMESETUP-03",
+          "title": "Checklist ticks a step from real data",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A test workspace whose Get started shows `Add or import contacts` unticked."],
+          "steps": ["Click `Add or import contacts`.", "Create one contact.", "Return to Home."],
+          "data": "Contact `SOP Test`.",
+          "expected": ["The step is struck through with a green tick and the count goes up by one."]
+        },
+        {
+          "id": "GS-HOMESETUP-04",
+          "title": "Hide checklist is per person and per browser",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Get started is visible."],
+          "steps": ["Press the X (**Hide checklist**).", "Reload Home.", "Open Home in another browser with the same login."],
+          "data": "None.",
+          "expected": ["The card disappears and stays hidden after reload.", "In the other browser it is visible again."]
+        }
+      ]
+    },
+    {
+      "id": "home-cards",
+      "title": "Home: metric cards, business cards, quick actions and KHAGA",
+      "intro": "Two rows of four cards give the day at a glance. The business cards are links to their records. Money figures are hidden from viewers.",
+      "controls": [
+        { "name": "Active Conversations", "where": "First metric row", "what": "Open conversations right now. The line below compares new open conversations started today with yesterday (`+N new today vs yesterday` or `No change …`)." },
+        { "name": "New Contacts Today", "where": "First metric row", "what": "Contacts created today, with the change `vs yesterday`." },
+        { "name": "Open Deals Value", "where": "First metric row", "what": "The total value of open deals in the default currency, with `N open deals`." },
+        { "name": "Messages Sent Today", "where": "First metric row", "what": "Messages sent today by team members (people), with the change `vs yesterday`. Flow, AI and automation messages are not counted." },
+        { "name": "Revenue today", "where": "Business row (agents and above)", "what": "Paid revenue today in the workspace time zone, and `<amount> in 7 days`. Shows the default currency, or the largest one, with `+ N more currencies` when there are several. Opens Sales → Orders." },
+        { "name": "Bookings today", "where": "Business row (everyone)", "what": "Appointments today, with `N still to come · N in 7 days`. Opens Appointments for today." },
+        { "name": "Ad spend, 7 days", "where": "Business row (agents and above)", "what": "Meta ad spend in the last 7 days, `From Meta ads`. Without a connected ad account it shows `–` and `Connect Meta ads to see spend`. Opens Ads." },
+        { "name": "AI handled today", "where": "Business row (agents and above)", "what": "Conversations the AI closed today without a person, with `N in 7 days, closed without a person`. Opens Analytics." },
+        { "name": "Business figures didn't load.", "where": "Business row, on error", "what": "Shown instead of the cards with **Retry**." },
+        { "name": "Quick actions", "where": "Under the business row", "what": "**New Contact** (Contacts), **New deal** (Pipelines), **New Broadcast** (broadcast composer, WhatsApp workspaces only), **New Automation** (new automation), **Instagram home** (Instagram workspaces only). They open the page; you still press its New button where needed." },
+        { "name": "Meet KHAGA.", "where": "Under the quick actions", "what": "`A little more clarity for every conversation. Explore your AI workspace.` **Explore KHAGA** opens the AI section." }
+      ],
+      "tests": [
+        {
+          "id": "GS-HOMECARDS-01",
+          "title": "Messages Sent Today counts a manual reply",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer; its chat's 24-hour window is open."],
+          "steps": ["Note **Messages Sent Today** on Home.", "Reply `test` to your own chat in the Inbox.", "Reload Home."],
+          "data": "Your test chat.",
+          "expected": ["Messages Sent Today is one higher.", "An AI or flow reply would not change it."]
+        },
+        {
+          "id": "GS-HOMECARDS-02",
+          "title": "Viewer sees only Bookings today",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open Home and read the business row."],
+          "data": "None.",
+          "expected": ["Only `Bookings today` is shown; no Revenue, Ad spend or AI handled cards."]
+        },
+        {
+          "id": "GS-HOMECARDS-03",
+          "title": "Business cards open their records",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Click **Revenue today**, go back.", "Click **Bookings today**, go back.", "Click **Ad spend, 7 days**."],
+          "data": "None.",
+          "expected": ["Revenue opens Sales › Orders.", "Bookings opens Appointments for today.", "Ad spend opens Ads."]
+        },
+        {
+          "id": "GS-HOMECARDS-04",
+          "title": "Quick actions follow the channels",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["One WhatsApp-only workspace and one Instagram-only test workspace."],
+          "steps": ["Read the quick actions in each workspace."],
+          "data": "Two workspaces.",
+          "expected": ["WhatsApp-only: New Contact, New deal, New Broadcast, New Automation.", "Instagram-only: no New Broadcast; Instagram home is shown."]
+        }
+      ]
+    },
+    {
+      "id": "home-operations",
+      "title": "Home: Operations panel",
+      "intro": "The Operations panel is the live work queue. Attention counts and the queue are live and refresh every minute (and when you return to the tab). Reply, failure, team, pipeline and campaign figures follow the chosen period. Counts cover the whole workspace.",
+      "controls": [
+        { "name": "Period (Last 7 / 30 / 90 days)", "where": "Top right of Operations", "what": "Chooses the period for failed messages, team replies, pipeline results and campaign health. Default is Last 30 days. Not saved." },
+        { "name": "WhatsApp health strip", "where": "Top of Operations, WhatsApp workspaces only", "what": "A dot and `Connected` / `Disconnected` / `Status unavailable` / `Checking connection…`, the display number, `Quality: Good / Medium / Low / Unknown` and `Messaging limit: N / day`, `Unlimited` or `Unknown`. **Connection settings** opens Settings → WhatsApp. **Retry** appears when the check failed.", "notes": ["Rechecked every 5 minutes."] },
+        { "name": "Waiting for reply", "where": "Attention row", "what": "Open chats where the customer wrote last and nobody has replied. Opens Inbox `?filter=waiting`." },
+        { "name": "Over reply target", "where": "Attention row", "what": "Waiting chats that have waited longer than the reply target. Opens the same Waiting view (there is no separate overdue view)." },
+        { "name": "Unassigned", "where": "Attention row", "what": "Open chats with no teammate assigned. Opens Inbox `?filter=unassigned`." },
+        { "name": "Session closing soon", "where": "Attention row", "what": "Waiting chats whose 24-hour window closes within 2 hours. Opens Inbox `?filter=expiring-soon`." },
+        { "name": "Failed messages", "where": "Attention row", "what": "Team, flow or AI messages that failed in the period. Scrolls to Failed message details." },
+        { "name": "Reply target: N minutes. / Edit target", "where": "Under the attention row", "what": "The current target. **Edit target** opens Settings → Inbox." },
+        { "name": "Reply queue", "where": "Operations, first panel", "what": "Up to 20 waiting chats, oldest first: name (opens the chat), `Waiting since …`, `Session closes …`, and chips `Unassigned` and `Handed off` (the AI passed it to the team). `No customers are waiting for a reply.` when empty.", "notes": ["Members with phone masking see `Contact` instead of the number for unnamed contacts."] },
+        { "name": "Failed message details", "where": "Operations", "what": "Up to 20 recent failures in the period: name (opens the chat), the text (`Media or template message` when there is no text) and time. `No failed messages in this period.`" },
+        { "name": "Team replies", "where": "Operations", "what": "A table per member: **Open** (open chats assigned now), **Replies** (in the period), **Median response** (median first-reply minutes). The last row `Automated replies` counts flow/AI replies." },
+        { "name": "Pipeline results", "where": "Operations", "what": "Pick a **Pipeline**: **Open**, **Won**, **Lost** (closed in the period), **Idle** (open, unchanged for 7 days), `Average days to win`. **Open pipelines** opens Sales. `No pipelines yet.`" },
+        { "name": "Campaign health", "where": "Operations", "what": "Automation runs, Failed automations, Failed flows (period), Approved templates, Rejected templates (all time), `Most failing flow: <name>`, links **Automations** and **Flows**, then **Latest broadcast** with Delivered, Read, Replied, Failed. `No broadcasts yet.`" },
+        { "name": "Workspace setup", "where": "Operations", "what": "`Configure WhatsApp`, `Add contacts`, `Approve a template`, `Invite a teammate`, `Start a conversation`, each `Done` or `To do` and a link. WhatsApp steps are left out when WhatsApp is not used.", "notes": ["`WhatsApp indicates saved configuration. Check WhatsApp settings for connection health.`: Done means a number is saved, not that it is healthy."] },
+        { "name": "Could not refresh operations.", "where": "Top of Operations, on error", "what": "`Could not refresh operations. Previously loaded data may be out of date.` with **Retry**." }
+      ],
+      "tests": [
+        {
+          "id": "GS-HOMEOPS-01",
+          "title": "A waiting customer appears in the queue and leaves it after a reply",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer.", "Home is open."],
+          "steps": ["Send `hello` from your phone to the business number.", "Wait up to a minute (or switch tabs and back).", "Click your name in **Reply queue**.", "Reply `hi` in the Inbox and return to Home."],
+          "data": "Your test phone.",
+          "expected": ["Waiting for reply goes up by one and the queue shows your chat with `Waiting since …` and `Session closes …`.", "Step 3 opens your chat in the Inbox.", "After the reply the count drops and the row leaves the queue."]
+        },
+        {
+          "id": "GS-HOMEOPS-02",
+          "title": "Over reply target follows the target",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer. Changing the target affects the whole workspace: run on a test workspace or with the owner's agreement, and set it back afterwards."],
+          "steps": ["Note the current `Reply target: N minutes.` and set it to the smallest value in Settings → Inbox (**Edit target**).", "Send `hello` from your phone and do not reply.", "After the target time passes, refresh Home.", "Restore the original target."],
+          "data": "Your test phone.",
+          "expected": ["Over reply target includes your chat after the target time.", "Owners/admins also get a `First reply overdue` notification."]
+        },
+        {
+          "id": "GS-HOMEOPS-03",
+          "title": "Period changes period figures only",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Home is open."],
+          "steps": ["Note the attention counts and Team replies.", "Choose **Last 7 days**, then **Last 90 days**."],
+          "data": "None.",
+          "expected": ["Attention counts and the Reply queue stay the same.", "Team replies, Failed message details, Pipeline results and Campaign health change with the period."]
+        },
+        {
+          "id": "GS-HOMEOPS-04",
+          "title": "Attention cards open the right Inbox views",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Home is open."],
+          "steps": ["Click **Unassigned**, go back.", "Click **Session closing soon**, go back.", "Click **Failed messages**."],
+          "data": "None.",
+          "expected": ["Unassigned opens the Inbox with the Unassigned view.", "Session closing soon opens the Expiring soon view.", "Failed messages scrolls down to Failed message details."]
+        },
+        {
+          "id": "GS-HOMEOPS-05",
+          "title": "WhatsApp health strip matches Settings",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A WhatsApp workspace with a connected number."],
+          "steps": ["Read the health strip.", "Press **Connection settings**."],
+          "data": "None.",
+          "expected": ["The strip shows `Connected`, the display number, a quality and a messaging limit.", "Settings → WhatsApp shows the same number and status."]
+        },
+        {
+          "id": "GS-HOMEOPS-06",
+          "title": "Failed message shows in details",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer; its 24-hour window has closed (no message from it for over 24 hours)."],
+          "steps": ["In the Inbox, try to send a free-form text to that chat if the composer allows it, or find a recent failed message in **More views → Failed**.", "Open Home, read Failed messages and Failed message details."],
+          "data": "Your test chat.",
+          "expected": ["The failure is listed with the chat name, the text and time.", "Clicking the name opens that chat."]
+        }
+      ]
+    },
+    {
+      "id": "home-charts",
+      "title": "Home: charts and Recent Activity",
+      "intro": "The bottom of Home shows trends. Each widget loads on its own; one that fails shows an error with Retry while the rest keep working.",
+      "controls": [
+        { "name": "Conversations Over Time", "where": "Charts row, left", "what": "`Daily message volume by direction`: Incoming (solid) and Outgoing (dashed) per day. Hover a day for `N incoming` / `N outgoing`. Range chips **7 days**, **30 days**, **90 days** (default 30; a range is loaded once, then switching back is instant).", "notes": ["`No message activity in this range` when empty."] },
+        { "name": "Pipeline Value", "where": "Charts row, right", "what": "`Open deals by stage`: a donut with the total in the middle and a list of stages with deal count and value. `No open deals yet` when empty." },
+        { "name": "Median first reply", "where": "Lower row, left", "what": "`Minutes from a customer message to the first reply by your team or the AI, by weekday`. Shows `target Nm` (the reply target), `This week:` and `Last week:` medians, and bars per weekday. `No replies recorded yet` when empty." },
+        { "name": "Recent Activity", "where": "Lower row, right", "what": "The latest events: new customer messages, new contacts, deal moves, broadcasts and automation runs or failures, with `…s/m/h/d ago`. Rows with a target are links. **View all →** opens the Inbox.", "notes": ["**Show** 5 / 10 / 20 / 50 changes how many are listed; sizes larger than what was loaded are disabled. `Showing N of M`."] },
+        { "name": "Widget error with Retry", "where": "In place of any widget that failed", "what": "A short error and **Retry**. Retry reloads every widget and resets the chart range to 30 days." }
+      ],
+      "tests": [
+        {
+          "id": "GS-HOMECHARTS-01",
+          "title": "Chart range switch",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Home is open."],
+          "steps": ["On Conversations Over Time choose **7 days**.", "Choose **90 days**, then **7 days** again."],
+          "data": "None.",
+          "expected": ["The chart redraws with 7 then 90 days.", "Returning to 7 days is instant."]
+        },
+        {
+          "id": "GS-HOMECHARTS-02",
+          "title": "Incoming message shows in the chart and activity",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer."],
+          "steps": ["Send a message from your phone.", "Reload Home."],
+          "data": "Your test phone.",
+          "expected": ["Today's Incoming point is one higher.", "Recent Activity shows `New message from <your contact>` at the top; clicking it opens the chat."]
+        },
+        {
+          "id": "GS-HOMECHARTS-03",
+          "title": "Activity page size",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["The workspace has more than 10 activity items."],
+          "steps": ["In Recent Activity choose **Show 10**, then **5**."],
+          "data": "None.",
+          "expected": ["The list shows 10, then 5 rows, and `Showing 10 of …` / `Showing 5 of …`."]
+        },
+        {
+          "id": "GS-HOMECHARTS-04",
+          "title": "Median first reply shows the target",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A reply target is set in Settings → Inbox."],
+          "steps": ["Read the Median first reply header."],
+          "data": "None.",
+          "expected": ["The chip shows `target Nm` with the same number as `Reply target: N minutes.` in Operations."]
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications page",
+      "intro": "`/notifications` lists your own alerts in this workspace, newest first (the latest 100). Each person has their own list and their own read state. New alerts appear live without a reload.",
+      "controls": [
+        { "name": "Notifications (title)", "where": "Top of the page", "what": "`Assignments, mentions, overdue replies, campaign results and WhatsApp alerts show up here.`" },
+        { "name": "Mark all as read", "where": "Top right", "what": "Marks all your unread notifications as read. Disabled when nothing is unread.", "notes": ["On failure: `Failed to mark all as read` and the list reloads."] },
+        { "name": "Notification row", "where": "The list", "what": "Icon, title (bold when unread), body, type label and time (`5 minutes ago`), and a blue dot when unread. Clicking marks it read and opens its target: the linked page, else the conversation, else Settings → WhatsApp / Instagram for number or account alerts, else Appointments for booking alerts." },
+        { "name": "Type labels", "where": "Under each row's body", "what": "`Assigned to you`, `New message`, `Mention`, `First reply overdue`, `Campaign`, `Template rejected`, `WhatsApp number`, `Instagram account`, `Payment received`, `Billing`, `New booking`, `Booking cancelled`, `Booking moved`, `No-show`, `Automation notice`, `Webhook switched off`, `Low stock`, `Payment needs review`." },
+        { "name": "WhatsApp number alerts", "where": "Rows of type WhatsApp number (owners and admins)", "what": "Titles such as `WhatsApp number quality dropped`, `WhatsApp messaging limit changed` (from one daily limit to another), `WhatsApp display name rejected` (edit it in WhatsApp Manager and resubmit) and `WhatsApp number needs reconnecting` (the token was refused)." },
+        { "name": "First reply overdue", "where": "Rows of type First reply overdue", "what": "`A conversation has waited more than N minutes for a first reply.` Sent to every owner and admin, and to the assigned agent. Opens the conversation." },
+        { "name": "Empty state", "where": "When there is nothing", "what": "`No notifications yet` with an explanation." },
+        { "name": "Couldn't load notifications.", "where": "On error", "what": "With **Retry**." }
+      ],
+      "tests": [
+        {
+          "id": "GS-NOTIF-01",
+          "title": "Assignment creates a notification for the assignee",
+          "level": "complex",
+          "roles": ["Admin", "Agent"],
+          "sends": false,
+          "pre": ["Two test logins in the same workspace: an admin and an agent. Use your own test chat."],
+          "steps": ["As the admin, assign your test chat to the agent in the Inbox.", "As the agent, watch the bell, then open **Notifications**.", "Click the new row."],
+          "data": "Your test chat.",
+          "expected": ["The agent's bell badge goes up without reload.", "The row says `Assigned to you` and has a blue dot.", "Clicking opens the chat and the dot disappears; the badge drops by one."]
+        },
+        {
+          "id": "GS-NOTIF-02",
+          "title": "Mark all as read",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["At least two unread notifications."],
+          "steps": ["Open Notifications.", "Press **Mark all as read**."],
+          "data": "None.",
+          "expected": ["All blue dots disappear; the button becomes disabled.", "The bell badge disappears."]
+        },
+        {
+          "id": "GS-NOTIF-03",
+          "title": "Notifications are personal",
+          "level": "simple",
+          "roles": ["Agent", "Viewer"],
+          "sends": false,
+          "pre": ["The agent from GS-NOTIF-01 has notifications."],
+          "steps": ["Sign in as a viewer of the same workspace and open Notifications."],
+          "data": "None.",
+          "expected": ["The viewer does not see the agent's assignment notifications."]
+        },
+        {
+          "id": "GS-NOTIF-04",
+          "title": "Overdue first reply notifies owners and admins",
+          "level": "complex",
+          "roles": ["Owner", "Admin"],
+          "sends": true,
+          "pre": ["Run with GS-HOMEOPS-02 (short reply target on a test workspace). Use your own phone."],
+          "steps": ["Send a message from your phone and leave it unanswered past the target.", "As an admin open Notifications."],
+          "data": "Your test phone.",
+          "expected": ["A `First reply overdue` row appears with `A conversation has waited more than N minutes for a first reply.`", "Clicking opens the chat."]
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Your profile, language, notification choices and appearance",
+      "intro": "Each member's own settings, under Settings → **You**. They affect only that person. Changes are saved with the page's **Unsaved changes** bar.",
+      "controls": [
+        { "name": "Photo: Upload photo / Change photo / Remove", "where": "Settings → Your profile, first group", "what": "Upload a PNG, JPG, WebP or GIF up to 2 MB. Remove is in the group's more menu.", "notes": ["`Unsupported image type` or `Image is too large` (Maximum 2 MB)."] },
+        { "name": "Display name", "where": "Your profile", "what": "Your name across the app. Required: `Display name is required`." },
+        { "name": "Email", "where": "Your profile", "what": "Changing it shows **Current password** and **Authenticator or recovery code (if enabled)**. After saving: `Check <new email> for a confirmation link. Your current email stays active until confirmation. Confirming signs out every device.`", "notes": ["`Enter your current password to change your email` if the password is empty.", "The old address gets a notice email."] },
+        { "name": "Language", "where": "Your profile", "what": "`Workspace default (<language>)` or a fixed language (English, Spanish, Korean, Portuguese). `The language Bodhinox shows for you.`" },
+        { "name": "Account details", "where": "Your profile, last group", "what": "**Role**, **Joined** and **User ID** (read-only).", "notes": ["Role here shows a profile value (usually `user`), not your workspace role. Your workspace role is the chip in the account menu."] },
+        { "name": "Unsaved changes bar", "where": "Bottom of Settings when something changed", "what": "Saves or discards the changes. Leaving the section with changes asks before discarding." },
+        { "name": "Notification preferences", "where": "Settings → Notifications", "what": "A table of events with switches for **In app**, **Email digest** and **Push**. `These settings are yours only.`", "notes": ["`The email digest arrives at most every 30 minutes and lists only notification titles and links, never message content.`", "The Email digest column is disabled when the workspace has no email delivery; Push when push is not set up on the server."] },
+        { "name": "Quiet hours", "where": "Settings → Notifications", "what": "**Pause email and push** between two times (in your browser's time zone); in-app notifications still collect. **Let mentions through** keeps mentions coming." },
+        { "name": "This browser: Push on this browser, Try it / Send a test", "where": "Settings → Notifications", "what": "**Turn on** / **Turn off** push for this browser (works even when Bodhinox is closed), and **Send a test**." },
+        { "name": "Browser notifications", "where": "Settings → Notifications", "what": "A switch for a desktop alert on every new customer message while the app is open in a tab. Saved to this device. The browser's own permission is needed: `Allowed by your browser.`, `Blocked in browser settings` (with how to allow it) or `This browser doesn't support desktop notifications.`" },
+        { "name": "Appearance", "where": "Settings → Appearance", "what": "**Mode** (light or dark) and **Accent color**. Saved to this device and applied live." }
+      ],
+      "tests": [
+        {
+          "id": "GS-PROFILE-01",
+          "title": "Change name and photo",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A small PNG under 2 MB."],
+          "steps": ["Settings → **Your profile**.", "Change **Display name**, press **Upload photo** and pick the PNG.", "Save with the Unsaved changes bar."],
+          "data": "Name `Test Agent 2`.",
+          "expected": ["Toast `Profile saved`.", "The sidebar account card shows the new name and photo."]
+        },
+        {
+          "id": "GS-PROFILE-02",
+          "title": "Oversized photo is refused",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An image over 2 MB."],
+          "steps": ["Press **Upload photo** and pick the large image."],
+          "data": "A 3 MB JPG.",
+          "expected": ["Toast `Image is too large` / `Maximum 2 MB.`; the photo is unchanged."]
+        },
+        {
+          "id": "GS-PROFILE-03",
+          "title": "Personal language overrides the workspace default",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in."],
+          "steps": ["Your profile → **Language** → choose Spanish and save.", "Check the sidebar labels.", "Set Language back to `Workspace default` and save."],
+          "data": "Spanish.",
+          "expected": ["The interface turns Spanish for you only.", "Other members are not affected.", "Step 3 restores the workspace language."]
+        },
+        {
+          "id": "GS-PROFILE-04",
+          "title": "Email change needs the current password and confirmation",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["A test login and a second mailbox you control."],
+          "steps": ["Your profile → change **Email** to the second address.", "Try to save without **Current password**.", "Enter the password and save.", "Open the confirmation link in the second mailbox.", "Sign in with the new email."],
+          "data": "Second test mailbox.",
+          "expected": ["Step 2: `Enter your current password to change your email`.", "Step 3: `Profile saved — check your email to confirm the address change`; the amber note appears.", "Step 4 signs every device out.", "Step 5 works with the new email; the old one gets `Invalid email or password`."]
+        },
+        {
+          "id": "GS-PROFILE-05",
+          "title": "Browser notification for a new message",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer. A desktop browser that allows notifications."],
+          "steps": ["Settings → **Notifications** → switch on **Browser notifications** and allow the browser prompt.", "Open another app page (not the chat).", "Send a message from your phone."],
+          "data": "Your test phone.",
+          "expected": ["The card shows `Allowed by your browser.`", "A desktop alert appears for the new message."]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "GS-TS-01",
+      "area": "sign-in",
+      "symptom": "\"I can't log in, it says Invalid email or password\"",
+      "cause": "Wrong password, a typo in the email, a login that was disabled or deleted, or an email that has no account. The message is the same for all of them on purpose.",
+      "check": ["Ask them to type the email again carefully (no spaces).", "Ask whether they signed up with Google: a Google-created login has no password until they set one.", "Ask an admin to look for the person in Settings → Team members."],
+      "fix": ["Use **Forgot password?** to set a new password.", "Google-created login: use **Continue with Google**."],
+      "escalate": "If the reset email never arrives for an address that is listed in Team members, escalate (email delivery)."
+    },
+    {
+      "id": "GS-TS-02",
+      "area": "sign-in",
+      "symptom": "\"It says Too many attempts. Try again later.\"",
+      "cause": "Sign-in is limited to 10 attempts per email in 15 minutes; reset and verification emails to 5 per hour; sign-ups to 5 per email per hour.",
+      "check": ["How many tries did they make in the last 15 minutes or hour?"],
+      "fix": ["Wait 15 minutes (sign-in) or an hour (emails) and try once, carefully."],
+      "escalate": "If it continues after the wait, escalate with the email and time."
+    },
+    {
+      "id": "GS-TS-03",
+      "area": "sign-up",
+      "symptom": "\"I never got the confirmation email\"",
+      "cause": "Spam folder, a typo in the address, the 5-per-hour limit, or email delivery not working. If the address was already registered, they get an 'account already exists' email instead of a link.",
+      "check": ["Check spam and promotions folders.", "Ask whether they used this email before (then they should sign in or reset the password).", "An owner can press **Send verification delivery test** in Settings → Login & security to check delivery."],
+      "fix": ["Sign in and press **Resend verification email**, or sign up again with the same email after an hour."],
+      "escalate": "If the owner's delivery test fails, escalate: email delivery is down for everyone."
+    },
+    {
+      "id": "GS-TS-04",
+      "area": "sign-up",
+      "symptom": "\"The verification link says This link is no longer valid\"",
+      "cause": "The link was already used (the email may already be verified), or it expired.",
+      "check": ["Try signing in: if it works, the email was already verified."],
+      "fix": ["If sign-in says `Verify your email before signing in`, press **Resend verification email**, or sign up again with the same email."]
+    },
+    {
+      "id": "GS-TS-05",
+      "area": "sign-in",
+      "symptom": "\"The password reset link doesn't work\"",
+      "cause": "Reset links work once, expire after a short while and must be opened in the same browser that requested them. No email is sent for an unknown or unverified address.",
+      "check": ["Did they open the link on a phone after requesting it on a laptop?", "Did they click it twice (some mail apps open links in advance)?"],
+      "fix": ["Request a new link and open it in the same browser, straight away."]
+    },
+    {
+      "id": "GS-TS-06",
+      "area": "security",
+      "symptom": "\"I lost my phone with the authenticator app\"",
+      "cause": "Two-step verification is on and they have no authenticator code.",
+      "check": ["Do they have the recovery codes they saved when turning it on?"],
+      "fix": ["Sign in with one recovery code in the code field, then on `/mfa` turn two-step verification off and on again with the new phone (new recovery codes)."],
+      "escalate": "Without any recovery code there is no self-service way back in. Escalate to engineering with the email and proof of identity agreed with the owner."
+    },
+    {
+      "id": "GS-TS-07",
+      "area": "security",
+      "symptom": "\"It says Invalid or already used authentication code\"",
+      "cause": "The code is wrong, expired (codes change every 30 seconds), the phone's clock is wrong, or a recovery code was already used.",
+      "check": ["Is the phone's time set automatically?", "Was the recovery code used before?"],
+      "fix": ["Set the phone's time to automatic and try a fresh code.", "Use another unused recovery code."]
+    },
+    {
+      "id": "GS-TS-08",
+      "area": "sign-in",
+      "symptom": "\"Google sign-in says an account with this email already exists\"",
+      "cause": "The login was created with a password and its Google account was never linked.",
+      "check": ["Settings → Login & security → Google sign-in: does it say `Linked to …`?"],
+      "fix": ["Sign in with the password, then link Google in Settings → Login & security."]
+    },
+    {
+      "id": "GS-TS-09",
+      "area": "sign-in",
+      "symptom": "\"There is no Continue with Google button\"",
+      "cause": "Google sign-in is not set up on this server.",
+      "check": ["Is the button missing on `/login` for everyone?"],
+      "fix": ["Sign in with email and password."],
+      "escalate": "If Google sign-in used to work, escalate: the server configuration changed."
+    },
+    {
+      "id": "GS-TS-10",
+      "area": "workspaces",
+      "symptom": "\"How do I switch to my other workspace?\" / \"I joined a team but I'm in the wrong workspace\"",
+      "cause": "There is no workspace switcher menu. Sign-in returns to the workspace the last session used. The join page's text 'You can switch workspaces at any time' is misleading.",
+      "check": ["Read the workspace name under their name in the sidebar.", "Ask whether they accepted the invitation (`Accept invitation`) or only signed in."],
+      "fix": ["To enter a workspace they were invited to: open the invitation link while signed in and press **Accept invitation**.", "To return to a workspace they already belong to: ask its admin for a new invitation link and accept it (if already a member it says `Can't join … with this account`), or leave the current workspace (Settings → Privacy & access) if they no longer need it."],
+      "escalate": "If they must move between two workspaces they belong to and none of the above fits, escalate as a product gap."
+    },
+    {
+      "id": "GS-TS-11",
+      "area": "workspaces",
+      "symptom": "\"Nothing saves, every button is greyed out\"",
+      "cause": "The member's account or role did not load (red alert at the top) or their membership was removed or changed.",
+      "check": ["Is `This user is not linked to an account` or `Could not load your permissions` shown at the top?", "Ask an admin whether the person is still in Settings → Team members and with which role.", "Is the person a Viewer (read-only by design)?"],
+      "fix": ["Press **Retry** on the alert, or reload.", "Sign out and in again.", "If not linked: the owner re-sends an invitation."],
+      "escalate": "If the alert stays for a listed member after sign-in again, escalate with the email and the text under the alert."
+    },
+    {
+      "id": "GS-TS-12",
+      "area": "navigation",
+      "symptom": "\"Campaigns (or Instagram tools) is missing from my menu\"",
+      "cause": "The menu follows the workspace's channels: Campaigns needs WhatsApp, Instagram tools needs Instagram.",
+      "check": ["Settings → Channels: which channels are on?"],
+      "fix": ["An owner or admin turns the channel on in Settings → Channels (plan permitting)."]
+    },
+    {
+      "id": "GS-TS-13",
+      "area": "navigation",
+      "symptom": "\"There's an amber dot on Settings\"",
+      "cause": "An enabled WhatsApp or Instagram connection needs attention, usually a lost connection or refused token.",
+      "check": ["Settings → Channels / WhatsApp / Instagram: which card shows a warning?", "Notifications: is there a `WhatsApp number needs reconnecting` alert?"],
+      "fix": ["Reconnect the number or account in Settings."],
+      "escalate": "If reconnecting fails, escalate with the Meta error text."
+    },
+    {
+      "id": "GS-TS-14",
+      "area": "navigation",
+      "symptom": "\"The sidebar is just icons\"",
+      "cause": "Someone pressed Collapse; it is remembered in that browser. The flow editor is always icons-only.",
+      "check": ["Is there an Expand button at the bottom of the sidebar?"],
+      "fix": ["Press **Expand**."]
+    },
+    {
+      "id": "GS-TS-15",
+      "area": "top-bar",
+      "symptom": "\"Search doesn't find orders or products\"",
+      "cause": "Viewers cannot search orders and products. Records need at least 2 characters. Only the first 5 per group are shown.",
+      "check": ["What role does the person have (account menu chip)?", "How many characters did they type?"],
+      "fix": ["Type more of the name. Use the Orders or Catalogue page for long lists.", "Ask an admin for the Agent role if they need orders."]
+    },
+    {
+      "id": "GS-TS-16",
+      "area": "home-cards",
+      "symptom": "\"Revenue and Ad spend are missing from Home\"",
+      "cause": "Viewers see only Bookings today. Ad spend shows `Connect Meta ads to see spend` without a connected ad account.",
+      "check": ["Role chip in the account menu.", "Settings → Ads: is an ad account connected?"],
+      "fix": ["Nothing for a viewer (by design), or connect Meta ads."]
+    },
+    {
+      "id": "GS-TS-17",
+      "area": "home-cards",
+      "symptom": "\"Messages Sent Today is lower than what we sent\"",
+      "cause": "It counts only messages sent by team members. AI, flow, automation and broadcast messages are not included.",
+      "check": ["Were most of today's messages sent by the AI or a broadcast?"],
+      "fix": ["Use Analytics for the full picture."]
+    },
+    {
+      "id": "GS-TS-18",
+      "area": "home-operations",
+      "symptom": "\"Home says Configure WhatsApp is Done but nothing is arriving\"",
+      "cause": "Workspace setup checks only that a number is saved, not that it is healthy.",
+      "check": ["Read the WhatsApp health strip at the top of Operations: `Disconnected` or `Status unavailable`?", "Settings → WhatsApp."],
+      "fix": ["Reconnect the number. See [Inbox: messages not arriving](#inbox/rules)."]
+    },
+    {
+      "id": "GS-TS-19",
+      "area": "home-operations",
+      "symptom": "\"Over reply target count looks wrong\" / \"Over reply target link shows all waiting chats\"",
+      "cause": "The link opens the Waiting view; there is no separate overdue view. The count depends on the reply target in Settings → Inbox.",
+      "check": ["Read `Reply target: N minutes.`", "Sort the Waiting view by oldest and count chats older than the target."],
+      "fix": ["Adjust the reply target with **Edit target** if it is not what the team expects."]
+    },
+    {
+      "id": "GS-TS-20",
+      "area": "home-charts",
+      "symptom": "\"A Home card shows an error\" / \"Business figures didn't load.\"",
+      "cause": "That one request failed (network, server) or the person refreshed too fast (rate limit of 30 per minute).",
+      "check": ["Do other cards load?", "Does **Retry** work after a few seconds?"],
+      "fix": ["Press **Retry** or reload after a minute."],
+      "escalate": "If the same card fails for several members for more than a few minutes, escalate with the time."
+    },
+    {
+      "id": "GS-TS-21",
+      "area": "notifications",
+      "symptom": "\"I don't get notifications\"",
+      "cause": "In-app turned off for that event in Settings → Notifications, quiet hours, browser permission blocked, or the person is not a recipient (overdue and number alerts go to owners/admins, and to the assigned agent for overdue).",
+      "check": ["Settings → Notifications: are the switches on for that event?", "Quiet hours on?", "Browser notifications card: `Blocked in browser settings`?", "What is the person's role?"],
+      "fix": ["Turn the events on, adjust quiet hours, allow notifications in the browser's site settings and reload."]
+    },
+    {
+      "id": "GS-TS-22",
+      "area": "profile",
+      "symptom": "\"My profile says Role: user but I'm an admin\"",
+      "cause": "The Account details Role row shows an old profile value, not the workspace role.",
+      "check": ["Open the account menu: the chip shows the real workspace role."],
+      "fix": ["Nothing to fix for the member; trust the account-menu chip and Team members."],
+      "escalate": "Known display issue; report to engineering if a customer is confused by it."
+    },
+    {
+      "id": "GS-TS-23",
+      "area": "profile",
+      "symptom": "\"The app is in the wrong language\"",
+      "cause": "The member's own Language overrides the workspace default, or the workspace default is set to another language.",
+      "check": ["Settings → Your profile → Language.", "Settings → Workspace → default language."],
+      "fix": ["Set Language to the wanted language or to `Workspace default`."]
+    }
+  ],
+  "faq": [
+    { "q": "Is two-step verification required?", "a": "No. It is optional for every person. Each person turns it on for their own login on the `/mfa` page." },
+    { "q": "Can I belong to more than one workspace?", "a": "Yes. Accept invitations from other workspaces or create another workspace. There is no switcher menu; sign-in returns to the workspace you used last." },
+    { "q": "Why does my colleague see different menu items?", "a": "The menu follows the workspace's channels and each person's role. Viewers, for example, get no Create new shortcuts in search and no money cards on Home." },
+    { "q": "Are light/dark mode and the collapsed sidebar saved to my account?", "a": "No. Both are saved in the current browser only." },
+    { "q": "How fresh are Home's numbers?", "a": "The Operations panel refreshes every minute and when you return to the tab; WhatsApp health every 5 minutes. Other cards load when the page opens; reload Home to refresh them." },
+    { "q": "Does Hide checklist hide it for everyone?", "a": "No. Only for you, in this workspace, in this browser." },
+    { "q": "Why does Forgot password say Check your email for any address?", "a": "So nobody can find out which emails are registered. A link is sent only to a verified registered address." },
+    { "q": "What happens to my sessions when I change my email?", "a": "Confirming the new address signs out every device. You sign in again with the new email." }
+  ]
+}

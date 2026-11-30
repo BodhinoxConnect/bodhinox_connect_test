@@ -1,0 +1,1097 @@
+{
+  "id": "appointments",
+  "order": 11,
+  "title": "Appointments",
+  "route": "/appointments",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "Book consultations for customers, confirm them on WhatsApp, send reminders and record what happened after the visit.",
+  "overview": {
+    "purpose": [
+      "Appointments is the booking diary of the business. It holds the **services** customers can book, the **practitioners** who deliver them, the **locations** and their working hours, and every **booking**. Bookings are made by staff on this screen or from a chat, by the customer on a public booking page, or by a WhatsApp flow.",
+      "Every booking is tied to a customer contact. Confirmations, reminders 24 and 2 hours before, changes, cancellations and follow-ups go to the customer on WhatsApp (or Instagram when that chat is open), and each one is logged on the booking with whether it was sent. After the visit, staff record **Completed** or **No-show**; that can create follow-up tasks, ask for feedback and move a linked deal in Sales.",
+      "How to use this guide: read a section's controls first, then run its tests. Tests marked **Sends a real message** send WhatsApp messages from the live business number: book only for your own test contact, never for a real customer. Changes on the Services, Team and Settings tabs affect what every customer can book, so make them only on a test workspace or with the owner's agreement, and put them back afterwards."
+    ],
+    "users": [
+      { "role": "Owner / Admin", "uses": "Sets up services, practitioners, locations, hours, holidays, booking pages, reminder settings and templates, and can do everything an agent does." },
+      { "role": "Agent", "uses": "Works the diary: books, moves and cancels appointments, records outcomes and notes, handles follow-up tasks, links deals." },
+      { "role": "Viewer", "uses": "Reads the schedule, bookings and setup. Cannot change anything." },
+      { "role": "Customer", "uses": "Books on the public booking page and confirms by sending a code on WhatsApp; changes or cancels from the manage link or the reminder buttons." },
+      { "role": "Support engineer", "uses": "Uses the booking sheet's Customer messages and History to explain why a customer did or did not get a message, and the Team and Settings tabs to explain why a time was not offered." }
+    ],
+    "layout": [
+      { "name": "Sales tabs", "text": "Appointments is one of the Sales tabs: `Pipelines`, `Appointments`, `Orders`, `Payments`. The tabs only switch pages." },
+      { "name": "Header", "text": "Title `Appointments`, the line `Book consultations, confirm them on WhatsApp and follow up after the visit.`, the **New booking** button (agents and above) and the **⋯** menu (`Booking links`, `Services`)." },
+      { "name": "Screen tabs", "text": "`Schedule` · `Services` · `Team` · `Settings`. The chosen tab is kept in the address (`?tab=`)." },
+      { "name": "Schedule tab", "text": "View switch `Today` · `Week` · `List`, the ‹ `Today` › buttons and the date range, four filters and the **Needs outcome** switch, six count cards, then the day list, the week calendar or the list. Under it, **Needs attention** with the follow-up tasks." },
+      { "name": "Services tab", "text": "The list of services; clicking one opens its sheet." },
+      { "name": "Team tab", "text": "Practitioners, Working hours, Holidays & exceptions, Locations (top to bottom)." },
+      { "name": "Settings tab", "text": "Booking pages, then **Messages and reminders** (Booking settings and Reminder buttons), then **Deals**." },
+      { "name": "Booking sheet", "text": "Slides in from the right when you open a booking (`?id=` in the address): details, payment, deal, actions, staff note, tasks, customer messages and history." }
+    ],
+    "glossary": [
+      { "term": "Service", "meaning": "Something a customer can book, with a duration, an optional price and in-person or online type." },
+      { "term": "Practitioner", "meaning": "A person who delivers services. May be linked to a team member, who then gets that practitioner's booking alerts and no-show tasks." },
+      { "term": "Shared calendar", "meaning": "A service at a location offered without named practitioners: any free slot in the shared hours can be booked. A service at one location uses either a shared calendar or practitioners, never both." },
+      { "term": "Offering", "meaning": "Which locations offer a service, and with whom (shared calendar or chosen practitioners). Set in the service's **Where and with whom** section." },
+      { "term": "Slot", "meaning": "A start time a customer can book. Slots come from working hours, minus holidays and exceptions, bookings, notice and horizon rules." },
+      { "term": "Hold", "meaning": "A time kept for a booking-page customer while they send their WhatsApp code. Shown with status `Awaiting WhatsApp`; it becomes `Expired` if the code does not arrive in time." },
+      { "term": "Booking code", "meaning": "The code shown on the booking page. The customer sends `BOOK <code>` to the business on WhatsApp; the number that sends it becomes the booking's customer." },
+      { "term": "Statuses", "meaning": "`Awaiting WhatsApp` (held), `Confirmed`, `Cancelled`, `Completed`, `No-show`, `Expired`." },
+      { "term": "Outcome", "meaning": "Completed or No-show, recorded by staff after the start time. Zoom attendance is only evidence and never sets the outcome." },
+      { "term": "Manage link", "meaning": "The customer's private page `/my-booking/…` (sent in the confirmation) to see, move or cancel the booking until the cut-off." },
+      { "term": "Cut-off", "meaning": "How many minutes before the start the customer can still change or cancel online." },
+      { "term": "Utility template", "meaning": "A WhatsApp template in Meta's Utility category. Outside the 24-hour window, booking messages can only be sent with one of these." }
+    ],
+    "connections": [
+      { "module": "Inbox", "how": "The contact panel shows the customer's **Bookings** with **New booking**, and the composer's **+** menu has **New booking**. See [Contact panel](#inbox/panel) and [Composer](#inbox/composer). Booking messages are written into the customer's conversation." },
+      { "module": "Contacts", "how": "Every booking belongs to a contact. The contact profile has the same Bookings card, and the contact's Activity lists bookings made, moved, cancelled, completed and missed." },
+      { "module": "Sales (pipelines)", "how": "A booking can be linked to one of the customer's open deals; a completed booking can move that deal to a chosen stage. See [Deal panel](#sales/deal-panel)." },
+      { "module": "Payments", "how": "A service can require payment in advance through a Razorpay link. The booking sheet shows the payment state and offers a refund on a cancelled paid booking." },
+      { "module": "Templates", "how": "Outside the 24-hour window, confirmations, reminders, changes, feedback and rebooking messages need approved Utility templates chosen in Settings → Messages and reminders." },
+      { "module": "Automation", "how": "Flows have a **Book appointment** step, and flows and rules can start on booking events (booked, moved, cancelled, completed, no-show)." },
+      { "module": "Campaigns", "how": "A tracked campaign link can point at a booking page (**Use a booking page**). Bookings within 7 days of a click count for that campaign." },
+      { "module": "WhatsApp Forms", "how": "A service can send a published form as its intake form after a booking is confirmed." },
+      { "module": "Settings", "how": "Zoom is connected in Settings (Meetings); without it online services use the fixed meeting link. The plan decides whether Appointments is available and how many practitioners are allowed." }
+    ],
+    "settings": [
+      { "setting": "Hold a slot for (minutes)", "where": "Appointments → Settings → Booking settings", "effect": "How long a booking-page hold waits for the WhatsApp code. Default 15, allowed 5 to 60." },
+      { "setting": "Unconfirmed holds per booking page", "where": "Appointments → Settings → Booking settings", "effect": "How many unconfirmed holds one page may have at once. Default 20, allowed 1 to 200." },
+      { "setting": "Minimum notice (minutes)", "where": "Appointments → Settings → Booking settings", "effect": "No slot is offered sooner than this. Default 60, allowed 0 to 10080." },
+      { "setting": "Bookable up to (days ahead)", "where": "Appointments → Settings → Booking settings", "effect": "No slot is offered further ahead than this. Default 60, allowed 1 to 365." },
+      { "setting": "Customers can change or cancel until (minutes before)", "where": "Appointments → Settings → Booking settings", "effect": "The customer's online cut-off. Default 120, allowed 0 to 10080." },
+      { "setting": "Reminders 24 hours and 2 hours before", "where": "Appointments → Settings → Booking settings", "effect": "On by default. A change applies to bookings confirmed afterwards." },
+      { "setting": "Notify staff about bookings", "where": "Appointments → Settings → Booking settings", "effect": "On by default. In-app alerts for booked, moved, cancelled and no-show." },
+      { "setting": "WhatsApp templates (5 slots)", "where": "Appointments → Settings → Booking settings", "effect": "The templates used outside the 24-hour window. A slot left at `None` means that message is not sent when the window is closed." },
+      { "setting": "Completed booking moves its deal to", "where": "Appointments → Settings → Deals", "effect": "The stage a linked open deal moves to when the booking is marked completed." },
+      { "setting": "Location time zone", "where": "Appointments → Team → Locations", "effect": "Every time for that location is shown and checked in this zone." },
+      { "setting": "Zoom connection", "where": "Settings → Meetings", "effect": "When connected (and in the plan), online bookings get a Zoom meeting instead of the fixed link." },
+      { "setting": "Plan", "where": "Settings → Plan & usage", "effect": "Appointments must be in the plan; the plan also caps the number of active practitioners." }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      { "action": "Open Appointments, see the schedule, counts and any booking", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "Viewers see the line `You can view appointments but not change them.`" },
+      { "action": "Book (New booking, click on the week calendar, from the Inbox or a contact)", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Reschedule (sheet or drag), cancel, mark completed or no-show", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "See and edit the staff note and feedback score", "values": ["Yes", "Yes", "Yes", "No"], "note": "Viewers do not see the note at all." },
+      { "action": "Create, finish or cancel follow-up tasks", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Link or unlink a deal on a booking", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "See the Zoom meeting state; Create again / Use supplied link", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "See payment amount and Open payments", "values": ["Yes", "Yes", "Yes", "No"], "note": "Viewers see only the words Paid / Waiting for payment / Refunded." },
+      { "action": "Refund this payment (cancelled paid booking)", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Mark a failed or uncertain customer message resolved", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Open services, practitioners, hours, exceptions, locations and settings (read)", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "Agents and viewers see the forms greyed out and without Save buttons." },
+      { "action": "Change services, practitioners, hours, exceptions and locations", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Create, edit, switch on or off and delete booking pages", "values": ["Yes", "Yes", "No", "No"], "note": "Everyone can use Copy link and Links." },
+      { "action": "Change booking settings, templates and the Deals stage", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Submit the reminder buttons template to Meta", "values": ["Yes", "Yes", "No", "No"], "note": "Others see `An admin can submit it.`" }
+    ]
+  },
+  "areas": [
+    {
+      "id": "access",
+      "title": "Opening Appointments, header and tabs",
+      "intro": "How the page opens, what the header offers, and what a user sees when the plan does not include Appointments. The server checks the role, the workspace's permissions and the plan on every request; the screen only hides what a role can never do.",
+      "controls": [
+        { "name": "Sales → Appointments", "where": "Sidebar Sales, then the `Appointments` tab", "what": "Opens `/appointments` on the Schedule tab.", "notes": ["A dot on the Sales icon means there are unread booking alerts for today."] },
+        { "name": "New booking", "where": "Header, right", "what": "Opens the **New appointment** dialog. See [New booking](#appointments/new-booking).", "notes": ["Agents and above only.", "Not shown while the page is loading or when the plan does not include Appointments."] },
+        { "name": "⋯ → Booking links", "where": "Header menu", "what": "Switches to the Settings tab, where Booking pages are listed first." },
+        { "name": "⋯ → Services", "where": "Header menu", "what": "Switches to the Services tab." },
+        { "name": "Schedule · Services · Team · Settings", "where": "Under the header", "what": "Switches the screen. The address shows `?tab=schedule`, `services`, `team` or `settings`.", "notes": ["Old links still work: `?tab=tasks` opens Schedule at Needs attention; `staff`, `locations`, `exceptions` open Team at that section; `pages` opens Settings at Booking pages."] },
+        { "name": "Read-only line", "where": "Above the tabs, viewers only", "what": "`You can view appointments but not change them.`" },
+        { "name": "Not in plan", "where": "In place of the whole screen", "what": "`Appointments are not included in your plan. Upgrade to use them.` with an **Upgrade** badge that opens Settings → Plan & usage." },
+        { "name": "Load error", "where": "In place of the screen", "what": "`Could not load appointments. Reload the page to try again.` with **Retry**." },
+        { "name": "Booking link `?id=`", "where": "Address bar", "what": "`/appointments?id=<booking>` opens that booking's sheet over the schedule. Alerts, contact cards, payments and search results link this way." }
+      ],
+      "tests": [
+        {
+          "id": "APT-ACC-01", "title": "Owner sees the full header and four tabs", "level": "simple", "roles": ["Owner"], "sends": false,
+          "pre": ["The workspace plan includes Appointments."],
+          "steps": ["Open **Sales → Appointments**.", "Open the **⋯** menu.", "Click each tab: **Schedule**, **Services**, **Team**, **Settings**."],
+          "data": "None.",
+          "expected": ["The header shows `Appointments`, the subtitle and **New booking**.", "The menu lists `Booking links` and `Services`.", "Each tab opens and the address changes to `?tab=…`."]
+        },
+        {
+          "id": "APT-ACC-02", "title": "Viewer is read-only", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["Sign in as a viewer.", "At least one booking exists."],
+          "steps": ["Open Appointments.", "Open any booking.", "Open the Services tab and click a service.", "Open the Settings tab."],
+          "data": "Any booking.",
+          "expected": ["`You can view appointments but not change them.` is shown and there is no **New booking**.", "The booking sheet has no Reschedule, Cancel, outcome or task controls and no Staff note.", "Service fields are greyed out and there is no **Save**.", "Settings fields are greyed out and there is no **Save settings**."]
+        },
+        {
+          "id": "APT-ACC-03", "title": "Agent can book but not configure", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Sign in as an agent."],
+          "steps": ["Open Appointments.", "Open the Services, Team and Settings tabs."],
+          "data": "None.",
+          "expected": ["**New booking** is shown.", "There is no **Add service**, **Add practitioner**, **Add exception**, **Add location** or **Add booking page**.", "Booking settings are greyed out."]
+        },
+        {
+          "id": "APT-ACC-04", "title": "Plan without Appointments shows the upgrade message", "level": "simple", "roles": ["Owner"], "sends": false,
+          "pre": ["A test workspace whose plan does not include Appointments."],
+          "steps": ["Open `/appointments`.", "Click **Upgrade**."],
+          "data": "None.",
+          "expected": ["Only `Appointments are not included in your plan. Upgrade to use them.` is shown, with no tabs.", "Upgrade opens Settings → Plan & usage."]
+        },
+        {
+          "id": "APT-ACC-05", "title": "Old tab links redirect", "level": "simple", "roles": ["Any"], "sends": false,
+          "pre": ["Appointments is in the plan."],
+          "steps": ["Open `/appointments?tab=exceptions`.", "Open `/appointments?tab=pages`."],
+          "data": "None.",
+          "expected": ["The first opens the Team tab and scrolls to Holidays & exceptions; the address becomes `?tab=team`.", "The second opens the Settings tab at Booking pages."]
+        }
+      ]
+    },
+    {
+      "id": "schedule",
+      "title": "Schedule: Today and List views, filters and counts",
+      "intro": "The working view of the diary. Phones open on Today and wider screens on Week. Every time is shown in the booking location's own time zone, not the viewer's; the date range follows the zone of the filtered location (else the first location).",
+      "controls": [
+        { "name": "Today · Week · List", "where": "Top left of the Schedule tab", "what": "Switches the view. Kept in the address as `?view=`.", "notes": ["Today: one day in time order. Week: the calendar (see [Week calendar](#appointments/week)). List: 31 days from the shown date, grouped by day, 50 bookings at a time."] },
+        { "name": "‹ Previous / Next ›", "where": "Beside the view switch", "what": "Moves back or forward one day (Today), one week (Week) or 31 days (List)." },
+        { "name": "Today (button)", "where": "Between ‹ and ›", "what": "Jumps back to today." },
+        { "name": "Date range label", "where": "Right of the buttons", "what": "The day shown, or `first day – last day` for Week (Monday to Sunday) and List." },
+        { "name": "Status: All", "where": "Filter row", "what": "Shows one status only: `Confirmed`, `Awaiting WhatsApp`, `Completed`, `No-show`, `Cancelled` or `Expired`." },
+        { "name": "Service: All", "where": "Filter row", "what": "Shows one service only (archived services are listed too)." },
+        { "name": "Practitioner: All", "where": "Filter row", "what": "Shows one practitioner only." },
+        { "name": "Location: All", "where": "Filter row", "what": "Shows one location only, and uses its time zone for the dates." },
+        { "name": "Needs outcome", "where": "Filter row, switch", "what": "Lists confirmed bookings from the last 60 days that started and still have no outcome, whatever dates are shown. In Week view it replaces the calendar with a list." },
+        { "name": "Count cards", "where": "Under the filters", "what": "`Booked`, `Confirmed`, `Cancelled`, `Completed`, `No-shows`, `No-show rate` for the dates shown.", "notes": ["Counted from the booking history: Booked is new bookings, Confirmed counts every confirmation (including booking-page holds confirmed by code).", "No-show rate = no-shows ÷ (completed + no-shows); `N/A` when neither was recorded.", "Only the **Service** filter changes the cards; Status, Practitioner, Location and Needs outcome do not."] },
+        { "name": "Needs attention (Today view)", "where": "Above the day list, only when there is something", "what": "Up to 20 confirmed bookings from the last 60 days still waiting for an outcome, footer `Outcome due`. Hidden while Needs outcome is on." },
+        { "name": "Booking row", "where": "Today and List views", "what": "Time with zone, `customer · service`, `practitioner · location` and the status badge. Click to open the booking sheet.", "notes": ["A booking-page hold without a customer yet reads `Waiting for the customer's WhatsApp code`.", "A shared-calendar booking shows `Shared calendar` instead of a practitioner."] },
+        { "name": "Mark completed / Mark no-show (row)", "where": "Right of a Today row", "what": "Records the outcome in one click and shows `Saved`.", "notes": ["Agents and above, only for confirmed bookings whose start time has passed."] },
+        { "name": "Empty state", "where": "In place of the list", "what": "`No bookings today` (Today) or `No bookings in these dates` (List), with **New booking** for agents and above." },
+        { "name": "Showing the first … / Load more", "where": "Under the list", "what": "`Showing the first {count}. Narrow the dates or load more.` **Load more** fetches the next 50." },
+        { "name": "Load error", "where": "In place of the list", "what": "`Could not load appointments. Reload the page to try again.` with **Retry**." }
+      ],
+      "tests": [
+        {
+          "id": "APT-SCH-01", "title": "Switch views and move through dates", "level": "simple", "roles": ["Any"], "sends": false,
+          "pre": ["Some bookings exist this week."],
+          "steps": ["Open the Schedule tab and choose **Today**.", "Press **›** twice, then **Today**.", "Choose **Week**, then **List**."],
+          "data": "None.",
+          "expected": ["Today shows one day and the label shows that day.", "**›** moves one day at a time; **Today** returns to today.", "Week shows a Monday – Sunday label; List shows a 31-day range grouped by day.", "The address shows `?view=today`, `week`, `list`."]
+        },
+        {
+          "id": "APT-SCH-02", "title": "Filters narrow the list", "level": "simple", "roles": ["Any"], "sends": false,
+          "pre": ["Bookings for at least two services and two practitioners in the next month."],
+          "steps": ["Choose **List**.", "Set **Service** to one service.", "Set **Practitioner** to one practitioner.", "Set **Status** to `Cancelled`."],
+          "data": "Any existing service and practitioner.",
+          "expected": ["Each filter leaves only matching rows.", "When nothing matches, `No bookings in these dates` is shown.", "The count cards change only when the Service filter changes."]
+        },
+        {
+          "id": "APT-SCH-03", "title": "Needs outcome lists past bookings without an outcome", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A confirmed booking for your own test contact whose start time has passed."],
+          "steps": ["Switch on **Needs outcome**.", "Find the test booking.", "Switch it off and choose **Today**."],
+          "data": "Test booking from earlier today.",
+          "expected": ["The test booking is listed whatever dates were shown.", "In Today view without the switch, the booking appears under **Needs attention** with the footer `Outcome due`."]
+        },
+        {
+          "id": "APT-SCH-04", "title": "Quick outcome from the Today row", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["A confirmed booking for your own test contact that has started.", "If the service has a feedback delay and a Feedback template is set, a feedback message is sent to your phone afterwards."],
+          "steps": ["Choose **Today**.", "On the test booking press **Mark completed**.", "Open the booking."],
+          "data": "Your own test contact.",
+          "expected": ["`Saved` appears and the badge becomes `Completed`.", "The quick buttons disappear from the row.", "History shows `Completed · Staff`.", "The Completed card goes up by one after the reload."]
+        },
+        {
+          "id": "APT-SCH-05", "title": "No-show rate reads N/A without outcomes", "level": "simple", "roles": ["Any"], "sends": false,
+          "pre": ["A day with no completed or no-show bookings."],
+          "steps": ["Choose **Today** and move to that day."],
+          "data": "None.",
+          "expected": ["`No-show rate` shows `N/A`."]
+        }
+      ]
+    },
+    {
+      "id": "week",
+      "title": "Week calendar",
+      "intro": "Seven day columns (Monday to Sunday) on an hourly grid. Each booking sits at its own local time. Cancelled and expired bookings are not drawn. On narrow screens the grid scrolls sideways inside its box.",
+      "controls": [
+        { "name": "Day headers", "where": "Top row", "what": "Short weekday and day number; today is highlighted." },
+        { "name": "Hour rows", "where": "Left column", "what": "From the earliest to the latest working hour of the filtered location (any location when none is chosen), widened to fit every booking; 9:00 to 19:00 when no hours are set." },
+        { "name": "Shaded (closed) day", "where": "A day column", "what": "A weekday with no working hours in the filtered location. Nothing is shaded when no hours are set at all." },
+        { "name": "Booking block", "where": "Inside a day", "what": "Customer name (or `Awaiting customer`), time and service. Green border for completed, red for no-show, blue otherwise. Overlapping bookings sit side by side. Click to open the sheet." },
+        { "name": "Click an empty spot", "where": "Empty part of a day column (tooltip `Click to book this time`)", "what": "Opens **New appointment** with `Requested time: … Choose a service and location to see the free times from then.`; once a service and location are chosen, that day is shown and the first free time at or after the clicked half hour is pre-selected.", "notes": ["Agents and above only."] },
+        { "name": "Drag a booking", "where": "Booking block", "what": "Moves the booking to another time or day in the shown week. A confirmation `Move this booking?` shows old and new time; **Move** saves it and shows `Booking moved`.", "notes": ["Agents and above, only confirmed bookings that have not started.", "The start snaps to the service's slot step (or its duration).", "On touch screens press and hold first; a quick swipe scrolls instead.", "Keyboard: focus a booking, arrow up/down moves by one step, left/right by one day, **Enter** asks to move, **Escape** cancels.", "The server checks the new time like any reschedule; if it is not free the error is shown above the grid with **Retry**, and the customer gets the change-of-time message on success."] },
+        { "name": "Hint lines", "where": "Under the grid", "what": "`Click an empty slot to book it. Shaded days are closed.` (viewers: `Shaded days are closed.`) and the drag hint for those who can move bookings." }
+      ],
+      "tests": [
+        {
+          "id": "APT-WK-01", "title": "Click an empty slot to book", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["A service offered at a location with working hours this week.", "Your own test contact exists in Contacts."],
+          "steps": ["Choose **Week**.", "Click an empty spot on a future open day around 11:00.", "Pick your test contact, the service and the location.", "Check the pre-selected time and press **Book**."],
+          "data": "Your own test contact.",
+          "expected": ["The dialog shows `Requested time: …` for the clicked day and half hour.", "The slot picker opens on that day with the first free time from 11:00 selected.", "`Appointment booked`; the booking appears in the grid and its sheet opens.", "Your phone receives the confirmation with a manage link."]
+        },
+        {
+          "id": "APT-WK-02", "title": "Drag a booking to a new time", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["A confirmed future booking for your own test contact, shown in this week."],
+          "steps": ["Drag the booking down by one hour on the same day.", "Read the dialog and press **Move**.", "Open the booking."],
+          "data": "Your test booking.",
+          "expected": ["`Move this booking?` shows the old and the new time.", "`Booking moved`; the block sits at the new time.", "History shows `Moved from … to …`.", "Your phone receives `Your … appointment has moved to …`."]
+        },
+        {
+          "id": "APT-WK-03", "title": "Move a booking with the keyboard", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A confirmed future booking for your own test contact."],
+          "steps": ["Press Tab until the booking is focused.", "Press arrow down twice and arrow right once.", "Press **Escape**."],
+          "data": "Your test booking.",
+          "expected": ["The block moves on screen while you press the arrows.", "Escape puts it back; nothing is saved."]
+        },
+        {
+          "id": "APT-WK-04", "title": "Moving to a busy time is refused", "level": "complex", "roles": ["Agent"], "sends": false,
+          "pre": ["Two confirmed future bookings for the same practitioner (capacity 1), one of them for your test contact."],
+          "steps": ["Drag the test booking onto the other booking's time.", "Press **Move**."],
+          "data": "Two test bookings.",
+          "expected": ["The move is refused with `That time is no longer available. Choose another.` above the grid, with **Retry**.", "The booking stays at its old time."]
+        },
+        {
+          "id": "APT-WK-05", "title": "Started and cancelled bookings cannot be dragged", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A booking that started earlier today and a cancelled booking this week."],
+          "steps": ["Try to drag the started booking.", "Look for the cancelled booking."],
+          "data": "None.",
+          "expected": ["The started booking does not move; clicking it opens its sheet.", "The cancelled booking is not drawn on the grid (it is in the List view)."]
+        },
+        {
+          "id": "APT-WK-06", "title": "Viewer cannot book or drag", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["Sign in as a viewer."],
+          "steps": ["Choose **Week**.", "Click an empty spot.", "Try to drag a booking."],
+          "data": "None.",
+          "expected": ["Nothing opens on the empty click.", "Bookings do not move.", "The hint reads only `Shaded days are closed.`"]
+        }
+      ]
+    },
+    {
+      "id": "attention",
+      "title": "Needs attention: follow-up tasks",
+      "intro": "Under the schedule. Tasks are follow-ups: `Next step` (made when a booking is marked no-show, assigned to the practitioner's linked member), `Rebook` (made when a completed service has a rebooking delay, due that many days after the visit), `Task` (added by hand), and system tasks `Meeting link` and `Record outcome` from Zoom.",
+      "controls": [
+        { "name": "Open · Done · Cancelled", "where": "Right of the `Tasks` heading", "what": "Shows tasks in that state." },
+        { "name": "Task row", "where": "List", "what": "Kind chip, title, `Due: date` and the assignee (or `Unassigned`). A title linked to a booking opens that booking's sheet." },
+        { "name": "Mark done / Cancel task", "where": "Right of an open task", "what": "Closes the task as done or cancelled.", "notes": ["Agents and above."] },
+        { "name": "Add task", "where": "Under the list", "what": "Adds a manual task with **Title** (up to 200 characters), an optional due date and **Assigned to** (`Unassigned` or a team member).", "notes": ["Agents and above. The button is disabled until a title is typed."] },
+        { "name": "Empty state", "where": "In place of the list", "what": "`No open tasks.`" }
+      ],
+      "tests": [
+        {
+          "id": "APT-TSK-01", "title": "Add and finish a manual task", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Under Tasks type `Call test contact back`, pick tomorrow and assign yourself.", "Press **Add task**.", "Press **Mark done** on it.", "Choose **Done**."],
+          "data": "Title `Call test contact back`.",
+          "expected": ["The task appears under Open with chip `Task`, the due date and your name.", "After Mark done it leaves Open and is listed under Done."]
+        },
+        {
+          "id": "APT-TSK-02", "title": "No-show creates a Next step task", "level": "complex", "roles": ["Agent"], "sends": false,
+          "pre": ["A started, confirmed booking for your own test contact with a practitioner linked to a team member."],
+          "steps": ["Open the booking and press **Mark no-show**.", "Close the sheet and look at Tasks (Open)."],
+          "data": "Your test booking.",
+          "expected": ["A `Next step` task with the service name is listed, due today and assigned to the practitioner's linked member (`Unassigned` when not linked).", "Clicking its title opens the booking."]
+        },
+        {
+          "id": "APT-TSK-03", "title": "Completed service with a rebooking delay creates a Rebook task", "level": "complex", "roles": ["Agent"], "sends": false,
+          "pre": ["A service with **Suggest rebooking after (days)** set, for example 30.", "A started, confirmed booking of it for your own test contact.", "If a Rebooking reminder template is set, the customer will be messaged on the due date."],
+          "steps": ["Mark the booking **Mark completed**.", "Look at Tasks (Open)."],
+          "data": "Service with rebook after 30 days.",
+          "expected": ["A `Rebook` task with the service name is due 30 days after the visit ended."]
+        },
+        {
+          "id": "APT-TSK-04", "title": "Viewer cannot change tasks", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["At least one open task."],
+          "steps": ["Look at the Tasks section."],
+          "data": "None.",
+          "expected": ["Tasks are listed, with no Mark done, Cancel task or Add task."]
+        }
+      ]
+    },
+    {
+      "id": "new-booking",
+      "title": "New booking (staff)",
+      "intro": "The **New appointment** dialog. It opens from **New booking**, from a click on the week calendar, from the Inbox (composer **+** menu or contact panel) and from a contact profile. A staff booking is confirmed at once: the server re-checks the time under its locks, and the customer's confirmation and reminders are queued with the booking.",
+      "controls": [
+        { "name": "Customer", "where": "Top of the dialog (`Search contacts`)", "what": "Picks an existing contact. Pre-filled when opened from a chat or contact, and still changeable.", "notes": ["Only existing contacts can be booked; add a new person in Contacts first."] },
+        { "name": "Service", "where": "Dialog", "what": "Active services only (archived ones are hidden). Changing it clears location, practitioner and time." },
+        { "name": "Location", "where": "Dialog", "what": "Only active locations that offer the chosen service. Disabled until a service is chosen." },
+        { "name": "Practitioner", "where": "Dialog", "what": "`Any practitioner` (the server picks a free one) or a named practitioner who offers the service there. Shows `Shared calendar` and is disabled when the service uses a shared calendar at that location." },
+        { "name": "Requested time note", "where": "Under the selects, after a week-calendar click", "what": "`Requested time: {when}. Choose a service and location to see the free times from then.`" },
+        { "name": "Choose a date", "where": "Slot picker", "what": "Date buttons for days with at least one free time; ‹ `Earlier dates` and `Later dates` › page through them.", "notes": ["`No free dates in the coming days.` when nothing is free.", "`Loading times…` while it loads."] },
+        { "name": "Choose a time", "where": "Slot picker", "what": "Free start times for the chosen day, with `Times in {zone}` (the location's zone). Group services show `{n} places left`.", "notes": ["`No free times on this day.` when the day is full."] },
+        { "name": "Book", "where": "Dialog footer", "what": "Books the chosen time. Enabled once a customer and a time are chosen. Shows `Appointment booked` and opens the booking.", "notes": ["If someone took the time meanwhile: `That time is no longer available. Choose another.` and the time is cleared.", "`This customer already has an appointment at that time.` when the customer is already booked then.", "`This service cannot be booked on that day.` for a weekday the service does not allow.", "A paid-in-advance service booked by staff is confirmed without collecting payment online."] }
+      ],
+      "tests": [
+        {
+          "id": "APT-NEW-01", "title": "Book a customer from New booking", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["A service offered at a location with working hours.", "Your own phone saved as a test contact."],
+          "steps": ["Press **New booking**.", "Search and pick your test contact.", "Choose the service and the location; leave `Any practitioner`.", "Pick the first date and a time.", "Press **Book**."],
+          "data": "Your own test contact.",
+          "expected": ["`Appointment booked`; the booking sheet opens with status `Confirmed` and `Booked from` `Staff`.", "A practitioner was assigned by the server.", "Your phone receives `Your {service} appointment is confirmed for … View, change or cancel it here: …` within a minute (or the Confirmation template outside the 24-hour window).", "Customer messages in the sheet shows `Confirmation` `Sent`."]
+        },
+        {
+          "id": "APT-NEW-02", "title": "Location list follows the service's offerings", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Two locations, and a service offered at only one of them."],
+          "steps": ["Open **New booking** and choose that service.", "Open **Location**."],
+          "data": "None.",
+          "expected": ["Only the location that offers the service is listed."]
+        },
+        {
+          "id": "APT-NEW-03", "title": "Shared calendar service has no practitioner choice", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A service set to **Shared calendar (any free slot)** at a location."],
+          "steps": ["Choose that service and location."],
+          "data": "None.",
+          "expected": ["**Practitioner** shows `Shared calendar` and is disabled.", "Free times appear from the shared calendar hours."]
+        },
+        {
+          "id": "APT-NEW-04", "title": "Book is disabled until customer and time are chosen", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["None."],
+          "steps": ["Open **New booking**.", "Choose a service, location and time but no customer.", "Then pick a customer but change the service."],
+          "data": "None.",
+          "expected": ["**Book** stays disabled without a customer.", "Changing the service clears the location and time, and Book is disabled again."]
+        },
+        {
+          "id": "APT-NEW-05", "title": "Same customer cannot be double booked", "level": "complex", "roles": ["Agent"], "sends": false,
+          "pre": ["Your test contact has a confirmed future booking.", "A second practitioner is free at the same time."],
+          "steps": ["Open **New booking** for the same contact.", "Choose the second practitioner and the same day and time.", "Press **Book**."],
+          "data": "Your test contact.",
+          "expected": ["`This customer already has an appointment at that time.`", "No second booking is created."]
+        },
+        {
+          "id": "APT-NEW-06", "title": "Monday-only service offers only Mondays", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A service whose **Bookable days** are Monday only, with hours on several days."],
+          "steps": ["Choose that service and location.", "Look at the date buttons."],
+          "data": "None.",
+          "expected": ["Only Mondays are offered."]
+        },
+        {
+          "id": "APT-NEW-07", "title": "No hours means no free times", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A test practitioner with no working hours who offers a service."],
+          "steps": ["Open **New booking** and choose the service, location and that practitioner."],
+          "data": "None.",
+          "expected": ["`No free dates in the coming days.`"]
+        },
+        {
+          "id": "APT-NEW-08", "title": "Two staff booking the last place: one wins", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["Two testers on two computers.", "A service with one free time left; both book it for their own test contacts."],
+          "steps": ["Both open **New booking** and select the same time.", "Both press **Book** at the same moment."],
+          "data": "Two test contacts.",
+          "expected": ["One gets `Appointment booked`.", "The other gets `That time is no longer available. Choose another.` and the time is cleared."]
+        }
+      ]
+    },
+    {
+      "id": "sheet",
+      "title": "Booking sheet",
+      "intro": "Opens when you click a booking. Every change sends the version the screen was based on; if someone else changed the booking first, the change is refused with `This appointment changed in the meantime. Reload and try again.` and the sheet reloads.",
+      "controls": [
+        { "name": "Title and time", "where": "Sheet header", "what": "Service name, then date and time with the zone label." },
+        { "name": "Status", "where": "Details", "what": "Status badge." },
+        { "name": "Customer", "where": "Details", "what": "Contact name with **Open contact** (contact profile) and **Open chat** (the conversation, when one exists). For a hold without a customer: `Waiting for the customer's WhatsApp code`.", "notes": ["`Customer confirmed · time` appears in green when the customer pressed Confirm on a reminder."] },
+        { "name": "Practitioner / Location / When", "where": "Details", "what": "Practitioner (or `Shared calendar`), location name and address, start – end time." },
+        { "name": "Booked from", "where": "Details", "what": "`Staff`, `Booking page` or `WhatsApp flow`." },
+        { "name": "Came from", "where": "Details, when known", "what": "`Campaign: {name}`, `Ad: {name}` or `Ad click`: the campaign click (within 7 days) or ad (within 28 days) that led to the booking." },
+        { "name": "Price / Meeting link", "where": "Details, when set", "what": "The price as booked, and the meeting link (opens in a new tab)." },
+        { "name": "Online meeting", "where": "Details, agents and above, Zoom bookings", "what": "State chip: `Creating`, `Ready`, `Needs attention`, `Removed`, `Supplied link`, `Previous connection`.", "notes": ["`Needs attention` shows `Zoom could not confirm this meeting. Create it again, or use the link you supplied.` with **Create again** and, when the service has its own link, **Use supplied link** (agents and above, confirmed bookings).", "Attendance lines such as `Zoom: customer joined at {time} ({minutes} min)` or `Zoom: no join recorded`, always with `Zoom attendance is evidence only. Staff still record the outcome.`"] },
+        { "name": "Reason", "where": "Details, cancelled bookings", "what": "`Staff cancelled`, `Customer asked`, `Hold expired` or `Other`." },
+        { "name": "Hold note", "where": "Under details, held bookings", "what": "`Bookings from the booking page are confirmed when the customer sends their code on WhatsApp.` Staff cannot confirm or cancel a hold; it confirms by code or expires." },
+        { "name": "Payment", "where": "Section, paid-in-advance bookings only", "what": "`Paid`, `Waiting for payment` or `Refunded`, with the amount and **Open payments** for agents and above.", "notes": ["On a cancelled booking that was paid online, admins see `Cancelling did not refund the customer. Refund the payment separately if you need to.` and **Refund this payment**, which opens the Payments refund dialog. The request is recorded as `Refund requested` in History. Nothing is refunded automatically."] },
+        { "name": "Deal", "where": "Section", "what": "The linked deal's title and stage (click opens Pipelines), or `No deal linked`.", "notes": ["Agents and above: **Link a deal** opens `Search deals` with the customer's open deals (`No open deals for this customer`, **Load more**, **Close**). Choosing one shows `Deal linked`.", "**Unlink** asks `Unlink this deal from the booking?` and shows `Deal unlinked`."] },
+        { "name": "Reschedule", "where": "Action buttons, confirmed bookings that have not started", "what": "Opens a panel: **Practitioner** (only when the booking has a practitioner and more than one offers the service there), the slot picker (this booking's own time counts as free), **Reschedule** to save, **Close**.", "notes": ["The customer gets the change-of-time message with the manage link."] },
+        { "name": "Cancel appointment", "where": "Action buttons, confirmed bookings", "what": "Opens `Cancel this appointment? The customer is told on WhatsApp.` with **Reason** (`Staff cancelled`, `Customer asked`, `Other`), the red **Cancel appointment** button and **Close**.", "notes": ["Frees the time at once and sends the cancellation message. A paid booking is not refunded automatically."] },
+        { "name": "Mark completed / Mark no-show", "where": "Action buttons, confirmed bookings after the start time", "what": "Records the outcome (and saves the Staff note typed above it).", "notes": ["Completed: may queue the feedback message, a Rebook task and the rebooking message, and moves a linked open deal to the stage chosen in Settings → Deals.", "No-show: creates a Next step task and alerts staff."] },
+        { "name": "Staff note", "where": "Section, agents and above", "what": "Free text up to 1000 characters with the warning `Do not record clinical details here.`" },
+        { "name": "Feedback score (1 to 5)", "where": "Beside the note", "what": "`—` or 1 to 5. **Save** stores note and score; caption `Recorded by staff`.", "notes": ["A recorded score stops a pending feedback request from being sent."] },
+        { "name": "Tasks", "where": "Section", "what": "This booking's tasks with status and **Mark done**; add one with **Title**, a date and **Create task** (agents and above). Empty: `No open tasks.`" },
+        { "name": "Customer messages", "where": "Section", "what": "Each message the system tried to send: `Confirmation`, `Reminder (24 hours)`, `Reminder (2 hours)`, `Cancellation`, `Change of time`, `Feedback request`, `Rebooking reminder`, `Payment link`, `Intake form`, with `Sent`, `Skipped`, `Not sent`, `Failed` or `Outcome unknown` and the reason in plain words.", "notes": ["Admins see **Mark resolved** on Not sent, Failed and Outcome unknown rows; it records that someone dealt with it and shows `Resolved`. It does not re-send anything.", "`No customer messages yet.` when empty."] },
+        { "name": "History", "where": "Bottom section", "what": "Every change with its time and who did it (`Staff`, `Customer`, `System`): `Slot held`, `Confirmed`, `Moved from … to …`, `Practitioner changed`, `Cancelled`, `Hold expired`, `Completed`, `Marked no-show`, `Feedback recorded`, `Reminder skipped`, payment, Zoom and deal events, `Customer confirmed`, `Refund requested`." }
+      ],
+      "tests": [
+        {
+          "id": "APT-SHT-01", "title": "Sheet shows the booking's details and links", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A confirmed booking for your own test contact who has a WhatsApp conversation."],
+          "steps": ["Open the booking.", "Click **Open chat**, go back, click **Open contact**."],
+          "data": "Your test booking.",
+          "expected": ["Status, Customer, Practitioner, Location, When and Booked from are filled.", "Open chat opens the conversation in the Inbox; Open contact opens the contact profile."]
+        },
+        {
+          "id": "APT-SHT-02", "title": "Reschedule from the sheet", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["A confirmed future booking for your own test contact."],
+          "steps": ["Open it and press **Reschedule**.", "Pick another date and time.", "Press **Reschedule**."],
+          "data": "Your test booking.",
+          "expected": ["`Saved`; When shows the new time.", "History adds `Moved from … to …`.", "Customer messages adds `Change of time` `Sent` and your phone receives `Your … appointment has moved to …`.", "The old time is free again for other bookings."]
+        },
+        {
+          "id": "APT-SHT-03", "title": "Change practitioner while rescheduling", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["A confirmed future booking with a named practitioner for your own test contact; a second practitioner offers the same service there."],
+          "steps": ["Press **Reschedule**.", "Choose the second practitioner in **Practitioner**.", "Pick a time and press **Reschedule**."],
+          "data": "Your test booking.",
+          "expected": ["The time list reloads for the new practitioner.", "After saving, Practitioner shows the new name and History shows `Practitioner changed` (or a move)."]
+        },
+        {
+          "id": "APT-SHT-04", "title": "Cancel with a reason", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["A confirmed future booking for your own test contact."],
+          "steps": ["Press **Cancel appointment**.", "Choose **Customer asked**.", "Press the red **Cancel appointment**."],
+          "data": "Your test booking.",
+          "expected": ["`Saved`; status `Cancelled`, Reason `Customer asked`.", "Your phone receives `Your … appointment on … is cancelled.`", "The booking disappears from the week grid and the time is offered again."]
+        },
+        {
+          "id": "APT-SHT-05", "title": "Outcome buttons appear only after the start", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["One confirmed future booking and one that started earlier today."],
+          "steps": ["Open the future booking.", "Open the started booking."],
+          "data": "Test bookings.",
+          "expected": ["Future: **Reschedule** and **Cancel appointment**, no outcome buttons.", "Started: **Cancel appointment**, **Mark completed** and **Mark no-show**, no Reschedule."]
+        },
+        {
+          "id": "APT-SHT-06", "title": "Mark no-show with a note", "level": "complex", "roles": ["Agent"], "sends": false,
+          "pre": ["A started, confirmed booking for your own test contact."],
+          "steps": ["Type `Did not arrive` in **Staff note**.", "Press **Mark no-show**.", "Reopen the booking."],
+          "data": "Note `Did not arrive`.",
+          "expected": ["Status `No-show`; the note is kept.", "A `Next step` task is listed under Tasks.", "History shows `Marked no-show · Staff`.", "The linked member (or owners and admins) get the alert `No-show: …`."]
+        },
+        {
+          "id": "APT-SHT-07", "title": "Save a feedback score", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["A completed booking."],
+          "steps": ["Choose `4` in **Feedback score (1 to 5)**.", "Press **Save**."],
+          "data": "Score 4.",
+          "expected": ["`Saved`; after reopening the score is 4."]
+        },
+        {
+          "id": "APT-SHT-08", "title": "Two people change the same booking", "level": "complex", "roles": ["Agent"], "sends": false,
+          "pre": ["Two testers have the same future test booking open."],
+          "steps": ["Tester A saves a feedback score or a note.", "Tester B, without reloading, presses **Cancel appointment** and confirms."],
+          "data": "One test booking.",
+          "expected": ["Tester B sees `This appointment changed in the meantime. Reload and try again.`", "B's sheet reloads with A's change; nothing was cancelled."]
+        },
+        {
+          "id": "APT-SHT-09", "title": "Link and unlink a deal", "level": "complex", "roles": ["Agent"], "sends": false,
+          "pre": ["Your test contact has an open deal in Sales and a booking."],
+          "steps": ["Press **Link a deal**.", "Pick the deal.", "Press **Unlink** and confirm."],
+          "data": "Test deal.",
+          "expected": ["The deal list shows only this customer's open deals.", "`Deal linked`; the Deal section shows the deal title and stage, History `Deal linked`.", "`Unlink this deal from the booking?` then `Deal unlinked`, History `Deal unlinked`."]
+        },
+        {
+          "id": "APT-SHT-10", "title": "Completed booking moves its linked deal", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Settings → Deals set to a stage in the deal's pipeline (test workspace or with the owner's agreement; set it back afterwards).", "A started booking for your test contact linked to an open test deal in an earlier stage."],
+          "steps": ["Press **Mark completed**.", "Open Sales → Pipelines and find the deal."],
+          "data": "Test deal.",
+          "expected": ["The deal is now in the chosen stage.", "A won or lost deal, or one in a different pipeline, would not move."]
+        },
+        {
+          "id": "APT-SHT-11", "title": "Customer message log explains a skipped message", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["A confirmed booking for a test contact whose 24-hour window is closed, with the Confirmation template set to `None` (test workspace)."],
+          "steps": ["Open the booking.", "Read Customer messages.", "Press **Mark resolved** on the row."],
+          "data": "Test contact with a closed window.",
+          "expected": ["`Confirmation` shows `Not sent` or `Skipped` with `No approved template is set and the 24-hour window is closed.`", "After Mark resolved the row shows `Resolved`; nothing is sent."]
+        },
+        {
+          "id": "APT-SHT-12", "title": "Viewer sees no note, meeting or actions", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["A booking with a staff note."],
+          "steps": ["Open the booking as a viewer."],
+          "data": "None.",
+          "expected": ["No Staff note section, no action buttons, no Link a deal, no Create task, no Mark resolved."]
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "title": "Services",
+      "intro": "What customers can book. Everyone can open a service to see its setup; only owners and admins can change it. Changes here change what is offered to customers at once.",
+      "controls": [
+        { "name": "Add service", "where": "Top right of the Services tab", "what": "Opens an empty service sheet.", "notes": ["Owners and admins only."] },
+        { "name": "Service row", "where": "List", "what": "Name and `type · duration′ · price or Free · bookable days`. Click to open the sheet." },
+        { "name": "Archived row / Restore", "where": "List", "what": "Greyed, `Archived · …`. **Restore** makes it bookable again (owners and admins)." },
+        { "name": "Name", "where": "Service sheet", "what": "Up to 120 characters. Required for **Save**." },
+        { "name": "Type", "where": "Service sheet", "what": "`In person` or `Online`." },
+        { "name": "Duration (minutes)", "where": "Service sheet", "what": "5 to 480. Default 30." },
+        { "name": "Break after (minutes)", "where": "Service sheet", "what": "0 to 240. Time kept free after each booking." },
+        { "name": "Start a slot every (minutes)", "where": "Service sheet", "what": "5 to 480. `Leave empty to use the duration.` Also the snap step when dragging on the week grid." },
+        { "name": "Customers per slot", "where": "Service sheet", "what": "1 to 200. Above 1 it is a group session and the picker shows places left." },
+        { "name": "Price / Currency", "where": "Service sheet", "what": "Empty price = `Free`. A price needs a 3-letter currency such as INR.", "notes": ["A price that is not a number shows `Check this field.`"] },
+        { "name": "Meeting link", "where": "Service sheet, Online only", "what": "`An https link the customer sees only once the appointment is confirmed.` Used when Zoom is not set up, or as the supplied link." },
+        { "name": "Bookable days", "where": "Service sheet", "what": "A tick per weekday; **Every day** ticks all; **Offline free consultation: Monday only** sets Monday only and In person.", "notes": ["Untick all days and Save shows `Check this field.`"] },
+        { "name": "Ask for feedback after (minutes)", "where": "Service sheet", "what": "0 to 10080. After a completed visit, the Feedback request template is sent this long after the end (only when that template is set and no score was recorded)." },
+        { "name": "Suggest rebooking after (days)", "where": "Service sheet", "what": "1 to 365. A completed visit creates a Rebook task due then, and sends the Rebooking reminder template when it is set." },
+        { "name": "Require advance payment", "where": "Service sheet, switch", "what": "Booking-page customers pay a Razorpay link before the booking is confirmed.", "notes": ["Needs a price above zero and a currency: `A service paid in advance needs a price above zero and a currency.`", "Needs the storefront in the plan and Razorpay connected: `Connect Razorpay and make sure your plan includes the storefront before asking for payment in advance.`"] },
+        { "name": "Where and with whom", "where": "Service sheet, saved services, one row per active location", "what": "Tick **Shared calendar (any free slot)**, or tick named practitioners. Each tick saves at once.", "notes": ["Neither ticked = not offered at that location.", "`A service at a location uses either a shared calendar or practitioners, not both.`", "Switching while bookings are still open under the current setup is refused: `Bookings are still open under the current setup. Move or cancel them before switching between a shared calendar and practitioners.`"] },
+        { "name": "Intake form", "where": "Service sheet, saved services, owners and admins", "what": "`No form` or a published WhatsApp form, saved at once (`Saved`). `Sent on WhatsApp after a booking of this service is confirmed. Only published forms are listed.` **Load more forms** shows more." },
+        { "name": "Archive / Save", "where": "Sheet footer, owners and admins", "what": "Archive hides the service from new bookings (existing bookings stay). Save stores the fields (`Saved`)." }
+      ],
+      "tests": [
+        {
+          "id": "APT-SVC-01", "title": "Create a service and offer it", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Run on a test workspace or with the owner's agreement; archive the test service afterwards.", "One location and one practitioner exist."],
+          "steps": ["Press **Add service**.", "Name `Test consult`, 30 minutes, price empty, press **Save**.", "Open `Test consult` again and tick the practitioner under **Where and with whom**.", "Open **New booking** and choose `Test consult`."],
+          "data": "`Test consult`.",
+          "expected": ["The row reads `In person · 30′ · Free`.", "The practitioner tick saves without pressing Save.", "The location is offered in New booking."]
+        },
+        {
+          "id": "APT-SVC-02", "title": "Advance payment needs a price", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A free test service."],
+          "steps": ["Switch on **Require advance payment** with no price.", "Press **Save**."],
+          "data": "None.",
+          "expected": ["`A service paid in advance needs a price above zero and a currency.` Nothing is saved."]
+        },
+        {
+          "id": "APT-SVC-03", "title": "Shared calendar and practitioners are exclusive", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A test service with a practitioner ticked at a location and no open bookings."],
+          "steps": ["Tick **Shared calendar (any free slot)** for that location."],
+          "data": "None.",
+          "expected": ["The practitioner ticks disappear for that location; it is now a shared calendar.", "With open bookings under the old setup, the change is refused with the `Bookings are still open…` message."]
+        },
+        {
+          "id": "APT-SVC-04", "title": "Archive and restore", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["A test service."],
+          "steps": ["Open it and press **Archive**.", "Open **New booking** and look for it.", "Press **Restore** on its row."],
+          "data": "Test service.",
+          "expected": ["The row shows `Archived` and greyed text.", "It is not offered in New booking.", "After Restore it is offered again."]
+        },
+        {
+          "id": "APT-SVC-05", "title": "Agent sees the service read-only", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Click a service."],
+          "data": "None.",
+          "expected": ["All fields and ticks are greyed; no Save, Archive or Intake form."]
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "title": "Practitioners and working hours",
+      "intro": "The top of the Team tab. A practitioner is who the customer is booked with; working hours are kept per location for each practitioner and for the shared calendar. Without hours nobody can be booked.",
+      "controls": [
+        { "name": "Add practitioner", "where": "Practitioners heading", "what": "Opens a sheet with **Display name** (up to 80 characters) and **Linked team member** (`Not linked` or a member), then **Add practitioner**.", "notes": ["Owners and admins only.", "Beyond the plan's practitioner limit: `Your plan's practitioner limit is reached. Upgrade or archive a practitioner first.` Archived practitioners do not count."] },
+        { "name": "Practitioner row", "where": "List", "what": "Name and the linked member (`Not linked`), and the Zoom host email when Zoom is connected. Owners and admins can click it." },
+        { "name": "Practitioner sheet", "where": "Opens from a row", "what": "**Linked team member** (saves at once), **Zoom host email** with **Save** (only when Zoom is connected; `Leave blank to use the connected Zoom user`), **Archive**.", "notes": ["The linked member receives that practitioner's booking alerts and no-show tasks; when not linked, owners and admins get the alerts.", "The display name cannot be changed here."] },
+        { "name": "Restore", "where": "Archived practitioner row", "what": "Makes the practitioner bookable again (subject to the plan limit)." },
+        { "name": "Working hours: location and who", "where": "Working hours section", "what": "Pick the location and either `Shared calendar hours` or a practitioner. The line `Hours at {location} · zone` names the zone the hours are in.", "notes": ["The section is hidden until an active location exists."] },
+        { "name": "Day switch and ranges", "where": "Weekly editor", "what": "A switch per weekday opens it at 09:00 to 18:00; each range has start `to` end; **Add hours** adds a range (up to 4 a day); the bin icon `Remove these hours`. A closed day reads `Closed`." },
+        { "name": "Save / Clear hours", "where": "Under the editor, owners and admins", "what": "Save stores these hours (`Saved`); Clear hours removes them, so nothing can be booked for that practitioner (or shared calendar) at that location." }
+      ],
+      "tests": [
+        {
+          "id": "APT-TEAM-01", "title": "Add a practitioner linked to a member", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement; archive the practitioner afterwards."],
+          "steps": ["Press **Add practitioner**.", "Name `Test practitioner`, link yourself, press **Add practitioner**."],
+          "data": "`Test practitioner`.",
+          "expected": ["The row shows `Test practitioner` and your name."]
+        },
+        {
+          "id": "APT-TEAM-02", "title": "Set weekly hours", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["The test practitioner offers a service at a location."],
+          "steps": ["Under Working hours choose the location and `Test practitioner`.", "Switch on Tuesday, set 10:00 to 13:00, press **Add hours**, set 14:00 to 17:00.", "Press **Save**.", "Open **New booking** for that service, location and practitioner."],
+          "data": "Tuesday 10:00–13:00 and 14:00–17:00.",
+          "expected": ["`Saved`.", "Only Tuesdays are offered, with times inside the two ranges and none between 13:00 and 14:00 (allowing for duration, break and notice)."]
+        },
+        {
+          "id": "APT-TEAM-03", "title": "Clear hours removes availability", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["The test practitioner has hours."],
+          "steps": ["Select them under Working hours and press **Clear hours**.", "Check New booking."],
+          "data": "None.",
+          "expected": ["The editor shows every day `Closed`.", "New booking shows `No free dates in the coming days.` for that practitioner."]
+        },
+        {
+          "id": "APT-TEAM-04", "title": "Practitioner limit", "level": "complex", "roles": ["Owner"], "sends": false,
+          "pre": ["A test workspace already at its plan's practitioner limit."],
+          "steps": ["Press **Add practitioner**, type a name, press **Add practitioner**.", "Archive one practitioner and try again."],
+          "data": "None.",
+          "expected": ["First try: `Your plan's practitioner limit is reached. Upgrade or archive a practitioner first.`", "After archiving one, the new practitioner is added."]
+        },
+        {
+          "id": "APT-TEAM-05", "title": "Agent cannot edit the team", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open the Team tab."],
+          "data": "None.",
+          "expected": ["No Add practitioner; rows do not open; the hours editor is greyed with no Save."]
+        }
+      ]
+    },
+    {
+      "id": "exceptions",
+      "title": "Holidays & exceptions",
+      "intro": "One-off changes to hours: a date range at a location (everyone) or for one practitioner, closed all day or with custom hours. Dates are local dates in the location's zone. Rules: a location closed all day closes everyone; a practitioner's exception replaces their weekly hours; a location's custom hours narrow everyone's hours. Exceptions only change which times are offered; bookings already made stay where they are.",
+      "controls": [
+        { "name": "Location", "where": "Right of the heading", "what": "Shows the exceptions of one location, from today onwards." },
+        { "name": "Add exception", "where": "Right of the heading, owners and admins", "what": "Opens the sheet: **Applies to** (`Whole location` or `One practitioner: name`), **Reason** (up to 120 characters), **From**, **To**, `Closed all day` or `Custom hours` (with the ranges editor), then **Add exception**.", "notes": ["A **To** before From is saved as a one-day exception.", "Errors show inside the sheet with **Retry**."] },
+        { "name": "Exception row", "where": "List", "what": "Date or date range, then `Whole location` or the practitioner, the hours or `Closed all day`, and the reason." },
+        { "name": "Delete", "where": "Row, owners and admins", "what": "Asks `Delete this exception?` and removes it. To change an exception, delete it and add it again." },
+        { "name": "Empty states", "where": "In place of the list", "what": "`No exceptions.`; `No locations yet.` when there is no location." }
+      ],
+      "tests": [
+        {
+          "id": "APT-EXC-01", "title": "Close a location for a holiday", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement; delete the exception afterwards.", "A location with hours on a future date."],
+          "steps": ["Press **Add exception**, keep `Whole location`, set From and To to that date, keep `Closed all day`, reason `Test holiday`.", "Press **Add exception**.", "Check New booking for that date."],
+          "data": "One future working day.",
+          "expected": ["The row reads the date · `Whole location · Closed all day · Test holiday`.", "That date is not offered for any service at the location."]
+        },
+        {
+          "id": "APT-EXC-02", "title": "Custom hours for one practitioner", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["A test practitioner with hours 10:00–17:00 on a future date."],
+          "steps": ["Add an exception for `One practitioner: Test practitioner` on that date, `Custom hours` 10:00 to 12:00.", "Check New booking for that practitioner and date."],
+          "data": "10:00–12:00.",
+          "expected": ["Only times between 10:00 and 12:00 are offered for that practitioner on that date; other practitioners are unchanged."]
+        },
+        {
+          "id": "APT-EXC-03", "title": "Delete an exception", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["The test exception from APT-EXC-01."],
+          "steps": ["Press **Delete** and confirm."],
+          "data": "None.",
+          "expected": ["The row is removed and the date is offered again."]
+        },
+        {
+          "id": "APT-EXC-04", "title": "Viewer cannot add or delete", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["At least one exception."],
+          "steps": ["Open the Team tab."],
+          "data": "None.",
+          "expected": ["Exceptions are listed; no Add exception and no Delete."]
+        }
+      ]
+    },
+    {
+      "id": "locations",
+      "title": "Locations",
+      "intro": "Where services happen. Each location has its own time zone: every time for it is shown and checked in that zone, whoever is looking.",
+      "controls": [
+        { "name": "Add location", "where": "Locations heading, owners and admins", "what": "Opens the sheet: **Name** (up to 120), **Type** (`Physical` or `Online`), **Address** (up to 500), **Time zone** (starts at the browser's zone), **Save**.", "notes": ["`Booking times are shown and checked in this zone.`", "An unknown zone: `This time zone isn't recognised. Choose another, for example Asia/Kolkata.`"] },
+        { "name": "Location row", "where": "List", "what": "Name and `type · zone · address`. Owners and admins click it to edit." },
+        { "name": "Archive / Restore", "where": "Edit sheet footer / archived row", "what": "Archive hides the location from booking and the selectors; Restore brings it back." }
+      ],
+      "tests": [
+        {
+          "id": "APT-LOC-01", "title": "Add a location with its zone", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement; archive it afterwards."],
+          "steps": ["Press **Add location**.", "Name `Test clinic`, Physical, zone `Asia/Kolkata`, press **Save**."],
+          "data": "`Test clinic`.",
+          "expected": ["The row reads `Physical · Asia/Kolkata`.", "It appears under Where and with whom in every service."]
+        },
+        {
+          "id": "APT-LOC-02", "title": "Times follow the location's zone", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["A test location in a zone different from your computer's, with hours 09:00–17:00 and a service offered there."],
+          "steps": ["Open **New booking** for that service and location.", "Read the times and `Times in …`."],
+          "data": "Test location in another zone.",
+          "expected": ["Times run from 09:00 in the location's zone, and the label names that zone, not your computer's."]
+        },
+        {
+          "id": "APT-LOC-03", "title": "Archive hides the location", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["The test location."],
+          "steps": ["Open it and press **Archive**.", "Open New booking for a service it offered."],
+          "data": "None.",
+          "expected": ["The row shows `Archived` with **Restore**.", "The location is not offered."]
+        },
+        {
+          "id": "APT-LOC-04", "title": "Viewer cannot open a location", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["None."],
+          "steps": ["Click a location row."],
+          "data": "None.",
+          "expected": ["Nothing opens; there is no Add location."]
+        }
+      ]
+    },
+    {
+      "id": "booking-pages",
+      "title": "Booking pages",
+      "intro": "Public pages at `/book/<link name>` where customers book themselves. Each lists chosen services, optionally only one location, and names the WhatsApp number that receives the customer's confirmation code.",
+      "controls": [
+        { "name": "Add booking page", "where": "Top of the Settings tab, owners and admins", "what": "Opens the page sheet." },
+        { "name": "Page title", "where": "Page sheet", "what": "Up to 120 characters. Required." },
+        { "name": "Link name", "where": "Page sheet", "what": "The end of the address. `Lowercase letters, numbers and dashes.` 3 to 48 characters, starting and ending with a letter or number.", "notes": ["A wrong format shows `Lowercase letters, numbers and dashes.`; a name in use shows `That link name is taken.`"] },
+        { "name": "Location", "where": "Page sheet", "what": "`All` or one location." },
+        { "name": "WhatsApp number", "where": "Page sheet", "what": "`Default number` or a connected number. The customer sends the code to this number." },
+        { "name": "Services", "where": "Page sheet", "what": "Ticks for active services. At least one is required for **Save**." },
+        { "name": "Active", "where": "Page sheet and row switch", "what": "Off hides the page (`Hidden` in the row) and its link stops working. The row switch saves at once and flips back if the save fails.", "notes": ["The row switch is shown to owners and admins only."] },
+        { "name": "Close / Save", "where": "Sheet footer", "what": "Close discards; Save stores the page." },
+        { "name": "⋯ → Copy link", "where": "Row menu, everyone", "what": "Copies the page address and shows `Link copied`." },
+        { "name": "⋯ → Links", "where": "Row menu, everyone", "what": "Opens `Links for {title}`: `Share a link that opens the page with a service or practitioner already chosen.` Groups **Booking page** (`All services`), **Services** and **Practitioners**; clicking a row (or **Copy**) copies that link." },
+        { "name": "⋯ → Edit / Delete", "where": "Row menu, owners and admins", "what": "Edit opens the sheet. Delete asks `Delete this booking page?` / `Its link stops working at once.`" },
+        { "name": "Empty state", "where": "In place of the list", "what": "`No booking pages yet.`" }
+      ],
+      "tests": [
+        {
+          "id": "APT-PG-01", "title": "Create a booking page", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement; delete the page afterwards.", "At least one service is offered with hours."],
+          "steps": ["Press **Add booking page**.", "Title `Test booking`, link name `test-booking-qa`, tick one service, keep Active, press **Save**.", "Use **⋯ → Copy link** and open the link in a private window."],
+          "data": "`test-booking-qa`.",
+          "expected": ["The row shows `Test booking` and `/book/test-booking-qa`.", "The public page opens and lists the ticked service."]
+        },
+        {
+          "id": "APT-PG-02", "title": "Link name rules", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["The page from APT-PG-01 exists."],
+          "steps": ["Add a page with link name `Test Page!` and Save.", "Add a page with link name `test-booking-qa` and Save."],
+          "data": "As listed.",
+          "expected": ["The first shows `Lowercase letters, numbers and dashes.` (capitals are lowered as you type, the `!` is refused).", "The second shows `That link name is taken.`"]
+        },
+        {
+          "id": "APT-PG-03", "title": "Hiding a page stops its link", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["The test page."],
+          "steps": ["Switch the row's Active switch off.", "Reload the public link."],
+          "data": "None.",
+          "expected": ["The row shows `Hidden`.", "The public page reads `This booking page is not available.`", "Switch it back on afterwards."]
+        },
+        {
+          "id": "APT-PG-04", "title": "Direct links preselect a service", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["The test page lists two services."],
+          "steps": ["Open **⋯ → Links**.", "Copy the link under Services for one service and open it."],
+          "data": "None.",
+          "expected": ["The sheet lists All services, each service and each practitioner who offers them.", "The copied link opens the page with that service already chosen."]
+        },
+        {
+          "id": "APT-PG-05", "title": "Delete a booking page", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["The test page."],
+          "steps": ["Choose **⋯ → Delete** and confirm."],
+          "data": "None.",
+          "expected": ["The row is removed and its link reads `This booking page is not available.`"]
+        }
+      ]
+    },
+    {
+      "id": "messages",
+      "title": "Messages, reminders and deals settings",
+      "intro": "The rest of the Settings tab: how holds, notice and reminders work, which templates carry booking messages outside the 24-hour window, the reminder buttons template, and the deal stage for completed bookings. Owners and admins can change them; others see them greyed. These are workspace-wide: change them only on a test workspace or with the owner's agreement, and write down the old values to put back.",
+      "controls": [
+        { "name": "Booking settings numbers", "where": "Messages and reminders", "what": "`Hold a slot for (minutes)` (5–60, `How long a booking from the booking page waits for the customer's WhatsApp code.`), `Unconfirmed holds per booking page` (1–200), `Minimum notice (minutes)` (0–10080), `Bookable up to (days ahead)` (1–365), `Customers can change or cancel until (minutes before)` (0–10080).", "notes": ["A value out of range is shown in red under the field when saving."] },
+        { "name": "Reminder and staff switches", "where": "Messages and reminders", "what": "`Send a reminder 24 hours before`, `Send a reminder 2 hours before`, `Notify staff about bookings`. `Turning a reminder on applies to bookings confirmed afterwards.`", "notes": ["Reminders are never sent late: one whose time has passed is skipped with `It was too late to send this reminder.`", "Staff alerts go to the practitioner's linked member, else to owners and admins."] },
+        { "name": "WhatsApp templates", "where": "Messages and reminders", "what": "Five pickers: `Confirmation`, `Reminder`, `Change or cancellation`, `Feedback request`, `Rebooking reminder`; `None` or an approved template. `Outside WhatsApp's 24-hour window, customer messages need an approved Utility template.`", "notes": ["Templates that cannot be used are listed greyed with the reason, for example `Only Utility templates can be used for appointment messages.` or `The link button must point to the booking management page.`", "The help line gives the exact link-button address the template must use."] },
+        { "name": "Save settings", "where": "Bottom of Booking settings, owners and admins", "what": "Saves only the fields you changed and shows `Settings saved`." },
+        { "name": "Reminder buttons", "where": "Card under Booking settings", "what": "State of the `appointment_reminder_actions` template: `Not submitted to Meta yet`, `Saved but not submitted to Meta`, `Waiting for Meta review`, `Approved: reminders show Confirm, Reschedule and Cancel`, `Rejected by Meta` (with `Meta said: …`).", "notes": ["**Submit to Meta** (owners and admins, when not submitted) asks `Submit the reminder template to Meta?` then submits it.", "Until approved: `Until it is approved, reminders outside the 24-hour window use your reminder template with the manage link.` Inside the 24-hour window the buttons always work.", "Others see `An admin can submit it.`"] },
+        { "name": "When a booking is completed, move its deal to", "where": "Deals section", "what": "`Leave deals where they are` or a stage, grouped by pipeline. Saves at once (`Saved`). `Only open deals move, and only to a stage in the deal's own pipeline.`" }
+      ],
+      "tests": [
+        {
+          "id": "APT-MSG-01", "title": "Minimum notice hides near times", "level": "complex", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement; note the old value and put it back.", "A service with hours today and tomorrow."],
+          "steps": ["Set **Minimum notice (minutes)** to 1440 and press **Save settings**.", "Open **New booking** for the service."],
+          "data": "1440 minutes.",
+          "expected": ["`Settings saved`.", "No time within the next 24 hours is offered."]
+        },
+        {
+          "id": "APT-MSG-02", "title": "Out-of-range value is refused", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["None."],
+          "steps": ["Set **Hold a slot for (minutes)** to 90 and press **Save settings**."],
+          "data": "90.",
+          "expected": ["A red message under the field; the value is not saved."]
+        },
+        {
+          "id": "APT-MSG-03", "title": "Unusable template cannot be chosen", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["An approved Marketing template exists."],
+          "steps": ["Open the **Reminder** picker."],
+          "data": "None.",
+          "expected": ["The Marketing template is listed greyed with `— Only Utility templates can be used for appointment messages.` and cannot be picked."]
+        },
+        {
+          "id": "APT-MSG-04", "title": "24-hour reminder reaches the customer", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["`Send a reminder 24 hours before` is on.", "A Reminder template is set, or your test contact messaged the business recently.", "Book your own test contact for a time a little more than 24 hours ahead."],
+          "steps": ["Wait until 24 hours before the start.", "Open the booking's Customer messages."],
+          "data": "Your own test contact.",
+          "expected": ["Your phone receives `Reminder: your … appointment is on … View, change or cancel it here: …` (or the template), with Confirm / Reschedule / Cancel buttons when they are available.", "`Reminder (24 hours)` `Sent` in the log."]
+        },
+        {
+          "id": "APT-MSG-05", "title": "Set the deal stage for completed bookings", "level": "simple", "roles": ["Admin"], "sends": false,
+          "pre": ["Test workspace or owner's agreement; set it back afterwards."],
+          "steps": ["Open the **Deals** select and choose a stage.", "Reload the page."],
+          "data": "Any stage.",
+          "expected": ["`Saved`, and the stage is still selected after the reload."]
+        },
+        {
+          "id": "APT-MSG-06", "title": "Agent sees settings read-only", "level": "simple", "roles": ["Agent"], "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open the Settings tab."],
+          "data": "None.",
+          "expected": ["Fields and switches are greyed; there is no Save settings and no Submit to Meta."]
+        }
+      ]
+    },
+    {
+      "id": "customer",
+      "title": "Customer booking, WhatsApp code and manage link",
+      "intro": "What the customer sees and does. The public page never asks for a phone number: the customer gets a code and sends it on WhatsApp, and the number that sends it becomes the customer. Bookings can also be made by a WhatsApp flow's Book appointment step.",
+      "controls": [
+        { "name": "Booking page `/book/<link name>`", "where": "Customer's browser", "what": "Three steps (`Step N of 3`): `Choose a service` (with `{minutes} min`, price or `Free`, `Online` or `In person`, `Pay in advance`), then the time (`Choose a location` and `Choose a practitioner` / `Any available` only when there is more than one; `Choose a date`, `More dates`, `Choose a time`, `Times are shown in {zone}`), then `Confirm` with a summary and `Your details (optional)`.", "notes": ["`We use WhatsApp only to confirm this booking and send reminders about it.`", "A paid service shows `This service is paid in advance. …` and is listed only while Razorpay is connected and the storefront is in the plan."] },
+        { "name": "Confirm on WhatsApp", "where": "After Continue", "what": "`We are holding {when} for you.`, `Your code`, **Send code on WhatsApp** (opens WhatsApp with `BOOK <code>` ready), `Message to send` with **Copy**, `This hold expires in N minutes.`, `Waiting for your WhatsApp message…`.", "notes": ["The page checks by itself and switches to `Booked` (or `Waiting for payment`) without a reload.", "`Hold expired` / `This hold has expired. Choose a time again.` with **Choose a time again** when the hold runs out."] },
+        { "name": "BOOK code replies", "where": "Customer's WhatsApp", "what": "A valid code confirms the hold and sends the confirmation with the manage link. Otherwise the customer gets `We could not find that booking code. …`, `Sorry, that time is no longer available. …` or `You already have an appointment at that time.`", "notes": ["A paid hold is not confirmed by the code: the customer gets a payment link, and the booking confirms once the payment arrives."] },
+        { "name": "Booked screen", "where": "Booking page", "what": "`Booked`, `You are booked. We sent the details on WhatsApp.`, **View or change booking**, **Add to calendar**, **Google Calendar**." },
+        { "name": "Manage page `/my-booking/…`", "where": "Link in the confirmation", "what": "`Your booking`: Service, With, Where, When, Status, Price; **Change time** (`Choose a new time`, **Move to this time**, `Your booking has been moved.`); **Cancel booking** (`Cancel this booking?`, `The time is released for someone else.`, **Keep booking**, `Your booking is cancelled.`); calendar links.", "notes": ["After the cut-off: `This booking can no longer be changed online. Message us on WhatsApp.`", "Online services show **Join the meeting** within 24 hours of the start, else `The meeting link appears here 24 hours before your appointment.`", "Never shows the customer's name, phone or notes."] },
+        { "name": "Reminder buttons", "where": "Customer's WhatsApp reminder", "what": "**Confirm** replies `Thank you for confirming…` and marks `Customer confirmed` in the sheet; **Reschedule** replies with the manage link; **Cancel** cancels if before the cut-off, else `It is too late to change your … appointment online. …`; an old reminder replies `This reminder is out of date. …`." }
+      ],
+      "tests": [
+        {
+          "id": "APT-CUS-01", "title": "Book on the public page and confirm by code", "level": "complex", "roles": ["Customer"], "sends": true,
+          "pre": ["An active test booking page whose number is connected.", "Use your own phone."],
+          "steps": ["Open the page link on your phone.", "Choose a service, a date and a time, press **Continue**.", "On the Confirm step press **Continue**.", "Press **Send code on WhatsApp** and send the message.", "Watch the page."],
+          "data": "Your own phone.",
+          "expected": ["The page shows your code and the hold time.", "Within seconds of sending, the page shows `Booked`.", "WhatsApp replies with the confirmation and a manage link.", "In Appointments the booking is `Confirmed`, `Booked from` `Booking page`, with you as the customer."]
+        },
+        {
+          "id": "APT-CUS-02", "title": "Hold shows Awaiting WhatsApp, then expires", "level": "complex", "roles": ["Customer", "Agent"], "sends": false,
+          "pre": ["A test booking page; Hold a slot for 15 minutes (default)."],
+          "steps": ["Start a booking and stop at the code screen.", "In Appointments open the booking.", "Wait for the hold time to pass."],
+          "data": "None.",
+          "expected": ["The booking shows `Awaiting WhatsApp`, Customer `Waiting for the customer's WhatsApp code` and the hold note.", "After the hold time it is `Expired` with Reason `Hold expired`; the page shows `Hold expired`."]
+        },
+        {
+          "id": "APT-CUS-03", "title": "Wrong code is refused", "level": "simple", "roles": ["Customer"], "sends": true,
+          "pre": ["Your own phone."],
+          "steps": ["Send `BOOK ZZZZ99` to the business number."],
+          "data": "`BOOK ZZZZ99`.",
+          "expected": ["The reply is `We could not find that booking code. Check it, or book again on our booking page.`"]
+        },
+        {
+          "id": "APT-CUS-04", "title": "Customer changes time from the manage link", "level": "complex", "roles": ["Customer"], "sends": true,
+          "pre": ["A confirmed booking for your phone more than the cut-off ahead."],
+          "steps": ["Open the manage link from the confirmation.", "Press **Change time**, choose a new time, press **Move to this time**."],
+          "data": "Your own phone.",
+          "expected": ["`Your booking has been moved.`", "WhatsApp brings the change-of-time message.", "The sheet's History shows the move by `Customer`."]
+        },
+        {
+          "id": "APT-CUS-05", "title": "Customer cancels from the manage link", "level": "complex", "roles": ["Customer"], "sends": true,
+          "pre": ["A confirmed booking for your phone more than the cut-off ahead."],
+          "steps": ["Open the manage link.", "Press **Cancel booking** and confirm."],
+          "data": "Your own phone.",
+          "expected": ["`Your booking is cancelled.`", "Staff see status `Cancelled`; owners/admins or the linked member get `Booking cancelled: …` (when staff alerts are on)."]
+        },
+        {
+          "id": "APT-CUS-06", "title": "Cut-off blocks late changes", "level": "simple", "roles": ["Customer"], "sends": false,
+          "pre": ["A confirmed booking for your phone starting within the cut-off (default 120 minutes)."],
+          "steps": ["Open the manage link."],
+          "data": "None.",
+          "expected": ["`This booking can no longer be changed online. Message us on WhatsApp.` and no change or cancel buttons."]
+        },
+        {
+          "id": "APT-CUS-07", "title": "Confirm button on a reminder", "level": "complex", "roles": ["Customer", "Agent"], "sends": true,
+          "pre": ["Your test booking received a reminder with buttons."],
+          "steps": ["Press **Confirm** on the reminder.", "Open the booking in Appointments."],
+          "data": "Your own phone.",
+          "expected": ["The reply thanks you for confirming.", "The sheet shows `Customer confirmed · time` in green and History `Customer confirmed`."]
+        },
+        {
+          "id": "APT-CUS-08", "title": "Paid service waits for payment", "level": "complex", "roles": ["Customer"], "sends": true,
+          "pre": ["A test service with **Require advance payment** on a test page; Razorpay in test mode on a test workspace."],
+          "steps": ["Book it on the page and send the code.", "Open the booking in Appointments.", "Pay the link with a test payment."],
+          "data": "Razorpay test payment.",
+          "expected": ["The page shows `Waiting for payment` and WhatsApp brings the payment link.", "The sheet shows Payment `Waiting for payment` while held.", "After payment the booking is `Confirmed`, Payment `Paid`, and the confirmation arrives."]
+        }
+      ]
+    },
+    {
+      "id": "connections",
+      "title": "Bookings in the Inbox, contacts and elsewhere",
+      "intro": "Where bookings show up outside this screen. All of these are hidden when the plan does not include Appointments.",
+      "controls": [
+        { "name": "Bookings card (Inbox contact panel)", "where": "Bottom of the [contact panel](#inbox/panel)", "what": "`Bookings` with `Upcoming` and `Past and cancelled` (three each), each row the service, date and time in the location's zone and the status badge. Clicking a row opens `/appointments?id=…`.", "notes": ["`Waiting for payment` beside a held paid booking.", "**New booking** (agents and above) opens the New appointment dialog with this contact filled in; the card refreshes after booking.", "`No bookings yet` when empty; `Couldn't load bookings.` with **Retry** on error."] },
+        { "name": "Composer + → New booking", "where": "[Composer](#inbox/composer) + menu, agents and above", "what": "Opens the New appointment dialog for the chat's contact. Nothing is sent to the customer until the booking is made; works when the 24-hour window is closed." },
+        { "name": "Contact profile Bookings card", "where": "Contacts → a contact", "what": "Same card with **Show more** under each list. After booking from here the booking opens." },
+        { "name": "Use a booking page", "where": "Campaign wizard, tracked link", "what": "Picks one of the active booking pages as the link. `Bookings made within 7 days of a click count for this campaign.` `No active booking pages yet.` when none." },
+        { "name": "Staff alerts", "where": "Notifications bell and Sales dot", "what": "`New booking: …`, `Booking moved: …`, `Booking cancelled: …`, `No-show: …`, each opening the booking." },
+        { "name": "Search", "where": "App search (Ctrl+K)", "what": "Lists matching bookings under `Bookings`." }
+      ],
+      "tests": [
+        {
+          "id": "APT-LNK-01", "title": "Book from the Inbox composer", "level": "complex", "roles": ["Agent"], "sends": true,
+          "pre": ["Your own test contact's conversation is open in the Inbox."],
+          "steps": ["Open the composer **+** menu and choose **New booking**.", "Check the Customer field, choose service, location and time, press **Book**.", "Look at the contact panel's Bookings card."],
+          "data": "Your own test contact.",
+          "expected": ["The dialog opens with your contact already chosen.", "`Appointment booked`; the new booking appears under Upcoming.", "Your phone receives the confirmation."]
+        },
+        {
+          "id": "APT-LNK-02", "title": "Bookings card opens the booking", "level": "simple", "roles": ["Any"], "sends": false,
+          "pre": ["The test contact has a booking."],
+          "steps": ["Click the booking in the contact panel."],
+          "data": "None.",
+          "expected": ["Appointments opens with that booking's sheet."]
+        },
+        {
+          "id": "APT-LNK-03", "title": "Viewer sees bookings but cannot book", "level": "simple", "roles": ["Viewer"], "sends": false,
+          "pre": ["Signed in as a viewer; a contact with bookings."],
+          "steps": ["Open the contact panel in the Inbox and the contact profile."],
+          "data": "None.",
+          "expected": ["The Bookings card lists the bookings with no **New booking** button."]
+        },
+        {
+          "id": "APT-LNK-04", "title": "Staff alert for a new booking", "level": "complex", "roles": ["Owner"], "sends": true,
+          "pre": ["`Notify staff about bookings` is on.", "Book your own test contact with a practitioner not linked to any member."],
+          "steps": ["Make the booking.", "Open the notifications bell as an owner."],
+          "data": "Your own test contact.",
+          "expected": ["`New booking: {service} at {time}` is listed and opens the booking."]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "APT-TS-01", "area": "access",
+      "symptom": "Appointments says it is not included in our plan",
+      "cause": "The workspace plan does not have the Appointments feature (every Appointments request then answers 402).",
+      "check": ["The page reads `Appointments are not included in your plan. Upgrade to use them.`", "Settings → Plan & usage: which plan is active?"],
+      "fix": ["An owner upgrades the plan. The page works as soon as the plan includes the feature."],
+      "escalate": "If the plan clearly includes Appointments and the message still shows after a reload, escalate with the workspace name and time."
+    },
+    {
+      "id": "APT-TS-02", "area": "access",
+      "symptom": "Appointments shows `Could not load appointments`",
+      "cause": "One of the setup lists (services, practitioners, locations, offerings) did not load: a network problem or a server error.",
+      "check": ["Press **Retry**.", "Do other pages load?", "Engineering: look for 500 responses on `/api/appointments/*` at that time."],
+      "fix": ["Reload. If only this page fails, escalate."],
+      "escalate": "Escalate with the time and the user's role if Retry keeps failing."
+    },
+    {
+      "id": "APT-TS-03", "area": "new-booking",
+      "symptom": "No free times are offered for a service",
+      "cause": "Free times need all of these: the service is offered at that location (shared calendar or practitioners), the practitioner or shared calendar has working hours there, the day is an allowed weekday, no holiday or exception closes it, and the time is after the minimum notice and within the booking horizon.",
+      "check": ["Services → the service → **Where and with whom**: is anything ticked for that location?", "Team → Working hours: pick the location and the practitioner (or `Shared calendar hours`). Are days open?", "The service's **Bookable days**: Monday only?", "Team → Holidays & exceptions for that location.", "Settings → Minimum notice and Bookable up to (days ahead).", "Is every slot already taken (Week view), or is the service capacity 1?"],
+      "fix": ["Add the offering, set hours, remove the exception or widen the notice/horizon as needed."],
+      "escalate": "If every item is fine and still no time is offered, escalate with the service, location, practitioner and the day tried."
+    },
+    {
+      "id": "APT-TS-04", "area": "new-booking",
+      "symptom": "A service or location is missing from the New appointment dialog",
+      "cause": "Archived services and locations are hidden; a location appears only when it offers the chosen service.",
+      "check": ["Services tab: is the service greyed `Archived`?", "Team → Locations: is the location archived?", "The service's Where and with whom: is that location ticked?"],
+      "fix": ["**Restore** it, or tick the location in the service's offerings."]
+    },
+    {
+      "id": "APT-TS-05", "area": "customer",
+      "symptom": "The customer sent the code but the booking is still `Awaiting WhatsApp`",
+      "cause": "The code went to a different number than the page's WhatsApp number, was typed wrongly, arrived after the hold expired, or incoming messages are delayed.",
+      "check": ["Booking pages → Edit: which **WhatsApp number** does the page use?", "Did the customer get `We could not find that booking code…`? Then the code was wrong, already used, or sent to another number.", "Is the booking now `Expired` with `Hold expired`?", "Does the customer's message appear in the Inbox at all?"],
+      "fix": ["Ask the customer to book again and send the code from the page's **Send code on WhatsApp** button.", "If messages are not arriving in the Inbox, follow the Inbox troubleshooting for incoming messages."],
+      "escalate": "Escalate if the message is in the Inbox with the right code before the hold expired and the booking did not confirm."
+    },
+    {
+      "id": "APT-TS-06", "area": "customer",
+      "symptom": "Customers say their booking hold expires too fast",
+      "cause": "The hold length is short, or customers are slow to send the code.",
+      "check": ["Settings → `Hold a slot for (minutes)` (default 15)."],
+      "fix": ["An admin raises the hold (up to 60 minutes) and saves."]
+    },
+    {
+      "id": "APT-TS-07", "area": "sheet",
+      "symptom": "The customer did not get the confirmation or a reminder",
+      "cause": "The message was skipped or refused. The sheet's **Customer messages** gives the reason in plain words.",
+      "check": ["Open the booking → Customer messages. Read the status and the reason line.", "`No approved template is set and the 24-hour window is closed.`: no template in that slot.", "`The template is not a Utility template.` / `The template set in appointment settings is not approved.`", "`The customer is blocked.` / `The customer opted out after booking.`", "`The WhatsApp number is not connected.`", "`It was too late to send this reminder.` or `This reminder is turned off in settings.`", "`An agent paused automated messages in this chat.`"],
+      "fix": ["Set an approved Utility template in Settings → Messages and reminders for that slot.", "Reconnect the number, or ask the customer to message the business so the window opens.", "Turn the reminder switch on (it applies to bookings confirmed afterwards)."],
+      "escalate": "Escalate if the log says `Sent` but the customer's phone never got it; include the booking link and time."
+    },
+    {
+      "id": "APT-TS-08", "area": "sheet",
+      "symptom": "A booking message shows `Outcome unknown`",
+      "cause": "WhatsApp did not confirm whether it was sent. The system never re-sends these automatically, to avoid a double message.",
+      "check": ["Read `WhatsApp did not confirm whether this was sent. Check the conversation before resending.`", "Open the chat (**Open chat**) and look for the message.", "Settings → Needs review lists the same uncertain send."],
+      "fix": ["If the message is not in the chat, send the details by hand from the Inbox.", "An admin presses **Mark resolved** once it is dealt with."],
+      "escalate": "Escalate if many messages show Outcome unknown at once: the WhatsApp connection may be failing."
+    },
+    {
+      "id": "APT-TS-09", "area": "week",
+      "symptom": "I cannot drag a booking on the week calendar",
+      "cause": "Only confirmed bookings that have not started can be moved, and only by agents and above. Cancelled and expired bookings are not on the grid.",
+      "check": ["The user's role.", "The booking's status and start time.", "On a touch screen, did they press and hold before moving?"],
+      "fix": ["Use the sheet's **Reschedule** for future bookings, or ask an agent to do it."]
+    },
+    {
+      "id": "APT-TS-10", "area": "sheet",
+      "symptom": "Mark completed / Mark no-show is missing",
+      "cause": "Outcomes can be recorded only for confirmed bookings after their start time, by agents and above.",
+      "check": ["Is the start time in the future?", "Is the status Confirmed (not held, cancelled or already completed)?", "Was the sheet opened before the start? Reopen it: the start is judged when the sheet loads."],
+      "fix": ["Wait for the start time, or reopen the sheet after it."]
+    },
+    {
+      "id": "APT-TS-11", "area": "sheet",
+      "symptom": "Reschedule is missing on a booking",
+      "cause": "Only confirmed bookings that have not started can be rescheduled. Holds cannot be changed by staff.",
+      "check": ["Status and start time in the sheet."],
+      "fix": ["For a hold, wait for the code or expiry. For a started booking, record the outcome and make a new booking."]
+    },
+    {
+      "id": "APT-TS-12", "area": "sheet",
+      "symptom": "`This appointment changed in the meantime. Reload and try again.`",
+      "cause": "Someone else (a teammate, the customer or the system) changed the booking after the sheet was opened.",
+      "check": ["Look at History for the latest change and who made it."],
+      "fix": ["The sheet reloads by itself; check the new state and redo the change if still needed."]
+    },
+    {
+      "id": "APT-TS-13", "area": "team",
+      "symptom": "Cannot add or restore a practitioner",
+      "cause": "The plan's practitioner limit is reached (archived practitioners do not count), or the user is not an owner or admin.",
+      "check": ["The message `Your plan's practitioner limit is reached. Upgrade or archive a practitioner first.`", "Settings → Plan & usage for the limit."],
+      "fix": ["Archive a practitioner who no longer works, or upgrade the plan."]
+    },
+    {
+      "id": "APT-TS-14", "area": "messages",
+      "symptom": "Our template cannot be selected in appointment settings",
+      "cause": "Only approved Utility templates that fit booking messages can be used. The picker shows the reason beside each refused template.",
+      "check": ["Read the text after the dash, for example `Only Utility templates can be used for appointment messages.`, `Form buttons are not supported here.` or `The link button must point to the booking management page.`", "Is the template approved in Templates?"],
+      "fix": ["Create a Utility template that follows the rule shown (the link button address is given in the help line), get it approved, then pick it."]
+    },
+    {
+      "id": "APT-TS-15", "area": "booking-pages",
+      "symptom": "The booking link says `This booking page is not available.`",
+      "cause": "The page is switched off (`Hidden`), was deleted, its link name changed, or Appointments is not in the plan.",
+      "check": ["Settings → Booking pages: is the page listed and Active? Is `/book/<link name>` the same as the link the customer has?"],
+      "fix": ["Switch it on, or send the customer the current link (**⋯ → Copy link**)."]
+    },
+    {
+      "id": "APT-TS-16", "area": "customer",
+      "symptom": "The customer cannot change or cancel online",
+      "cause": "The booking is inside the cut-off, or it is no longer confirmed.",
+      "check": ["Settings → `Customers can change or cancel until (minutes before)` (default 120).", "The manage page shows `This booking can no longer be changed online. Message us on WhatsApp.`"],
+      "fix": ["Staff change or cancel it from the booking sheet."]
+    },
+    {
+      "id": "APT-TS-17", "area": "services",
+      "symptom": "Require advance payment will not switch on, or a paid service is missing from the booking page",
+      "cause": "Paid booking needs a price above zero with a currency, the storefront in the plan and a connected Razorpay account. The public page lists a paid service only while payments are ready.",
+      "check": ["The save message: `A service paid in advance needs a price above zero and a currency.` or `Connect Razorpay and make sure your plan includes the storefront…`", "Payments settings: is Razorpay connected?"],
+      "fix": ["Add a price and currency, connect Razorpay, or upgrade the plan."]
+    },
+    {
+      "id": "APT-TS-18", "area": "customer",
+      "symptom": "A paid booking stays `Waiting for payment`",
+      "cause": "The customer has not paid, the payment link was not sent, or the payment arrived after the hold ended.",
+      "check": ["Sheet → Customer messages: `Payment link` status and reason (for example `Razorpay is not connected.`).", "Payments page: is there a payment for this booking?", "History: `Payment arrived after the slot was lost`?"],
+      "fix": ["Ask the customer to pay the link or book again.", "A late payment whose slot was lost is refunded from Payments."],
+      "escalate": "Escalate if Payments shows the payment captured but the booking did not confirm."
+    },
+    {
+      "id": "APT-TS-19", "area": "sheet",
+      "symptom": "The online meeting shows `Needs attention`",
+      "cause": "Zoom could not confirm the meeting (a timeout or a refusal).",
+      "check": ["Settings → Meetings: is Zoom connected or does it say Reconnect needed?", "Tasks: is there a `Meeting link` task?"],
+      "fix": ["Press **Create again**, or **Use supplied link** to fall back to the service's own link.", "Reconnect Zoom if needed."],
+      "escalate": "Escalate if Create again keeps failing with Zoom connected."
+    },
+    {
+      "id": "APT-TS-20", "area": "locations",
+      "symptom": "Booking times look an hour or more off",
+      "cause": "Times are shown in the location's time zone, not the viewer's. A wrong zone on the location shifts every time.",
+      "check": ["Team → Locations: the zone on the row.", "The `Times in …` label in the slot picker."],
+      "fix": ["An admin corrects the location's time zone. Check existing bookings after the change."]
+    },
+    {
+      "id": "APT-TS-21", "area": "messages",
+      "symptom": "The linked deal did not move when the booking was completed",
+      "cause": "Only an open deal moves, only to a stage in the deal's own pipeline, and only if Settings → Deals has a stage chosen.",
+      "check": ["Settings → Deals: is a stage chosen, and which pipeline is it in?", "The sheet's Deal section: is a deal linked? Is it open?"],
+      "fix": ["Choose a stage in the right pipeline, or move the deal by hand in Sales."]
+    },
+    {
+      "id": "APT-TS-22", "area": "connections",
+      "symptom": "The Bookings card or New booking is missing in the Inbox",
+      "cause": "The card is hidden when the plan lacks Appointments; New booking is hidden for viewers, and the card shows New booking at the top only once the contact has bookings (otherwise it is under `No bookings yet`).",
+      "check": ["The plan, the user's role, and whether the panel shows `No bookings yet`."],
+      "fix": ["Use the button under `No bookings yet`, or ask an agent or admin."]
+    },
+    {
+      "id": "APT-TS-23", "area": "messages",
+      "symptom": "Staff are not getting booking alerts",
+      "cause": "`Notify staff about bookings` is off, or alerts go to the practitioner's linked member (owners and admins get them only when no member is linked).",
+      "check": ["Settings → Booking settings switch.", "Team → the practitioner's **Linked team member**."],
+      "fix": ["Switch it on, or link the right member."]
+    }
+  ],
+  "faq": [
+    { "q": "Does the customer need to type a phone number on the booking page?", "a": "No. They send a code on WhatsApp, and the number that sends it becomes the customer." },
+    { "q": "Can staff confirm a booking-page hold for the customer?", "a": "No. A hold confirms only when the code arrives on WhatsApp (and, for a paid service, when the payment arrives). Otherwise it expires." },
+    { "q": "Does cancelling a paid booking refund the customer?", "a": "No. Cancelling and refunding are separate. An admin uses **Refund this payment** on the cancelled booking." },
+    { "q": "Does Zoom attendance mark the booking completed?", "a": "No. Zoom only gives evidence. Staff always record Completed or No-show." },
+    { "q": "Why are times shown in a different zone from my computer?", "a": "Every booking time is shown in its location's time zone so everyone sees the same local time." },
+    { "q": "If I turn on the 2-hour reminder, do existing bookings get it?", "a": "No. Reminder changes apply to bookings confirmed afterwards." },
+    { "q": "Can a customer book two things at the same time?", "a": "No. The same customer cannot hold two bookings at one time; staff see `This customer already has an appointment at that time.`" },
+    { "q": "What happens to existing bookings when I archive a service or add a holiday?", "a": "They stay as they are. Archiving and exceptions only change what can be booked from then on; move or cancel affected bookings by hand." },
+    { "q": "Can the customer see the staff note?", "a": "No. The manage page never shows names, phone numbers, notes or intake answers, and the note is hidden from viewers too." }
+  ]
+}

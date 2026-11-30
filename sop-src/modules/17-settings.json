@@ -1,0 +1,1439 @@
+{
+  "id": "settings",
+  "order": 17,
+  "title": "Settings",
+  "route": "/settings",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "One page with a left menu for everything that is set up once: your own profile, login and notifications, and the workspace's hours, inbox rules, channels, integrations, API access, plan and billing.",
+  "overview": {
+    "purpose": [
+      "Settings is where a member looks after their own account (profile, password, notifications, look of the app) and where owners and admins configure the workspace (name and hours, inbox behaviour, channels, quick replies, integrations, API keys and webhooks, plan and billing, data export and deletion).",
+      "The page is one address, `/settings`, and the section shown is chosen by `?tab=` in the address, for example `/settings?tab=inbox`. Every section can be bookmarked or sent as a link. An unknown or empty `?tab=` opens the **Overview**.",
+      "Some screens listed in the Settings menu are documented in their own modules: Team members and the audit log in [Team and roles](#team-roles), WhatsApp numbers in [WhatsApp setup](#whatsapp-setup), Templates in [Templates](#templates), the AI assistant in [AI agents and assistant](#ai), Instagram and Ads in [Instagram](#instagram), Razorpay in [Payments](#payments), Fields & tags in [Contacts](#contacts). The area **Settings documented in other modules** lists each with a link.",
+      "How to use this guide: many settings here are **workspace-wide**. Changing them changes how the whole team and every customer conversation behaves (for example working hours decide when the away message is sent). Before a test that changes a workspace-wide setting, write down the current value and put it back afterwards, or run the test on a test workspace. Tests that delete, disconnect, change billing or send a real message say so in their preconditions."
+    ],
+    "users": [
+      { "role": "Owner", "uses": "Everything admins do, plus the owner-only actions: request or cancel deletion of the workspace, and the email delivery test under Login & security. Cannot leave the workspace (ownership must be transferred first)." },
+      { "role": "Admin", "uses": "Sets up the workspace: name, time zone and hours, inbox rules, channels, routing, conversion events, currency, integrations, API keys and webhooks, plan and billing, data export, support access, and reviews sends whose outcome is unknown (Needs review)." },
+      { "role": "Agent", "uses": "Manages their own profile, language, password, two-step verification, sessions, notifications and appearance; creates and edits quick replies; uploads to and deletes their own files in the media library. Sees workspace settings read-only." },
+      { "role": "Viewer", "uses": "Manages their own profile, security, notifications and appearance. Sees workspace settings read-only and cannot create quick replies or upload media." },
+      { "role": "Support engineer", "uses": "Uses this module to check how a customer's workspace is configured (hours, away message, routing, channel state, integrations, webhooks, plan state) and to walk them through changes." }
+    ],
+    "layout": [
+      { "name": "Page header", "text": "Title `Settings`, the line `Everything in one place — your account and your workspace. Pick a section to manage it.` and the **Search settings** box on the right." },
+      { "name": "Left menu (rail)", "text": "Grouped list of sections. On a wide screen it is a column on the left; on a narrow screen (under 1024 px) it becomes a row of pills that scrolls sideways. Groups: a top entry (`Overview`), `You` (Your profile, Login & security, Notifications, Appearance, Privacy & access), `Workspace` (Workspace, Channels, Team members, Inbox, Media library, Quick replies, Fields & tags, Conversion events, Deals & currency, and AI assistant for admins) and `Account` (Integrations, Ads, API & webhooks, Plan & usage, Audit log for admins, Needs review for admins)." },
+      { "name": "Related links", "text": "Above most sections a short row `Related` with links to nearby settings, for example Inbox shows Working hours, Away message, Routing rules and Quick replies." },
+      { "name": "Section content", "text": "The chosen section, at most 880 px wide." },
+      { "name": "Unsaved changes bar", "text": "A bar that sticks to the bottom of the page when Your profile, Workspace or Notifications has changes that are not saved yet, with **Discard** and **Save changes**." }
+    ],
+    "glossary": [
+      { "term": "Workspace", "meaning": "One business account in Bodhinox (the tenancy boundary). A person can belong to several workspaces; settings in the Workspace group apply to the current one only." },
+      { "term": "Workspace-wide setting", "meaning": "A setting that changes behaviour for every member and customer of the workspace, for example working hours, routing, channels or webhooks. Only owners and admins can change these." },
+      { "term": "Personal setting", "meaning": "A setting that applies only to the signed-in member: profile, own language, password, notifications, appearance." },
+      { "term": "Working hours", "meaning": "The days and times the team is available, in the workspace time zone. Used for the away message, for routing rules that check the time, and for reports." },
+      { "term": "Away message", "meaning": "An automatic reply sent once per closed period to a customer who writes outside working hours, unless a bot or flow already answered." },
+      { "term": "First reply target (SLA)", "meaning": "Minutes a new conversation may wait for a first reply before owners, admins and the assignee are alerted." },
+      { "term": "Reply target", "meaning": "A separate workspace number of minutes used by waiting queues and operational reports (Settings → Inbox, first card)." },
+      { "term": "Routing rule", "meaning": "A rule that assigns a new conversation automatically when its conditions match. The first enabled rule from the top that matches wins." },
+      { "term": "Quiet hours", "meaning": "A personal time window when email and push notifications pause; in-app notifications still collect." },
+      { "term": "Step-up check", "meaning": "Re-entering your password and/or an authenticator or recovery code before a sensitive action such as deleting a workspace or exporting data." },
+      { "term": "Needs review", "meaning": "A list of outgoing messages whose outcome is unknown (the provider did not answer, or sending did not finish). An admin checks the chat and marks each one." },
+      { "term": "API key", "meaning": "A secret that lets another system call the Bodhinox public REST API (`/api/v1`) with chosen scopes." },
+      { "term": "Webhook", "meaning": "An HTTPS address that Bodhinox sends signed event notifications to, for example when a message is received." }
+    ],
+    "connections": [
+      { "module": "Inbox", "how": "Working hours, away message, first reply target, auto-resolve, routing rules, assignment mode, agent visibility and the pause after an agent reply all change how the [Inbox](#inbox/rules) behaves. Quick replies are inserted from the Inbox composer; media library files are attached there." },
+      { "module": "Team and roles", "how": "Roles decide who can change what here. Team members, teams, feature permissions, masking and the audit log are in [Team and roles](#team-roles). Routing rules and assignment use members and teams." },
+      { "module": "WhatsApp setup / Instagram", "how": "Settings → Channels turns each channel on or off; the WhatsApp and Instagram tabs are documented in [WhatsApp setup](#whatsapp-setup) and [Instagram](#instagram)." },
+      { "module": "Automation", "how": "Conversion events are logged from an Actions step in a flow ([Automation](#automation)). Google Sheets is used by automation steps. The pause after an agent reply stops automated replies." },
+      { "module": "Sales (pipelines)", "how": "The default currency in Deals & currency is used for new deals and for pipeline and dashboard totals ([Sales](#sales))." },
+      { "module": "Store and Payments", "how": "Shopify, WooCommerce, Shiprocket, Delhivery and Shipway are set up under Integrations; Razorpay is documented in [Payments](#payments); store settings are in [Products, store and orders](#store)." },
+      { "module": "Appointments", "how": "Zoom is connected under Integrations and creates meetings for online appointments ([Appointments](#appointments))." },
+      { "module": "Campaigns and Analytics", "how": "Plan limits (recipients per campaign, monthly messages) apply to [Campaigns](#campaigns); Needs review can hold campaign messages." }
+    ],
+    "settings": [
+      { "setting": "Time zone and working hours", "where": "Settings → Workspace, or Settings → Inbox → Working hours and away message (same stored values)", "effect": "Decide when the away message is sent and what `During working hours` means in routing rules." },
+      { "setting": "Default language", "where": "Settings → Workspace", "effect": "Interface language for members who have not chosen their own language." },
+      { "setting": "Channels on or off", "where": "Settings → Channels", "effect": "A channel that is off has no WhatsApp or Instagram tab here, and the WhatsApp Templates entry is hidden." },
+      { "setting": "Workspace role", "where": "Settings → Team members", "effect": "Owners and admins can change workspace settings; agents and viewers see them read-only." }
+    ]
+  },
+  "roles": {
+    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "rows": [
+      { "action": "Open Settings, search settings, see the Overview", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Edit own profile, photo, email, language", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "Changing the email needs the current password (and the authenticator code when two-step verification is on)." },
+      { "action": "Change password, Google sign-in, two-step verification, sign out sessions", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Send verification delivery test email", "values": ["Yes", "No", "No", "No"], "note": "The block is shown only to the owner." },
+      { "action": "Notification preferences, quiet hours, push, browser notifications", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "Each member's own; nobody can change another member's." },
+      { "action": "Appearance (mode, accent colour)", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "Saved in this browser only." },
+      { "action": "Export workspace data, manage support access", "values": ["Yes", "Yes", "No", "No"], "note": "The cards are not shown to agents and viewers." },
+      { "action": "Leave the workspace", "values": ["No", "Yes", "Yes", "Yes"], "note": "The owner does not see the card and must transfer ownership first." },
+      { "action": "Create another workspace, delete my account", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Request or cancel workspace deletion", "values": ["Yes", "No", "No", "No"], "note": "Others see `Only the workspace owner can request deletion.`" },
+      { "action": "Change workspace name, time zone, default language, working hours", "values": ["Yes", "Yes", "No", "No"], "note": "Others see the fields disabled and `Only admins and owners can change these settings.`" },
+      { "action": "Change inbox settings (reply target, away message, SLA, auto-resolve, routing, pause, assignment, visibility)", "values": ["Yes", "Yes", "No", "No"], "note": "Agents and viewers see the values read-only; routing rules show `Only admins and owners can manage routing rules.` and are not listed." },
+      { "action": "Turn channels on or off", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Create, edit, delete quick replies", "values": ["Yes", "Yes", "Yes", "No"], "note": "Viewers see the New quick reply button but the server refuses the save." },
+      { "action": "Upload to the media library", "values": ["Yes", "Yes", "Yes", "No"] },
+      { "action": "Delete media library files", "values": ["Any file", "Any file", "Own uploads", "No"] },
+      { "action": "Add, rename, archive conversion events", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Change the default currency", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "See plan, features and usage", "values": ["Yes", "Yes", "Yes", "Yes"] },
+      { "action": "Subscribe, change or cancel the plan, buy add-ons, billing details, invoices", "values": ["Yes", "Yes", "No", "No"], "note": "Others see the plans with `Only workspace owners and admins can change the plan.` and no add-ons, billing details or invoices." },
+      { "action": "Connect or change integrations (Shopify, WooCommerce, Zoom, Shiprocket, couriers, Google Sheets)", "values": ["Yes", "Yes", "No", "No"] },
+      { "action": "Create or revoke API keys; add, pause or delete webhooks", "values": ["Yes", "Yes", "No", "No"], "note": "Others see the lists without the buttons, and `Ask an admin to create one.`" },
+      { "action": "Needs review (see and resolve)", "values": ["Yes", "Yes", "No", "No"], "note": "The menu entry is not shown to agents and viewers." }
+    ]
+  },
+  "areas": [
+    {
+      "id": "navigation",
+      "title": "Settings page, menu, search and Overview",
+      "intro": "How to move around Settings: the left menu, the search box, the Related links, the Unsaved changes bar and the Overview landing with its status rows.",
+      "controls": [
+        { "name": "Left menu entries", "where": "Left column (a sideways pill row on narrow screens)", "what": "Click an entry to open that section. The address changes to `/settings?tab=<section>`. The open entry has a grey fill and a coloured icon.", "notes": ["`WhatsApp` and `Instagram` are not separate menu entries: they are tabs inside **Channels**. Their old links (`?tab=whatsapp`, `?tab=instagram`) still work and open Channels on that tab.", "`Payments` (`?tab=payments`) and `Meetings & shipping` (`?tab=connections`) open **Integrations** scrolled to Razorpay or Zoom.", "`Templates` (`?tab=templates`) opens the Templates page `/templates`.", "Old `?tab=tags` and `?tab=custom-fields` open **Fields & tags**.", "A channel the workspace does not use hides its tabs; an old link to it opens **Channels** instead.", "**AI assistant** is listed only for owners and admins; **Audit log** and **Needs review** only for owners and admins. An agent who opens `?tab=audit-log` lands on the Overview."] },
+        { "name": "Unsaved changes dot", "where": "Right end of a menu entry", "what": "A small coloured dot on Your profile, Workspace or Notifications while that section has changes that are not saved." },
+        { "name": "Rail hints", "where": "Right end of the Appearance and Deals & currency entries (wide screens)", "what": "Appearance shows the current mode (`Light` or `Dark`); Deals & currency shows the default currency code." },
+        { "name": "Needs review count", "where": "Right end of the Needs review entry", "what": "A red badge with the number of sends waiting for review. Hidden when there are none." },
+        { "name": "Search settings", "where": "Page header, right", "what": "Type a word to list matching sections and individual settings (for example `away` finds Away message, `2fa` finds Two-factor authentication). Each result shows the section it belongs to on the right. Click a result, or use the Up and Down arrow keys and press Enter, to open it; the page scrolls to the matching card. Escape clears the box.", "notes": ["Shows at most 8 results and `No settings match.` when nothing matches.", "Searches English titles, keywords and the on-screen title, so typing in the interface language works too.", "Results you may not open are left out (for example AI assistant and Audit log for agents, a hidden channel's tab).", "Some results open a page outside Settings: Contact fields (`/contacts/fields`), AI provider and model, AI knowledge and AI usage (`/agents`), Store settings (`/commerce/settings`), Booking settings (`/appointments?tab=settings`)."] },
+        { "name": "Related", "where": "Above the section content", "what": "Links to related settings. Clicking one opens that section and scrolls to the card. Not every section has a Related row." },
+        { "name": "Unsaved changes bar", "where": "Sticks to the bottom of the section", "what": "Appears when Your profile, Workspace or Notifications has unsaved edits. **Discard** puts the saved values back; **Save changes** saves them.", "notes": ["Leaving the section with unsaved changes asks `You have unsaved changes. Leave this section and discard them?` with a **Discard** button.", "Closing or reloading the browser tab with unsaved changes shows the browser's own leave-page warning."] },
+        { "name": "Overview: identity card", "where": "Overview, top", "what": "Your photo (or initial), name, email and a chip with your role (`Owner`, `Admin`, `Agent` or `Viewer`)." },
+        { "name": "Overview: status rows", "where": "Overview, under the identity card", "what": "One row per area with a live summary; click a row to open that section.", "notes": ["`WhatsApp`: `Not set up yet`, `Connected` (green dot) or `Needs reconnecting` (grey dot). The connection check asks Meta, so this row can show `Loading…` for a few seconds longer than the others.", "`Instagram`: shown only when the Instagram channel is on; `Connected`, `Needs reconnecting` or `Not set up yet`.", "`Team members`: for example `4 members · 1 pending invite` (the invite count only for owners and admins).", "`Templates`: for example `12 templates · 2 pending review`.", "`Deals & currency`: the default currency, for example `INR — Indian Rupee`.", "`Fields & tags`: for example `8 tags · 3 custom fields`.", "`Appearance`: for example `Light mode · Blue accent`.", "If a count cannot be loaded the row shows a plain fallback such as `View team members` instead of a number."] }
+      ],
+      "tests": [
+        {
+          "id": "SET-NAV-01",
+          "title": "Menu entries open their sections and change the address",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Open `/settings`.", "Click **Inbox** in the left menu.", "Click **Quick replies**.", "Press the browser Back button."],
+          "data": "None.",
+          "expected": ["Step 1 shows the Overview with your name and role chip.", "Step 2 shows the Inbox section and the address ends with `?tab=inbox`.", "Step 3 shows Quick replies and `?tab=quick-replies`.", "The section always matches the address."]
+        },
+        {
+          "id": "SET-NAV-02",
+          "title": "Search finds a setting and scrolls to it",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Click **Search settings** and type `away`.", "Press the Down arrow until **Away message** is highlighted, then press Enter.", "Type `zzzz` in the search box."],
+          "data": "Search words `away` and `zzzz`.",
+          "expected": ["The list shows **Away message** with `Inbox` on the right.", "After Enter the Inbox section opens and scrolls to the Working hours and away message card; the box is cleared.", "`zzzz` shows `No settings match.`"]
+        },
+        {
+          "id": "SET-NAV-03",
+          "title": "Agent does not see admin-only entries",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open `/settings` and read the left menu.", "Type `audit` in Search settings.", "Open `/settings?tab=audit-log` directly."],
+          "data": "None.",
+          "expected": ["The menu has no **AI assistant**, **Audit log** or **Needs review** entries.", "The search shows `No settings match.` for `audit`.", "The direct link opens the Overview."]
+        },
+        {
+          "id": "SET-NAV-04",
+          "title": "Leaving a section with unsaved changes asks first",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as any member."],
+          "steps": ["Open **Your profile** and add `X` to the end of **Display name** (do not save).", "Check the left menu and the bottom of the page.", "Click **Appearance** in the menu and choose **Cancel** in the question.", "Click **Appearance** again and choose **Discard**."],
+          "data": "Display name with an extra `X`.",
+          "expected": ["A dot appears on **Your profile** in the menu and the bar `Unsaved changes` with **Discard** and **Save changes** appears.", "Step 3 shows `You have unsaved changes. Leave this section and discard them?` and Cancel keeps you on Your profile with the edit still there.", "Step 4 opens Appearance; returning to Your profile shows the original name."]
+        },
+        {
+          "id": "SET-NAV-05",
+          "title": "Overview rows match the workspace and open their sections",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin of a workspace with WhatsApp connected."],
+          "steps": ["Open the Overview and wait until no row shows `Loading…`.", "Compare the Team members count with Settings → Team members.", "Click the **Deals & currency** row."],
+          "data": "None.",
+          "expected": ["The WhatsApp row shows `Connected` with a green dot.", "The member count matches the Team members list.", "Clicking the row opens Deals & currency (`?tab=deals`)."]
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Your profile and language",
+      "intro": "The signed-in member's photo, display name, email address and interface language, plus read-only account details. Changes are saved from the Unsaved changes bar (or by pressing Enter in a field).",
+      "controls": [
+        { "name": "Upload photo / Change photo", "where": "Photo row, right", "what": "Opens a file picker. The chosen picture shows as a preview straight away and is uploaded when you save.", "notes": ["Accepted: PNG, JPG, WebP or GIF, up to 2 MB (hint `PNG, JPG, WebP, or GIF. Up to 2 MB.`).", "Another type shows `Unsupported image type`; a bigger file shows `Image is too large` / `Maximum 2 MB.`"] },
+        { "name": "More menu → Remove", "where": "Three-dot button next to the photo button; only when a photo is set", "what": "Removes the photo (shown at once, applied when you save). The initial letter is shown instead." },
+        { "name": "Display name", "where": "Name and email group", "what": "The name teammates see in the header, sidebar, notes and assignment lists. Up to 120 characters. Empty shows `Display name is required` on save." },
+        { "name": "Email", "where": "Name and email group", "what": "Your sign-in email. Changing it shows two extra fields and sends a confirmation link to the new address.", "notes": ["An invalid address shows `Enter a valid email address`.", "After saving: `Profile saved — check your email to confirm the address change` and an amber note `Check <new address> for a confirmation link. Your current email stays active until confirmation. Confirming signs out every device.`", "If the email part fails but the name or photo saved, you see `Profile saved` and `Email change failed: <reason>`."] },
+        { "name": "Current password", "where": "Appears under Email only when the email was changed", "what": "Required to change the email. Without it: `Enter your current password to change your email`." },
+        { "name": "Authenticator or recovery code (if enabled)", "where": "Appears under Email only when the email was changed", "what": "Needed when the member has two-step verification on." },
+        { "name": "Language", "where": "Language group", "what": "The language Bodhinox shows for you. Choices: `Workspace default (<language>)` (or `Workspace default` when the workspace has none), `English`, `Spanish (Español)`, `Korean (한국어)`, `Portuguese (Português)`.", "notes": ["After saving, the page reloads its text in the new language if it changed.", "A failure shows `Could not save your language.`"] },
+        { "name": "Account details", "where": "Bottom group, read-only", "what": "`Role` (shows the stored profile role value, usually `user`, not the workspace role), `Joined` (date the account was created) and `User ID` (internal id, useful for support tickets)." }
+      ],
+      "tests": [
+        {
+          "id": "SET-PRO-01",
+          "title": "Change display name",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as any member. Note your current display name to restore it."],
+          "steps": ["Open **Your profile**.", "Change **Display name** to `SOP Test Name`.", "Press **Save changes** in the bar.", "Reload the page and look at the header."],
+          "data": "`SOP Test Name`",
+          "expected": ["Toast `Profile saved`, the bar disappears.", "After reload the new name shows in the profile and the header.", "Restore the original name afterwards."]
+        },
+        {
+          "id": "SET-PRO-02",
+          "title": "Photo validation and remove",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A PDF file, a JPG under 2 MB, and an image over 2 MB on your computer."],
+          "steps": ["Click **Upload photo** and pick the PDF.", "Pick the image over 2 MB.", "Pick the small JPG and press **Save changes**.", "Open the three-dot menu, choose **Remove** and press **Save changes**."],
+          "data": "PDF, large image, small JPG.",
+          "expected": ["The PDF shows `Unsupported image type`.", "The large image shows `Image is too large`.", "The JPG is shown as your photo after saving.", "After Remove and save, your initial letter is shown again."]
+        },
+        {
+          "id": "SET-PRO-03",
+          "title": "Email change requires current password",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use a test account and an email inbox you control. Do not use a real member's account."],
+          "steps": ["Change **Email** to your second test address.", "Leave **Current password** empty and press **Save changes**.", "Enter the current password (and code if two-step verification is on) and save again.", "Open the confirmation email at the new address and confirm."],
+          "data": "Second test email address you own.",
+          "expected": ["Step 2 shows `Enter your current password to change your email`.", "Step 3 shows `Profile saved — check your email to confirm the address change` and the amber note naming the new address.", "Until confirmed you still sign in with the old email; confirming signs out every device."]
+        },
+        {
+          "id": "SET-PRO-04",
+          "title": "Personal language overrides the workspace default",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as any member; note your current Language choice."],
+          "steps": ["Set **Language** to `Spanish (Español)` and press **Save changes**.", "Look at the menu labels.", "Set **Language** back to the original choice and save."],
+          "data": "Spanish.",
+          "expected": ["After saving, the page text switches to Spanish.", "Other members are not affected.", "Restoring brings the original language back."]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Login & security",
+      "intro": "Change your password, link or unlink Google sign-in, see and sign out sessions, and open the two-step verification page. Everything here applies only to the signed-in person.",
+      "controls": [
+        { "name": "Password group", "where": "Top card", "what": "Fields **Current password**, **Authenticator or recovery code (if enabled)**, **New password**, **Confirm new password** and the **Update password** button (enabled when the three password fields are filled).", "notes": ["The new password needs at least 8 characters, including one uppercase letter, one number and one special character; otherwise `At least 8 characters, including one uppercase letter, one number, and one special character.`", "Different confirmation: `New password and confirmation do not match`.", "A wrong current password shows `Password update failed: <reason>`.", "On success: toast `Password updated` and you are taken to the login page to sign in again."] },
+        { "name": "Google sign-in", "where": "Second card; shown only when Google sign-in is set up on the server or already linked", "what": "Enter **Current password** and press **Link Google account** to go to Google and link it, or **Unlink Google** to remove the link (hint `After unlinking, sign in with your email and password.`). The footer shows `Linked to <email>.` when linked.", "notes": ["An account created with Google has no password: the card says so and offers **Email me a link to set a password** (`Check your inbox for a link to set your password.`).", "Results after returning from Google: `Google account linked. You can now sign in with Google.`, `That Google account is already linked to another user.`, `A different Google account is already linked. Unlink it first.`, `Google linking was cancelled.`, `Google linking failed. Try again.`, `Google is unavailable right now. Try again later.`"] },
+        { "name": "Where you’re signed in", "where": "Third card", "what": "One row per active session: browser · device, `This device` for the current one, and `Active <time> · Signed in <date>`. **Sign out** on another row ends that session. **Sign out of N other sessions** ends all sessions except this one.", "notes": ["Load error: `Couldn’t load your sessions.`; sign-out error: `Couldn’t sign out that session. Try again.`"] },
+        { "name": "Active sessions → Sign out of all devices", "where": "Fourth card", "what": "Opens `Sign out everywhere?`; **Sign out everywhere** signs out every device including this one and opens the login page. **Cancel** closes it." },
+        { "name": "Send verification delivery test", "where": "Owner only, below the sessions cards", "what": "Sends one test email to your own address to check that sign-up verification emails are delivered. Shows `Test email accepted for delivery. Check your inbox.` or `Email test failed. Try again or check the mail configuration.` It does not change your password or team access." },
+        { "name": "Manage two-step verification and recovery codes", "where": "Link at the bottom", "what": "Opens the `/mfa` page `Account security`.", "notes": ["Status line `Multi-factor authentication: Enabled` or `Disabled`.", "To turn on: enter **Current password**, press **Set up authenticator**, add the shown `Authenticator setup secret` to an authenticator app, enter the **Six-digit authenticator code** and press **Verify and enable**.", "After enabling, recovery codes are shown once: `Save these recovery codes somewhere private. Each works once. They will be shown only here.` and **I saved my codes**.", "To turn off: current password plus an authenticator or recovery code, then **Disable MFA and sign out all sessions**.", "**Sign out all devices** is also on this page; **Back to settings** returns.", "A Google-only account confirms setup with a Google sign-in in the last 10 minutes; it may show **Sign in with Google again**."] }
+      ],
+      "tests": [
+        {
+          "id": "SET-SEC-01",
+          "title": "Password rules are enforced",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in with a test account that has a password."],
+          "steps": ["Fill **Current password**, enter `short` in **New password** and **Confirm new password**, press **Update password**.", "Enter `Valid#Pass1` and `Valid#Pass2` as new and confirm, press **Update password**."],
+          "data": "`short`, `Valid#Pass1`, `Valid#Pass2`.",
+          "expected": ["First attempt shows `At least 8 characters, including one uppercase letter, one number, and one special character.`", "Second attempt shows `New password and confirmation do not match`.", "The password is not changed."]
+        },
+        {
+          "id": "SET-SEC-02",
+          "title": "Change password signs you in again",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test account; you know its password."],
+          "steps": ["Enter the current password and a new valid password twice.", "Press **Update password**.", "Sign in with the new password."],
+          "data": "New password such as `Sop#Test2026`.",
+          "expected": ["Toast `Password updated` and the login page opens.", "The new password works; the old one is refused."]
+        },
+        {
+          "id": "SET-SEC-03",
+          "title": "Sign out another session",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in with the same test account in two browsers (A and B)."],
+          "steps": ["In browser A open **Login & security** and find the row for browser B.", "Press **Sign out** on that row.", "In browser B click anywhere in the app."],
+          "data": "Two browsers.",
+          "expected": ["Browser A shows its own row as `This device` and B's row disappears after sign-out.", "Browser B is sent to the login page."]
+        },
+        {
+          "id": "SET-SEC-04",
+          "title": "Turn two-step verification on and off",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test account with a password and an authenticator app on your phone."],
+          "steps": ["Click **Manage two-step verification and recovery codes**.", "Enter **Current password**, press **Set up authenticator**, add the secret to the app.", "Enter the 6-digit code and press **Verify and enable**; copy the recovery codes and press **I saved my codes**.", "Sign out and sign in again.", "Return to `/mfa`, enter password and a code, press **Disable MFA and sign out all sessions**."],
+          "data": "Authenticator app.",
+          "expected": ["After step 3 the status shows `Enabled` and recovery codes were shown once.", "Step 4 asks for a code after the password.", "Step 5 signs you out everywhere and the status is `Disabled` on the next sign-in."]
+        },
+        {
+          "id": "SET-SEC-05",
+          "title": "Owner sees the email delivery test, an admin does not",
+          "level": "simple",
+          "roles": ["Owner", "Admin"],
+          "sends": true,
+          "pre": ["The owner's sign-in email is an inbox you can check (test workspace)."],
+          "steps": ["As the owner open **Login & security** and press **Send verification delivery test**.", "Check the owner's inbox.", "Sign in as an admin and open **Login & security**."],
+          "data": "None.",
+          "expected": ["The owner sees `Test email accepted for delivery. Check your inbox.` and the email arrives.", "The admin does not see the delivery test block."]
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications",
+      "intro": "Each member chooses, per event, whether they get an in-app notification, an email digest and a browser push; sets quiet hours; turns on push for this browser; and turns on desktop alerts for new customer messages. These settings are personal. The grid and quiet hours are saved from the Unsaved changes bar; push and browser alerts act at once.",
+      "controls": [
+        { "name": "Event grid", "where": "Top table with columns Event, In app, Email digest, Push", "what": "One row per event with three switches. Events: `New messages in my conversations`, `Mentions`, `Missed first-reply targets`, `Campaigns finished`, `Templates rejected`, `Number quality changes`, `New bookings`, `Cancelled bookings`, `Moved bookings`, `No-shows`, `Automation notices`, `Webhooks switched off`. Each row has a one-line description.", "notes": ["New members start with In app on and Email and Push off for every event.", "When the server has no email delivery: `Email digests are not available because this workspace has no email delivery set up.` and email switches that are off cannot be turned on.", "When push is not set up on the server: `Push notifications are not set up on this server yet.` and push switches that are off cannot be turned on.", "Footnote: `The email digest arrives at most every 30 minutes and lists only notification titles and links, never message content.`"] },
+        { "name": "Quiet hours → Pause email and push", "where": "Quiet hours group", "what": "Switch. When on, email and push pause between two times; in-app notifications still collect (`In-app notifications still collect quietly.`).", "notes": ["Shows **Quiet between** with two time fields and `Times in <your browser time zone>`. The time zone saved is your browser's.", "Same start and end shows `Choose two different times` and the save is refused with `Check the marked fields`."] },
+        { "name": "Let mentions through", "where": "Quiet hours group, when quiet hours are on", "what": "When on, a teammate who mentions you can still reach you during quiet hours." },
+        { "name": "This browser → Push on this browser", "where": "This browser group", "what": "**Turn on** asks the browser for permission and registers push for this browser; **Turn off** removes it. The description shows `On. This is your only device.` or `On. # devices get your push notifications.`, or `Turn on to get push notifications here, even when Bodhinox is closed.`", "notes": ["Blocked by the browser: `The browser blocked notifications. Allow them in the site settings, then try again.`", "Unsupported browser: `This browser cannot receive push notifications.`"] },
+        { "name": "Try it → Send a test", "where": "This browser group", "what": "Sends a sample notification to this browser: by push when push is on (`Test sent. It should appear in a moment.`), else a local browser notification (`Test notification shown`), else `Turn on push or browser notifications first.`" },
+        { "name": "Browser notifications → Notify me about new customer messages", "where": "Bottom card", "what": "Desktop alert for every new customer message while the app is open in a browser tab, even on another page. Saved in this browser only.", "notes": ["Status in the footer: `Allowed by your browser.`, `Turning this on will ask your browser for permission.` or `Blocked in browser settings`.", "When blocked the switch is disabled and an amber note explains how to allow notifications via the lock icon next to the address bar, then reload.", "If no prompt appears: `If no permission prompt appears, open this site in Chrome, Edge, or Firefox and allow notifications. Embedded browsers may not support the prompt.`"] },
+        { "name": "Send test notification", "where": "Browser notifications card, bell button", "what": "Shows `Test notification` / `Notifications are working. New customer messages will show up like this.` Disabled until the switch is on." }
+      ],
+      "tests": [
+        {
+          "id": "SET-NOT-01",
+          "title": "Turn off in-app mentions",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Two test members, A and B, in the same workspace. Note A's Mentions settings."],
+          "steps": ["As A switch **In app** off for `Mentions` and press **Save changes**.", "As B mention A in an internal note in a test conversation.", "Check A's notification bell.", "Restore A's setting."],
+          "data": "Internal note mentioning A.",
+          "expected": ["Toast `Changes saved`.", "A gets no in-app notification for the mention.", "After restoring, a new mention appears in A's bell."]
+        },
+        {
+          "id": "SET-NOT-02",
+          "title": "Quiet hours need two different times",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as any member."],
+          "steps": ["Switch on **Pause email and push**.", "Set both times to `22:00`.", "Press **Save changes**."],
+          "data": "22:00 and 22:00.",
+          "expected": ["`Choose two different times` shows under the times and the toast `Check the marked fields` appears.", "Nothing is saved; set an end time such as `07:00` and save to see `Changes saved`."]
+        },
+        {
+          "id": "SET-NOT-03",
+          "title": "Discard puts the saved grid back",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as any member."],
+          "steps": ["Change three switches in the grid.", "Press **Discard**."],
+          "data": "Any three switches.",
+          "expected": ["The switches return to their saved positions and the Unsaved changes bar disappears."]
+        },
+        {
+          "id": "SET-NOT-04",
+          "title": "Push test on this browser",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Chrome or Edge; push is set up on the server (no `Push notifications are not set up on this server yet.` line)."],
+          "steps": ["Press **Turn on** under This browser and allow the browser prompt.", "Press **Send a test**.", "Press **Turn off**."],
+          "data": "None.",
+          "expected": ["Toast `Push is on for this browser` and the description shows the device count.", "A Bodhinox notification appears and the toast `Test sent. It should appear in a moment.`", "Toast `Push is off for this browser`."]
+        },
+        {
+          "id": "SET-NOT-05",
+          "title": "Desktop alert for a new customer message",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer, messaging the business WhatsApp number. Browser notifications allowed for the site."],
+          "steps": ["Switch on **Notify me about new customer messages** and press the bell **Send test notification**.", "Open another page in Bodhinox (for example Contacts) and keep the tab open.", "From your phone send `notify test` to the business number."],
+          "data": "`notify test` from the tester's phone.",
+          "expected": ["The test shows `Test notification`.", "A desktop notification for the new message appears while you are on the other page."]
+        },
+        {
+          "id": "SET-NOT-06",
+          "title": "Blocked browser permission is explained",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["In the browser's site settings, set Notifications to Block for the app's address."],
+          "steps": ["Reload Settings → Notifications.", "Look at the Browser notifications card."],
+          "data": "None.",
+          "expected": ["The footer says `Blocked in browser settings`, the switch is disabled, and the amber note explains how to allow notifications and reload.", "Reset the site permission afterwards."]
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "intro": "Light or dark mode and the accent colour. The change applies at once and is saved in this browser only, so another computer or browser keeps its own choice. There is no save button.",
+      "controls": [
+        { "name": "Mode", "where": "Top, two cards", "what": "`Light` or `Dark`. The chosen card is marked `Active`. Light is the default." },
+        { "name": "Accent color", "where": "Grid of colour cards", "what": "Choose one of `Blue` (default), `Copper`, `Violet`, `Emerald`, `Cobalt`, `Amber`, `Rose`. Buttons, links and highlights change to that colour straight away." }
+      ],
+      "tests": [
+        {
+          "id": "SET-APP-01",
+          "title": "Dark mode applies at once and survives reload",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as any member."],
+          "steps": ["Open **Appearance** and click **Dark**.", "Reload the page.", "Look at the Appearance entry in the menu."],
+          "data": "None.",
+          "expected": ["The whole app turns dark without a save.", "It stays dark after reload.", "The menu hint shows `Dark`."]
+        },
+        {
+          "id": "SET-APP-02",
+          "title": "Accent colour changes buttons",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as any member."],
+          "steps": ["Click the **Emerald** card.", "Open the Overview."],
+          "data": "None.",
+          "expected": ["Buttons and the active menu icon are green.", "The Overview Appearance row reads `Light mode · Emerald accent` (or Dark)."]
+        },
+        {
+          "id": "SET-APP-03",
+          "title": "Choice is per browser",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Same account signed in in two browsers."],
+          "steps": ["In browser A choose **Dark** and **Rose**.", "Reload browser B."],
+          "data": "None.",
+          "expected": ["Browser B keeps its own mode and colour; Appearance is not shared between devices.", "Set browser A back to your usual choice."]
+        },
+        {
+          "id": "SET-APP-04",
+          "title": "Viewer can change appearance",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open **Appearance** and choose **Cobalt**."],
+          "data": "None.",
+          "expected": ["The colour changes; appearance is personal, so the read-only role does not block it."]
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy & access",
+      "intro": "Export the workspace's data, approve or grant Bodhinox support access, leave the workspace, create another workspace, request deletion of the workspace and delete your own account. Several of these are destructive: run them only on a test workspace and test account.",
+      "controls": [
+        { "name": "Export workspace data → Request export", "where": "First card; owners and admins only", "what": "Starts a background export of the workspace's contacts, conversations, messages, deals, flows, automations, templates, orders, appointments, invoices and more, as a zip file. The button reads `Preparing export...` while one is running.", "notes": ["Members with two-step verification must enter **Authenticator or recovery code** first.", "Each export is listed with its date and status `Queued`, `Preparing`, `Ready`, `Failed` or `Expired`; a ready one shows its size in MB and **Download**.", "Downloads are available for 7 days. Passwords, tokens, keys and other credentials are never included. Requests and downloads are recorded in the audit log.", "Only one export at a time: `An export is already being prepared. Wait for it to finish.`", "Without file storage on the server: `Exports are not available because file storage is not set up on this server.`", "The list refreshes itself every 10 seconds while an export is queued or running."] },
+        { "name": "Support access", "where": "Second card; owners and admins only", "what": "Lists Bodhinox support requests to see this workspace's diagnostics (connection statuses, counts and error codes; never messages, contacts or secrets). Each shows the support email, the reason, `Requested <date> for <minutes> minutes`, and a status: `Waiting for you`, `Active`, `Denied`, `Revoked` or `Expired`.", "notes": ["**Approve** / **Deny** on a waiting request; **Revoke** on active access. Access ends by itself at the end of the period (`Access ends <date>`).", "Messages: `Access approved.`, `Request denied.`, `Access revoked.`, `That request is more than 7 days old. Support can ask again.`, `That request was already answered.`"] },
+        { "name": "Give access without a request", "where": "Support access card, top-right button opens a side panel", "what": "For a support case you opened: enter **Support email** (must be a Bodhinox support address), **Reason** (at least 10 characters) and **Access for** (`1 hour`, `4 hours` or `24 hours`), then **Give access**.", "notes": ["Wrong email: `That email is not a Bodhinox support address.`; an open request already exists: `That person already has an open request or active access.`"] },
+        { "name": "Leave workspace → Leave this workspace", "where": "Shown to everyone except the owner", "what": "Asks `Leave workspace` / `Stop being a member of <name>. You are moved to your other workspace.` with **Leave now** and **Back**. Leaving opens your other workspace.", "notes": ["If it is your only workspace: `This is your only workspace. Delete your account instead.`"] },
+        { "name": "Create another workspace", "where": "Card with **Workspace name** (up to 100 characters) and **Create workspace**", "what": "Creates a separate workspace that you own and switches to it straight away.", "notes": ["`Verify your email address first.` if your email is not verified; `You already own the maximum number of workspaces.` at the limit."] },
+        { "name": "Delete workspace → Delete this workspace", "where": "Owner only", "what": "Opens a side panel listing the effects: sending stops at once (campaigns, flows, automations and AI replies pause; incoming messages and opt-outs keep working), nothing is deleted for 30 days and the request can be cancelled, a paid plan is cancelled at the end of the period, export first. Type the workspace name exactly, enter **Current password** and the code if two-step verification is on, then **Request deletion**.", "notes": ["Afterwards the card shows in red `Deletion requested. Sending is stopped. Nothing is deleted before <date>, and the owner can cancel until then.` and **Cancel deletion request**.", "Cancelling shows `The deletion request was cancelled. Sending can resume. If your paid plan was set to cancel, choose a plan again in Billing.`", "Non-owners see `Only the workspace owner can request deletion.` (and the pending notice when there is one).", "A workspace suspended by the operator shows `This workspace is suspended by the service operator, so deletion cannot be requested here. Contact support.`"] },
+        { "name": "Delete my account", "where": "Last card", "what": "Side panel: you cannot delete your account while you own a workspace with other members; workspaces where you are the only member get a 30-day deletion request; your name, email, password and two-step verification are removed. Type `DELETE`, enter the current password (and code), press **Delete my account**. You are signed out.", "notes": ["Blocked with `Transfer ownership of the workspaces you share with others, or remove their members, first.` or `Request deletion of your workspace with a paid plan first; that cancels the plan.`"] }
+      ],
+      "tests": [
+        {
+          "id": "SET-PRV-01",
+          "title": "Request and download a workspace export",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace with some contacts. Signed in as an admin. File storage is set up (no `Exports are not available` message)."],
+          "steps": ["Open **Privacy & access** and press **Request export** (enter the code if asked).", "Wait until the row shows `Ready` (the list refreshes by itself).", "Press **Download** and open the zip.", "Open Settings → Audit log."],
+          "data": "None.",
+          "expected": ["The button shows `Preparing export...` and a row appears with `Queued` then `Preparing`.", "The ready row shows a size in MB.", "The zip contains data files; no passwords or tokens.", "The audit log records the export request and download."]
+        },
+        {
+          "id": "SET-PRV-02",
+          "title": "Agent does not see export or support access",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Privacy & access**."],
+          "data": "None.",
+          "expected": ["Only Leave workspace, Create another workspace, Delete workspace (with `Only the workspace owner can request deletion.`) and Delete my account are shown."]
+        },
+        {
+          "id": "SET-PRV-03",
+          "title": "Support access grant validation",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace. Signed in as an admin."],
+          "steps": ["Press **Give access** in Support access.", "Enter `someone@example.com`, reason `short`.", "Change the reason to `Testing support access flow` and press **Give access**."],
+          "data": "Non-support email.",
+          "expected": ["With a 5-character reason the **Give access** button stays disabled.", "With a valid reason the result is `That email is not a Bodhinox support address.` and nothing is granted."]
+        },
+        {
+          "id": "SET-PRV-04",
+          "title": "Request and cancel workspace deletion",
+          "level": "complex",
+          "roles": ["Owner"],
+          "sends": false,
+          "pre": ["ONLY on a disposable test workspace you own, with no paid plan. Never on a live business workspace. Undo by pressing **Cancel deletion request** in the same session."],
+          "steps": ["Press **Delete this workspace**.", "Type the name with one wrong letter and check the button.", "Type the exact name, enter the password (and code), press **Request deletion**.", "Open Campaigns and try to start a test campaign.", "Back in Privacy & access press **Cancel deletion request**."],
+          "data": "Test workspace name.",
+          "expected": ["With a wrong name **Request deletion** stays disabled.", "After requesting: `Deletion requested.` and the red pending notice with the date 30 days ahead.", "Automatic sending is stopped while the request is pending.", "After cancelling: `The deletion request was cancelled. Sending can resume...`"]
+        },
+        {
+          "id": "SET-PRV-05",
+          "title": "Create another workspace and leave it",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A verified test account that is a non-owner member of a test workspace."],
+          "steps": ["In **Create another workspace** type `SOP Temp WS` and press **Create workspace**.", "Switch back to the original test workspace with the workspace switcher.", "In **Leave workspace** press **Leave this workspace** and then **Back**."],
+          "data": "`SOP Temp WS`.",
+          "expected": ["You land on the dashboard of `SOP Temp WS` as its owner.", "**Back** closes the question and you stay a member.", "Remove `SOP Temp WS` later with Delete workspace if it is not needed."]
+        },
+        {
+          "id": "SET-PRV-06",
+          "title": "Delete account needs the keyword",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A throwaway test account only."],
+          "steps": ["Press **Delete my account**.", "Type `delete` in lower case.", "Press **Back**."],
+          "data": "`delete`.",
+          "expected": ["The **Delete my account** button in the panel stays disabled until `DELETE` is typed exactly.", "**Back** closes the panel and nothing changes."]
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "title": "Workspace",
+      "intro": "Details that apply to the whole team: the workspace name, time zone, default language and working hours. The time zone and hours are the same stored values as Settings → Inbox → Working hours and away message; changing them in either place changes both. Saved from the Unsaved changes bar. Workspace-wide: note the original values and restore them after a test, or use a test workspace.",
+      "controls": [
+        { "name": "Workspace name", "where": "First group", "what": "The name the team sees, up to 80 characters. Empty shows `Enter a workspace name`." },
+        { "name": "Time zone", "where": "First group", "what": "Type or pick a time zone name such as `Asia/Kolkata` (the field suggests names as you type). Used for working hours and reports.", "notes": ["An unknown name is refused on save with `Choose a valid time zone.`"] },
+        { "name": "Default language", "where": "First group", "what": "Interface language for members who have not chosen their own: `Not set (app default)`, English, Spanish, Korean or Portuguese." },
+        { "name": "Working hours (per day)", "where": "Second group, one row per weekday", "what": "A switch per day: off shows `Closed`; on adds `09:00` to `18:00`. Each range has an opening and closing time and a bin button to remove it. **Add hours** adds another range for the same day (up to 4 per day), starting where the last one ends.", "notes": ["A closing time not after the opening time shows `Closing time must be after opening time` and the save is refused (`Check the marked fields`).", "Choosing `23:59` as the closing time means until midnight.", "Footer: `Outside these hours, customers get your after-hours reply.`"] },
+        { "name": "Copy Monday to weekdays", "where": "Working hours group header", "what": "Copies Monday's ranges to Tuesday through Friday (`Monday copied to Tuesday through Friday`). Saved with the rest when you press Save changes." },
+        { "name": "Read-only notice", "where": "Under the first group, for agents and viewers", "what": "`Only admins and owners can change these settings.` All fields are disabled." }
+      ],
+      "tests": [
+        {
+          "id": "SET-WS-01",
+          "title": "Rename the workspace",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace, or note the current name and restore it."],
+          "steps": ["Change **Workspace name** to `SOP Test Workspace`.", "Press **Save changes**.", "Clear the name and press **Save changes**."],
+          "data": "`SOP Test Workspace`, then empty.",
+          "expected": ["First save shows `Changes saved` and the new name appears in the workspace switcher.", "Empty name shows `Enter a workspace name` and is not saved.", "Restore the original name."]
+        },
+        {
+          "id": "SET-WS-02",
+          "title": "Working hours validation and copy Monday",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Note the current working hours (screenshot) to restore them, or use a test workspace."],
+          "steps": ["Set Monday to `10:00` to `09:00` and press **Save changes**.", "Set Monday to `09:30` to `17:30`.", "Press **Copy Monday to weekdays** and **Save changes**.", "Open Settings → Inbox and look at Working hours."],
+          "data": "Monday 10:00–09:00, then 09:30–17:30.",
+          "expected": ["Step 1 shows `Closing time must be after opening time` and `Check the marked fields`.", "After copy, Tuesday to Friday show 09:30–17:30; save shows `Changes saved`.", "Settings → Inbox shows the same hours.", "Restore the original hours."]
+        },
+        {
+          "id": "SET-WS-03",
+          "title": "Default language applies to members without their own",
+          "level": "simple",
+          "roles": ["Admin", "Agent"],
+          "sends": false,
+          "pre": ["Test workspace; an agent whose Your profile → Language is `Workspace default`."],
+          "steps": ["As admin set **Default language** to `Portuguese (Português)` and save.", "Sign in as the agent.", "Restore the default language."],
+          "data": "Portuguese.",
+          "expected": ["The agent sees the app in Portuguese; their profile Language shows `Workspace default (Portuguese (Português))`."]
+        },
+        {
+          "id": "SET-WS-04",
+          "title": "Agent sees workspace settings read-only",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Workspace**."],
+          "data": "None.",
+          "expected": ["All fields and day switches are disabled, **Copy Monday to weekdays** is not shown, and `Only admins and owners can change these settings.` is shown."]
+        },
+        {
+          "id": "SET-WS-05",
+          "title": "Invalid time zone is refused",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Note the current time zone."],
+          "steps": ["Type `Mars/Base` in **Time zone** and press **Save changes**."],
+          "data": "`Mars/Base`.",
+          "expected": ["Toast `Choose a valid time zone.`; the stored time zone is unchanged."]
+        }
+      ]
+    },
+    {
+      "id": "channels",
+      "title": "Channels (overview)",
+      "intro": "Which channels the workspace uses. Each channel has its own inbox, flows and automations. The Channels section has tabs: **Overview** (documented here), **WhatsApp** (see [WhatsApp setup](#whatsapp-setup)) and **Instagram** (see [Instagram](#instagram)); a tab is shown only for a channel that is on. Turning a channel on or off is workspace-wide: use a test workspace or agree it with the owner.",
+      "controls": [
+        { "name": "Channel tabs", "where": "Top of the Channels section", "what": "`Overview`, `WhatsApp`, `Instagram`. Only shown when at least one channel tab is available." },
+        { "name": "Channel row", "where": "Overview tab, one row per channel", "what": "Channel icon and name with a status badge: `Off`, `Not connected`, `Connected`, `Needs attention` or `Not available`.", "notes": ["Notes under the name explain why the switch is locked: `Disconnect <channel> before turning it off, so no messages are missed.`, `Keep at least one channel on.`, `Instagram isn't included in your plan.`, `Instagram isn't available yet.`"] },
+        { "name": "On/off switch", "where": "Right of each row", "what": "Turns the channel on or off for the workspace (`Channels updated`). Admins and owners only.", "notes": ["Locked while the channel is connected (disconnect first), when it is the last channel on, or when the plan or platform does not offer it.", "Server refusals show the same texts, for example `Your plan doesn't include Instagram. Upgrade to turn it on.`"] },
+        { "name": "Connect / Manage", "where": "Row, for an enabled channel (admins)", "what": "**Connect** when not connected yet, **Manage** otherwise; opens that channel's tab." },
+        { "name": "Upgrade", "where": "Row, when the plan does not include the channel (admins)", "what": "Opens Settings → Plan & usage." },
+        { "name": "Read-only footer", "where": "Under the list for agents and viewers", "what": "`Only admins can change channels.`" }
+      ],
+      "tests": [
+        {
+          "id": "SET-CH-01",
+          "title": "A connected channel cannot be turned off",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["WhatsApp is connected."],
+          "steps": ["Open **Channels** → **Overview**.", "Look at the WhatsApp row."],
+          "data": "None.",
+          "expected": ["The badge reads `Connected`, the switch is on and disabled, and the note says `Disconnect WhatsApp before turning it off, so no messages are missed.`"]
+        },
+        {
+          "id": "SET-CH-02",
+          "title": "Turning Instagram on shows its tab",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace whose plan includes Instagram, Instagram currently off. Undo: switch it off again at the end (allowed while not connected)."],
+          "steps": ["Switch **Instagram** on.", "Look at the tabs and the Overview page.", "Switch Instagram off again."],
+          "data": "None.",
+          "expected": ["Toast `Channels updated`; the row shows `Not connected` and a **Connect** button.", "An **Instagram** tab appears and the Overview lists an Instagram row.", "After switching off the tab disappears."]
+        },
+        {
+          "id": "SET-CH-03",
+          "title": "Last channel stays on",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace with only one channel on and it not connected."],
+          "steps": ["Look at that channel's row."],
+          "data": "None.",
+          "expected": ["The switch is disabled with `Keep at least one channel on.`"]
+        },
+        {
+          "id": "SET-CH-04",
+          "title": "Old link to a hidden channel opens Channels",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Instagram is off for the workspace."],
+          "steps": ["Open `/settings?tab=instagram`."],
+          "data": "None.",
+          "expected": ["The Channels Overview opens instead of an Instagram page, and no Instagram tab is shown."]
+        },
+        {
+          "id": "SET-CH-05",
+          "title": "Agent sees channels read-only",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Channels**."],
+          "data": "None.",
+          "expected": ["Switches are disabled, no Connect or Manage buttons, footer includes `Only admins can change channels.`"]
+        }
+      ]
+    },
+    {
+      "id": "inbox",
+      "title": "Inbox settings",
+      "intro": "How the shared inbox behaves for the whole workspace: reply target, time zone and working hours, away message (also on Instagram), first-reply target (SLA), auto-resolve, routing rules, the pause of automations after an agent reply, automatic assignment with per-agent capacity, and what agents can see. All are workspace-wide; every member can read them and only owners and admins can change them. Each card saves on its own. How these rules show up in the Inbox itself is in [Inbox → rules](#inbox/rules). Before any test here, screenshot the current values and restore them afterwards, or use a test workspace.",
+      "controls": [
+        { "name": "Reply target (minutes)", "where": "First card `Inbox`", "what": "Workspace reply target used by waiting queues and operational reports. A whole number from 1 to 1440. **Save target** saves it (`Reply target saved.`).", "notes": ["Out of range or not a whole number: `Enter a whole number from 1 to 1440.` and Save target stays disabled.", "Read-only for others: `Only workspace administrators can change this setting.`"] },
+        { "name": "Time zone", "where": "Working hours and away message card", "what": "Same value as Settings → Workspace → Time zone." },
+        { "name": "Working hours (per day)", "where": "Working hours group", "what": "Day switches, opening and closing times, bin button and **Add hours** (up to 4 ranges per day), same as on the Workspace page. Footer: `Leave every day closed to treat the inbox as always open.`", "notes": ["Overlapping or reversed ranges are refused with `Check the working hours: each range must start before it ends and ranges on a day must not overlap.`"] },
+        { "name": "Away message (switch and text)", "where": "Away message group", "what": "When on, a customer who writes outside working hours gets this text once per closed period, unless a bot or flow already answered. Text up to 1024 characters; placeholder `Thanks for your message! We are closed right now and will reply when we open.`", "notes": ["Switch on with empty text is refused: `Write an away message of up to 1024 characters, or turn it off.`", "If every day is closed the inbox counts as always open, so no away message is sent."] },
+        { "name": "Send the away message on Instagram", "where": "Away message group; shown when Instagram is on for the workspace (or this switch is already on)", "what": "Uses the same away text for Instagram DMs. Sent only within 24 hours of the customer's message.", "notes": ["Disabled with `Write an away message first.` while the text is empty.", "Clearing the away text and saving turns this switch off."] },
+        { "name": "First reply target (minutes)", "where": "Last group of the card", "what": "Owners, admins and the assignee are alerted when a conversation waits longer than this for a first reply (the `Missed first-reply targets` notification). Empty means `Off`. Whole number 1 to 10080.", "notes": ["Out of range: `The first reply target must be a whole number of minutes between 1 and 10080.`"] },
+        { "name": "Auto-resolve after (hours)", "where": "Last group of the card", "what": "Idle conversations where your team spoke last are resolved after this many hours. A customer waiting for a reply is never resolved. Empty means `Off`. Whole number 1 to 720.", "notes": ["Out of range: `Auto-resolve must be a whole number of hours between 1 and 720.`"] },
+        { "name": "Save", "where": "Below the Working hours and away message card (admins)", "what": "Saves time zone, hours, away message, Instagram switch, first reply target and auto-resolve together: `Inbox settings saved` or the server's reason." },
+        { "name": "Routing rules list", "where": "Routing rules card (admins only; others see `Only admins and owners can manage routing rules.`)", "what": "Numbered list of rules in order. Each row: on/off switch, name, who it assigns to (a name, `Round robin: <names>` or `Team: <team>`) and `moves on after N minutes without a reply` when set. Empty: `No rules yet. Conversations stay unassigned until someone picks them up.`", "notes": ["The first enabled rule from the top whose conditions all match decides who gets the conversation.", "Up to 50 rules; **Add rule** disappears at 50."] },
+        { "name": "Rule more menu", "where": "Three dots on a rule", "what": "**Edit rule**, **Move up**, **Move down**, **Delete rule** (asks `Delete the rule “<name>”?`; then `Rule deleted`)." },
+        { "name": "Add rule / Edit routing rule panel", "where": "Side panel `New routing rule` / `Edit routing rule`", "what": "**Name** (required, up to 120 characters). **Conditions** (all filled ones must match; checked when a customer writes in a conversation with no assignee and no bot handling it): **Message contains any of** (comma-separated words, up to 20), **Contact has any of these tags** (checkboxes, when tags exist), **WhatsApp number** (only when the workspace has more than one number; `Any number`), **Channel** (`Any channel`, `WhatsApp`, `Instagram`), **Time** (`Any time`, `During working hours`, `Outside working hours`). **Assign to**: `One member`, `Round robin across members`, or `A team (round robin)` (when teams exist). **Move to the next member after (minutes)** (empty is off). **Save** / **Cancel**.", "notes": ["Save is disabled until there is a name and at least one member (or a team).", "Viewers are not offered as assignees.", "A deleted member shows as `Former member`; a deleted team as `deleted team`."] },
+        { "name": "Automations after an agent replies → Resume automations", "where": "Pause card", "what": "When a teammate replies, automated replies pause so they do not talk over each other. Choose when they resume: `Only when someone resumes them`, or `After 30 minutes`, `1 hour`, `3 hours`, `6 hours`, `12 hours`, `1 day`. **Save** applies it (`Saved`)." },
+        { "name": "Automatic assignment", "where": "Assignment card, radio list", "what": "`Off: leave new conversations unassigned`, `Evenly: spread new conversations across online agents`, `By rules: use your routing rules` (the default). Saves as soon as you pick one (`Assignment settings saved.`)." },
+        { "name": "Most open conversations per agent", "where": "Below Automatic assignment (admins only)", "what": "One row per member who can receive conversations, with `N open now` and a limit box (empty is `No limit`) and **Save** per row. An agent at the limit is skipped.", "notes": ["Must be a whole number from 1 to 1000; anything else shows the help text `An agent at this limit is skipped. Leave empty for no limit.` as an error."] },
+        { "name": "What agents can see", "where": "Visibility card, radio list", "what": "`Every conversation` (default) or `Only their own, their team's and unassigned conversations`. Admins and owners always see every conversation. Saves as soon as you pick (`Visibility saved.`)." }
+      ],
+      "tests": [
+        {
+          "id": "SET-INB-01",
+          "title": "Reply target validation",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Note the current reply target to restore it."],
+          "steps": ["Type `0` in **Reply target (minutes)**.", "Type `30` and press **Save target**.", "Reload the page."],
+          "data": "`0`, `30`.",
+          "expected": ["`0` shows `Enter a whole number from 1 to 1440.` and Save target is disabled.", "`30` saves with `Reply target saved.` and stays after reload.", "Restore the original value."]
+        },
+        {
+          "id": "SET-INB-02",
+          "title": "Away message sent outside working hours",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test workspace, or owner agreement and a screenshot of current hours to restore. Use your own phone as the customer. No flow or bot replies to the test message."],
+          "steps": ["Set today's hours to a range that has already ended (for example `06:00` to `07:00`).", "Switch **Away message** on, text `SOP away test`, press **Save**.", "From your phone send `hello after hours` to the business number.", "Send a second message `second` a minute later.", "Restore the original hours and away settings."],
+          "data": "Phone → business number: `hello after hours`, `second`.",
+          "expected": ["Save shows `Inbox settings saved`.", "Your phone receives `SOP away test` once.", "The second message does not trigger another away message in the same closed period."]
+        },
+        {
+          "id": "SET-INB-03",
+          "title": "Away switch needs text",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Note the current away settings."],
+          "steps": ["Switch **Away message** on, clear the text and press **Save**."],
+          "data": "Empty text.",
+          "expected": ["Toast `Write an away message of up to 1024 characters, or turn it off.`; nothing is saved."]
+        },
+        {
+          "id": "SET-INB-04",
+          "title": "Instagram away switch depends on the text",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Instagram channel is on. Note the current away settings."],
+          "steps": ["Clear the away text.", "Look at **Send the away message on Instagram**.", "Type `We are closed` in the text."],
+          "data": "`We are closed`.",
+          "expected": ["With no text the Instagram switch is disabled with `Write an away message first.`", "With text it can be switched on; help text reads `Uses the same away message. Sent only within 24 hours of the customer’s message.`"]
+        },
+        {
+          "id": "SET-INB-05",
+          "title": "First reply target alert",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test workspace or owner agreement; note the current value. Use your own phone. The admin has `Missed first-reply targets` in-app on in Notifications."],
+          "steps": ["Set **First reply target (minutes)** to `1` and press **Save**.", "From your phone send `sla test` and do not reply.", "Wait 2 to 3 minutes and check the notification bell.", "Restore the original value."],
+          "data": "`sla test` from the tester's phone.",
+          "expected": ["A `Missed first-reply targets` notification appears for the test conversation."]
+        },
+        {
+          "id": "SET-INB-06",
+          "title": "Out-of-range SLA and auto-resolve",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Note current values."],
+          "steps": ["Enter `20000` in First reply target and press **Save**.", "Clear it, enter `1000` in Auto-resolve and press **Save**."],
+          "data": "`20000`, `1000`.",
+          "expected": ["First: `The first reply target must be a whole number of minutes between 1 and 10080.`", "Second: `Auto-resolve must be a whole number of hours between 1 and 720.`", "Nothing is saved."]
+        },
+        {
+          "id": "SET-INB-07",
+          "title": "Keyword routing rule assigns a member",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test workspace or owner agreement. Automatic assignment is `By rules`. Use your own phone; its conversation is unassigned and no bot is handling it. Delete the rule afterwards."],
+          "steps": ["Press **Add rule**; Name `SOP refund`, **Message contains any of** `refund`, **Assign to** `One member` and tick a test agent; **Save**.", "Use **Move up** until it is rule 1.", "From your phone send `I want a refund`.", "Open the conversation in the Inbox.", "Delete the rule."],
+          "data": "Message `I want a refund`.",
+          "expected": ["`Rule saved` and the rule shows the agent's name.", "The conversation is assigned to the chosen agent.", "Delete asks `Delete the rule “SOP refund”?` and then `Rule deleted`."]
+        },
+        {
+          "id": "SET-INB-08",
+          "title": "Disabled rule is skipped",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["The `SOP refund` rule from SET-INB-07 exists (recreate it). Your phone's conversation is unassigned again."],
+          "steps": ["Switch the rule off.", "Send `refund please` from your phone.", "Check the assignee, then delete the rule."],
+          "data": "`refund please`.",
+          "expected": ["The conversation is not assigned by that rule."]
+        },
+        {
+          "id": "SET-INB-09",
+          "title": "Rule panel validation",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Press **Add rule**.", "Type a name but tick no member.", "Switch to `Round robin across members` and tick two members.", "Press **Cancel**."],
+          "data": "Any name.",
+          "expected": ["**Save** stays disabled until at least one member is ticked.", "With round robin two members can be ticked.", "Cancel closes the panel and no rule is added."]
+        },
+        {
+          "id": "SET-INB-10",
+          "title": "Pause automations after an agent reply",
+          "level": "complex",
+          "roles": ["Admin", "Agent"],
+          "sends": true,
+          "pre": ["Test workspace with a flow or automation that replies to a keyword such as `menu`. Note the current pause value. Use your own phone."],
+          "steps": ["Set **Resume automations** to `After 30 minutes` and press **Save**.", "From your phone send `hello`; as an agent reply `Hi from the team`.", "From your phone send `menu` within 30 minutes.", "Restore the original pause value."],
+          "data": "`hello`, agent reply, then `menu`.",
+          "expected": ["`Saved` after step 1.", "The automation does not reply to `menu` while the pause is active."]
+        },
+        {
+          "id": "SET-INB-11",
+          "title": "Capacity limit validation",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Note the member's current limit."],
+          "steps": ["In **Most open conversations per agent** type `abc` for a member and press **Save**.", "Type `5` and press **Save**.", "Clear the box and press **Save**."],
+          "data": "`abc`, `5`, empty.",
+          "expected": ["`abc` shows `An agent at this limit is skipped. Leave empty for no limit.` as an error.", "`5` shows `Assignment settings saved.`", "Empty saves `No limit`."]
+        },
+        {
+          "id": "SET-INB-12",
+          "title": "Restricted visibility for agents",
+          "level": "complex",
+          "roles": ["Admin", "Agent"],
+          "sends": false,
+          "pre": ["Test workspace with one conversation assigned to agent A and one assigned to agent B (not in the same team). Note the current visibility."],
+          "steps": ["Choose `Only their own, their team's and unassigned conversations`.", "Sign in as agent A and open the Inbox.", "Restore `Every conversation`."],
+          "data": "Two assigned conversations.",
+          "expected": ["Toast `Visibility saved.`", "Agent A sees their own and unassigned conversations but not B's.", "The admin still sees all."]
+        },
+        {
+          "id": "SET-INB-13",
+          "title": "Agent sees inbox settings read-only",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Inbox** in Settings."],
+          "data": "None.",
+          "expected": ["Reply target shows `Only workspace administrators can change this setting.`", "Working hours fields are disabled with `Only admins and owners can change these settings.` and no Save button.", "Routing rules shows `Only admins and owners can manage routing rules.`", "Radio buttons are disabled and no capacity list is shown."]
+        }
+      ]
+    },
+    {
+      "id": "quick-replies",
+      "title": "Quick replies",
+      "intro": "Reusable snippets, plain text or a saved interactive message (buttons or list), that agents insert from the Inbox composer. Quick replies are shared by the workspace.",
+      "controls": [
+        { "name": "New quick reply", "where": "Section header, right", "what": "Opens the side panel `New quick reply`." },
+        { "name": "Search quick replies", "where": "Above the list (shown once there is at least one)", "what": "Filters by name, text or the interactive message's preview. No match: `Nothing matches` / `Try a different word.` with **Clear search**." },
+        { "name": "Quick reply row", "where": "List", "what": "Icon (speech bubble for text, lightning for interactive), name and a one-line preview. The pencil button opens **Edit quick reply**; the three-dot menu has **Delete quick reply** (asks `Delete this quick reply?`).", "notes": ["Empty list: `No quick replies yet. Create one to reuse it across conversations.`"] },
+        { "name": "Panel: Name", "where": "Side panel", "what": "Required (`e.g. Business hours`). Empty name: `Give the quick reply a name.`" },
+        { "name": "Panel: Text / Interactive", "where": "Side panel, two tabs", "what": "**Text**: a message box (`The message text to insert`). **Interactive**: the interactive message builder (buttons or list). **Save** is enabled only when the text is filled or the interactive message is valid.", "notes": ["Saved: `Quick reply created.` or `Quick reply updated.`; failure `Couldn't save the quick reply.`"] }
+      ],
+      "tests": [
+        {
+          "id": "SET-QR-01",
+          "title": "Create a text quick reply and use it",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Signed in as an agent. A test conversation with your own phone, 24-hour window open."],
+          "steps": ["Press **New quick reply**, Name `SOP hours`, Text `We are open 9 to 6.`, **Save**.", "In the Inbox composer of the test conversation insert `SOP hours` from quick replies and send.", "Delete the quick reply afterwards."],
+          "data": "`SOP hours` / `We are open 9 to 6.`",
+          "expected": ["Toast `Quick reply created.` and the row appears with the preview.", "The text is inserted into the composer and arrives on your phone."]
+        },
+        {
+          "id": "SET-QR-02",
+          "title": "Save is blocked without text",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Press **New quick reply**, type a name only."],
+          "data": "Name only.",
+          "expected": ["**Save** stays disabled until text is entered."]
+        },
+        {
+          "id": "SET-QR-03",
+          "title": "Search and edit",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["At least two quick replies exist."],
+          "steps": ["Type part of one name in **Search quick replies**.", "Type `zzzz`.", "Press **Clear search**, edit a reply's text and save."],
+          "data": "`zzzz`.",
+          "expected": ["Only matching rows show.", "`Nothing matches` with **Clear search**.", "Edit shows `Quick reply updated.` and the new preview."]
+        },
+        {
+          "id": "SET-QR-04",
+          "title": "Delete asks first",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A test quick reply exists."],
+          "steps": ["Open its three-dot menu and choose **Delete quick reply**.", "Confirm."],
+          "data": "Test quick reply.",
+          "expected": ["The question `Delete this quick reply?` appears; after confirming the row is gone."]
+        },
+        {
+          "id": "SET-QR-05",
+          "title": "Viewer cannot save a quick reply",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Press **New quick reply**, fill name and text, press **Save**."],
+          "data": "Any.",
+          "expected": ["The save is refused with an error toast and nothing is added (the button is visible, but the server requires an agent or above)."]
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "title": "Media library",
+      "intro": "Files the team saved to reuse in conversations, and how much storage the workspace uses. **Manage files** opens the library to upload or delete files.",
+      "controls": [
+        { "name": "Storage usage", "where": "Media library card", "what": "`<size> used` (or `<used> of <limit> used` when the plan sets a limit) and `N files in the library (<size>)`. With a limit a bar shows the percentage; it turns red at 90% or more.", "notes": ["Load error: `Couldn't load storage usage.`"] },
+        { "name": "Manage files", "where": "Card header", "what": "Opens the side panel `Manage media library` with `Agents can delete their own uploads; admins can delete any file. Files used by a message in the last 30 days, a template or a flow are only removed from the library.`" },
+        { "name": "Search files / Filter by type", "where": "Manage panel, top", "what": "Search by file name; filter `All`, `Images`, `Videos`, `Audio`, `Documents`. **Load more** shows more files." },
+        { "name": "Upload", "where": "Manage panel; agents and above only", "what": "Adds a file to the library (`File added to the library`).", "notes": ["Images up to 5 MB, other files up to 16 MB; otherwise `This file type or size isn't supported. Images can be up to 5 MB, other files up to 16 MB.`"] },
+        { "name": "Delete (per file)", "where": "Manage panel, on files you may delete", "what": "Asks `Delete \"<name>\" from the library?`. Result: `File deleted`, or `Removed from the library. The file is kept because a recent message, template or flow still uses it.`", "notes": ["Shown on an agent's own uploads and on every file for admins and owners. Otherwise: `Only an admin or the person who uploaded this file can delete it.`"] }
+      ],
+      "tests": [
+        {
+          "id": "SET-MED-01",
+          "title": "Upload a file and see usage grow",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["A JPG under 5 MB."],
+          "steps": ["Note the file count, press **Manage files**, press **Upload** and pick the JPG.", "Close the panel."],
+          "data": "Small JPG.",
+          "expected": ["`File added to the library`; the file is listed.", "The count and used size go up."]
+        },
+        {
+          "id": "SET-MED-02",
+          "title": "Oversized image is refused",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["An image over 5 MB."],
+          "steps": ["Upload it in **Manage files**."],
+          "data": "Large image.",
+          "expected": ["`This file type or size isn't supported. Images can be up to 5 MB, other files up to 16 MB.`"]
+        },
+        {
+          "id": "SET-MED-03",
+          "title": "Agent cannot delete another member's upload",
+          "level": "simple",
+          "roles": ["Agent", "Admin"],
+          "sends": false,
+          "pre": ["A file uploaded by an admin."],
+          "steps": ["As an agent open **Manage files** and find that file.", "As the admin find the same file and delete it."],
+          "data": "Admin's file.",
+          "expected": ["The agent sees no delete button on it.", "The admin can delete it: `File deleted` (or the kept message if it is in use)."]
+        },
+        {
+          "id": "SET-MED-04",
+          "title": "File in use is only removed from the library",
+          "level": "complex",
+          "roles": ["Agent"],
+          "sends": true,
+          "pre": ["Use your own phone as the customer. Upload a test image and send it from the media library in a test conversation."],
+          "steps": ["Delete that image in **Manage files**.", "Open the test conversation."],
+          "data": "Test image.",
+          "expected": ["`Removed from the library. The file is kept because a recent message, template or flow still uses it.`", "The image still shows in the conversation."]
+        },
+        {
+          "id": "SET-MED-05",
+          "title": "Viewer cannot upload",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["Signed in as a viewer."],
+          "steps": ["Open **Manage files**."],
+          "data": "None.",
+          "expected": ["There is no **Upload** button and no delete buttons."]
+        }
+      ]
+    },
+    {
+      "id": "conversion-events",
+      "title": "Conversion events",
+      "intro": "Named results that matter to the business, such as a booked call or a sign-up. They are logged from an Actions step in a flow ([Automation](#automation)) and counted here for the last 30 days.",
+      "controls": [
+        { "name": "Event name + Add event", "where": "Top, admins only", "what": "Type a name (1 to 60 characters, placeholder `For example: Booked a call`) and press **Add event**.", "notes": ["`An event with this name already exists.`; `You can have up to 50 active events. Archive one first.`"] },
+        { "name": "Event row", "where": "List", "what": "Name, `Last 30 days: N times`, and an `Archived` badge when archived.", "notes": ["Empty: `No events yet. Add one, then log it from an Actions step in a flow.`"] },
+        { "name": "Rename", "where": "Row, admins only, not on archived events", "what": "Turns the name into a field with **Save** and **Cancel**." },
+        { "name": "Archive / Restore", "where": "Row, admins only", "what": "Archive hides an event from use without deleting its history; Restore brings it back." },
+        { "name": "Read-only note", "where": "Top, agents and viewers", "what": "`Only admins can change conversion events.`" }
+      ],
+      "tests": [
+        {
+          "id": "SET-CE-01",
+          "title": "Add, rename and archive an event",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace or remove the event afterwards by archiving."],
+          "steps": ["Add `SOP Booked call`.", "Press **Rename**, change it to `SOP Booked call 2`, **Save**.", "Press **Archive**, then **Restore**."],
+          "data": "`SOP Booked call`.",
+          "expected": ["The event appears with `Last 30 days: 0 times`.", "The new name shows.", "Archive adds the `Archived` badge and hides Rename; Restore removes it."]
+        },
+        {
+          "id": "SET-CE-02",
+          "title": "Duplicate name is refused",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["An event `SOP Booked call` exists."],
+          "steps": ["Add `SOP Booked call` again."],
+          "data": "Same name.",
+          "expected": ["`An event with this name already exists.`"]
+        },
+        {
+          "id": "SET-CE-03",
+          "title": "Flow logs the event and the count goes up",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test flow with an Actions step that logs `SOP Booked call`, triggered by a keyword. Use your own phone."],
+          "steps": ["Trigger the flow from your phone.", "Reload Settings → Conversion events."],
+          "data": "Flow keyword from the tester's phone.",
+          "expected": ["The count shows `1 time` more than before."]
+        },
+        {
+          "id": "SET-CE-04",
+          "title": "Agent sees events read-only",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Conversion events**."],
+          "data": "None.",
+          "expected": ["`Only admins can change conversion events.`, no add field and no Rename or Archive buttons."]
+        }
+      ]
+    },
+    {
+      "id": "deals",
+      "title": "Deals & currency",
+      "intro": "The workspace's default currency for new deals and for pipeline and dashboard totals. Existing deals keep the currency they were saved with. Workspace-wide: note the original value and restore it.",
+      "controls": [
+        { "name": "Currency", "where": "Default currency card", "what": "Pick a currency (shown as `CODE — Name`). Disabled for agents and viewers, who see `Only account admins can change the default currency.`" },
+        { "name": "Save", "where": "Card header, admins", "what": "Enabled when the choice differs from the saved one. Shows `Default currency updated` or `Failed to save default currency`." }
+      ],
+      "tests": [
+        {
+          "id": "SET-DEAL-01",
+          "title": "Change the default currency",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace or note the current currency to restore."],
+          "steps": ["Pick `USD` and press **Save**.", "Look at the menu hint and the Overview row.", "Create a new test deal in Sales.", "Restore the original currency."],
+          "data": "USD.",
+          "expected": ["`Default currency updated`.", "The rail hint shows `USD`; the Overview row shows `USD — ...`.", "The new deal defaults to USD; older deals keep their currency."]
+        },
+        {
+          "id": "SET-DEAL-02",
+          "title": "Save is disabled without a change",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Open **Deals & currency** without changing anything."],
+          "data": "None.",
+          "expected": ["**Save** is disabled."]
+        },
+        {
+          "id": "SET-DEAL-03",
+          "title": "Agent cannot change the currency",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Deals & currency**."],
+          "data": "None.",
+          "expected": ["The selector is disabled, no Save button, and `Only account admins can change the default currency.` is shown."]
+        },
+        {
+          "id": "SET-DEAL-04",
+          "title": "Pipeline totals follow the default currency",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace with a few deals."],
+          "steps": ["Change the currency and save.", "Open the Sales pipeline.", "Restore the original currency."],
+          "data": "Any other currency.",
+          "expected": ["Pipeline and dashboard totals are shown in the new currency."]
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "title": "Plan & usage and billing",
+      "intro": "The workspace's plan, the features it includes, how much of each limit is used, and (when online billing is set up) the subscription, plan picker, add-ons, billing details and invoices. Billing changes cost money and change the whole workspace: test them only on a test workspace with a test payment setup, or with the owner's agreement.",
+      "controls": [
+        { "name": "Current plan and features", "where": "First card `Current plan: <plan>`", "what": "Each feature with a green tick or grey cross: `Scheduled campaigns`, `Contact export`, `API campaigns`, `Click tracking`, `Retargeting by campaign`, `Workspace attributes`, `Appointments`, `Storefront and online payments`, `Online meetings (Zoom)`, `Courier shipping (Shiprocket)`, `Instagram messaging`.", "notes": ["Load error: `Could not load your plan` with Retry."] },
+        { "name": "Limits and usage (meters)", "where": "Below the features", "what": "One meter per limit, for example team members and open invitations, saved segments, lists, recipients per campaign, active flows, active automations, AI replies this month, active contacts this month, media storage, WhatsApp numbers, practitioners, Instagram accounts, AI tokens this month, contacts, connected integrations, messages sent this month. `Unlimited` when there is no cap. A full meter says `Limit reached. Upgrade or buy an add-on for more.`", "notes": ["**How limits work**: at a limit new additions stop and existing items keep working; customers who message you are always added as contacts; monthly limits reset on the 1st (India time); owners and admins are notified at 80% and 100%; monthly message and active-contact limits stop new campaigns and scheduled sends but never replies; if the plan ends, extra lists, segments, flows and automations are archived, never deleted."] },
+        { "name": "Upgrade hint", "where": "Under the meters", "what": "`Choose or change your plan under Billing below.` when billing is set up; otherwise `To change your plan, contact Bodhinox support. Self-serve billing is coming soon.`" },
+        { "name": "Billing → subscription card", "where": "Billing heading", "what": "`Subscription: <plan>` with a status badge (`Trial`, `Active`, `Payment due`, `Grace period`, `Suspended`, `Cancelled`, `Incomplete`) or `No subscription` / `Choose a plan below to subscribe.` Shows renew or end dates and banners.", "notes": ["Banners: trial end, `A payment failed. The provider is retrying; you can also pay now.`, `Payment is overdue. Pay by <date> or automatic sending will be suspended.`, `This workspace is suspended: campaigns, flows, automations and AI replies are paused. Pay now to resume.`, cancellation and scheduled plan change dates, and pending confirmations.", "**Pay now** (owners and admins) opens the provider's payment page in a new tab; if the browser blocks it, a link **Open payment page** appears.", "More menu → **Cancel subscription** asks `Cancel the subscription? It stays active until the end of the paid period, then the workspace moves to the Free plan. No data is deleted.`", "When online billing is not set up the whole Billing area shows `Online billing is not available yet. To change your plan, contact Bodhinox support.`"] },
+        { "name": "Choose a plan / Change plan", "where": "Plan picker", "what": "**Billing period** `Monthly` / `Yearly`, one row per plan with its price `/ month` or `/ year` and **Subscribe**, **Switch** or `Current plan`.", "notes": ["`Includes GST where applicable`. Upgrades apply now with a pro-rata charge; downgrades apply at the end of the current period.", "Subscribing first needs billing details: `Add your billing details first.`", "After paying the page shows `Confirming your payment with the provider…` and reloads when the plan is active (`Your plan is active.`), or `Payment received. Your plan will update as soon as the provider confirms it.`", "Agents and viewers see `Only workspace owners and admins can change the plan.` and disabled buttons."] },
+        { "name": "Choose what stays active (downgrade)", "where": "Notice and dialog, owners and admins", "what": "When a scheduled downgrade or cancellation would exceed the new plan's saved segments, lists, active flows or automations, a notice offers **Choose what stays** (or **Change choice**). The dialog lets you keep up to the new limit per kind; the rest are archived, not deleted, when the plan starts. Without a choice, the most recently used items stay active." },
+        { "name": "Add-ons", "where": "Owners and admins", "what": "Buy packs of AI messages, team seats or WhatsApp numbers on top of the plan (`<price> per pack + GST`, **Packs**, **Buy for <price>**). Listed with status `Confirming`, `Active`, `Cancelled`, `Declined` and `Until <date>`; **Stop** cancels one.", "notes": ["AI messages last until the end of the month (India time); seats and numbers until the end of the billing period. Add-ons do not renew on their own.", "Stopping does not refund the charge already on the next invoice."] },
+        { "name": "Billing details", "where": "Owners and admins", "what": "Legal name, GSTIN (optional), address, city, GST state code, postal code, country code, billing email, and **Save billing details** (`Billing details saved`). Shown on GST invoices." },
+        { "name": "Invoices", "where": "Owners and admins", "what": "Number, date, period, total and **View** for each invoice; `No invoices yet.` when empty." },
+        { "name": "Rate card", "where": "Bottom; platform operators only", "what": "Per-message price list used for campaign cost estimates. Workspace members never see it." }
+      ],
+      "tests": [
+        {
+          "id": "SET-PLAN-01",
+          "title": "Plan, features and usage are shown",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as any member."],
+          "steps": ["Open **Plan & usage**.", "Compare the WhatsApp numbers meter with Settings → Channels → WhatsApp."],
+          "data": "None.",
+          "expected": ["`Current plan: <plan>` with ticks and crosses for features.", "The number count matches.", "No add-ons, billing details or invoices are shown to an agent."]
+        },
+        {
+          "id": "SET-PLAN-02",
+          "title": "Billing not configured message",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A server where online billing is not set up."],
+          "steps": ["Open **Plan & usage** and scroll to Billing."],
+          "data": "None.",
+          "expected": ["`Online billing is not available yet. To change your plan, contact Bodhinox support.` and the hint `To change your plan, contact Bodhinox support. Self-serve billing is coming soon.`"]
+        },
+        {
+          "id": "SET-PLAN-03",
+          "title": "Subscribing needs billing details",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace with billing set up, no subscription and no billing details."],
+          "steps": ["Press **Subscribe** on a plan."],
+          "data": "None.",
+          "expected": ["Toast `Add your billing details first.` and the page scrolls to Billing details; no payment is started."]
+        },
+        {
+          "id": "SET-PLAN-04",
+          "title": "Save billing details",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace with billing set up. Use dummy company details, never a real customer's."],
+          "steps": ["Fill Legal name, Address, City, GST state code `29`, Postal code, Country code `IN`, Billing email.", "Press **Save billing details**."],
+          "data": "Test business details.",
+          "expected": ["`Billing details saved`."]
+        },
+        {
+          "id": "SET-PLAN-05",
+          "title": "Subscribe with test payment",
+          "level": "complex",
+          "roles": ["Owner"],
+          "sends": false,
+          "pre": ["ONLY a test workspace on a server whose payment provider is in test mode, with the provider's published test card. Never a live workspace. Undo by cancelling the subscription afterwards."],
+          "steps": ["Choose **Monthly** and press **Subscribe** on a paid plan.", "Complete the provider's checkout with the test card.", "Wait for the page to confirm."],
+          "data": "Provider test card.",
+          "expected": ["`Confirming your payment with the provider…` then `Your plan is active.` and the page reloads.", "The subscription card shows the plan with `Active`, and features change accordingly."]
+        },
+        {
+          "id": "SET-PLAN-06",
+          "title": "Cancel subscription keeps it until period end",
+          "level": "complex",
+          "roles": ["Owner"],
+          "sends": false,
+          "pre": ["The test subscription from SET-PLAN-05. Test workspace only."],
+          "steps": ["Open the subscription card's three-dot menu, choose **Cancel subscription** and confirm."],
+          "data": "None.",
+          "expected": ["Toast `The subscription is cancelled.` (or pending).", "A banner `The subscription ends on <date>. The workspace then moves to the Free plan; no data is deleted.`"]
+        },
+        {
+          "id": "SET-PLAN-07",
+          "title": "Agent cannot change the plan",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Billing set up; signed in as an agent."],
+          "steps": ["Scroll to the plan picker."],
+          "data": "None.",
+          "expected": ["Buttons are disabled and `Only workspace owners and admins can change the plan.` is shown."]
+        }
+      ]
+    },
+    {
+      "id": "integrations",
+      "title": "Integrations",
+      "intro": "One list of connected tools with their state, followed by each tool's full settings card. Clicking a row scrolls to its card (Webhooks opens API & webhooks). Connecting or disconnecting a tool changes the live business: test on a test workspace with test stores and accounts. Razorpay is documented in [Payments](#payments).",
+      "controls": [
+        { "name": "Tools list", "where": "Top", "what": "Rows: `Shopify`, `WooCommerce`, `Razorpay`, `Zoom`, `Shiprocket`, `Google Sheets`, `Webhooks`, each with a short description, a badge (`Connected`, `Needs attention`, `Disconnected`, `Not connected`; none for Sheets and Webhooks) and `Manage` or `Set up`." },
+        { "name": "Integration health", "where": "Card under the list", "what": "Last known state of each connection from stored status (nothing is checked with the provider on load): `Healthy`, `Needs attention` or `Disconnected`, `Last success <when>`, `Last error: <code>`, `Access expires <when>`, and **Fix** which opens the place to fix it. Refresh button reloads.", "notes": ["Empty: `No integrations are connected yet.`"] },
+        { "name": "Shopify", "where": "Shopify card", "what": "Enter **Store address** (`your-store.myshopify.com`) and **Connect store** to install the app. When connected: `Connected on <date>`, **Disconnect**, `Marketing only to subscribed customers`, and **Messages for store events**: for `Order placed`, `Order paid`, `Order fulfilled`, `Order cancelled`, `Abandoned checkout` choose a switch, WhatsApp number, approved template, delay (minutes) and what fills each variable, then **Save**.", "notes": ["`The Shopify app is not configured on this server yet.` when not set up.", "Disconnect asks `Disconnect this store? The Bodhinox app is uninstalled from Shopify and every Shopify message stops.`", "Outcomes include `This store is already connected to another workspace.` and `Only admins can connect a store.`"] },
+        { "name": "WooCommerce", "where": "WooCommerce card", "what": "**Store URL** and optional **Consent order field**, then **Connect store**. Shows a one-time **Delivery URL** and **Secret** with copy buttons and the steps to add two webhooks (Order created, Order updated) in WooCommerce. Then set messages per order event.", "notes": ["`The secret is shown only once. If you lose it, disconnect the store and connect it again.`", "Disconnect asks `Disconnect this store? Its webhook will stop working right away.`"] },
+        { "name": "Zoom meetings", "where": "Zoom card", "what": "**Connect Zoom** (a Zoom account admin approves once), status `Connected`, `Reconnect needed` or `Not connected`, **Reconnect Zoom**, **Disconnect**, and **Register customers for their meeting** (shares the customer's email with Zoom; asks to confirm).", "notes": ["`Not available on this deployment` when Zoom is not set up; `Online meetings are not included in your plan.`"] },
+        { "name": "Shiprocket", "where": "Shiprocket card", "what": "API user email and password (from Shiprocket → Settings → API), **Check details** to load **Pickup location**, default package size and weight, **Connect Shiprocket** / **Save changes**, the **Tracking webhook URL** and **Generate token** / **Regenerate token**, and **Disconnect**.", "notes": ["`Creating a shipment assigns a courier and charges your Shiprocket wallet.` Staff create shipments one at a time from the order page.", "The token is shown once."] },
+        { "name": "Delhivery and Shipway", "where": "Courier cards", "what": "Connect your own account (Delhivery: client name, API token, warehouse; Shipway: username, licence key), default package, **Test connection**, **Save**, **Disconnect**. Marked `Not tested live` where the provider has not been tested against the live API." },
+        { "name": "Google Sheets", "where": "Google Sheets card", "what": "**Connect Google** to let automations add rows to a spreadsheet; shows `Connected as <email>`; **Disconnect** (steps that use it take their failure path).", "notes": ["`Google Sheets is not available on this server yet.` when not enabled."] },
+        { "name": "Admin-only notes", "where": "Each card for agents and viewers", "what": "For example `Only admins can change the Shiprocket connection.`, `Only admins can connect Google Sheets.` Controls are read-only." }
+      ],
+      "tests": [
+        {
+          "id": "SET-INT-01",
+          "title": "Row opens its card",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Click the **Zoom** row.", "Click the **Webhooks** row."],
+          "data": "None.",
+          "expected": ["The page scrolls to the Zoom meetings card.", "API & webhooks opens at the Webhooks list."]
+        },
+        {
+          "id": "SET-INT-02",
+          "title": "Old Payments link lands on Razorpay",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Open `/settings?tab=payments`."],
+          "data": "None.",
+          "expected": ["Integrations opens and scrolls to the Razorpay card; the Integrations menu entry is highlighted."]
+        },
+        {
+          "id": "SET-INT-03",
+          "title": "Health card matches the list",
+          "level": "simple",
+          "roles": ["Viewer"],
+          "sends": false,
+          "pre": ["At least one integration connected."],
+          "steps": ["Compare the badge in the list with the Integration health row.", "Press refresh."],
+          "data": "None.",
+          "expected": ["A connected tool shows `Connected` in the list and `Healthy` in the health card (or both show attention)."]
+        },
+        {
+          "id": "SET-INT-04",
+          "title": "Invalid Shopify address",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Shopify app is configured on the server."],
+          "steps": ["Enter `example.com` in **Store address** and press **Connect store**."],
+          "data": "`example.com`.",
+          "expected": ["`Enter a valid myshopify.com store address.`; nothing connects."]
+        },
+        {
+          "id": "SET-INT-05",
+          "title": "Connect and disconnect a WooCommerce test store",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A test WooCommerce store you control; test workspace."],
+          "steps": ["Enter the store URL and press **Connect store**.", "Copy the delivery URL and secret, press **Done**.", "Press **Disconnect** and confirm."],
+          "data": "Test store URL.",
+          "expected": ["The setup steps and one-time secret show.", "After Done the secret is not shown again.", "Disconnect shows `Store disconnected`."]
+        },
+        {
+          "id": "SET-INT-06",
+          "title": "Agent sees integrations read-only",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **Integrations** and scroll through the cards."],
+          "data": "None.",
+          "expected": ["Connect, Save and Disconnect are not available; admin-only notes are shown."]
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "title": "API & webhooks",
+      "intro": "API keys let another system call the Bodhinox public REST API (`/api/v1`), sending the key as `Authorization: Bearer <key>`. Webhooks send signed event notifications to HTTPS addresses. Creating, revoking and deleting are owner and admin actions; other members see the lists only.",
+      "controls": [
+        { "name": "New API key", "where": "API keys header, admins only", "what": "Opens `New API key`: **Name** (for example `Zapier automation`) and **Scopes** checkboxes: `messages:send`, `messages:read`, `contacts:read`, `contacts:write`, `conversations:read`, `broadcasts:send`, `webhooks:manage`, each with a description. **Create key**.", "notes": ["A key with no scopes can still call `GET /api/v1/me` to check it works.", "Empty name: `Give the key a name`."] },
+        { "name": "Copy your API key", "where": "Shown once after creating", "what": "The full key with **Copy** (`API key copied`). `This is the only time the full key is shown.` **Done** closes it." },
+        { "name": "API key row", "where": "List", "what": "Name, scopes (or `No scopes`), `Created <date>`, `last used <date>` or `never used`, `expires <date>`, and badges `Revoked` or `Expired`. **Revoke** (admins) revokes at once: `Revoked \"<name>\"`.", "notes": ["Revoke has no confirmation step.", "Empty: `No API keys yet.` with `Click New API key to create one.` or `Ask an admin to create one.`"] },
+        { "name": "Add webhook", "where": "Webhooks header, admins only", "what": "Panel `Add webhook`: **Endpoint URL** (HTTPS), **Events** checkboxes (for example `message.received`, `message.status_updated`, `conversation.created`, `broadcast.completed`, `template.status_updated`, `flow.completed`, order, payment, appointment and form events) and, when Instagram is in use, **Channels** (`WhatsApp`, `Instagram`; at least one).", "notes": ["After adding: `Copy your signing secret` — `Use it to verify the X-Wacrm-Signature header. It is shown only once.`", "`Instagram events carry the channel and Instagram ids, never a phone number.`"] },
+        { "name": "Webhook row", "where": "List", "what": "URL, `Paused` badge when off, `Added <date>`, `Last delivery <date>` or `No deliveries yet`, `N failed in a row`. A switch pauses or resumes it; three-dot menu has **Delivery log** and **Delete webhook**.", "notes": ["After 24 hours of failing deliveries a webhook is switched off: `Switched off <date>: deliveries kept failing for 24 hours. Fix the receiving server, then switch it back on.` Members with the `Webhooks switched off` notification are told.", "Resuming resets the failure count.", "Delete has no confirmation step (`Webhook deleted`)."] },
+        { "name": "Delivery log", "where": "Side panel from the row menu", "what": "The latest delivery attempts (up to 100, past 30 days) with `Delivered` or `Failed` and the attempt number. `No delivery attempts yet.` when empty." }
+      ],
+      "tests": [
+        {
+          "id": "SET-API-01",
+          "title": "Create, use and revoke an API key",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Test workspace. A tool that can send HTTP requests (for example curl)."],
+          "steps": ["Press **New API key**, name `SOP test key`, no scopes, **Create key**.", "Copy the key, press **Done**.", "Call `GET /api/v1/me` with header `Authorization: Bearer <key>`.", "Press **Revoke** on the key and call the same address again."],
+          "data": "`SOP test key`.",
+          "expected": ["The key is shown once with `This is the only time the full key is shown.`", "The first call succeeds and the row shows `last used`.", "After revoke the row shows `Revoked` and the second call is refused."]
+        },
+        {
+          "id": "SET-API-02",
+          "title": "Key name is required",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Signed in as an admin."],
+          "steps": ["Open **New API key**, leave **Name** empty and try to create."],
+          "data": "Empty name.",
+          "expected": ["The key is not created (`Give the key a name`)."]
+        },
+        {
+          "id": "SET-API-03",
+          "title": "Webhook receives a message event",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["Test workspace. A test HTTPS endpoint you control that logs requests. Use your own phone as the customer. Delete the webhook afterwards."],
+          "steps": ["Press **Add webhook**, enter the endpoint, tick `message.received`, add it and copy the secret.", "From your phone send `webhook test` to the business number.", "Open the row's **Delivery log**."],
+          "data": "`webhook test`.",
+          "expected": ["The endpoint receives a signed request with an `X-Wacrm-Signature` header.", "The log shows `Delivered`."]
+        },
+        {
+          "id": "SET-API-04",
+          "title": "Pause and resume a webhook",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["A test webhook exists."],
+          "steps": ["Switch it off.", "Switch it on."],
+          "data": "None.",
+          "expected": ["Off shows the `Paused` badge; on removes it and resets the failure count."]
+        },
+        {
+          "id": "SET-API-05",
+          "title": "Agent sees lists without actions",
+          "level": "simple",
+          "roles": ["Agent"],
+          "sends": false,
+          "pre": ["Signed in as an agent."],
+          "steps": ["Open **API & webhooks**."],
+          "data": "None.",
+          "expected": ["No **New API key**, **Revoke**, **Add webhook**, switch or menu; empty lists say `Ask an admin to create one.` / `Ask an admin to add one.`"]
+        }
+      ]
+    },
+    {
+      "id": "needs-review",
+      "title": "Needs review",
+      "intro": "Outgoing messages whose outcome is unknown: the provider gave no answer, or sending did not finish. Bodhinox does not resend them on its own, because the first one may have arrived. An owner or admin checks the chat and marks each one. The menu entry shows a red count and is only for owners and admins.",
+      "controls": [
+        { "name": "List header", "where": "Top of the list", "what": "`N to check`." },
+        { "name": "Row", "where": "List", "what": "What it was (`Order message`, `Booking message`, `Store message`, `Flow message`, `Rule message`, `Campaign message`, `Scheduled reply`, `Message`), the reason (`No answer from the provider` or `Sending did not finish`), the date, the contact name (link to the contact, `Unnamed contact` if none) and **Open chat**." },
+        { "name": "Was sent", "where": "Row, right", "what": "Marks it as delivered after you checked the chat (`Marked as sent`). It leaves the list." },
+        { "name": "Send again", "where": "Row, right, when it can be resent", "what": "Asks `Send this message again?` / `Do this only after checking the chat. If the first message did arrive, the customer gets it twice.` Then `Queued to send again` (or `Marked not sent` if it could not be queued)." },
+        { "name": "Mark not sent", "where": "Row, right, when it cannot be resent here", "what": "Asks `Mark as not sent?` / `It leaves this list. Send it again from the chat if it is still needed.` For a campaign message: `Marked not sent. Use Retry failed on the campaign to send it.`" },
+        { "name": "Show more", "where": "Under the list", "what": "Loads the next page." },
+        { "name": "Empty state", "where": "Whole section", "what": "`Nothing to review` / `Every message has a confirmed outcome.`", "notes": ["If another admin already handled a row: `Already handled` and it leaves the list."] }
+      ],
+      "tests": [
+        {
+          "id": "SET-NR-01",
+          "title": "Empty state and role",
+          "level": "simple",
+          "roles": ["Admin", "Agent"],
+          "sends": false,
+          "pre": ["Nothing waiting for review."],
+          "steps": ["As an admin open **Needs review**.", "As an agent look at the menu and open `/settings?tab=needs-review`."],
+          "data": "None.",
+          "expected": ["Admin sees `Nothing to review` and no badge on the menu entry.", "The agent has no Needs review entry and the link opens the Overview."]
+        },
+        {
+          "id": "SET-NR-02",
+          "title": "Was sent removes the row",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["At least one row in Needs review (for example after a provider timeout on a test workspace)."],
+          "steps": ["Note the badge count, press **Open chat** on a row and check whether the message is there.", "If it is, press **Was sent**."],
+          "data": "One row.",
+          "expected": ["`Marked as sent`, the row disappears and the badge count goes down by one."]
+        },
+        {
+          "id": "SET-NR-03",
+          "title": "Send again asks first",
+          "level": "complex",
+          "roles": ["Admin"],
+          "sends": true,
+          "pre": ["A row for a message to your own test contact whose chat shows it did not arrive."],
+          "steps": ["Press **Send again** and read the question.", "Confirm."],
+          "data": "Test contact row.",
+          "expected": ["The warning about a double message is shown.", "`Queued to send again` and the message arrives on your phone once."]
+        },
+        {
+          "id": "SET-NR-04",
+          "title": "Two admins on the same row",
+          "level": "simple",
+          "roles": ["Admin"],
+          "sends": false,
+          "pre": ["Two admins have Needs review open with the same row."],
+          "steps": ["Admin 1 presses **Was sent**.", "Admin 2 presses **Was sent** on the same row."],
+          "data": "One row.",
+          "expected": ["Admin 2 sees `Already handled` and the row leaves their list."]
+        }
+      ]
+    },
+    {
+      "id": "elsewhere",
+      "title": "Settings documented in other modules",
+      "intro": "These entries are in the Settings menu or search but are covered fully in their own modules. Use the links.",
+      "controls": [
+        { "name": "Team members (Members, Groups/Teams, Permissions)", "where": "Settings → Team members", "what": "Invite and manage members and roles, teams, feature permissions and phone masking: see [Team and roles](#team-roles)." },
+        { "name": "Audit log", "where": "Settings → Audit log (owners and admins)", "what": "Who changed what and when: see [Team and roles](#team-roles)." },
+        { "name": "WhatsApp (numbers, embedded signup, business profile)", "where": "Settings → Channels → WhatsApp tab", "what": "See [WhatsApp setup](#whatsapp-setup)." },
+        { "name": "Templates", "where": "Settings menu search, opens `/templates`", "what": "See [Templates](#templates)." },
+        { "name": "AI assistant", "where": "Settings → AI assistant (owners and admins); AI provider, knowledge and usage on `/agents`", "what": "See [AI agents and assistant](#ai)." },
+        { "name": "Instagram", "where": "Settings → Channels → Instagram tab", "what": "See [Instagram](#instagram)." },
+        { "name": "Ads", "where": "Settings → Ads", "what": "Meta ad accounts and click-to-WhatsApp ads: see [Instagram](#instagram)." },
+        { "name": "Payments / Razorpay", "where": "Settings → Integrations → Razorpay card", "what": "See [Payments](#payments)." },
+        { "name": "Fields & tags, Contact fields", "where": "Settings → Fields & tags; `/contacts/fields`", "what": "See [Contacts](#contacts)." },
+        { "name": "Store settings", "where": "Search result, opens `/commerce/settings`", "what": "See [Products, store and orders](#store)." },
+        { "name": "Booking settings", "where": "Search result, opens `/appointments?tab=settings`", "what": "See [Appointments](#appointments)." }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    { "id": "SET-TS-01", "area": "inbox", "symptom": "Customers are not getting the away message", "cause": "Away message switched off or empty, every day closed (counts as always open), the customer wrote within working hours, a bot or flow already answered, or one away message was already sent in this closed period.", "check": ["Settings → Inbox: is **Away message** on and the text filled?", "Are the working hours and **Time zone** right? A wrong time zone shifts every range.", "Did a flow or AI reply to the customer first?", "For Instagram: is **Send the away message on Instagram** on, and is it within 24 hours of the customer's message?"], "fix": ["Correct hours, time zone or text and press **Save**.", "Remember only one away message is sent per closed period."], "escalate": "If all settings are right and your own test message outside hours gets no reply, escalate with the time, the customer number and a screenshot of the settings." },
+    { "id": "SET-TS-02", "area": "inbox", "symptom": "Away message is sent during opening hours", "cause": "Time zone is wrong (for example UTC instead of the local zone) or a day's ranges are missing.", "check": ["Settings → Workspace or Inbox: read **Time zone**.", "Check today's ranges and whether a closing time of `23:59` was meant."], "fix": ["Set the correct time zone such as `Asia/Kolkata` and save."] },
+    { "id": "SET-TS-03", "area": "inbox", "symptom": "Saving inbox settings shows an error", "cause": "A value is out of range: away switch on with no text, SLA outside 1–10080, auto-resolve outside 1–720, overlapping hours, or an unknown time zone.", "check": ["Read the toast: it names the field, for example `Auto-resolve must be a whole number of hours between 1 and 720.`"], "fix": ["Correct that field and save again."] },
+    { "id": "SET-TS-04", "area": "inbox", "symptom": "New conversations are not assigned automatically", "cause": "Automatic assignment is `Off`; or `By rules` with no matching enabled rule; or the chosen agents are at their capacity; or a bot is handling the conversation (rules only check conversations with no assignee and no bot).", "check": ["Settings → Inbox → Automatic assignment value.", "Routing rules: is a rule enabled and above others that would match first? Are its conditions too narrow (keywords, tags, number, channel, time)?", "Most open conversations per agent: is the agent at the limit (`N open now`)?"], "fix": ["Choose the right mode, enable or reorder rules, or raise the capacity limit."] },
+    { "id": "SET-TS-05", "area": "inbox", "symptom": "The wrong person gets conversations", "cause": "Rule order: the first enabled matching rule wins; a broad rule higher up catches everything.", "check": ["Read the rule list from the top and see which first rule matches the example message."], "fix": ["Move the specific rule above the broad one with **Move up**, or narrow the broad rule."] },
+    { "id": "SET-TS-06", "area": "inbox", "symptom": "An agent cannot see a conversation an admin can see", "cause": "Visibility is `Only their own, their team's and unassigned conversations`.", "check": ["Settings → Inbox → What agents can see."], "fix": ["Assign the conversation to the agent or their team, or choose `Every conversation`."] },
+    { "id": "SET-TS-07", "area": "inbox", "symptom": "The bot stopped replying after a teammate answered", "cause": "Automations pause after an agent reply; with `Only when someone resumes them` they stay paused until resumed in the Inbox.", "check": ["Settings → Inbox → Resume automations value."], "fix": ["Resume automations from the conversation, or choose a time such as `After 1 hour`."] },
+    { "id": "SET-TS-08", "area": "workspace", "symptom": "Agent says the Settings fields are greyed out", "cause": "Workspace settings can be changed only by owners and admins.", "check": ["Look for `Only admins and owners can change these settings.`", "Check the member's role in Team members."], "fix": ["Ask an owner or admin to make the change, or change the member's role if appropriate."] },
+    { "id": "SET-TS-09", "area": "navigation", "symptom": "A Settings section or menu entry is missing", "cause": "The entry depends on role (AI assistant, Audit log, Needs review for owners and admins) or on the channel being on (WhatsApp and Instagram tabs, Templates).", "check": ["Member's role.", "Settings → Channels: is that channel on?"], "fix": ["Use an admin account, or turn the channel on."] },
+    { "id": "SET-TS-10", "area": "profile", "symptom": "Email change did not take effect", "cause": "The new address has not been confirmed yet; the old one stays active until then.", "check": ["Look for the amber note `Check <address> for a confirmation link...`", "Ask the user to check spam at the new address."], "fix": ["Confirm from the new inbox; it signs out every device.", "If no email arrives, the owner can run **Send verification delivery test** under Login & security."], "escalate": "If the owner's delivery test fails, escalate: email delivery is broken for the server." },
+    { "id": "SET-TS-11", "area": "security", "symptom": "User cannot change password: it keeps failing", "cause": "Wrong current password, missing authenticator code when two-step verification is on, or the new password does not meet the rules.", "check": ["Read the message: rule text, mismatch or `Password update failed: <reason>`.", "Does the user have two-step verification? Then the code field is needed."], "fix": ["Enter the code, use a password with 8+ characters, an uppercase letter, a number and a special character.", "A Google-only account has no password: use **Email me a link to set a password**."] },
+    { "id": "SET-TS-12", "area": "security", "symptom": "User lost their authenticator", "cause": "Two-step verification is on and the phone is gone.", "check": ["Does the user still have a recovery code?"], "fix": ["Sign in with a recovery code (each works once), then on `/mfa` disable and set up again."], "escalate": "Without recovery codes, escalate to engineering through the account recovery process; do not bypass it." },
+    { "id": "SET-TS-13", "area": "notifications", "symptom": "Not getting notifications", "cause": "The event's switch is off, quiet hours are on, email or push is not set up on the server, push not turned on for this browser, or the browser blocks notifications.", "check": ["Settings → Notifications: the row's In app / Email digest / Push switches.", "Quiet hours on, and current time inside the window?", "Lines `Email digests are not available...` or `Push notifications are not set up on this server yet.`", "Press **Send a test**."], "fix": ["Switch the event on and save, adjust quiet hours, **Turn on** push, allow notifications in the browser's site settings."] },
+    { "id": "SET-TS-14", "area": "notifications", "symptom": "Desktop alerts for new messages stopped", "cause": "Browser notifications are per browser and only while the app is open in a tab; or the browser permission was blocked.", "check": ["The Browser notifications footer: `Blocked in browser settings`?", "Is the app open in a tab?"], "fix": ["Allow notifications via the lock icon, reload, switch on again. For alerts with the app closed, turn on push."] },
+    { "id": "SET-TS-15", "area": "privacy", "symptom": "Export never finishes or cannot be requested", "cause": "An export is already running, file storage is not set up, or the code is missing for a member with two-step verification.", "check": ["Statuses in the export list; message `An export is already being prepared.` or `Exports are not available...`"], "fix": ["Wait for the running export; enter the authenticator code."], "escalate": "If an export stays `Preparing` for hours or shows `Failed`, escalate with the workspace and time of the request." },
+    { "id": "SET-TS-16", "area": "privacy", "symptom": "Campaigns and flows stopped sending after someone used Privacy & access", "cause": "The owner requested workspace deletion; sending stops at once during the 30-day grace period.", "check": ["Privacy & access shows `Deletion requested. Sending is stopped...`"], "fix": ["If it was a mistake the owner presses **Cancel deletion request**; if the plan was set to cancel, choose it again in Billing."] },
+    { "id": "SET-TS-17", "area": "privacy", "symptom": "User cannot delete their account or leave the workspace", "cause": "Owners cannot leave; an account that owns a shared workspace or has a paid plan cannot be deleted.", "check": ["Error text, for example `Transfer ownership to another member before leaving this workspace.` or `Transfer ownership of the workspaces you share with others...`"], "fix": ["Transfer ownership first in Team members, or request deletion of the paid workspace first."] },
+    { "id": "SET-TS-18", "area": "channels", "symptom": "Cannot turn a channel off", "cause": "The channel is connected, or it is the only channel on.", "check": ["Note under the channel row."], "fix": ["Disconnect the number or account in its tab first, or turn another channel on."] },
+    { "id": "SET-TS-19", "area": "plan", "symptom": "Payment made but plan did not change", "cause": "The plan changes only when the payment provider's confirmation reaches the server.", "check": ["Subscription card: a pending banner such as `A subscription is being confirmed with the payment provider.`", "Toast `Payment received. Your plan will update as soon as the provider confirms it.`"], "fix": ["Wait a few minutes and reload."], "escalate": "If still pending after a day, escalate with the payment reference; do not ask the customer to pay again." },
+    { "id": "SET-TS-20", "area": "plan", "symptom": "Campaigns, flows and AI replies are paused for the whole workspace", "cause": "Subscription in `Suspended` (payment overdue after the grace period), or a plan limit reached.", "check": ["Plan & usage: status badge and banners; meters showing `Limit reached`."], "fix": ["Press **Pay now**, upgrade or buy an add-on. Replies to customers are never blocked by monthly limits."] },
+    { "id": "SET-TS-21", "area": "integrations", "symptom": "An integration shows Needs attention", "cause": "The provider refused the saved access (token expired, password changed, app uninstalled).", "check": ["Integration health: `Last error: <code>` and `Access expires`."], "fix": ["Press **Fix**, then reconnect (for example **Reconnect Zoom**, re-enter the Shiprocket API password)."] },
+    { "id": "SET-TS-22", "area": "api", "symptom": "Our system stopped receiving webhooks", "cause": "The webhook was paused, or switched off after 24 hours of failed deliveries.", "check": ["The row: `Paused` badge, `N failed in a row`, or `Switched off <date>...`", "Open **Delivery log** for the failure attempts."], "fix": ["Fix the receiving server, then switch the webhook back on (this resets the failure count)."] },
+    { "id": "SET-TS-23", "area": "api", "symptom": "API calls are refused", "cause": "Key revoked or expired, missing scope, or wrong header.", "check": ["API keys row: `Revoked`, `Expired`, scopes listed.", "Header must be `Authorization: Bearer <key>`."], "fix": ["Create a new key with the needed scopes; the old key cannot be shown again."] },
+    { "id": "SET-TS-24", "area": "needs-review", "symptom": "Admin asks why a message was not retried automatically", "cause": "The outcome is unknown; resending automatically could send it twice, so it waits in Needs review.", "check": ["Settings → Needs review row and reason."], "fix": ["Open the chat, then **Was sent** or **Send again** / **Mark not sent**. For campaigns use Retry failed on the campaign."] },
+    { "id": "SET-TS-25", "area": "media", "symptom": "Deleted file is still visible in chats", "cause": "Files used by a message in the last 30 days, a template or a flow are only removed from the library, not deleted.", "check": ["Toast `Removed from the library. The file is kept because...`"], "fix": ["Nothing to fix: this is by design."] }
+  ],
+  "faq": [
+    { "q": "Are Workspace hours and Inbox working hours different settings?", "a": "No. They are the same stored time zone and hours; editing one changes the other." },
+    { "q": "What is the difference between Reply target and First reply target?", "a": "Reply target (1–1440 minutes, top card in Settings → Inbox) feeds waiting queues and operational reports. First reply target (1–10080 minutes, or off) triggers alerts to owners, admins and the assignee when a new conversation waits too long." },
+    { "q": "Is Appearance shared across my devices?", "a": "No. Mode and accent colour are saved in each browser." },
+    { "q": "Can an admin change another member's notifications?", "a": "No. Notification preferences are personal and each member manages their own." },
+    { "q": "Does the data export include passwords or API keys?", "a": "No. Passwords, tokens, keys and other credentials are never included, and the file is available for 7 days." },
+    { "q": "What happens when the owner requests workspace deletion?", "a": "Automatic sending stops at once, nothing is deleted for 30 days, and the owner can cancel during that time. A paid plan is cancelled at the end of the period." },
+    { "q": "Can I see an API key or webhook secret again?", "a": "No. Each is shown only once. Create a new key, or delete and re-add the webhook, if it is lost." },
+    { "q": "Does reaching a plan limit stop replies to customers?", "a": "No. New additions stop at a limit, and monthly limits stop new campaigns and scheduled sends, but replies to customers are never blocked." },
+    { "q": "Why can't Bodhinox just resend messages in Needs review?", "a": "Because the first send may have arrived. An admin checks the chat first so the customer does not get the message twice." }
+  ]
+}

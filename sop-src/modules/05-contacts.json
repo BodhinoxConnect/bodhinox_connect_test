@@ -1,0 +1,4320 @@
+{
+  "id": "contacts",
+  "order": 5,
+  "title": "Contacts",
+  "route": "/contacts",
+  "status": "ready",
+  "verified": "2026-11-30",
+  "summary": "The customer records behind every chat: the People table with search, filters, sorting and bulk actions, the full contact page, import and export, tags, custom fields, lists, segments, consent (opt-in, opt-out, STOP and START), block and unblock, duplicates and merge.",
+  "overview": {
+    "purpose": [
+      "Contacts holds one record per customer: name, WhatsApp number, Instagram identity, email, company, city, owner, tags, custom fields, notes and consent. A contact is created automatically when a customer writes in on WhatsApp or Instagram, and staff can add contacts by hand or import them from a CSV file.",
+      "Everything else reads these records. The Inbox side panel shows and edits them, campaigns pick their audience from segments, lists and tags, automations and flows add tags and set fields, and consent decides who may get marketing messages.",
+      "How to use this guide: read a section's controls first, then run its test cases. Use test contacts whose numbers are your own phones (or clearly fake numbers you will delete afterwards) so that nothing you add, merge, block or delete touches a real customer. Test cases marked **Sends a real message** send a WhatsApp template or need you to text the business number from your own phone. Tests that delete, erase, merge or change shared tags and fields must be run on a test workspace or with the owner's agreement; each one says how to undo it, and some cannot be undone."
+    ],
+    "users": [
+      {
+        "role": "Owner / Admin",
+        "uses": "Imports and exports contacts, manages tags and custom fields, finds and merges duplicates, erases a person's data on request, and can do everything an agent does."
+      },
+      {
+        "role": "Agent",
+        "uses": "Adds and edits contacts, tags them, writes notes, records opt-ins and opt-outs, blocks and unblocks, builds segments and lists, runs bulk actions, and starts conversations from the contact page."
+      },
+      {
+        "role": "Viewer",
+        "uses": "Reads the table, the contact page and segments. Cannot change anything."
+      },
+      {
+        "role": "Customers",
+        "uses": "Create their own contact by writing in, and change their own consent by sending STOP or START."
+      },
+      {
+        "role": "Support engineer",
+        "uses": "Uses the contact page Timeline and Activity to see who changed what, and the consent and block state to explain why a customer did or did not get a message."
+      }
+    ],
+    "layout": [
+      {
+        "name": "Section tabs",
+        "text": "Under the Contacts heading: **People** (the table, `/contacts`), **Segments** (`/contacts/segments`) and **Custom fields** (`/contacts/fields`). On a narrow window the tabs that do not fit move into a **More** menu."
+      },
+      {
+        "name": "Page header",
+        "text": "Title `Contacts`, subtitle `Everyone who has messaged you or was added by your team.`, the primary button of the current tab (Add Contact, New segment or New field) and, on People, a **More** (…) menu with New list, Import, Export and Find duplicates."
+      },
+      {
+        "name": "People toolbar",
+        "text": "Search box, Segment picker, List picker, Filters, and the Sort menu on the right. Filters in use show as removable chips underneath."
+      },
+      {
+        "name": "Bulk bar",
+        "text": "Appears above the table as soon as one row is ticked."
+      },
+      {
+        "name": "Table",
+        "text": "Columns Name, Channels, Tags, Owner, City, Last active and a row Actions menu, then the pager."
+      },
+      {
+        "name": "Contact page (/contacts/<id>)",
+        "text": "Back link, header with Message, Edit, Delete and More. Left column: Details, Custom fields, Notes, Timeline, Activity. Right column: Labels, Messaging, Conversations, Orders, Payments, Bookings, Deals."
+      },
+      {
+        "name": "Find duplicates (/contacts/duplicates)",
+        "text": "Admins and owners: likely duplicate pairs with Merge and Not duplicates."
+      },
+      {
+        "name": "Settings → Fields & tags",
+        "text": "Tags (create, categorise, delete), the custom fields list (admins), and workspace attributes (admins)."
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Contact",
+        "meaning": "One person in this workspace. Unique by WhatsApp number; an Instagram identity can be attached to it."
+      },
+      {
+        "term": "Tag / label",
+        "meaning": "A coloured word put on contacts (for example `VIP`). The People table calls them Tags, the contact page calls them Labels: they are the same thing. Not the same as Inbox conversation labels."
+      },
+      {
+        "term": "Custom field",
+        "meaning": "An extra field defined by an admin (Text, Number, Date or Choice) that every contact has, for example `Birthday` or `Plan`."
+      },
+      {
+        "term": "List",
+        "meaning": "A fixed set of contacts you pick by hand. It changes only when someone adds or removes contacts."
+      },
+      {
+        "term": "Segment",
+        "meaning": "A saved filter (conditions). Its members are worked out again every time, so it stays up to date as contacts change."
+      },
+      {
+        "term": "Can receive marketing",
+        "meaning": "In segment counts: contacts that are neither opted out nor blocked."
+      },
+      {
+        "term": "Opted out",
+        "meaning": "The contact must not get marketing on WhatsApp: no broadcasts, scheduled automations or template steps. Replies to a customer who writes in are still allowed. Set by STOP, by staff, or by an import."
+      },
+      {
+        "term": "Opted in",
+        "meaning": "Staff recorded that the customer agreed to receive WhatsApp messages (or the customer sent START). Shown as `Opted in on <date>`."
+      },
+      {
+        "term": "Blocked",
+        "meaning": "No automated messages at all to this contact: no flows, automations, AI replies or broadcasts. Staff can still write manually from the Inbox."
+      },
+      {
+        "term": "Owner",
+        "meaning": "The team member responsible for the contact. Different from the Inbox assignee of a conversation."
+      },
+      {
+        "term": "Phone masking",
+        "meaning": "A member setting that hides phone numbers (for example `+91 98•••••210`). A masked member cannot add, change, import or export numbers."
+      },
+      {
+        "term": "Erase all data",
+        "meaning": "Admin-only full removal of a person's data (messages, media they sent, campaign details, form answers, raw webhook copies). Orders and payments are kept as financial records."
+      },
+      {
+        "term": "Merge",
+        "meaning": "Combining two duplicate contacts into one. Everything moves to the contact you keep; the other is deleted."
+      }
+    ],
+    "connections": [
+      {
+        "module": "Inbox",
+        "how": "Every conversation belongs to a contact. The Inbox contact panel shows the same consent, tags, notes and details; **View contact** opens the contact page. The contact page lists the contact's conversations and Message opens them. See [Inbox](#inbox/panel)."
+      },
+      {
+        "module": "Campaigns",
+        "how": "A broadcast's audience is a segment, a list, tags or a CSV. Opted-out and blocked contacts are skipped. **Use in campaign** on a segment card opens a new broadcast with that segment. Segments can target people by how they reacted to an earlier campaign."
+      },
+      {
+        "module": "Automation (flows and automations)",
+        "how": "Flows and automations add and remove tags and set custom fields (the `Update Contact Field` action). Adding a tag on the contact page can start `tag added` automations; bulk tagging and CSV import do not. Workspace attributes in Settings → Fields & tags are used in flow and automation messages."
+      },
+      {
+        "module": "Templates",
+        "how": "Message on a contact with no conversation opens the template picker, because a WhatsApp chat can only be started with an approved template."
+      },
+      {
+        "module": "Instagram",
+        "how": "Instagram identities, subscription state and Instagram facts (followers, follows you, 24-hour window) show on the contact page and in segment conditions. Instagram consent keywords are set in the Instagram settings."
+      },
+      {
+        "module": "Store, orders and payments",
+        "how": "The contact page lists the contact's orders and payments; segments can filter on shop orders, spend and purchases."
+      },
+      {
+        "module": "Appointments",
+        "how": "The Bookings card on the contact page lists bookings and has New booking. Bookings show on the Timeline."
+      },
+      {
+        "module": "Sales (pipelines)",
+        "how": "The Deals card lists the contact's deals; deal moves show in Activity."
+      },
+      {
+        "module": "Settings",
+        "how": "Fields & tags (tags, custom fields, workspace attributes), Team members (roles, phone masking, the `Export contacts` permission), Plan & usage (contact limit, Contact export feature)."
+      }
+    ],
+    "settings": [
+      {
+        "setting": "Phone masking",
+        "where": "Settings → Team members (per member)",
+        "effect": "Masked members see hidden numbers and cannot add, change, import or export phone numbers."
+      },
+      {
+        "setting": "Export contacts permission",
+        "where": "Settings → Team members → permissions",
+        "effect": "Admins and owners can export by default; it can be narrowed. Agents and viewers can never export."
+      },
+      {
+        "setting": "Contact export plan feature",
+        "where": "Settings → Plan & usage",
+        "effect": "Without it, every Export item is disabled and an upgrade badge shows next to Add Contact for admins."
+      },
+      {
+        "setting": "Contact limit",
+        "where": "Settings → Plan & usage",
+        "effect": "Adding or importing contacts past the plan's limit is refused. Customers who write in are always added, even over the limit."
+      },
+      {
+        "setting": "Instagram channel on",
+        "where": "Settings → Channels / Instagram",
+        "effect": "Adds the Channel and Subscribed only filters, the Instagram status chip, the Unsubscribe from Instagram bulk action and the Instagram parts of the contact page."
+      },
+      {
+        "setting": "Instagram consent keywords and replies",
+        "where": "Instagram settings",
+        "effect": "Extra STOP/START words for Instagram and the replies sent back. WhatsApp uses only the built-in words."
+      },
+      {
+        "setting": "Tags and custom fields",
+        "where": "Settings → Fields & tags, and Contacts → Custom fields",
+        "effect": "Decide what can be put on a contact and used in filters and segments."
+      }
+    ]
+  },
+  "roles": {
+    "columns": [
+      "Owner",
+      "Admin",
+      "Agent",
+      "Viewer"
+    ],
+    "rows": [
+      {
+        "action": "See the People table, contact pages and segments",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      },
+      {
+        "action": "Add, edit and delete contacts",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ],
+        "note": "A viewer sees Add Contact greyed out; the row menu still shows Edit and Delete but saving is refused."
+      },
+      {
+        "action": "Erase all data of a contact",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "action": "Import contacts from CSV",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ],
+        "note": "Only admins and owners create missing tags during an import; for agents unknown tags are skipped. Masked members cannot import."
+      },
+      {
+        "action": "Export contacts to CSV",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Also needs the Contact export plan feature and the Export contacts permission. Masked members cannot export."
+      },
+      {
+        "action": "Bulk actions (tag, owner, list, pause, field, delete)",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Add or remove tags on a contact",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Create, edit or delete tags (Settings → Fields & tags)",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Agents and viewers see the buttons but the save is refused."
+      },
+      {
+        "action": "Create, edit or delete custom fields",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "action": "Fill in custom field values on a contact",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Create, edit, duplicate or delete segments and lists",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Record opt-in / opt-out, block / unblock",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Add and delete contact notes",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Message a contact (open chat or send a template)",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Find duplicates and merge",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "action": "Link or unlink an Instagram identity",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "action": "See Payments on the contact page and order/payment events in Activity",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      }
+    ]
+  },
+  "areas": [
+    {
+      "id": "people",
+      "title": "People table: header, search, columns, sorting and paging",
+      "intro": "Contacts → People (`/contacts`) lists every contact in the workspace, 25 at a time, newest first. Clicking a row opens the [contact page](#contacts/profile).",
+      "controls": [
+        {
+          "name": "Section tabs: People · Segments · Custom fields",
+          "where": "Top of every Contacts page",
+          "what": "Switch between the table, the [Segments](#contacts/segments) cards and the [Custom fields](#contacts/custom-fields) list.",
+          "notes": [
+            "On a narrow window the tabs that do not fit are collected under **More**."
+          ]
+        },
+        {
+          "name": "Add Contact",
+          "where": "Page header, right",
+          "what": "Opens the [Add Contact](#contacts/add-edit) panel.",
+          "notes": [
+            "Greyed out for viewers; hovering shows `Read-only — your role can't add or import contacts`."
+          ]
+        },
+        {
+          "name": "Upgrade badge",
+          "where": "Left of Add Contact, admins and owners only",
+          "what": "Shown when the plan does not include Contact export. Opens the plan options."
+        },
+        {
+          "name": "More (…)",
+          "where": "Page header, right of Add Contact",
+          "what": "Menu with **New list** (agents and above), **Import** (greyed for viewers), **Export CSV** / **Export segment** / **Export list** (admins and owners) and **Find duplicates** (admins and owners).",
+          "notes": [
+            "The export item's name follows the Segment or List picker; see [Export](#contacts/export)."
+          ]
+        },
+        {
+          "name": "Search by name, phone, or email...",
+          "where": "Toolbar, left",
+          "what": "Finds contacts whose name, phone number or email contains the typed text. The table updates about 300 ms after you stop typing and goes back to page 1.",
+          "notes": [
+            "Up to 200 characters are used.",
+            "Search combines with the segment, list and filters."
+          ]
+        },
+        {
+          "name": "Sort: <order>",
+          "where": "Toolbar, right",
+          "what": "Menu with **Name**, **City**, **Owner**, **Last active**, **Date added** and **Reverse order**. The default is `Date added`, newest first. Name, City and Owner start A to Z; Last active and Date added start newest first."
+        },
+        {
+          "name": "Sortable column headers",
+          "where": "Name, Owner, City and Last active headers",
+          "what": "Click to sort by that column; click again to reverse. An arrow shows the direction."
+        },
+        {
+          "name": "Select all contacts on this page",
+          "where": "Tick box in the table header",
+          "what": "Ticks every row on the current page and opens the [bulk bar](#contacts/bulk). Shows a dash when only some rows are ticked."
+        },
+        {
+          "name": "Name column",
+          "where": "First column",
+          "what": "Avatar with initials, the name (or `Unnamed` in grey italics), and under it the email or else the city.",
+          "notes": [
+            "On narrow screens the phone or `@username`, the Opted out / Blocked badges and up to 2 tags are stacked here because the other columns are hidden."
+          ]
+        },
+        {
+          "name": "Lead score badge",
+          "where": "After the name, agents and above",
+          "what": "A small number from the AI assessment. Hover shows `Lead score {score}/100 · {intent}`. A red shield instead means `Health topic: a qualified member of staff should answer. Assign this conversation and do not reply with AI.`",
+          "notes": [
+            "Nothing shows for contacts the AI has not assessed."
+          ]
+        },
+        {
+          "name": "Channels column",
+          "where": "Hidden below 640 px wide",
+          "what": "Green dot and phone number for WhatsApp, pink dot and `@username` for Instagram, then badges: amber **Opted out**, red **Blocked**, and (Instagram on) `Instagram: Subscribed` or `Instagram: Unsubscribed`.",
+          "notes": [
+            "A masked member sees numbers like `+91 98•••••210`."
+          ]
+        },
+        {
+          "name": "Tags column",
+          "where": "Hidden below 768 px",
+          "what": "Up to 3 coloured tag chips and `+N` for the rest, or `—`."
+        },
+        {
+          "name": "Owner column",
+          "where": "Hidden below 1024 px",
+          "what": "The owner's initials and name, `No one`, or `Former member` when the owner has left the workspace."
+        },
+        {
+          "name": "City column",
+          "where": "Hidden below 1280 px",
+          "what": "The contact's city or `—`."
+        },
+        {
+          "name": "Last active column",
+          "where": "Hidden below 1280 px",
+          "what": "When the contact last messaged: `Today`, `Yesterday`, or a day and time; `—` if never."
+        },
+        {
+          "name": "Actions for <name>",
+          "where": "… button at the end of each row",
+          "what": "**Open** (contact page), **Message** (agents and above: opens the contact page and starts [Message](#contacts/profile)), **Edit** (the edit panel) and **Delete** (the [delete dialog](#contacts/delete))."
+        },
+        {
+          "name": "Row click",
+          "where": "Anywhere on a row except the tick box and Actions",
+          "what": "Opens the contact page."
+        },
+        {
+          "name": "Pager",
+          "where": "Under the table",
+          "what": "`Showing 1-25 of 240`, page numbers and Previous / Next. Hidden when there are no rows."
+        },
+        {
+          "name": "Empty states",
+          "where": "In place of the rows",
+          "what": "`No contacts yet.` with **Add your first contact**, or (search or filters in use) `No contacts match your filters.` with **Clear search and filters**."
+        },
+        {
+          "name": "Failed to load contacts (with retry)",
+          "where": "In place of the rows",
+          "what": "The list request failed. Retry loads it again; the old rows are never shown."
+        },
+        {
+          "name": "?contact=<id> link",
+          "where": "Address bar",
+          "what": "Older links such as `/contacts?contact=<id>` (from the Inbox) open that contact's page directly."
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-PPL-01",
+          "title": "Table loads with columns, count and pager",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "The workspace has more than 25 contacts.",
+            "Browser window at least 1280 px wide."
+          ],
+          "steps": [
+            "Open **Contacts** in the left navigation.",
+            "Look at the header row and the bottom of the table.",
+            "Press **Next page**."
+          ],
+          "data": "None.",
+          "expected": [
+            "Columns Name, Channels, Tags, Owner, City, Last active are shown.",
+            "The pager reads `Showing 1-25 of <total>`.",
+            "After Next the pager reads `Showing 26-50 of <total>` and different rows show."
+          ]
+        },
+        {
+          "id": "CON-PPL-02",
+          "title": "Search finds by name, phone and email",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A test contact named `SOP Tester` with your own phone number and the email `sop.tester@example.com`."
+          ],
+          "steps": [
+            "Type `sop tes` in **Search by name, phone, or email...**.",
+            "Clear it and type the last 6 digits of your phone number.",
+            "Clear it and type `example.com`."
+          ],
+          "data": "`sop tes`, the last 6 digits of your number, `example.com`.",
+          "expected": [
+            "Each search lists the test contact; upper or lower case does not matter.",
+            "The table returns to page 1 after each search."
+          ]
+        },
+        {
+          "id": "CON-PPL-03",
+          "title": "Sort menu and column headers change the order",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "At least 5 contacts with different names."
+          ],
+          "steps": [
+            "Open **Sort: Date added** and choose **Name**.",
+            "Open the menu again and choose **Reverse order**.",
+            "Click the **Last active** column header."
+          ],
+          "data": "None.",
+          "expected": [
+            "The button reads `Name` and rows go A to Z with an up arrow on the Name header.",
+            "Reverse order turns it Z to A (down arrow).",
+            "Clicking Last active sorts newest activity first and the sort button reads `Last active`."
+          ]
+        },
+        {
+          "id": "CON-PPL-04",
+          "title": "Row opens the contact page; row menu Open and Message",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "The test contact `SOP Tester` already has a WhatsApp conversation."
+          ],
+          "steps": [
+            "Click the test contact's row.",
+            "Go back, open **Actions for SOP Tester** and choose **Open**.",
+            "Go back, open the row menu again and choose **Message**."
+          ],
+          "data": "Test contact `SOP Tester`.",
+          "expected": [
+            "Both Open and the row click show `/contacts/<id>` with the contact's name in the header.",
+            "Message lands in the Inbox on the contact's conversation (no message is sent)."
+          ]
+        },
+        {
+          "id": "CON-PPL-05",
+          "title": "Empty search result and Clear search and filters",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "None."
+          ],
+          "steps": [
+            "Search for `zzzz-no-such-contact`.",
+            "Press **Clear search and filters**."
+          ],
+          "data": "`zzzz-no-such-contact`.",
+          "expected": [
+            "The table shows `No contacts match your filters.`",
+            "After clearing, the search box is empty and all contacts show again."
+          ]
+        },
+        {
+          "id": "CON-PPL-06",
+          "title": "Narrow screen stacks phone, badges and tags under the name",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A test contact that is opted out and has 3 tags."
+          ],
+          "steps": [
+            "Make the browser window about 400 px wide (or use the phone layout of the browser's developer tools).",
+            "Find the test contact."
+          ],
+          "data": "None.",
+          "expected": [
+            "Only the Name and Actions columns remain.",
+            "Under the name you see the phone number, the amber `Opted out` text and 2 tag chips with `+1`.",
+            "There is no horizontal page scroll."
+          ]
+        },
+        {
+          "id": "CON-PPL-07",
+          "title": "Viewer: Add Contact is greyed out and Import is disabled",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as a viewer."
+          ],
+          "steps": [
+            "Hover **Add Contact**.",
+            "Open **More (…)**."
+          ],
+          "data": "None.",
+          "expected": [
+            "Add Contact is greyed out with `Read-only — your role can't add or import contacts`.",
+            "Import is greyed out; New list, Export and Find duplicates are not in the menu."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filters",
+      "title": "Segment and List pickers, Filters and filter chips",
+      "intro": "The toolbar narrows the table. A segment or a list decides who is shown; the Filters menu narrows further by owner, consent, channel and tags. The same view is what bulk actions act on.",
+      "controls": [
+        {
+          "name": "Segment picker (All contacts)",
+          "where": "Toolbar, after search",
+          "what": "Shows only the members of a saved [segment](#contacts/segments). `All contacts` switches it off. Choosing a segment clears any list and tag filter.",
+          "notes": [
+            "The chip turns blue while a segment is chosen.",
+            "**View people** on a segment card opens this page with that segment chosen (`/contacts?segment=<id>`)."
+          ]
+        },
+        {
+          "name": "Edit segment (pencil)",
+          "where": "Next to the Segment picker, while a segment is chosen, agents and above",
+          "what": "Opens the segment builder for that segment."
+        },
+        {
+          "name": "Delete segment (bin)",
+          "where": "Next to the pencil",
+          "what": "Asks `Delete the segment \"<name>\"? The contacts in it are kept.` and deletes the saved segment only. Toast `Segment deleted`."
+        },
+        {
+          "name": "List picker (No list)",
+          "where": "Toolbar, after Segment",
+          "what": "Shows only the members of a [list](#contacts/lists). Each option shows the list name and member count, for example `Event attendees (12)`. Choosing a list clears any segment and tag filter."
+        },
+        {
+          "name": "Delete list (bin)",
+          "where": "Next to the List picker, while a list is chosen, agents and above",
+          "what": "Asks `Delete the list \"<name>\"? The contacts in it are kept.` and deletes the list only. Toast `List deleted`."
+        },
+        {
+          "name": "Filters",
+          "where": "Toolbar",
+          "what": "Opens the Filters panel. A blue number on the button counts the filters in use. **Clear all** in the panel header removes them."
+        },
+        {
+          "name": "Owner",
+          "where": "Filters panel",
+          "what": "`Any owner`, a member by name, or `No one` (contacts with no owner)."
+        },
+        {
+          "name": "Consent",
+          "where": "Filters panel",
+          "what": "`Opted in or out` (everyone), `Opted in` (not opted out of WhatsApp marketing) or `Opted out`.",
+          "notes": [
+            "`Opted in` here means only \"not opted out\"; it does not require a recorded opt-in."
+          ]
+        },
+        {
+          "name": "Channel",
+          "where": "Filters panel, only when Instagram is on",
+          "what": "`All channels`, `Has WhatsApp` or `Has Instagram`."
+        },
+        {
+          "name": "Subscribed only",
+          "where": "Filters panel, only when Instagram is on",
+          "what": "Switch that keeps only contacts subscribed to messages."
+        },
+        {
+          "name": "Filter by tags",
+          "where": "Filters panel, bottom",
+          "what": "Tick boxes per tag, grouped by tag category (`Other` for tags without one). A contact with **any** of the ticked tags is shown.",
+          "notes": [
+            "Greyed out while a segment or list is chosen.",
+            "`No tags yet.` when the workspace has none."
+          ]
+        },
+        {
+          "name": "Filter chips",
+          "where": "Under the toolbar",
+          "what": "One chip per filter from the Filters panel (for example `Owner: Asha`, `Opted out`, `Has Instagram`, a tag name), each with an × to remove only that filter."
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-FLT-01",
+          "title": "Consent filter shows only opted-out contacts",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "At least one opted-out and one normal test contact."
+          ],
+          "steps": [
+            "Open **Filters**.",
+            "Under Consent choose **Opted out**.",
+            "Close the panel."
+          ],
+          "data": "None.",
+          "expected": [
+            "Every row shows the amber `Opted out` badge.",
+            "The Filters button shows `1` and a chip `Opted out` appears.",
+            "Pressing × on the chip shows all contacts again."
+          ]
+        },
+        {
+          "id": "CON-FLT-02",
+          "title": "Tag filter matches any ticked tag",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Tags `SOP-A` and `SOP-B`; contact 1 has SOP-A, contact 2 has SOP-B, contact 3 has neither."
+          ],
+          "steps": [
+            "Open **Filters** and tick `SOP-A` and `SOP-B`."
+          ],
+          "data": "Tags SOP-A, SOP-B.",
+          "expected": [
+            "Contacts 1 and 2 show, contact 3 does not.",
+            "Two coloured chips appear under the toolbar and the Filters count is `2`."
+          ]
+        },
+        {
+          "id": "CON-FLT-03",
+          "title": "Owner filter with No one",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Some contacts have an owner and some do not."
+          ],
+          "steps": [
+            "Open **Filters**, Owner, choose **No one**.",
+            "Then choose yourself."
+          ],
+          "data": "None.",
+          "expected": [
+            "With No one, the Owner column reads `No one` on every row; the chip reads `Owner: No one`.",
+            "With yourself, only your contacts show."
+          ]
+        },
+        {
+          "id": "CON-FLT-04",
+          "title": "Choosing a segment clears the list and locks tag filters",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A segment and a list exist. A tag filter is set."
+          ],
+          "steps": [
+            "Choose the list in the **List** picker.",
+            "Choose the segment in the **Segment** picker.",
+            "Open **Filters**."
+          ],
+          "data": "None.",
+          "expected": [
+            "Choosing the list removes the tag chips; choosing the segment sets the List picker back to `No list`.",
+            "In Filters, the tag tick boxes are greyed out.",
+            "The pencil and bin icons appear next to the Segment picker."
+          ]
+        },
+        {
+          "id": "CON-FLT-05",
+          "title": "Channel filters appear only with Instagram on",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Know whether Instagram is enabled for the workspace (Settings → Channels)."
+          ],
+          "steps": [
+            "Open **Filters**."
+          ],
+          "data": "None.",
+          "expected": [
+            "With Instagram on: Channel (`All channels`, `Has WhatsApp`, `Has Instagram`) and `Subscribed only` are shown.",
+            "With WhatsApp only: neither is shown."
+          ]
+        },
+        {
+          "id": "CON-FLT-06",
+          "title": "Delete a list from the toolbar keeps its contacts",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A test list `SOP list` with 2 test contacts (create it as in CON-LST-01). Only delete lists you created for the test."
+          ],
+          "steps": [
+            "Choose `SOP list (2)` in the List picker.",
+            "Press the bin icon and confirm."
+          ],
+          "data": "List `SOP list`.",
+          "expected": [
+            "Toast `List deleted`; the picker returns to `No list`.",
+            "The 2 contacts still exist in the table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "add-edit",
+      "title": "Add Contact and Edit Contact panel",
+      "intro": "A side panel used both to add a contact and to edit one (from the row menu or Edit on the contact page). The phone number is required and must include the country code.",
+      "controls": [
+        {
+          "name": "Panel title and description",
+          "where": "Top of the panel",
+          "what": "`Add Contact` / `Create a new contact. Name is required.` or `Edit Contact` / `Update contact details and tags.`",
+          "notes": [
+            "The add description says Name is required, but it is the **Phone Number** that is required; the name may be left empty."
+          ]
+        },
+        {
+          "name": "Name",
+          "where": "Panel",
+          "what": "Free text, placeholder `Jane Doe`."
+        },
+        {
+          "name": "Phone Number *",
+          "where": "Panel",
+          "what": "Required. Must start with `+` and the country code, for example `+14155550123`. Hint: `Include country code, e.g. +1 for US`.",
+          "notes": [
+            "When you leave the box on a new contact, the app looks for an existing contact with that number. A red box says `A contact with this phone number already exists.` (Create is disabled) or an amber box says `A contact with a very similar number already exists.`; both offer **View <name>**, which opens that contact.",
+            "A masked member sees the box read-only with `The number is hidden for your account and can't be edited here.`",
+            "Editing an older contact whose stored number has no + is allowed as long as you do not change the number."
+          ]
+        },
+        {
+          "name": "Email",
+          "where": "Panel",
+          "what": "Placeholder `jane@example.com`."
+        },
+        {
+          "name": "Company and City",
+          "where": "Panel, side by side",
+          "what": "Free text. City is cut at 200 characters."
+        },
+        {
+          "name": "Owner",
+          "where": "Panel",
+          "what": "`No one` or a member. A new contact starts owned by you.",
+          "notes": [
+            "If the contact saves but the owner does not, a toast says `The contact was saved, but the owner could not be set`."
+          ]
+        },
+        {
+          "name": "Tags",
+          "where": "Panel, bottom",
+          "what": "Every tag as a chip. Click to select (ring) or unselect. `No tags available. Create tags in Settings.` when none exist."
+        },
+        {
+          "name": "Cancel / Create / Update",
+          "where": "Panel footer",
+          "what": "Create (new) or Update (edit) saves. Toasts `Contact created successfully` or `Contact updated successfully`.",
+          "notes": [
+            "`Phone number is required` and `Include the country code — the number must start with + (e.g. +14155550123)` are shown as error toasts.",
+            "`A contact with this phone number already exists` if the number is taken.",
+            "A masked member who types a number gets `Phone numbers are hidden for your account, so you can't add or change a number. Ask an admin.`",
+            "Adding past the plan's contact limit is refused with a message naming the limit."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-ADD-01",
+          "title": "Add a contact with all fields",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A tag `SOP-A` exists. Use a number that is your own spare phone, or a fake number you will delete afterwards."
+          ],
+          "steps": [
+            "Press **Add Contact**.",
+            "Fill Name `SOP Add Test`, Phone `+<your number>`, Email `sop.add@example.com`, Company `SOP Co`, City `Pune`.",
+            "Click the `SOP-A` tag chip.",
+            "Press **Create**."
+          ],
+          "data": "As in the steps.",
+          "expected": [
+            "Toast `Contact created successfully`; the panel closes.",
+            "The new row shows the name, `sop.add@example.com`, the phone, tag SOP-A, Owner = you, City Pune.",
+            "The contact page Timeline shows `Contact added`."
+          ]
+        },
+        {
+          "id": "CON-ADD-02",
+          "title": "Phone without + is refused",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "None."
+          ],
+          "steps": [
+            "Press **Add Contact**.",
+            "Type Phone `9876543210` and press **Create**."
+          ],
+          "data": "`9876543210`.",
+          "expected": [
+            "Error toast `Include the country code — the number must start with + (e.g. +14155550123)`.",
+            "Nothing is created."
+          ]
+        },
+        {
+          "id": "CON-ADD-03",
+          "title": "Empty phone is refused",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "None."
+          ],
+          "steps": [
+            "Press **Add Contact**, type only a name and press **Create**."
+          ],
+          "data": "Name `No Phone`.",
+          "expected": [
+            "Error toast `Phone number is required`."
+          ]
+        },
+        {
+          "id": "CON-ADD-04",
+          "title": "Exact duplicate number is caught before saving",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "The test contact `SOP Tester` exists with your number."
+          ],
+          "steps": [
+            "Press **Add Contact** and type the same number.",
+            "Press Tab to leave the box.",
+            "Press **View SOP Tester**."
+          ],
+          "data": "Your number.",
+          "expected": [
+            "A red box says `A contact with this phone number already exists.` and **Create** is disabled.",
+            "View opens the existing contact's page."
+          ]
+        },
+        {
+          "id": "CON-ADD-05",
+          "title": "Edit a contact from the row menu",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Test contact `SOP Add Test`."
+          ],
+          "steps": [
+            "Open **Actions for SOP Add Test → Edit**.",
+            "Change Company to `SOP Co 2`, untick tag `SOP-A`.",
+            "Press **Update**."
+          ],
+          "data": "`SOP Co 2`.",
+          "expected": [
+            "Toast `Contact updated successfully`.",
+            "The tag no longer shows on the row; the contact page Details show `SOP Co 2`."
+          ]
+        },
+        {
+          "id": "CON-ADD-06",
+          "title": "Masked member cannot add a number",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "An owner has switched phone masking on for your test agent (Settings → Team members). Switch it back off afterwards."
+          ],
+          "steps": [
+            "As the masked agent, look at the Channels column.",
+            "Press **Add Contact**, type a name and `+15555550100`, press **Create**.",
+            "Open an existing contact's Edit panel."
+          ],
+          "data": "`+15555550100`.",
+          "expected": [
+            "Numbers in the table are masked (dots in the middle).",
+            "Create fails with `Phone numbers are hidden for your account, so you can't add or change a number. Ask an admin.`",
+            "In Edit, the phone box is read-only with `The number is hidden for your account and can't be edited here.`"
+          ]
+        },
+        {
+          "id": "CON-ADD-07",
+          "title": "Viewer cannot save an edit",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as a viewer."
+          ],
+          "steps": [
+            "Open a row's **Actions → Edit**, change the company and press **Update**."
+          ],
+          "data": "Any text.",
+          "expected": [
+            "The save is refused with an error toast (for example `Failed to save contact`); the contact does not change."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delete",
+      "title": "Delete a contact and Erase all data",
+      "intro": "Delete removes the contact record. Admins and owners also get **Erase all data**, the privacy erasure that removes everything stored about the person. Both cannot be undone.",
+      "controls": [
+        {
+          "name": "Delete (row menu, or Delete on the contact page)",
+          "where": "Row Actions menu; contact page header (agents and above)",
+          "what": "Opens the `Delete Contact` dialog: `Are you sure you want to delete <name>? This action cannot be undone.`"
+        },
+        {
+          "name": "Erase hint",
+          "where": "In the dialog, admins and owners only",
+          "what": "`Admins can instead erase everything stored about this person: messages, media they sent, campaign details, form answers and raw webhook copies. Orders and payments are kept as financial records.`"
+        },
+        {
+          "name": "Cancel",
+          "where": "Dialog footer",
+          "what": "Closes without changes."
+        },
+        {
+          "name": "Erase all data",
+          "where": "Dialog footer, admins and owners only",
+          "what": "Queues the erasure. Toast `Erasure started. The contact disappears once it completes.` The contact page goes back to People.",
+          "notes": [
+            "It runs in the background; the contact may stay visible for a short time.",
+            "Failure toast: `Failed to start the erasure`."
+          ]
+        },
+        {
+          "name": "Delete (red)",
+          "where": "Dialog footer",
+          "what": "Deletes the contact. Toast `Contact deleted`; from the contact page you return to People.",
+          "notes": [
+            "Failure toast: `Failed to delete contact` (for example for a viewer)."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-DEL-01",
+          "title": "Agent deletes a test contact",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Only on a test contact you created (for example `SOP Add Test`). This cannot be undone; re-add it if needed."
+          ],
+          "steps": [
+            "Open **Actions for SOP Add Test → Delete**.",
+            "Read the dialog.",
+            "Press **Delete**."
+          ],
+          "data": "Test contact.",
+          "expected": [
+            "The dialog shows no Erase hint or Erase all data button for an agent.",
+            "Toast `Contact deleted`; the row disappears."
+          ]
+        },
+        {
+          "id": "CON-DEL-02",
+          "title": "Cancel keeps the contact",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Any test contact."
+          ],
+          "steps": [
+            "Open Delete and press **Cancel**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The dialog closes and the contact is still listed."
+          ]
+        },
+        {
+          "id": "CON-DEL-03",
+          "title": "Admin erases a test contact's data",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Test workspace or the owner's agreement. Use a test contact that has a test conversation. Cannot be undone."
+          ],
+          "steps": [
+            "Open the test contact's page and press **Delete**.",
+            "Read the hint, then press **Erase all data**.",
+            "Wait a minute and search for the contact."
+          ],
+          "data": "Test contact with a conversation.",
+          "expected": [
+            "Toast `Erasure started. The contact disappears once it completes.` and you are back on People.",
+            "After the job runs the contact and its conversation are gone from Contacts and the Inbox."
+          ]
+        },
+        {
+          "id": "CON-DEL-04",
+          "title": "Delete from the contact page",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A test contact you created."
+          ],
+          "steps": [
+            "Open the contact page, press **Delete** in the header, then **Delete**."
+          ],
+          "data": "Test contact.",
+          "expected": [
+            "Toast `Contact deleted`; you land on `/contacts`.",
+            "Opening the old contact link shows `Contact not found`."
+          ]
+        },
+        {
+          "id": "CON-DEL-05",
+          "title": "Viewer cannot delete",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as a viewer."
+          ],
+          "steps": [
+            "Open any row's **Actions → Delete** and press **Delete**.",
+            "Open a contact page."
+          ],
+          "data": "None.",
+          "expected": [
+            "The delete fails with `Failed to delete contact` and the row stays.",
+            "The contact page header has no Delete button."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bulk",
+      "title": "Selecting contacts and bulk actions",
+      "intro": "Tick rows to act on several contacts at once. Ticking every row on the page offers to select every contact that matches the current search, segment, list and filters (up to 50,000).",
+      "controls": [
+        {
+          "name": "Row tick boxes",
+          "where": "First column",
+          "what": "Select a contact. Changing the page, search or filters clears the selection."
+        },
+        {
+          "name": "<n> selected",
+          "where": "Bulk bar, left",
+          "what": "How many contacts the bulk actions will change."
+        },
+        {
+          "name": "Select all <n> matching contacts",
+          "where": "Bulk bar, after ticking every row on a page that has more matches",
+          "what": "Switches the selection to every contact matching the current view. The text becomes `All <n> matching contacts are selected`.",
+          "notes": [
+            "If the number of matching contacts changes before the action runs, it stops with `The matching contacts changed. Reload the page and try again.`",
+            "At most 50,000 contacts; above that: `Bulk actions reach at most 50,000 contacts. Narrow the filter first.`"
+          ]
+        },
+        {
+          "name": "Clear",
+          "where": "Bulk bar",
+          "what": "Unticks everything."
+        },
+        {
+          "name": "Add tag",
+          "where": "Bulk bar, agents and above, when tags exist",
+          "what": "Pick a tag to add to the selected contacts. Toast `Tag added to <n> contacts`.",
+          "notes": [
+            "Does **not** start `tag added` automations. Sequences set to exit when tagged do stop."
+          ]
+        },
+        {
+          "name": "Assign owner",
+          "where": "Bulk bar, agents and above",
+          "what": "Pick a member or `No one`. Asks `Apply to <n> contacts?`, then `Done for <n> contacts.` Each changed contact gets an `Assigned to …` timeline entry."
+        },
+        {
+          "name": "Export",
+          "where": "Bulk bar, admins and owners with the export feature, only for ticked rows (not for all matching)",
+          "what": "Downloads a CSV of the ticked contacts. See [Export](#contacts/export)."
+        },
+        {
+          "name": "Remove tag",
+          "where": "Bulk bar, agents and above, when tags exist",
+          "what": "Pick a tag to take off. Confirm, then `Done for <n> contacts.`"
+        },
+        {
+          "name": "Pause automations",
+          "where": "Bulk bar, agents and above",
+          "what": "Pauses flows, automations and AI replies on the selected contacts' conversations for `30 minutes`, `1 hour`, `3 hours`, `6 hours`, `12 hours`, `1 day` or `Until I resume`.",
+          "notes": [
+            "Only conversations you are allowed to see are paused.",
+            "Resume in the Inbox automation pause control on each conversation."
+          ]
+        },
+        {
+          "name": "Set a custom field",
+          "where": "Bulk bar, agents and above",
+          "what": "Dialog: choose a **Custom field**, type or pick a **Value** (checked against the field type), press **Apply**.",
+          "notes": [
+            "A value that does not fit (a word in a Number field) is refused with `This value does not fit the field (...)`."
+          ]
+        },
+        {
+          "name": "Unsubscribe from Instagram",
+          "where": "Bulk bar, agents and above, Instagram on",
+          "what": "Marks the contacts unsubscribed from Instagram messages. WhatsApp consent is not touched."
+        },
+        {
+          "name": "Remove from list",
+          "where": "Bulk bar, while a list is chosen",
+          "what": "Takes the selected contacts out of that list. Toast `<n> removed from the list`."
+        },
+        {
+          "name": "Add to list",
+          "where": "Bulk bar, when lists exist",
+          "what": "Pick a list. Toast `<n> added to <list>`."
+        },
+        {
+          "name": "Delete selected",
+          "where": "Bulk bar, right",
+          "what": "Dialog `Delete Contacts`: `Are you sure you want to delete <n> selected contacts? This action cannot be undone.` Toast `<n> contacts deleted`.",
+          "notes": [
+            "Greyed out for viewers (`Read-only — your role can't delete contacts`)."
+          ]
+        },
+        {
+          "name": "Error toasts",
+          "where": "Bottom of the screen",
+          "what": "`Could not add the tag`, `Could not update the list`, `Could not apply this to the contacts. Try again.`, `Failed to delete contacts`, or the server's own reason."
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-BLK-01",
+          "title": "Add a tag to two ticked contacts",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Two test contacts without tag `SOP-B`."
+          ],
+          "steps": [
+            "Tick both rows.",
+            "Press **Add tag** and choose `SOP-B`."
+          ],
+          "data": "Tag SOP-B.",
+          "expected": [
+            "The bar showed `2 selected`.",
+            "Toast `Tag added to 2 contacts`; both rows show SOP-B and the selection clears."
+          ]
+        },
+        {
+          "id": "CON-BLK-02",
+          "title": "Select all matching contacts",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Filter the table to only test contacts (for example tag `SOP-A`) with more than 25 matches. Undo afterwards with Remove tag."
+          ],
+          "steps": [
+            "Tick **Select all contacts on this page**.",
+            "Press **Select all <n> matching contacts**.",
+            "Press **Add tag** and choose `SOP-B`."
+          ],
+          "data": "Tags SOP-A, SOP-B.",
+          "expected": [
+            "The bar reads `All <n> matching contacts are selected`.",
+            "Toast `Tag added to <n> contacts`; contacts on page 2 also carry SOP-B."
+          ]
+        },
+        {
+          "id": "CON-BLK-03",
+          "title": "Assign owner in bulk",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Two test contacts."
+          ],
+          "steps": [
+            "Tick both, press **Assign owner** and choose yourself.",
+            "Confirm `Apply to 2 contacts?`."
+          ],
+          "data": "None.",
+          "expected": [
+            "Toast `Done for 2 contacts.`; the Owner column shows your name.",
+            "Each contact's Timeline shows `Assigned to <you> by <you>`."
+          ]
+        },
+        {
+          "id": "CON-BLK-04",
+          "title": "Remove tag in bulk",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Two test contacts with tag `SOP-B`."
+          ],
+          "steps": [
+            "Tick both, press **Remove tag**, choose `SOP-B`, confirm."
+          ],
+          "data": "Tag SOP-B.",
+          "expected": [
+            "Toast `Done for 2 contacts.`; the tag disappears from both rows."
+          ]
+        },
+        {
+          "id": "CON-BLK-05",
+          "title": "Set a custom field with a value of the wrong type",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A Number custom field `SOP Score` exists. Two test contacts ticked."
+          ],
+          "steps": [
+            "Press **Set a custom field**.",
+            "Choose `SOP Score`, type `abc`, press **Apply**.",
+            "Change the value to `42` and press **Apply**."
+          ],
+          "data": "`abc`, then `42`.",
+          "expected": [
+            "`abc` is refused with an error toast about the value not fitting the field (or the box does not accept letters).",
+            "`42` gives `Done for 2 contacts.` and both contact pages show 42 under Custom fields."
+          ]
+        },
+        {
+          "id": "CON-BLK-06",
+          "title": "Pause automations for a selection",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A test contact with a conversation where automation is running (not paused)."
+          ],
+          "steps": [
+            "Tick the contact, press **Pause automations**, choose **1 hour**, confirm.",
+            "Open the conversation in the Inbox."
+          ],
+          "data": "None.",
+          "expected": [
+            "Toast `Done for 1 contact.`",
+            "The conversation's automation pause control shows it paused for about an hour."
+          ]
+        },
+        {
+          "id": "CON-BLK-07",
+          "title": "Add to list and remove from list",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "List `SOP list` exists. Two test contacts."
+          ],
+          "steps": [
+            "Tick both, press **Add to list → SOP list**.",
+            "Choose `SOP list (2)` in the List picker.",
+            "Tick one row and press **Remove from list**."
+          ],
+          "data": "List SOP list.",
+          "expected": [
+            "Toast `2 added to SOP list`.",
+            "Toast `1 removed from the list`; the list now shows 1 contact."
+          ]
+        },
+        {
+          "id": "CON-BLK-08",
+          "title": "Delete selected test contacts",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Only test contacts you created and can re-create."
+          ],
+          "steps": [
+            "Tick two test contacts, press **Delete selected**, then **Delete**."
+          ],
+          "data": "Two test contacts.",
+          "expected": [
+            "The dialog reads `Are you sure you want to delete 2 selected contacts? This action cannot be undone.`",
+            "Toast `2 contacts deleted`."
+          ]
+        },
+        {
+          "id": "CON-BLK-09",
+          "title": "Selection clears when the view changes",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "More than 25 contacts."
+          ],
+          "steps": [
+            "Tick two rows.",
+            "Press **Next page**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The bulk bar disappears; nothing stays selected."
+          ]
+        },
+        {
+          "id": "CON-BLK-10",
+          "title": "Viewer sees only Clear and a greyed Delete selected",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as a viewer."
+          ],
+          "steps": [
+            "Tick a row."
+          ],
+          "data": "None.",
+          "expected": [
+            "The bulk bar shows `1 selected`, **Clear** and a greyed **Delete selected**; no Add tag, Assign owner, lists, pause or field actions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Contact page: header, Message, Details and Custom fields",
+      "intro": "`/contacts/<id>` is the full record of one person. Details and custom fields save one field at a time as you leave the box; there is no Save button.",
+      "controls": [
+        {
+          "name": "People (back link)",
+          "where": "Top left",
+          "what": "Returns to the People table."
+        },
+        {
+          "name": "Header",
+          "where": "Top",
+          "what": "Avatar, the name (or the number / handle, or `Unnamed`), then `City · Added <date> · Last active <when>`, and amber **Opted out** / red **Blocked** badges when they apply."
+        },
+        {
+          "name": "Message",
+          "where": "Header, agents and above",
+          "what": "Opens the contact's conversation in the Inbox (an open one first). With no conversation: refuses with `Unblock <name> before messaging` if blocked; shows `They need to message first` (`Instagram only lets a business reply...`) if the contact has no phone number; refuses with `<name> has opted out of WhatsApp messages` if opted out; otherwise opens the template picker.",
+          "notes": [
+            "Choosing a template sends it at once: toast `Template \"<name>\" sent`, then the Inbox opens on the new chat. Failure: `Failed to send template: <reason>`.",
+            "The row menu's Message (`?message=1`) starts the same steps when the page loads."
+          ]
+        },
+        {
+          "name": "Edit",
+          "where": "Header, agents and above",
+          "what": "Opens the [Edit Contact panel](#contacts/add-edit)."
+        },
+        {
+          "name": "Delete",
+          "where": "Header, agents and above",
+          "what": "Opens the [delete dialog](#contacts/delete)."
+        },
+        {
+          "name": "More actions (…)",
+          "where": "Header, right",
+          "what": "**Copy phone or handle** (toast `Copied <value>` or `Could not copy`), **Export this contact** (admins and owners with the export feature), **Block** / **Unblock** (agents and above, see [Consent](#contacts/consent))."
+        },
+        {
+          "name": "Details: Name, Phone, Email, Company, City",
+          "where": "Details card",
+          "what": "Click, type, then press Enter or click away to save. Toast `Saved`. Escape puts the old value back. Empty fields show `Add`.",
+          "notes": [
+            "Errors show under the field: `This email does not look right.`, `Enter the full number with + and the country code.`, `Another contact already has this number.`, `A phone number is required.`, `This is too long.`, `Could not save. Try again.`",
+            "A masked member's phone box is read-only (`The number is hidden for your account and can't be edited here.`).",
+            "Read-only for viewers.",
+            "Each change adds a `<field> changed by <member>` Timeline entry."
+          ]
+        },
+        {
+          "name": "Owner",
+          "where": "Details card",
+          "what": "Choose a member or `No one`; saves at once with toast `Saved`. `Former member` shows when the owner has left.",
+          "notes": [
+            "`Choose a member of this workspace.` if the member is not valid."
+          ]
+        },
+        {
+          "name": "Custom fields card",
+          "where": "Under Details",
+          "what": "One input per custom field, by type: text box, number box, date picker or a choice list. Saves when you leave the box. Errors: `Enter a number, like 12 or 4.5.`, `Enter a date.`, `Pick one of the choices.`, `This field was deleted.`",
+          "notes": [
+            "`No custom fields yet. Add one to keep extra details here.` when there are none.",
+            "**Manage fields** opens Contacts → [Custom fields](#contacts/custom-fields)."
+          ]
+        },
+        {
+          "name": "Contact not found",
+          "where": "Whole page",
+          "what": "`They may have been deleted, or they belong to another workspace.` with a **People** button."
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-PRF-01",
+          "title": "Edit details inline and see the timeline entry",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Test contact `SOP Tester`."
+          ],
+          "steps": [
+            "Open the contact page.",
+            "Click **City**, type `Mumbai`, press Enter.",
+            "Look at the Timeline card."
+          ],
+          "data": "`Mumbai`.",
+          "expected": [
+            "Toast `Saved`; the header line shows `Mumbai · Added …`.",
+            "Timeline's top entry reads `City changed by <you>`."
+          ]
+        },
+        {
+          "id": "CON-PRF-02",
+          "title": "Invalid email and phone show field errors",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Test contact."
+          ],
+          "steps": [
+            "Type `not-an-email` in Email and press Enter.",
+            "Type `12345` in Phone and press Enter.",
+            "Press Escape in Phone."
+          ],
+          "data": "`not-an-email`, `12345`.",
+          "expected": [
+            "Under Email: `This email does not look right.`",
+            "Under Phone: `Enter the full number with + and the country code.`",
+            "Escape restores the old number; nothing was saved."
+          ]
+        },
+        {
+          "id": "CON-PRF-03",
+          "title": "Phone already used by another contact",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Two test contacts A and B."
+          ],
+          "steps": [
+            "On contact A, type contact B's number in Phone and press Enter."
+          ],
+          "data": "B's number.",
+          "expected": [
+            "Under Phone: `Another contact already has this number.`; A keeps its number."
+          ]
+        },
+        {
+          "id": "CON-PRF-04",
+          "title": "Change owner",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Test contact."
+          ],
+          "steps": [
+            "Choose another member in **Owner**."
+          ],
+          "data": "Any member.",
+          "expected": [
+            "Toast `Saved`; Timeline shows `Assigned to <member> by <you>`; the People Owner column shows the member."
+          ]
+        },
+        {
+          "id": "CON-PRF-05",
+          "title": "Fill custom fields of each type",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Custom fields of type Text, Number, Date and Choice exist (create them as in CON-FLD-01)."
+          ],
+          "steps": [
+            "Type a word in the Text field and click away.",
+            "Type `4.5` in the Number field and click away.",
+            "Pick a date and a choice."
+          ],
+          "data": "`hello`, `4.5`, any date, any choice.",
+          "expected": [
+            "Each save shows `Saved`.",
+            "Timeline shows `<field> set by <you>` for each."
+          ]
+        },
+        {
+          "id": "CON-PRF-06",
+          "title": "Message opens the existing conversation",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Test contact with an existing WhatsApp conversation."
+          ],
+          "steps": [
+            "Press **Message**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The Inbox opens on that conversation. Nothing is sent."
+          ]
+        },
+        {
+          "id": "CON-PRF-07",
+          "title": "Message with no conversation sends a template",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": true,
+          "pre": [
+            "A test contact with **your own phone number** that has no conversation yet, not opted out and not blocked.",
+            "An approved template exists."
+          ],
+          "steps": [
+            "Open the contact page and press **Message**.",
+            "Choose the template, fill any variables, send.",
+            "Check your phone."
+          ],
+          "data": "Your own number; any approved template.",
+          "expected": [
+            "Toast `Template \"<name>\" sent` and the Inbox opens on the new conversation.",
+            "The template arrives on your phone.",
+            "Back on the contact page, Timeline shows `Sent the template “<name>” by <you>` and Conversations lists the chat."
+          ]
+        },
+        {
+          "id": "CON-PRF-08",
+          "title": "Message refused for a blocked or opted-out contact",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A test contact with no conversation. Block it first (More → Block)."
+          ],
+          "steps": [
+            "Press **Message**.",
+            "Unblock it, switch WhatsApp messages off (opt out), press **Message** again.",
+            "Switch WhatsApp back on afterwards."
+          ],
+          "data": "None.",
+          "expected": [
+            "Blocked: toast `Unblock <name> before messaging`.",
+            "Opted out: toast `<name> has opted out of WhatsApp messages`. No template picker opens either time."
+          ]
+        },
+        {
+          "id": "CON-PRF-09",
+          "title": "Instagram-only contact: they need to message first",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Instagram on; a contact with an Instagram identity, no phone and no open conversation."
+          ],
+          "steps": [
+            "Press **Message**."
+          ],
+          "data": "None.",
+          "expected": [
+            "Dialog `They need to message first` with `Instagram only lets a business reply...`; **OK** closes it."
+          ]
+        },
+        {
+          "id": "CON-PRF-10",
+          "title": "Copy phone and export one contact",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Plan includes Contact export."
+          ],
+          "steps": [
+            "Open **More actions → Copy phone or handle**.",
+            "Open **More actions → Export this contact**."
+          ],
+          "data": "None.",
+          "expected": [
+            "Toast `Copied <number>`.",
+            "A file `contacts-<date>.csv` downloads with one data row."
+          ]
+        },
+        {
+          "id": "CON-PRF-11",
+          "title": "Viewer: contact page is read-only",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as a viewer."
+          ],
+          "steps": [
+            "Open any contact page.",
+            "Try typing in City and open More actions."
+          ],
+          "data": "None.",
+          "expected": [
+            "No Message, Edit or Delete buttons; fields cannot be changed; More holds only Copy phone or handle; no note box; switches are greyed; no Payments card."
+          ]
+        },
+        {
+          "id": "CON-PRF-12",
+          "title": "Another workspace's contact link shows not found",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A contact link copied from a different workspace (or a made-up id)."
+          ],
+          "steps": [
+            "Paste the link in the address bar."
+          ],
+          "data": "`/contacts/<other id>`.",
+          "expected": [
+            "`Contact not found` with `They may have been deleted, or they belong to another workspace.`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notes-timeline",
+      "title": "Notes, Timeline and Activity",
+      "intro": "Notes are internal comments about the person. Timeline records changes to the contact (who did what). Activity is the business event feed: orders, payments, bookings, forms and deal moves.",
+      "controls": [
+        {
+          "name": "Notes card",
+          "where": "Contact page, left column",
+          "what": "`Only your team sees notes.` A box `Write a note about <name>` and **Add note** (agents and above). Notes show newest first on a yellow background with the author and time.",
+          "notes": [
+            "Toasts `Note added`, `Failed to add note`.",
+            "Notes added from the Inbox contact panel show here too."
+          ]
+        },
+        {
+          "name": "Delete note (bin)",
+          "where": "On each note, agents and above",
+          "what": "Asks `Delete this note?` / `The note is removed for your whole team.`, then deletes. Toast `Note deleted`."
+        },
+        {
+          "name": "Timeline card",
+          "where": "Under Notes",
+          "what": "Newest first, 5 entries then **Show all <n>** / **Show less**. Entries include `Contact added`, `Messaged you on WhatsApp`, `Placed an order`, `Label \"<name>\" added`, `Label \"<name>\" removed`, `Note added`, `<field> changed`, `<field> set`, `<field> cleared`, `Assigned to <name>`, `Owner removed`, `Opted in to WhatsApp messages`, `Opted out of WhatsApp messages`, `WhatsApp opt-out removed`, `Blocked`, `Unblocked`, `Sent the template “<name>”`, and booking entries such as `Booked <service>`.",
+          "notes": [
+            "Staff actions end with `by <member>`.",
+            "`Nothing has happened yet.` when empty."
+          ]
+        },
+        {
+          "name": "Activity card",
+          "where": "Under Timeline",
+          "what": "Business events, 30 at a time with **Show more**: `Placed an order of <amount>`, `Order paid`, `Order shipped`, `Order delivered`, `Return received`, `Paid <amount>`, `Filled in a form`, `Deal moved to <stage> (<value>)`, `Left items in the cart`, `Booked <service>`, `<service> cancelled`, `<service> moved`, `<service> completed`, `Missed <service>`. Order events link to the order.",
+          "notes": [
+            "Viewers do not see order and payment events.",
+            "`Could not load activity.` with **Retry** on error; `Nothing yet. Orders, payments, bookings, forms and deal moves show here.` when empty."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-NOT-01",
+          "title": "Add and delete a contact note",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Test contact."
+          ],
+          "steps": [
+            "Type `SOP note` in the Notes box and press **Add note**.",
+            "Press the bin on the note and confirm **Delete**."
+          ],
+          "data": "`SOP note`.",
+          "expected": [
+            "Toast `Note added`; the note shows with your name and the time; Timeline shows `Note added by <you>`.",
+            "Toast `Note deleted`; the note disappears."
+          ]
+        },
+        {
+          "id": "CON-NOT-02",
+          "title": "Inbox contact note appears on the contact page",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Test contact with a conversation."
+          ],
+          "steps": [
+            "In the Inbox contact panel add a contact note `from inbox`.",
+            "Open the contact page."
+          ],
+          "data": "`from inbox`.",
+          "expected": [
+            "The Notes card lists `from inbox`."
+          ]
+        },
+        {
+          "id": "CON-NOT-03",
+          "title": "Timeline shows all and less",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "A contact with more than 5 timeline entries (make several detail edits)."
+          ],
+          "steps": [
+            "Press **Show all <n>**, then **Show less**."
+          ],
+          "data": "None.",
+          "expected": [
+            "All entries show, then only the newest 5."
+          ]
+        },
+        {
+          "id": "CON-NOT-04",
+          "title": "Label changes appear on the timeline",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Tag `SOP-A` exists."
+          ],
+          "steps": [
+            "On the contact page, **Add label → SOP-A**.",
+            "Remove it with its ×."
+          ],
+          "data": "SOP-A.",
+          "expected": [
+            "Timeline shows `Label \"SOP-A\" added` and `Label \"SOP-A\" removed by <you>`."
+          ]
+        },
+        {
+          "id": "CON-NOT-05",
+          "title": "Viewer cannot add notes and sees no order events",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "A contact with an order; signed in as a viewer."
+          ],
+          "steps": [
+            "Open the contact page and look at Notes and Activity."
+          ],
+          "data": "None.",
+          "expected": [
+            "Notes are listed without a note box or bins.",
+            "Activity has no order or payment entries."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consent",
+      "title": "Messaging consent, STOP and START, block and unblock, Instagram identities",
+      "intro": "The Messaging card holds one switch per channel. Opt-out stops marketing on that channel; block stops every automated message. Customers change their own consent by sending STOP or START.",
+      "controls": [
+        {
+          "name": "WhatsApp switch",
+          "where": "Messaging card",
+          "what": "On = may receive WhatsApp marketing. The line under it reads `Not connected` (no number), `Opted out. No campaigns or automations.`, `Opted in on <date>`, or `Receives messages. No opt-in recorded.`",
+          "notes": [
+            "Switching **off** opts the contact out at once (no confirmation).",
+            "Switching **on** opens `Turn on WhatsApp messages for <name>?` / `Record an opt-in only if they agreed to receive messages from you. The change is saved with your name.` with **Cancel**, **Only remove the opt-out** (shown only when opted out) and **Yes, they agreed**.",
+            "Greyed when the contact has no number, and for viewers."
+          ]
+        },
+        {
+          "name": "Instagram switch",
+          "where": "Messaging card",
+          "what": "`Not connected`, `Subscribed to messages` or `Opted out. No campaigns or automations.` Switching saves at once, no dialog."
+        },
+        {
+          "name": "Block / Unblock",
+          "where": "Contact page → More actions, agents and above",
+          "what": "Block: toast `<first name> is blocked. No automated messages.` and a red **Blocked** badge. Unblock: toast `<first name> is unblocked`. Both are written on the Timeline.",
+          "notes": [
+            "Blocked stops flows, automations, AI replies and broadcasts. Manual replies from the Inbox still go out.",
+            "Blocking does not stop the customer's messages from arriving."
+          ]
+        },
+        {
+          "name": "STOP (customer)",
+          "where": "Customer sends it on WhatsApp",
+          "what": "A message that is exactly `STOP`, `STOP ALL`, `STOP PROMOTIONS`, `UNSUBSCRIBE`, `OPT OUT` or `OPTOUT` (any case, trailing `.` or `!` ignored), or a tap on a template's `Stop promotions` quick-reply button, opts the contact out. No reply is sent and the contact's running flows end.",
+          "notes": [
+            "A longer sentence containing stop does not count.",
+            "Instagram uses the same words plus the workspace's own Instagram keywords, and may send the configured reply."
+          ]
+        },
+        {
+          "name": "START (customer)",
+          "where": "Customer sends it",
+          "what": "`START`, `SUBSCRIBE`, `UNSTOP`, `OPT IN` or `OPTIN` clears the opt-out and records an opt-in with today's date.",
+          "notes": [
+            "Tapping a template button labelled Start never opts in; only typing it does."
+          ]
+        },
+        {
+          "name": "Opted out / Blocked badges",
+          "where": "People table Channels column and contact header",
+          "what": "Amber `Opted out`, red `Blocked`."
+        },
+        {
+          "name": "Channel identities",
+          "where": "Messaging card, only when Instagram is on and the contact has an Instagram identity",
+          "what": "Lists each `@username`. Admins and owners see **Link** (move this Instagram identity and its conversation to another contact) or **Unlink** (move a linked identity back to its own contact).",
+          "notes": [
+            "Unlink asks `Move <identity> back to its own contact? Both conversation histories are kept.`",
+            "Toasts `Identity linked`, `Identity unlinked`, `Could not update the identity`."
+          ]
+        },
+        {
+          "name": "Link Instagram identity to another contact (dialog)",
+          "where": "After pressing Link",
+          "what": "`Move this Instagram identity and its conversation to another contact. Nothing is matched automatically.` Search `Search contacts by name` (at least 2 characters), pick a contact, optional **Note (optional)**, then **Link** after `Link <identity> to <contact>? Both conversation histories are kept. You can undo this.`"
+        },
+        {
+          "name": "Instagram facts",
+          "where": "Messaging card, under identities",
+          "what": "Username, Follows you, You follow them, Verified, Followers, Subscription, Last interaction, Messaging window (`Open until <time>` or `Closed`). `Not known yet` when not fetched.",
+          "notes": [
+            "Refreshed in the background about once a week."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-CNS-01",
+          "title": "Opt out with the switch",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Test contact with a WhatsApp number, not opted out."
+          ],
+          "steps": [
+            "Switch **WhatsApp** off."
+          ],
+          "data": "None.",
+          "expected": [
+            "The line reads `Opted out. No campaigns or automations.`; an amber `Opted out` badge appears in the header.",
+            "Timeline: `Opted out of WhatsApp messages by <you>`."
+          ]
+        },
+        {
+          "id": "CON-CNS-02",
+          "title": "Record an opt-in",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "The contact from CON-CNS-01 (opted out)."
+          ],
+          "steps": [
+            "Switch **WhatsApp** on.",
+            "Read the dialog and press **Yes, they agreed**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The dialog offers Cancel, Only remove the opt-out and Yes, they agreed.",
+            "The line reads `Opted in on <today>`; Timeline `Opted in to WhatsApp messages by <you>`."
+          ]
+        },
+        {
+          "id": "CON-CNS-03",
+          "title": "Only remove the opt-out",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "An opted-out test contact with no recorded opt-in."
+          ],
+          "steps": [
+            "Switch **WhatsApp** on and press **Only remove the opt-out**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The line reads `Receives messages. No opt-in recorded.`; Timeline `WhatsApp opt-out removed by <you>`."
+          ]
+        },
+        {
+          "id": "CON-CNS-04",
+          "title": "Cancel leaves the contact opted out",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "An opted-out test contact."
+          ],
+          "steps": [
+            "Switch **WhatsApp** on and press **Cancel**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The switch stays off and the badge stays."
+          ]
+        },
+        {
+          "id": "CON-CNS-05",
+          "title": "Customer sends STOP",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": true,
+          "pre": [
+            "The test contact is your own phone, not opted out, with a conversation."
+          ],
+          "steps": [
+            "From your phone send `STOP` to the business number.",
+            "Wait a few seconds and reload the contact page."
+          ],
+          "data": "`STOP`.",
+          "expected": [
+            "No reply arrives on your phone (no AI, flow or away message).",
+            "The contact shows `Opted out`; the People Consent filter `Opted out` lists it.",
+            "The message itself still appears in the Inbox."
+          ]
+        },
+        {
+          "id": "CON-CNS-06",
+          "title": "Customer sends START",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": true,
+          "pre": [
+            "The contact from CON-CNS-05 (opted out by STOP)."
+          ],
+          "steps": [
+            "From your phone send `start`.",
+            "Reload the contact page."
+          ],
+          "data": "`start` (lower case on purpose).",
+          "expected": [
+            "The opt-out is gone; the line reads `Opted in on <today>`."
+          ]
+        },
+        {
+          "id": "CON-CNS-07",
+          "title": "A sentence with stop does not opt out",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": true,
+          "pre": [
+            "Your own test contact, not opted out."
+          ],
+          "steps": [
+            "Send `please stop calling me` from your phone.",
+            "Reload the contact page."
+          ],
+          "data": "`please stop calling me`.",
+          "expected": [
+            "The contact is not opted out."
+          ]
+        },
+        {
+          "id": "CON-CNS-08",
+          "title": "Block stops automated replies",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": true,
+          "pre": [
+            "Your own test contact in a conversation where the AI or an automation normally answers. Unblock at the end."
+          ],
+          "steps": [
+            "On the contact page choose **More actions → Block**.",
+            "Send `hello` from your phone.",
+            "Reply manually from the Inbox.",
+            "Choose **More actions → Unblock**."
+          ],
+          "data": "`hello`.",
+          "expected": [
+            "Toast `<name> is blocked. No automated messages.` and a red `Blocked` badge.",
+            "No automatic reply arrives; your manual reply does arrive.",
+            "Toast `<name> is unblocked`; Timeline shows `Blocked by <you>` and `Unblocked by <you>`."
+          ]
+        },
+        {
+          "id": "CON-CNS-09",
+          "title": "Instagram switch and facts",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Instagram on; a test contact with an Instagram identity."
+          ],
+          "steps": [
+            "Switch **Instagram** off, then on.",
+            "Read the Instagram facts block."
+          ],
+          "data": "None.",
+          "expected": [
+            "The line changes to `Opted out. No campaigns or automations.` and back to `Subscribed to messages`.",
+            "Facts show Username and the Messaging window (`Open until …` or `Closed`); unknown values read `Not known yet`."
+          ]
+        },
+        {
+          "id": "CON-CNS-10",
+          "title": "Link and unlink an Instagram identity",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Instagram on. Two test contacts: A with an Instagram identity, B with your WhatsApp number. Undo with Unlink."
+          ],
+          "steps": [
+            "On contact A, press **Link**.",
+            "Search B by name, pick it, press **Link** and confirm.",
+            "Open contact B and press **Unlink** on the identity, confirm."
+          ],
+          "data": "Test contacts A and B.",
+          "expected": [
+            "Toast `Identity linked`; B now shows the `@username` and both conversations.",
+            "Toast `Identity unlinked`; the identity is back on its own contact."
+          ]
+        },
+        {
+          "id": "CON-CNS-11",
+          "title": "Agent cannot link identities",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Instagram on; a contact with an identity."
+          ],
+          "steps": [
+            "Open the contact page and look at Channel identities."
+          ],
+          "data": "None.",
+          "expected": [
+            "The identity is listed without Link or Unlink buttons."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "related",
+      "title": "Labels, Conversations, Orders, Payments, Bookings and Deals cards",
+      "intro": "The right column of the contact page shows the contact's tags and everything linked to them in other modules.",
+      "controls": [
+        {
+          "name": "Labels card",
+          "where": "Right column, top",
+          "what": "The contact's tags as coloured chips, each with × (agents and above) to remove it, and **Add label** to tick tags on or off. `No labels.` for viewers when empty.",
+          "notes": [
+            "Adding a label here can start automations that run when a tag is added.",
+            "`No tags available. Create tags in Settings.` in the menu when the workspace has none."
+          ]
+        },
+        {
+          "name": "Conversations card",
+          "where": "Right column",
+          "what": "One row per conversation: last message, channel, when, and `Open` or `Resolved`. Click to open it in the Inbox.",
+          "notes": [
+            "`No conversations yet.` with **Start a conversation** (agents and above), which runs the same steps as Message."
+          ]
+        },
+        {
+          "name": "Orders card",
+          "where": "Right column",
+          "what": "`Order <ref>`, date, status and total; click opens the order. `No orders yet.`"
+        },
+        {
+          "name": "Payments card",
+          "where": "Right column, agents and above",
+          "what": "The contact's payments, paged; click opens the order or Payments. `No payments yet.`; `Could not load payments.` with **Retry**."
+        },
+        {
+          "name": "Bookings card",
+          "where": "Right column",
+          "what": "The contact's appointments and **New booking**. See Appointments."
+        },
+        {
+          "name": "Deals card",
+          "where": "Right column, bottom",
+          "what": "Deal title, stage, status and value; click opens it in Pipelines. `No deals yet`."
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-REL-01",
+          "title": "Add and remove a label on the contact page",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Tag `SOP-A` exists."
+          ],
+          "steps": [
+            "Press **Add label** and tick `SOP-A`.",
+            "Press × on the chip."
+          ],
+          "data": "SOP-A.",
+          "expected": [
+            "The chip appears, then disappears; the People Tags column follows."
+          ]
+        },
+        {
+          "id": "CON-REL-02",
+          "title": "Conversations card opens the Inbox",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Test contact with a conversation."
+          ],
+          "steps": [
+            "Click the conversation row."
+          ],
+          "data": "None.",
+          "expected": [
+            "The Inbox opens on that conversation; the status chip matched (`Open` or `Resolved`)."
+          ]
+        },
+        {
+          "id": "CON-REL-03",
+          "title": "Orders and deals link to their modules",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A test contact with an order and a deal."
+          ],
+          "steps": [
+            "Click the order row.",
+            "Go back and click the deal row."
+          ],
+          "data": "None.",
+          "expected": [
+            "The order page opens; then Pipelines opens with the deal."
+          ]
+        },
+        {
+          "id": "CON-REL-04",
+          "title": "Viewer sees no Payments card",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "A contact with a payment."
+          ],
+          "steps": [
+            "Open the contact page as a viewer."
+          ],
+          "data": "None.",
+          "expected": [
+            "There is no Payments card and no Start a conversation button."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "import",
+      "title": "Import contacts from a CSV file",
+      "intro": "**More → Import** opens a three-step panel: **Choose file**, **Match columns**, **Done**. Agents and above can import. Numbers are the key: one contact per number, and a number that already exists is skipped unless you choose to update it.",
+      "controls": [
+        {
+          "name": "Import Contacts panel",
+          "where": "Opens from the right",
+          "what": "`Choose a CSV file, then match its columns to contact fields. A phone column is required.` The step indicator shows 1 Choose file, 2 Match columns, 3 Done."
+        },
+        {
+          "name": "Drop a CSV file here / or click to choose one from your computer",
+          "where": "Step 1",
+          "what": "Drag a file in or click to pick one. Only `.csv` files: anything else gives `Choose a file that ends in .csv`.",
+          "notes": [
+            "Under it: `Columns we recognise: Name, Phone or Mobile, Email, Company, City, Tags or Labels, and your custom fields.`",
+            "A file with no usable rows gives `No valid rows found. Ensure CSV has a \"phone\" column header.`"
+          ]
+        },
+        {
+          "name": "File summary",
+          "where": "Step 2, top",
+          "what": "File name and `<n> rows · <n> columns`."
+        },
+        {
+          "name": "Column in file / Sample / Save to",
+          "where": "Step 2 table",
+          "what": "One line per CSV column with a sample value and a **Save to** menu: `Do not import`, `Phone`, `Name`, `First name`, `Last name`, `Email`, `Company`, `City`, `Tags`, `Opted out at`, `Blocked at`, or any custom field.",
+          "notes": [
+            "The app guesses the matching from the headers: for example `Mobile`, `WhatsApp number` or `Contact no` become Phone; `Full name` becomes Name; `Labels` becomes Tags; a header equal to a custom field's name is matched to it. Check every guess.",
+            "First name and Last name are joined into the name.",
+            "A column without a header shows as `Column <n>`."
+          ]
+        },
+        {
+          "name": "Mapping problems",
+          "where": "Under the table",
+          "what": "`Match one column to Phone.` or `Two columns are saved to the same field. Change one of them.` The Import button stays disabled until fixed."
+        },
+        {
+          "name": "Add a label to everyone imported",
+          "where": "Step 2 options",
+          "what": "Pick an existing tag (or `No label`) to put on every imported contact, as well as any tags in the file."
+        },
+        {
+          "name": "Country code for numbers without +",
+          "where": "Step 2 options",
+          "what": "Up to 3 digits after a fixed `+`, for example `91`. `For example 91 for India or 44 for the UK. Leave empty to require + on every number.`"
+        },
+        {
+          "name": "Update contacts that already exist (name, email, company, tags, and an opt-out or block from the file)",
+          "where": "Step 2 options, tick box",
+          "what": "Off (default): numbers already in Contacts are skipped untouched. On: their empty-in-file cells are left alone, filled cells replace name, email, company and city, tags and custom values are added, and an opt-out or block from the file is added.",
+          "notes": [
+            "An import never removes an existing opt-out or block, and never removes tags."
+          ]
+        },
+        {
+          "name": "Opted out at / Blocked at columns",
+          "where": "Mapped in step 2",
+          "what": "A cell with a date (YYYY-MM-DD) marks the contact opted out or blocked from that date; any other non-empty value except `no`, `n`, `false`, `0` or `off` marks it from now. Empty or no-like cells do nothing."
+        },
+        {
+          "name": "Preview · first 5",
+          "where": "Step 2, bottom",
+          "what": "The first 5 rows as they will be imported (Phone, Name, Email, and Company / Tags when used). Tags that do not exist yet show as `<name> (will be created on import)`. A line `<n> tags · <n> contacts` counts tags, and `+ <n> more rows not shown` the rest."
+        },
+        {
+          "name": "Import <n> contacts",
+          "where": "Footer, step 2",
+          "what": "Starts the import in batches of 200 rows. The button shows `Importing <done> of <total>…`. **Back** returns to step 1; **Cancel** closes."
+        },
+        {
+          "name": "Import complete",
+          "where": "Step 3",
+          "what": "Counts **Added**, **Updated** and **Skipped, already here**, then lines such as `<n> tags assigned`, `<n> custom values did not fit their fields and were skipped`, `<n> invalid phones` (with the hint `Numbers need + and a country code (e.g. +14155550123), or set the country code above for numbers written without one.`) and `<n> failed`.",
+          "notes": [
+            "Rows repeating a number already seen in the file count as skipped."
+          ]
+        },
+        {
+          "name": "Failed rows / Download rejected rows",
+          "where": "Step 3, when rows failed",
+          "what": "Lists failed rows with the number, name and reason (`Not a valid phone number`, the server's message, or `Unknown error`). **Download rejected rows** saves them as a CSV to fix and import again."
+        },
+        {
+          "name": "Import another file / Done",
+          "where": "Footer, step 3",
+          "what": "Start again, or close the panel (the table refreshes)."
+        },
+        {
+          "name": "Toasts after an import",
+          "where": "Bottom of the screen",
+          "what": "`<n> contacts imported`, `<n> tag assignments applied`, `Unknown tags skipped (create them in Settings first): <names>` (agents), `<n> contacts had no usable phone number`, `<n> contacts failed to import`, `Contacts imported, but some tag assignments failed.`, `Import failed`."
+        },
+        {
+          "name": "Tag names in the file",
+          "where": "Tags column",
+          "what": "Comma-separated names (quote a cell holding several). Names are matched to existing tags ignoring case. Admins and owners create missing tags automatically; for agents unknown tags are skipped. At most 50 tags per contact are applied.",
+          "notes": [
+            "Imported tags do not start `tag added` automations."
+          ]
+        },
+        {
+          "name": "Plan contact limit",
+          "where": "During the import",
+          "what": "When a batch would pass the plan's contact limit, that batch and all later rows are refused with the limit's message and listed as failed."
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-IMP-01",
+          "title": "Import a small file with standard headers",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Test workspace, or agree with the owner. Use clearly fake numbers you will delete afterwards (bulk delete by the label from step 2)."
+          ],
+          "steps": [
+            "Make a CSV with header `name,phone,email` and 3 rows using `+15555550101` … `+15555550103`.",
+            "Open **More → Import**, choose the file.",
+            "Check that the Save to menus show Name, Phone, Email.",
+            "Set **Add a label to everyone imported** to a test tag, press **Import 3 contacts**."
+          ],
+          "data": "3 rows, fake US numbers.",
+          "expected": [
+            "Step 3 shows Added 3, Updated 0, Skipped 0.",
+            "Toast `3 contacts imported`; the rows appear in People with the test tag."
+          ]
+        },
+        {
+          "id": "CON-IMP-02",
+          "title": "Unusual headers are guessed",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "As CON-IMP-01."
+          ],
+          "steps": [
+            "Use headers `Full Name,WhatsApp Number,Labels`.",
+            "Choose the file and read the Save to menus."
+          ],
+          "data": "Headers as given.",
+          "expected": [
+            "They are matched to Name, Phone and Tags."
+          ]
+        },
+        {
+          "id": "CON-IMP-03",
+          "title": "No phone column",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "None."
+          ],
+          "steps": [
+            "Choose a CSV whose headers are `name,email` only (or set the phone column to Do not import)."
+          ],
+          "data": "CSV without phone.",
+          "expected": [
+            "`Match one column to Phone.` shows and the Import button is disabled."
+          ]
+        },
+        {
+          "id": "CON-IMP-04",
+          "title": "Two columns mapped to the same field",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A CSV with columns `phone,mobile`."
+          ],
+          "steps": [
+            "Set both to **Phone**."
+          ],
+          "data": "As given.",
+          "expected": [
+            "`Two columns are saved to the same field. Change one of them.`; Import disabled."
+          ]
+        },
+        {
+          "id": "CON-IMP-05",
+          "title": "Numbers without + and the country code box",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A CSV with `phone` values `5555550104` and `+15555550105`."
+          ],
+          "steps": [
+            "Import with the country code box empty.",
+            "Download the rejected rows.",
+            "Import the rejected file again with country code `1`."
+          ],
+          "data": "As given.",
+          "expected": [
+            "First run: Added 1 and `1 invalid phone` with the hint; Failed rows lists `5555550104` with `Not a valid phone number`.",
+            "Second run: Added 1."
+          ]
+        },
+        {
+          "id": "CON-IMP-06",
+          "title": "Existing numbers are skipped by default",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "The contacts from CON-IMP-01 exist."
+          ],
+          "steps": [
+            "Import the same file again with a changed name in row 1, the update box unticked."
+          ],
+          "data": "Same file.",
+          "expected": [
+            "Added 0, Skipped, already here 3. The name did not change."
+          ]
+        },
+        {
+          "id": "CON-IMP-07",
+          "title": "Update existing contacts",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "As CON-IMP-06."
+          ],
+          "steps": [
+            "Tick **Update contacts that already exist…** and import the changed file.",
+            "Open the changed contact."
+          ],
+          "data": "Row 1 with a new name; row 2 with an empty email cell.",
+          "expected": [
+            "Updated shows 1 (only the changed row), Skipped 2.",
+            "Row 1's name changed; row 2's email was kept (empty cells do not clear)."
+          ]
+        },
+        {
+          "id": "CON-IMP-08",
+          "title": "Opt-out column marks contacts opted out",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Fake numbers, test workspace."
+          ],
+          "steps": [
+            "CSV with `phone,unsubscribed` and rows `+15555550106,yes` and `+15555550107,no`.",
+            "Check the guessed mapping is **Opted out at**; import."
+          ],
+          "data": "As given.",
+          "expected": [
+            "Both are added; only the first shows the `Opted out` badge."
+          ]
+        },
+        {
+          "id": "CON-IMP-09",
+          "title": "Import never removes an opt-out",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Contact `+15555550106` is opted out (CON-IMP-08)."
+          ],
+          "steps": [
+            "Import `phone,unsubscribed` with `+15555550106,no` and the update box ticked."
+          ],
+          "data": "As given.",
+          "expected": [
+            "The contact stays opted out."
+          ]
+        },
+        {
+          "id": "CON-IMP-10",
+          "title": "Unknown tags: agent vs admin",
+          "level": "complex",
+          "roles": [
+            "Agent",
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "A tag name that does not exist, for example `SOP-NEW`. Delete the tag afterwards (Settings → Fields & tags)."
+          ],
+          "steps": [
+            "As an agent import a row with tags `SOP-NEW`.",
+            "As an admin import another row with tags `SOP-NEW`."
+          ],
+          "data": "Tag `SOP-NEW`.",
+          "expected": [
+            "Agent: the preview marks it `(will be created on import)`, but after import the toast says `Unknown tags skipped (create them in Settings first): SOP-NEW` and the contact has no tag.",
+            "Admin: the tag is created and applied; toast `1 tag assignment applied`."
+          ]
+        },
+        {
+          "id": "CON-IMP-11",
+          "title": "Custom field column with a bad value",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A Number custom field `SOP Score`."
+          ],
+          "steps": [
+            "Import `phone,SOP Score` with `+15555550108,abc` and `+15555550109,7`."
+          ],
+          "data": "As given.",
+          "expected": [
+            "Both contacts are added; `1 custom value did not fit its field and was skipped`; the second contact shows 7."
+          ]
+        },
+        {
+          "id": "CON-IMP-12",
+          "title": "Not a CSV file",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "An `.xlsx` or `.txt` file."
+          ],
+          "steps": [
+            "Choose it in step 1."
+          ],
+          "data": "Any non-CSV file.",
+          "expected": [
+            "Toast `Choose a file that ends in .csv`; you stay on step 1."
+          ]
+        },
+        {
+          "id": "CON-IMP-13",
+          "title": "Masked member cannot import",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Phone masking switched on for the test agent; switch it off afterwards."
+          ],
+          "steps": [
+            "Import a one-row CSV."
+          ],
+          "data": "One fake number.",
+          "expected": [
+            "The row fails with a message that phone numbers are masked for your account; nothing is added."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "export",
+      "title": "Export contacts to CSV",
+      "intro": "Exports are for admins and owners only, need the Contact export plan feature and the `Export contacts` permission, are rate limited and are recorded in the audit log. Masked members cannot export.",
+      "controls": [
+        {
+          "name": "Export CSV / Export segment / Export list",
+          "where": "People → More (…)",
+          "what": "Downloads `contacts-<date>.csv`. With a segment chosen: that segment's members; with a list chosen: the list; otherwise **every contact** in the workspace.",
+          "notes": [
+            "The search box and the Filters (owner, consent, channel, tags) are **not** applied to this export. To export a filtered set, save it as a segment or tick the rows.",
+            "Greyed out without the plan feature."
+          ]
+        },
+        {
+          "name": "Export (bulk bar)",
+          "where": "Bulk bar, ticked rows only",
+          "what": "Downloads only the ticked contacts (up to 100). Not shown when `All <n> matching contacts` is selected."
+        },
+        {
+          "name": "Export this contact",
+          "where": "Contact page → More actions",
+          "what": "Downloads one contact."
+        },
+        {
+          "name": "Export people",
+          "where": "Segments tab → card menu",
+          "what": "Downloads that segment's members."
+        },
+        {
+          "name": "CSV columns",
+          "where": "The file",
+          "what": "`Name, Phone, Email, Company, Tags, Opted out at, Blocked at, Created at, City`, then one column per custom field.",
+          "notes": [
+            "At most 50,000 contacts per file: `Exports are limited to 50,000 contacts; export a narrower segment`.",
+            "Errors show as a toast, for example `Could not export contacts`."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-EXP-01",
+          "title": "Export a segment",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Plan includes Contact export; a test segment exists."
+          ],
+          "steps": [
+            "Choose the segment in the Segment picker.",
+            "Open **More → Export segment**.",
+            "Open the file."
+          ],
+          "data": "Test segment.",
+          "expected": [
+            "A `contacts-<date>.csv` file downloads.",
+            "It has the listed columns and one row per segment member."
+          ]
+        },
+        {
+          "id": "CON-EXP-02",
+          "title": "Export ticked rows",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "As CON-EXP-01."
+          ],
+          "steps": [
+            "Tick 3 rows and press **Export** in the bulk bar."
+          ],
+          "data": "None.",
+          "expected": [
+            "The file has exactly those 3 contacts."
+          ]
+        },
+        {
+          "id": "CON-EXP-03",
+          "title": "Filters are not applied to Export CSV",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "As CON-EXP-01, no segment or list chosen."
+          ],
+          "steps": [
+            "Set Filters → Consent → **Opted out**.",
+            "Open **More → Export CSV**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The file contains every contact, not only the opted-out ones. This is expected behaviour."
+          ]
+        },
+        {
+          "id": "CON-EXP-04",
+          "title": "Agents cannot export",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as an agent."
+          ],
+          "steps": [
+            "Open **More** on People, tick rows, and open a contact's More actions."
+          ],
+          "data": "None.",
+          "expected": [
+            "No Export item anywhere and no Export button in the bulk bar."
+          ]
+        },
+        {
+          "id": "CON-EXP-05",
+          "title": "Plan without export",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "A test workspace on a plan without Contact export."
+          ],
+          "steps": [
+            "Look at the header and open **More**."
+          ],
+          "data": "None.",
+          "expected": [
+            "An upgrade badge shows next to Add Contact; the Export item is greyed out; no Export in the bulk bar or contact page."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tags",
+      "title": "Tags (labels): Settings → Fields & tags",
+      "intro": "Tags are created and organised in **Settings → Fields & tags** and put on contacts from the table, the contact page, imports, flows and automations. The panel's description: `Two ways to organize contacts: colour-coded tags for quick grouping, and custom fields for structured data.`",
+      "controls": [
+        {
+          "name": "Tags card",
+          "where": "Settings → Fields & tags, top",
+          "what": "Every tag as a coloured chip, grouped by category (`Other` for none). `Colour-coded labels for grouping and filtering contacts.` `No tags yet — create your first one below.` when empty."
+        },
+        {
+          "name": "Add tag",
+          "where": "Below the chips",
+          "what": "Opens a panel: **Tag name** (`e.g. Newsletter`, up to 40 characters), **Category** (`Category (optional)`, up to 40), a colour (Red, Orange, Amber, Emerald, Cyan, Blue, Violet, Pink), then **Add tag**. Toast `Tag created`.",
+          "notes": [
+            "`Tag name is required` if empty; `Failed to create tag` on error (for example for an agent)."
+          ]
+        },
+        {
+          "name": "Edit (pencil on a chip)",
+          "where": "Each tag chip",
+          "what": "`Edit tag` / `Group \"<name>\" with related tags under a category.` Change only the **Category**, then **Save**. Toast `Tag updated`.",
+          "notes": [
+            "The name and colour cannot be changed here."
+          ]
+        },
+        {
+          "name": "Delete (× on a chip)",
+          "where": "Each tag chip",
+          "what": "`Delete the tag \"<name>\"? This removes it from all contacts and cannot be undone.` then **Delete tag**. Toast `Tag deleted`."
+        },
+        {
+          "name": "Who can change tags",
+          "where": "-",
+          "what": "Only admins and owners can create, edit or delete tags. Agents and viewers see the same buttons, but the save is refused (`Failed to create tag`, `Could not update the tag`, `Failed to delete tag`)."
+        },
+        {
+          "name": "Where tags are applied",
+          "where": "-",
+          "what": "Add Contact / Edit panel, contact page **Add label**, bulk **Add tag** / **Remove tag**, CSV import, the Inbox contact panel, and flow and automation actions."
+        },
+        {
+          "name": "Workspace attributes",
+          "where": "Settings → Fields & tags, bottom, admins and owners",
+          "what": "Workspace-wide values used in flow and automation messages. Covered with Automation."
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-TAG-01",
+          "title": "Create a tag with a category",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Test workspace or owner agreement (tags are shared by everyone). Delete it afterwards."
+          ],
+          "steps": [
+            "Open **Settings → Fields & tags**.",
+            "Press **Add tag**, name `SOP-A`, category `SOP`, colour Blue, press **Add tag**."
+          ],
+          "data": "`SOP-A`, `SOP`.",
+          "expected": [
+            "Toast `Tag created`; the chip appears under a `SOP` heading.",
+            "In People → Filters, `SOP-A` is listed under a `SOP` heading."
+          ]
+        },
+        {
+          "id": "CON-TAG-02",
+          "title": "Empty tag name",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "None."
+          ],
+          "steps": [
+            "Press **Add tag** and submit with no name."
+          ],
+          "data": "None.",
+          "expected": [
+            "Toast `Tag name is required`."
+          ]
+        },
+        {
+          "id": "CON-TAG-03",
+          "title": "Change a tag's category",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Tag SOP-A exists."
+          ],
+          "steps": [
+            "Press the pencil on SOP-A, clear the category, **Save**."
+          ],
+          "data": "None.",
+          "expected": [
+            "Toast `Tag updated`; SOP-A moves under `Other`."
+          ]
+        },
+        {
+          "id": "CON-TAG-04",
+          "title": "Delete a tag removes it from contacts",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Only a test tag on test contacts; cannot be undone (re-create and re-apply it if needed)."
+          ],
+          "steps": [
+            "Put SOP-A on a test contact.",
+            "In Settings press × on SOP-A, confirm **Delete tag**.",
+            "Open the test contact."
+          ],
+          "data": "SOP-A.",
+          "expected": [
+            "Toast `Tag deleted`.",
+            "The contact no longer shows SOP-A; a segment card that filtered on it shows `a deleted item` in place of the tag name."
+          ]
+        },
+        {
+          "id": "CON-TAG-05",
+          "title": "Agent cannot create a tag",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as an agent."
+          ],
+          "steps": [
+            "Open **Settings → Fields & tags**, press **Add tag**, enter `SOP-X`, submit."
+          ],
+          "data": "`SOP-X`.",
+          "expected": [
+            "Toast `Failed to create tag`; no tag is created. The Custom fields card is not shown to agents."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-fields",
+      "title": "Custom fields",
+      "intro": "Contacts → **Custom fields** (`/contacts/fields`) lists the workspace's extra contact fields. Admins and owners create, edit and delete them; the same list is in Settings → Fields & tags.",
+      "controls": [
+        {
+          "name": "New field",
+          "where": "Page header (and the empty state), admins and owners",
+          "what": "Opens the field panel (`Keep details like plan, team size or renewal date on each contact.`)."
+        },
+        {
+          "name": "Fields table",
+          "where": "Main area",
+          "what": "Columns **Name**, **Type**, **Choices** (the choices, or `Any text` / `Any number` / `Any date`) and **Filled in** (`<n> contacts`). Hint: `Custom fields show on every contact and can be used in segments.`",
+          "notes": [
+            "Empty: `No custom fields yet` / `Keep details like plan, company or renewal date on each contact.`"
+          ]
+        },
+        {
+          "name": "Name",
+          "where": "Field panel",
+          "what": "Placeholder `For example, Birthday`. Errors: `Enter a name.`, `Names are at most 60 characters.`, `Another field has this name.`, `Contacts already have a field with this name.` (for built-in names such as Email)."
+        },
+        {
+          "name": "Type",
+          "where": "Field panel",
+          "what": "**Text**, **Number**, **Date** or **Choice**. `The type cannot change once a field exists.`"
+        },
+        {
+          "name": "Choices",
+          "where": "Field panel, Choice type only",
+          "what": "`One choice per line, at least two.` Errors: `Add at least two choices.`, `A field has at most 50 choices.`, `Each choice is at most 100 characters.`",
+          "notes": [
+            "When editing: `One choice per line. Contacts with a removed choice lose that value.`",
+            "If saved segments filter on a removed choice: `These saved segments filter on a choice you removed: <names>. Saving removes those conditions from them.` and the button becomes **Save and update segments**.",
+            "If a segment filters only on removed choices: `These segments only filter on removed choices: <names>. Edit them first.`"
+          ]
+        },
+        {
+          "name": "Create field / Save",
+          "where": "Panel footer",
+          "what": "Toasts `Field \"<name>\" created` or `Field saved`; `Could not save the field` on error."
+        },
+        {
+          "name": "Edit <name> / Delete <name>",
+          "where": "Pencil and bin at the end of each row (in Settings, a More menu with Edit and Delete), admins and owners",
+          "what": "Delete asks `Delete \"<name>\"?` with `<n> contacts lose this value.`, `It is also removed from <n> segments.` and `This cannot be undone.` Toast `Field \"<name>\" deleted`.",
+          "notes": [
+            "Refused with `These segments only use this field: <names>. Edit them first.` when a segment has no other condition."
+          ]
+        },
+        {
+          "name": "Where values are filled in",
+          "where": "-",
+          "what": "Contact page Custom fields card, bulk **Set a custom field**, CSV import, WhatsApp forms that save answers to fields, and the automation action `Update Contact Field`."
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-FLD-01",
+          "title": "Create fields of every type",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Test workspace or owner agreement; delete them afterwards."
+          ],
+          "steps": [
+            "Press **New field**: `SOP Text` Text; create.",
+            "`SOP Score` Number; `SOP Date` Date; `SOP Plan` Choice with lines `Gold` and `Silver`."
+          ],
+          "data": "As given.",
+          "expected": [
+            "Toast `Field \"SOP Text\" created` etc.",
+            "The table lists them with Choices `Any text`, `Any number`, `Any date`, `Gold, Silver` and Filled in `0 contacts`."
+          ]
+        },
+        {
+          "id": "CON-FLD-02",
+          "title": "Validation of name and choices",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "`SOP Text` exists."
+          ],
+          "steps": [
+            "New field named `SOP Text`.",
+            "New field named `Email`.",
+            "New Choice field with only `Gold`."
+          ],
+          "data": "As given.",
+          "expected": [
+            "`Another field has this name.`",
+            "`Contacts already have a field with this name.`",
+            "`Add at least two choices.`"
+          ]
+        },
+        {
+          "id": "CON-FLD-03",
+          "title": "Type cannot be changed",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "`SOP Score` exists."
+          ],
+          "steps": [
+            "Press **Edit SOP Score**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The panel shows `The type cannot change once a field exists.`"
+          ]
+        },
+        {
+          "id": "CON-FLD-04",
+          "title": "Removing a choice used by a segment",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "A segment `SOP plan` with conditions `SOP Plan is Gold` and `Name contains a`."
+          ],
+          "steps": [
+            "Edit `SOP Plan`, remove the `Gold` line, press **Save**.",
+            "Read the warning and press **Save and update segments**."
+          ],
+          "data": "As given.",
+          "expected": [
+            "The warning names `SOP plan`.",
+            "After saving, the segment card no longer shows the Gold condition."
+          ]
+        },
+        {
+          "id": "CON-FLD-05",
+          "title": "Delete a field shows its impact",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "`SOP Text` filled on 1 contact; cannot be undone."
+          ],
+          "steps": [
+            "Press **Delete SOP Text**, read the dialog, press **Delete**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The dialog reads `1 contact loses this value.` and `This cannot be undone.`",
+            "Toast `Field \"SOP Text\" deleted`; the contact page no longer shows it."
+          ]
+        },
+        {
+          "id": "CON-FLD-06",
+          "title": "Agents see fields but cannot change them",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as an agent."
+          ],
+          "steps": [
+            "Open Contacts → **Custom fields**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The table is shown with no New field button and no edit or delete icons. Agents can still fill values on the contact page."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lists",
+      "title": "Lists",
+      "intro": "A list is a fixed set of contacts you choose by hand, for example everyone at an event. Use lists for campaigns or as a segment condition.",
+      "controls": [
+        {
+          "name": "New list",
+          "where": "People → More (…), agents and above",
+          "what": "Dialog `New list` / `A fixed list of contacts you pick. Select contacts with the checkboxes, then use Add to list.` **Name** (`e.g. Event attendees`, up to 100 characters) and **Create list**. Toast `List created`; the new list is chosen in the List picker.",
+          "notes": [
+            "`A list with this name already exists` for a duplicate name; `Could not create the list` on error."
+          ]
+        },
+        {
+          "name": "List picker",
+          "where": "People toolbar",
+          "what": "See [Filters](#contacts/filters). Shows `<name> (<members>)`."
+        },
+        {
+          "name": "Add to list / Remove from list",
+          "where": "Bulk bar",
+          "what": "See [Bulk actions](#contacts/bulk)."
+        },
+        {
+          "name": "Delete list",
+          "where": "Bin next to the List picker",
+          "what": "Deletes the list only; its contacts are kept."
+        },
+        {
+          "name": "Export list",
+          "where": "People → More, with a list chosen, admins and owners",
+          "what": "See [Export](#contacts/export)."
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-LST-01",
+          "title": "Create a list and add contacts",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Two test contacts."
+          ],
+          "steps": [
+            "Open **More → New list**, name it `SOP list`, press **Create list**.",
+            "Choose `No list` again, tick the two contacts, **Add to list → SOP list**."
+          ],
+          "data": "`SOP list`.",
+          "expected": [
+            "Toast `List created`; the picker shows `SOP list (0)`.",
+            "Toast `2 added to SOP list`; the picker shows `SOP list (2)`."
+          ]
+        },
+        {
+          "id": "CON-LST-02",
+          "title": "Duplicate list name",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "`SOP list` exists."
+          ],
+          "steps": [
+            "Create another list named `SOP list`."
+          ],
+          "data": "`SOP list`.",
+          "expected": [
+            "Error toast `A list with this name already exists`."
+          ]
+        },
+        {
+          "id": "CON-LST-03",
+          "title": "A list does not change when contacts change",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "`SOP list` with 2 contacts."
+          ],
+          "steps": [
+            "Add a tag to one member, rename the other.",
+            "Choose `SOP list` in the picker."
+          ],
+          "data": "None.",
+          "expected": [
+            "Both contacts are still members; nobody else was added."
+          ]
+        },
+        {
+          "id": "CON-LST-04",
+          "title": "Viewer cannot create lists",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as a viewer."
+          ],
+          "steps": [
+            "Open **More** on People and choose a list in the picker."
+          ],
+          "data": "None.",
+          "expected": [
+            "No New list item; no bin next to the List picker; the list members can be viewed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "segments",
+      "title": "Segments: cards and the segment builder",
+      "intro": "Contacts → **Segments** (`/contacts/segments`) shows each saved segment as a card with a live count. A segment is a set of conditions, worked out again every time it is used, so it stays up to date as contacts change. Segments are the main way to choose a campaign audience.",
+      "controls": [
+        {
+          "name": "New segment",
+          "where": "Page header and empty state, agents and above",
+          "what": "Opens the segment builder."
+        },
+        {
+          "name": "Segment card",
+          "where": "Grid",
+          "what": "Name, the number of people with up to a few avatars, `Matches all of` or `Matches any of`, and each condition in words. Hint above the grid: `Segments update on their own as contacts change.`",
+          "notes": [
+            "Empty page: `No segments yet` / `Save a set of conditions to reuse an audience in campaigns.`",
+            "`A label, list, field or campaign this segment uses was deleted. Edit the segment to use it again.` replaces the count when the segment cannot be counted."
+          ]
+        },
+        {
+          "name": "View people",
+          "where": "Card button",
+          "what": "Opens People with this segment chosen."
+        },
+        {
+          "name": "Use in campaign",
+          "where": "Card button, agents and above, WhatsApp on",
+          "what": "Opens a new broadcast with this segment as the audience. Refused with `No one in this segment can receive campaigns` when every member is opted out or blocked.",
+          "notes": [
+            "Greyed out on a broken segment."
+          ]
+        },
+        {
+          "name": "Actions for <name> (…)",
+          "where": "Card, top right",
+          "what": "**Edit**, **Duplicate** (agents and above; makes `<name> copy`, toast `Segment duplicated`), **Export people** (admins and owners with the export feature), **Delete** (agents and above; `Delete \"<name>\"?` / `The contacts stay. Only this saved audience is removed.`, toast `Segment deleted`). A viewer's menu has **View people** only."
+        },
+        {
+          "name": "Segment builder panel",
+          "where": "Opens from the right",
+          "what": "`New segment` or `Edit segment` / `A saved filter that stays up to date as contacts change.`"
+        },
+        {
+          "name": "Name",
+          "where": "Builder",
+          "what": "Placeholder `e.g. Gold customers in Mumbai`, up to 100 characters. `A segment with this name already exists` for a duplicate."
+        },
+        {
+          "name": "How conditions combine",
+          "where": "Builder, next to Conditions",
+          "what": "`Match all conditions` (`Contacts must match every condition.`) or `Match any condition` (`A contact matches when at least one condition is true.`)."
+        },
+        {
+          "name": "Field",
+          "where": "Each condition row",
+          "what": "Tags, List, Campaign, Clicked an ad, Lead form, Custom field, Name, Phone, Email, Company, Created, Opted out of marketing, Blocked, Instagram identity, Instagram profile, Instagram followers, Instagram 24-hour window, WhatsApp number, Instagram subscription, Shop orders, Shop spend, Shop order date, Shop purchase. A new segment starts with one Tags condition."
+        },
+        {
+          "name": "Condition and value, by field",
+          "where": "Each condition row",
+          "what": "Tags: `has any of` / `has none of` + tag chips. List: `is in any of` / `is in none of` + lists. Campaign: a sent campaign + `received it`, `had it delivered`, `read it`, `replied to it`, `failed to get it`, `received it but did not read it`, `did not receive it`. Clicked an ad: `started a chat from` / `never started a chat from` + ad IDs (empty = any ad). Lead form: `submitted` / `never submitted` + form IDs. Custom field: field + `is`, `is not`, `contains`, `is empty`, `is not empty`. Name, Phone, Email, Company: `contains`, `is empty`, `is not empty`. Created and Shop order date: `after` / `before` a date. Opted out / Blocked: Yes or No. WhatsApp number: `Has WhatsApp` / `Has no WhatsApp number`.",
+          "notes": [
+            "Instagram profile: Follows you / You follow them / Is verified with `is yes`, `is no`, `is not known yet`. Followers: `at least` / `at most`. 24-hour window: `is open (they wrote in the last 24 hours)` / `has closed`. Instagram details are refreshed about once a week.",
+            "Shop orders and Shop spend: `at least` / `at most`; spend is `In the smallest currency unit, after refunds (50000 = 500.00).` and counts `Paid orders that were not cancelled.` Shop purchase: `bought` / `never bought` a product or category.",
+            "The Campaign menu lists recent campaigns that were sent; an old one shows `(an older campaign)`."
+          ]
+        },
+        {
+          "name": "Add condition / Remove condition",
+          "where": "Builder",
+          "what": "Add up to 20 conditions. The bin removes one; the last condition cannot be removed."
+        },
+        {
+          "name": "Live count",
+          "where": "Builder, above the footer",
+          "what": "`<total> contacts match · <sendable> can receive marketing` (sendable = not opted out and not blocked), `Counting…`, or `Complete every condition to see the count.`"
+        },
+        {
+          "name": "Save segment",
+          "where": "Builder footer",
+          "what": "Enabled when the name is filled and every condition is complete. Toast `Segment saved`; `Could not save the segment` on error."
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-SEG-01",
+          "title": "Create a tag segment and check the live count",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "3 test contacts tagged SOP-A, one of them opted out. Delete the segment afterwards."
+          ],
+          "steps": [
+            "Open **Segments → New segment**, name `SOP A`.",
+            "Leave Field Tags, `has any of`, tick SOP-A.",
+            "Read the count, press **Save segment**."
+          ],
+          "data": "Tag SOP-A.",
+          "expected": [
+            "The count reads `3 contacts match · 2 can receive marketing`.",
+            "Toast `Segment saved`; a card `SOP A` shows 3 people and `Tags has any of SOP-A`."
+          ]
+        },
+        {
+          "id": "CON-SEG-02",
+          "title": "Segment updates by itself",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Segment `SOP A` from CON-SEG-01."
+          ],
+          "steps": [
+            "Tag a fourth contact SOP-A.",
+            "Reload Segments."
+          ],
+          "data": "None.",
+          "expected": [
+            "The card shows 4 people without editing the segment."
+          ]
+        },
+        {
+          "id": "CON-SEG-03",
+          "title": "Match all versus match any",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Contact 1 has SOP-A, contact 2 has SOP-B, contact 3 has both."
+          ],
+          "steps": [
+            "New segment with `Tags has any of SOP-A` and `Tags has any of SOP-B`, Match all.",
+            "Note the count, switch to **Match any condition**."
+          ],
+          "data": "Tags SOP-A, SOP-B.",
+          "expected": [
+            "Match all counts only contact 3 (1).",
+            "Match any counts all three (3) and the hint changes to `A contact matches when at least one condition is true.`"
+          ]
+        },
+        {
+          "id": "CON-SEG-04",
+          "title": "Incomplete condition blocks saving",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "None."
+          ],
+          "steps": [
+            "New segment, name it, change Field to **Custom field** and leave `Choose a field`."
+          ],
+          "data": "None.",
+          "expected": [
+            "The count reads `Complete every condition to see the count.` and **Save segment** is disabled."
+          ]
+        },
+        {
+          "id": "CON-SEG-05",
+          "title": "Retarget people who read a campaign",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A campaign that was sent to your own test segment (see Campaigns), and you read it on your phone."
+          ],
+          "steps": [
+            "New segment: Field **Campaign**, choose that campaign, condition **read it**.",
+            "Change to **received it but did not read it**."
+          ],
+          "data": "The sent test campaign.",
+          "expected": [
+            "`read it` counts your test contact; `received it but did not read it` does not."
+          ]
+        },
+        {
+          "id": "CON-SEG-06",
+          "title": "Opted out and blocked conditions",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "At least one opted-out test contact."
+          ],
+          "steps": [
+            "New segment: Field **Opted out of marketing**, value **Yes**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The count shows the opted-out contacts and `0 can receive marketing`."
+          ]
+        },
+        {
+          "id": "CON-SEG-07",
+          "title": "Edit, duplicate and delete a segment",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Segment `SOP A`."
+          ],
+          "steps": [
+            "Card menu → **Duplicate**.",
+            "Card menu of `SOP A copy` → **Edit**, rename to `SOP A2`, **Save segment**.",
+            "Card menu → **Delete**, confirm."
+          ],
+          "data": "None.",
+          "expected": [
+            "Toast `Segment duplicated` and a card `SOP A copy`.",
+            "Toast `Segment saved`; the card reads `SOP A2`.",
+            "Toast `Segment deleted`; contacts are unchanged."
+          ]
+        },
+        {
+          "id": "CON-SEG-08",
+          "title": "View people opens the filtered table",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "Segment `SOP A`."
+          ],
+          "steps": [
+            "Press **View people** on the card."
+          ],
+          "data": "None.",
+          "expected": [
+            "People opens with the Segment picker showing `SOP A` and only its members."
+          ]
+        },
+        {
+          "id": "CON-SEG-09",
+          "title": "Use in campaign opens a broadcast with the segment",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "WhatsApp on; segment with at least one contact that can receive marketing. Do not send the campaign in this test."
+          ],
+          "steps": [
+            "Press **Use in campaign** on the card."
+          ],
+          "data": "None.",
+          "expected": [
+            "The new broadcast page opens with the segment chosen as the audience. Leave the page without sending."
+          ]
+        },
+        {
+          "id": "CON-SEG-10",
+          "title": "Segment where nobody can receive campaigns",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "A segment whose only members are opted out."
+          ],
+          "steps": [
+            "Press **Use in campaign**."
+          ],
+          "data": "None.",
+          "expected": [
+            "Toast `No one in this segment can receive campaigns`; no broadcast opens."
+          ]
+        },
+        {
+          "id": "CON-SEG-11",
+          "title": "Viewer cannot create or edit segments",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as a viewer."
+          ],
+          "steps": [
+            "Open Segments and a card's menu."
+          ],
+          "data": "None.",
+          "expected": [
+            "No New segment button and no Use in campaign; the menu has only View people."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duplicates",
+      "title": "Find duplicates and merge",
+      "intro": "**People → More → Find duplicates** (`/contacts/duplicates`, admins and owners) lists pairs of contacts that look like the same person. Merging moves everything to the contact you keep and deletes the other. It cannot be undone.",
+      "controls": [
+        {
+          "name": "Contacts (back link) and header",
+          "where": "Top",
+          "what": "`Find duplicates` / `Contacts that look like the same person. Merge them or mark them as not duplicates.`",
+          "notes": [
+            "Agents and viewers who open the link see `Only admins and owners can find and merge duplicates.`"
+          ]
+        },
+        {
+          "name": "Pair group",
+          "where": "List",
+          "what": "A heading with the reason (`Same number`, `Same email`, `Same name on Instagram and WhatsApp`) and both contacts: name (or `No name`), WhatsApp / Instagram icons, `<n> conversations`, `Added <date>`. Click a contact to open its page.",
+          "notes": [
+            "Same number also catches the same number with and without a trunk 0 after the country code."
+          ]
+        },
+        {
+          "name": "Merge…",
+          "where": "Each pair",
+          "what": "Opens the Merge contacts panel."
+        },
+        {
+          "name": "Not duplicates",
+          "where": "Each pair",
+          "what": "Hides the pair for good. Toast `Marked as not duplicates`; `Couldn’t save. Try again.` on error."
+        },
+        {
+          "name": "Show more",
+          "where": "Bottom",
+          "what": "Loads the next 20 pairs. `No duplicates found.` when there are none; `Couldn’t load duplicates.` with **Retry** on error."
+        },
+        {
+          "name": "Merge contacts panel",
+          "where": "Opens from the right",
+          "what": "`Everything moves to the contact you keep. The other contact is deleted. This can’t be undone.` **Keep**: choose which of the two to keep; `<merged> will be merged into <kept>.`"
+        },
+        {
+          "name": "What moves",
+          "where": "Merge panel",
+          "what": "Counts of Conversations, Messages, Tags, Notes, Orders, Deals, Appointments, Payment links, Form answers, Sequences, Custom fields, Instagram identities, Lists, Tasks (only those above 0), or `Nothing else to move.` Also `<n> WhatsApp conversations on the same number are combined into one.` when it applies.",
+          "notes": [
+            "Rules: `Fields left blank on the kept contact are filled in. If either contact opted out or is blocked, the merged contact stays that way.`",
+            "`Couldn’t check this merge.` with Retry when the preview fails."
+          ]
+        },
+        {
+          "name": "Merge (red)",
+          "where": "Merge panel footer",
+          "what": "Asks once more `Merge <merged> into <kept>?` / `<merged> is deleted and everything moves to <kept>. This can’t be undone.` Toast `Contacts merged`; `Couldn’t merge. Try again.` on error."
+        },
+        {
+          "name": "Refusals",
+          "where": "Merge panel",
+          "what": "`These contacts have different WhatsApp numbers. A contact can hold one number.`, `Both contacts are on the same Instagram account. Unlink one identity first.`, `An automation or message is in progress for this contact. Try again in a minute.`, `One of these contacts no longer exists.`, `Only admins and owners can merge contacts.`"
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-DUP-01",
+          "title": "Same email pair is listed",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Two test contacts with different fake numbers and the email `sop.dup@example.com`."
+          ],
+          "steps": [
+            "Open **More → Find duplicates**."
+          ],
+          "data": "`sop.dup@example.com`.",
+          "expected": [
+            "A group headed `Same email` shows both contacts with their conversation counts and dates."
+          ]
+        },
+        {
+          "id": "CON-DUP-02",
+          "title": "Merge preview and cancel",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "The pair from CON-DUP-01; give one of them a note and a tag."
+          ],
+          "steps": [
+            "Press **Merge…**.",
+            "Switch **Keep** between the two.",
+            "Press **Cancel**."
+          ],
+          "data": "None.",
+          "expected": [
+            "`<merged> will be merged into <kept>.` follows the choice.",
+            "What moves lists Tags 1 and Notes 1 (from the other contact).",
+            "Cancel changes nothing."
+          ]
+        },
+        {
+          "id": "CON-DUP-03",
+          "title": "Merge two test contacts",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Test contacts only; cannot be undone. One of them is opted out."
+          ],
+          "steps": [
+            "Press **Merge…**, keep the contact that is not opted out, press **Merge** and confirm.",
+            "Open the kept contact."
+          ],
+          "data": "Pair from CON-DUP-01.",
+          "expected": [
+            "Toast `Contacts merged`; the pair disappears.",
+            "The kept contact has the other's tag and note, and shows `Opted out` (the stricter consent wins).",
+            "The merged contact's link shows `Contact not found`."
+          ]
+        },
+        {
+          "id": "CON-DUP-04",
+          "title": "Different numbers are refused",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "A same-email pair where both contacts have different WhatsApp numbers."
+          ],
+          "steps": [
+            "Press **Merge…** and read the panel."
+          ],
+          "data": "None.",
+          "expected": [
+            "`These contacts have different WhatsApp numbers. A contact can hold one number.`; the panel shows this refusal instead of the counts."
+          ]
+        },
+        {
+          "id": "CON-DUP-05",
+          "title": "Not duplicates hides the pair for good",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "A listed pair of test contacts."
+          ],
+          "steps": [
+            "Press **Not duplicates**.",
+            "Reload the page."
+          ],
+          "data": "None.",
+          "expected": [
+            "Toast `Marked as not duplicates`; the pair stays hidden after reload."
+          ]
+        },
+        {
+          "id": "CON-DUP-06",
+          "title": "Agents cannot find duplicates",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as an agent."
+          ],
+          "steps": [
+            "Open **More** on People.",
+            "Type `/contacts/duplicates` in the address bar."
+          ],
+          "data": "None.",
+          "expected": [
+            "No Find duplicates item; the page shows `Only admins and owners can find and merge duplicates.`"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Roles and phone masking",
+      "intro": "Who sees and changes what in Contacts. Role gates are checked in the browser and again on the server; when they disagree the server wins and you see an error toast.",
+      "controls": [
+        {
+          "name": "Viewer",
+          "where": "-",
+          "what": "Reads everything except Payments and order/payment Activity. Buttons that change data are hidden or greyed, except the People row menu's Edit and Delete, which show but fail."
+        },
+        {
+          "name": "Agent",
+          "where": "-",
+          "what": "Everything except export, erase, merge, identity linking, and creating or changing tags and custom fields."
+        },
+        {
+          "name": "Admin and owner",
+          "where": "-",
+          "what": "Everything. Export can still be restricted by the `Export contacts` permission and needs the plan feature."
+        },
+        {
+          "name": "Phone masking",
+          "where": "Set per member in Settings → Team members",
+          "what": "Masked members see numbers with dots in the middle in the table and on the contact page. They cannot add or change a number, cannot import and cannot export.",
+          "notes": [
+            "Admins and owners are never masked."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "CON-ACC-01",
+          "title": "Viewer tour of Contacts",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "pre": [
+            "Signed in as a viewer."
+          ],
+          "steps": [
+            "Open People, a contact page, Segments and Custom fields."
+          ],
+          "data": "None.",
+          "expected": [
+            "All pages load and show data.",
+            "No Message, Edit, Delete, New segment, New field, Add label or note box; Add Contact and Import are greyed."
+          ]
+        },
+        {
+          "id": "CON-ACC-02",
+          "title": "Masked agent sees masked numbers everywhere",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "pre": [
+            "An owner switches masking on for the test agent; switch it off afterwards."
+          ],
+          "steps": [
+            "Open People and a contact page.",
+            "Use **More actions → Copy phone or handle**."
+          ],
+          "data": "None.",
+          "expected": [
+            "Numbers show dots in the middle in both places; the Phone detail is read-only.",
+            "The copied value is the masked number."
+          ]
+        },
+        {
+          "id": "CON-ACC-03",
+          "title": "Owner narrows the Export contacts permission",
+          "level": "complex",
+          "roles": [
+            "Owner",
+            "Admin"
+          ],
+          "sends": false,
+          "pre": [
+            "Test workspace or the owner's agreement. Put the setting back afterwards."
+          ],
+          "steps": [
+            "As owner, set the `Export contacts` permission to owners only (Settings → Team members → permissions).",
+            "As an admin, try **More → Export CSV**."
+          ],
+          "data": "None.",
+          "expected": [
+            "The export is refused with an error toast; owners can still export."
+          ]
+        }
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "CON-TS-01",
+      "area": "filters",
+      "symptom": "A contact I know exists is not in the table",
+      "cause": "A search, segment, list or filter is narrowing the table, or the contact was merged or deleted.",
+      "check": [
+        "Is there text in the search box? Is a segment or list chosen? Does the Filters button show a number? Are there chips under the toolbar?",
+        "Search by the last digits of the number with everything cleared.",
+        "Open the contact's old link: `Contact not found` means it was deleted, erased or merged."
+      ],
+      "fix": [
+        "Press **Clear search and filters** (or set Segment to All contacts and List to No list).",
+        "If it was merged, search for the kept contact."
+      ],
+      "escalate": "If an owner with no filters cannot find a contact that has a conversation in the Inbox, escalate with the conversation link."
+    },
+    {
+      "id": "CON-TS-02",
+      "area": "add-edit",
+      "symptom": "\"A contact with this phone number already exists\" when adding",
+      "cause": "The number is already a contact, often created automatically when the customer wrote in, possibly stored without the + or with a slightly different format.",
+      "check": [
+        "Use **View <name>** in the red or amber box.",
+        "Search the last 8 digits in People."
+      ],
+      "fix": [
+        "Edit the existing contact instead of adding a new one.",
+        "If two contacts really are the same person, merge them in Find duplicates."
+      ]
+    },
+    {
+      "id": "CON-TS-03",
+      "area": "add-edit",
+      "symptom": "\"Include the country code\" when saving a number",
+      "cause": "Numbers typed by staff must start with + and the country code. A number like 9876543210 would otherwise be sent to the wrong country.",
+      "check": [
+        "Does the number start with `+`?"
+      ],
+      "fix": [
+        "Type it as `+91 98765 43210` (or the right country code)."
+      ]
+    },
+    {
+      "id": "CON-TS-04",
+      "area": "access",
+      "symptom": "Agent cannot add or change a phone number, import or export",
+      "cause": "Phone masking is on for that member.",
+      "check": [
+        "Do numbers show dots in the middle for this member?",
+        "Settings → Team members: is masking on for them?"
+      ],
+      "fix": [
+        "An owner or admin adds the number, or switches masking off for the member if the business allows it."
+      ]
+    },
+    {
+      "id": "CON-TS-05",
+      "area": "import",
+      "symptom": "Import says many invalid phones",
+      "cause": "The numbers in the file have no + and no country code was entered, or the cells hold text, spaces or several numbers.",
+      "check": [
+        "Open **Failed rows** or **Download rejected rows** and look at the numbers.",
+        "Was the country code box empty?"
+      ],
+      "fix": [
+        "Enter the country code (for example `91`) and import the rejected rows file again.",
+        "Clean the cells to one number each."
+      ]
+    },
+    {
+      "id": "CON-TS-06",
+      "area": "import",
+      "symptom": "Import skipped my contacts and nothing was updated",
+      "cause": "The numbers already exist and **Update contacts that already exist** was not ticked; or the file repeated numbers (only the first row per number is used).",
+      "check": [
+        "Step 3: Skipped, already here count.",
+        "Were the numbers already in People?"
+      ],
+      "fix": [
+        "Import again with the update box ticked. Empty cells never clear stored values."
+      ]
+    },
+    {
+      "id": "CON-TS-07",
+      "area": "import",
+      "symptom": "Tags from the file were not applied",
+      "cause": "An agent imported tag names that do not exist yet (only admins and owners create tags during import), or existing contacts were skipped because update was off.",
+      "check": [
+        "Was the toast `Unknown tags skipped (create them in Settings first): …` shown?",
+        "Who ran the import?"
+      ],
+      "fix": [
+        "Create the tags in Settings → Fields & tags (admin), then import again with update ticked, or have an admin import."
+      ]
+    },
+    {
+      "id": "CON-TS-08",
+      "area": "import",
+      "symptom": "Import stopped part-way with failed rows",
+      "cause": "The plan's contact limit was reached; every row after that batch is refused.",
+      "check": [
+        "Read the reason in Failed rows: it names the limit.",
+        "Settings → Plan & usage: contacts used versus the limit."
+      ],
+      "fix": [
+        "Upgrade the plan or delete unneeded contacts, then import the rejected rows file."
+      ],
+      "escalate": "If the usage shown is below the limit but imports are still refused, escalate with the time and the reason text."
+    },
+    {
+      "id": "CON-TS-09",
+      "area": "import",
+      "symptom": "Custom field values from the file are missing",
+      "cause": "Values that do not fit the field's type (a word in a Number field, a bad date, a value not in the Choice list) are skipped; or the column was not matched to the field.",
+      "check": [
+        "Step 3: `<n> custom values did not fit their fields and were skipped`.",
+        "Step 2: was the column's Save to set to the field?"
+      ],
+      "fix": [
+        "Fix the values in the file and import again with update ticked."
+      ]
+    },
+    {
+      "id": "CON-TS-10",
+      "area": "export",
+      "symptom": "There is no Export option, or it is greyed out",
+      "cause": "Only admins and owners export; the plan must include Contact export; the `Export contacts` permission may be narrowed; masked members cannot export.",
+      "check": [
+        "The member's role.",
+        "An upgrade badge next to Add Contact means the plan lacks the feature.",
+        "Team member permissions."
+      ],
+      "fix": [
+        "Ask an admin or owner, upgrade the plan, or adjust the permission."
+      ]
+    },
+    {
+      "id": "CON-TS-11",
+      "area": "export",
+      "symptom": "Export CSV contains everyone, not just the filtered people",
+      "cause": "The header export uses only the chosen segment or list; search and Filters are not applied.",
+      "check": [
+        "Was a segment or list chosen when exporting?"
+      ],
+      "fix": [
+        "Save the filter as a segment and export it, or tick rows and use the bulk Export (up to 100)."
+      ]
+    },
+    {
+      "id": "CON-TS-12",
+      "area": "consent",
+      "symptom": "Customer says they sent STOP but still got a campaign",
+      "cause": "The message was not exactly a keyword (for example `please stop`), it was sent to another business number or channel, or the campaign was already sending to them.",
+      "check": [
+        "Open the conversation: what exactly did they send, and when?",
+        "Contact page: is the `Opted out` badge there? Timeline entries?",
+        "Compare the time of STOP with the campaign's send time."
+      ],
+      "fix": [
+        "Switch WhatsApp messages off on the contact page to opt them out now."
+      ],
+      "escalate": "If the contact was opted out before the campaign's send time and still received it, escalate with the contact link and the campaign name."
+    },
+    {
+      "id": "CON-TS-13",
+      "area": "consent",
+      "symptom": "Customer does not get automated replies any more",
+      "cause": "The contact is blocked, or automations are paused on the conversation (for example by a bulk Pause automations).",
+      "check": [
+        "Contact page: red `Blocked` badge?",
+        "Inbox: is the conversation's automation pause on?"
+      ],
+      "fix": [
+        "**More actions → Unblock**, or resume automation on the conversation."
+      ]
+    },
+    {
+      "id": "CON-TS-14",
+      "area": "consent",
+      "symptom": "The WhatsApp switch is greyed out",
+      "cause": "The contact has no WhatsApp number (`Not connected`), the member is a viewer, or a save is in progress.",
+      "check": [
+        "The line under the switch.",
+        "The member's role."
+      ],
+      "fix": [
+        "Add a number in Details, or ask an agent or above."
+      ]
+    },
+    {
+      "id": "CON-TS-15",
+      "area": "profile",
+      "symptom": "Message does nothing or shows an error instead of opening a chat",
+      "cause": "With no existing conversation the app needs a template, and refuses when the contact is blocked, opted out, or has no phone number.",
+      "check": [
+        "Read the toast: `Unblock <name> before messaging`, `<name> has opted out of WhatsApp messages`, or the `They need to message first` dialog.",
+        "`Failed to send template: <reason>` shows Meta's or the server's reason."
+      ],
+      "fix": [
+        "Unblock, record an opt-in only if the customer agreed, or wait for an Instagram-only customer to write first.",
+        "For template errors, see Templates."
+      ]
+    },
+    {
+      "id": "CON-TS-16",
+      "area": "bulk",
+      "symptom": "\"The matching contacts changed. Reload the page and try again.\"",
+      "cause": "With all matching contacts selected, the number of matches changed (a customer wrote in, a teammate edited) between loading and acting.",
+      "check": [
+        "Was `All <n> matching contacts are selected` used?"
+      ],
+      "fix": [
+        "Reload, select again, and run the action."
+      ]
+    },
+    {
+      "id": "CON-TS-17",
+      "area": "bulk",
+      "symptom": "Bulk tagging did not start my 'tag added' automation",
+      "cause": "By design, bulk Add tag and CSV import do not start tag-added automations, so one click cannot start thousands of runs.",
+      "check": [
+        "Was the tag added in bulk or by import?"
+      ],
+      "fix": [
+        "Add the tag on the contact page (Add label) for single contacts, or use a campaign for many."
+      ]
+    },
+    {
+      "id": "CON-TS-18",
+      "area": "tags",
+      "symptom": "Agent cannot create, rename or delete a tag",
+      "cause": "Only admins and owners can change tags; the buttons are visible to everyone but the save is refused.",
+      "check": [
+        "The toast `Failed to create tag` / `Failed to delete tag`.",
+        "The member's role."
+      ],
+      "fix": [
+        "Ask an admin or owner."
+      ]
+    },
+    {
+      "id": "CON-TS-19",
+      "area": "custom-fields",
+      "symptom": "Cannot delete a custom field",
+      "cause": "A saved segment uses only this field.",
+      "check": [
+        "The message `These segments only use this field: <names>. Edit them first.`"
+      ],
+      "fix": [
+        "Edit or delete those segments first, then delete the field."
+      ]
+    },
+    {
+      "id": "CON-TS-20",
+      "area": "segments",
+      "symptom": "Segment card shows a warning instead of a count",
+      "cause": "A label, list, custom field or campaign used by a condition was deleted.",
+      "check": [
+        "The card text `A label, list, field or campaign this segment uses was deleted.` and conditions showing `a deleted item`."
+      ],
+      "fix": [
+        "Edit the segment and replace or remove that condition."
+      ]
+    },
+    {
+      "id": "CON-TS-21",
+      "area": "segments",
+      "symptom": "Segment count is higher than the campaign's recipients",
+      "cause": "The segment counts everyone; campaigns skip contacts that are opted out or blocked (and need a WhatsApp number).",
+      "check": [
+        "The builder's `<total> contacts match · <sendable> can receive marketing`."
+      ],
+      "fix": [
+        "Nothing to fix; this is expected."
+      ]
+    },
+    {
+      "id": "CON-TS-22",
+      "area": "duplicates",
+      "symptom": "Merge is refused",
+      "cause": "The two contacts have different WhatsApp numbers, share the same Instagram account, or something is running for the merged contact.",
+      "check": [
+        "Read the refusal in the Merge panel."
+      ],
+      "fix": [
+        "Different numbers cannot be merged (a contact holds one number). For a shared Instagram account, unlink one identity first. For work in progress, try again in a minute."
+      ]
+    },
+    {
+      "id": "CON-TS-23",
+      "area": "delete",
+      "symptom": "Contact still visible after Erase all data",
+      "cause": "Erasure runs as a background job and takes a short time; if the background worker is down it waits in the queue.",
+      "check": [
+        "Wait a few minutes and reload.",
+        "Do other background tasks lag (scheduled messages, reminders)?"
+      ],
+      "fix": [
+        "Wait; nothing needs to be pressed again."
+      ],
+      "escalate": "If the contact is still there after 30 minutes, escalate: the worker may be down."
+    }
+  ],
+  "faq": [
+    {
+      "q": "What is the difference between a tag and a label?",
+      "a": "On contacts they are the same thing: the table says Tags, the contact page says Labels. Inbox conversation labels are a separate thing."
+    },
+    {
+      "q": "What is the difference between a list and a segment?",
+      "a": "A list is a fixed set of people you add by hand. A segment is a saved filter that is worked out again every time, so new matching contacts join it automatically."
+    },
+    {
+      "q": "Does opting out stop all messages?",
+      "a": "No. Opted out stops marketing (broadcasts, scheduled automations, template steps). Replies to a customer who writes in are still allowed. Blocking stops every automated message; manual replies still work."
+    },
+    {
+      "q": "Can an import remove an opt-out or a block?",
+      "a": "No. An import can only add an opt-out or block. Remove one on the contact page."
+    },
+    {
+      "q": "Who can export contacts?",
+      "a": "Admins and owners, on a plan with Contact export, unless the owner narrowed the Export contacts permission. Masked members never can."
+    },
+    {
+      "q": "Can a merge be undone?",
+      "a": "No. The merged contact is deleted. Check the Keep choice and the What moves list before pressing Merge."
+    },
+    {
+      "q": "Is Delete the same as Erase all data?",
+      "a": "No. Delete removes the contact record. Erase all data (admins and owners) also removes the person's messages, media they sent, campaign details, form answers and raw webhook copies, keeping only orders and payments."
+    },
+    {
+      "q": "Do customers who write in count against the contact limit?",
+      "a": "They are always added, even over the limit. Only contacts added by staff, imports and the API are refused at the limit."
+    }
+  ]
+}
