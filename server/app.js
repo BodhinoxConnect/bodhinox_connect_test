@@ -19,6 +19,22 @@ const SHOTS_PER_TEST = 12;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TEST_PAGE = 100;
+const TICKET_PAGE = 100;
+const SHOTS_PER_TICKET = 12;
+const SEVERITIES = ['critical', 'high', 'medium', 'low'];
+const TICKET_STATUSES = ['open', 'in_progress', 'retest', 'reopened', 'closed'];
+const CLOSE_REASONS = ['fixed', 'wont_fix', 'duplicate', 'not_a_bug'];
+const STATUS_LABELS = { open: 'open', in_progress: 'in progress', retest: 'ready for retest', reopened: 'reopened', closed: 'closed' };
+const ticketKey = (n) => `BUG-${String(n).padStart(4, '0')}`;
+// One ticket row with the names and counts the API returns. Callers append WHERE / ORDER BY.
+const TICKET_SELECT = `
+  SELECT t.*, ru.name AS reporter_name, au.name AS assignee_name, cu.name AS closed_by_name,
+         (SELECT count(*)::int FROM screenshots s WHERE s.ticket_id = t.id) AS shot_count,
+         (SELECT count(*)::int FROM ticket_events e WHERE e.ticket_id = t.id AND e.kind = 'comment') AS comment_count
+  FROM tickets t
+  LEFT JOIN users ru ON ru.id = t.reporter_id
+  LEFT JOIN users au ON au.id = t.assignee_id
+  LEFT JOIN users cu ON cu.id = t.closed_by`;
 
 // ---------- validation helpers ----------
 function text(value, field, { min = 0, max, trim = true, optional = false } = {}) {
@@ -54,6 +70,8 @@ function adminUser(u) {
     lastLoginAt: iso(u.last_login_at), lastActiveAt: iso(u.last_active_at),
   };
 }
+// Admins see every ticket; testers see the ones they reported or are assigned to.
+const canSeeTicket = (user, t) => user.role === 'admin' || t.reporter_id === user.id || t.assignee_id === user.id;
 function shotMeta(s) {
   return { id: s.id, name: s.name, size: s.size, width: s.width, height: s.height };
 }
@@ -64,6 +82,21 @@ function looksLike(mime, buf) {
   if (mime === 'image/jpeg') return buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
   if (mime === 'image/webp') return buf.length > 12 && buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP';
   return false;
+}
+
+// Validates a screenshot upload body: { name, mime, width, height, dataBase64 }.
+function parseShot(body) {
+  if (!SHOT_MIMES.includes(body.mime)) throw new HttpError(415, 'unsupported_type', 'Screenshots must be JPEG, PNG or WebP.');
+  const name = text(body.name ?? 'screenshot', 'Name', { min: 1, max: 200 });
+  const width = int(body.width, 'Width', 1, 30000);
+  const height = int(body.height, 'Height', 1, 30000);
+  if (typeof body.dataBase64 !== 'string') throw bad('dataBase64 is required.');
+  const b64 = body.dataBase64.replace(/^data:[^,]*;base64,/, '');
+  if (!b64 || b64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) throw bad('dataBase64 is not valid base64.');
+  const data = Buffer.from(b64, 'base64');
+  if (data.length > SHOT_MAX_BYTES) throw new HttpError(413, 'too_large', 'A screenshot can be at most 2 MB.');
+  if (!looksLike(body.mime, data)) throw new HttpError(415, 'unsupported_type', 'The file is not a valid image of the stated type.');
+  return { name, mime: body.mime, width, height, data };
 }
 
 // ---------- static files ----------
@@ -98,7 +131,7 @@ function serveStatic(req, res, file) {
 }
 
 // ---------- app ----------
-export function createApp({ pool, content, publicDir, publicUrl, production = false, trustProxy = production, superAdminEmail, limiter }) {
+export function createApp({ pool, content, publicDir, publicUrl, production = false, trustProxy = production, superAdminEmail, limiter, ticketLimiter: ticketLimiterOption }) {
   const statics = loadStatic(publicDir);
   const rateLimiter = limiter || new RateLimiter();
   // New accounts per network, whatever the email: stops one source filling the approval queue.
@@ -176,7 +209,8 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   }
 
   async function shotsFor(userId, testId) {
-    const where = testId ? 'user_id = $1 AND test_id = $2' : 'user_id = $1';
+    // Result screenshots only; ticket screenshots belong to their ticket.
+    const where = testId ? 'user_id = $1 AND test_id = $2 AND ticket_id IS NULL' : 'user_id = $1 AND ticket_id IS NULL';
     return q(`SELECT id, test_id, name, size, width, height FROM screenshots WHERE ${where} ORDER BY created_at`, testId ? [userId, testId] : [userId]);
   }
 
@@ -210,7 +244,8 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
       SELECT u.id, u.name, u.email, u.status, u.role, u.must_change_password, u.created_at, u.approved_at,
              u.last_login_at, u.last_active_at,
              coalesce(r.pass, 0) AS pass, coalesce(r.fail, 0) AS fail, coalesce(r.blocked, 0) AS blocked,
-             coalesce(r.done, 0) AS done, coalesce(a.mods, '{}') AS assignments
+             coalesce(r.done, 0) AS done, coalesce(a.mods, '{}') AS assignments,
+             coalesce(tr.n, 0) AS tickets_reported, coalesce(ta.n, 0) AS tickets_to_retest
       FROM users u
       LEFT JOIN (
         SELECT user_id,
@@ -221,9 +256,13 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
         FROM results WHERE test_id = ANY($1) GROUP BY user_id
       ) r ON r.user_id = u.id
       LEFT JOIN (SELECT user_id, array_agg(module_id ORDER BY module_id) AS mods FROM assignments GROUP BY user_id) a ON a.user_id = u.id
+      LEFT JOIN (SELECT reporter_id, count(*)::int AS n FROM tickets WHERE reporter_id IS NOT NULL GROUP BY reporter_id) tr ON tr.reporter_id = u.id
+      LEFT JOIN (SELECT assignee_id, count(*)::int AS n FROM tickets WHERE status = 'retest' AND assignee_id IS NOT NULL GROUP BY assignee_id) ta
+        ON ta.assignee_id = u.id
       ORDER BY u.created_at`, [content.testIds]);
     return rows.map((u) => ({
       ...adminUser(u), pass: u.pass, fail: u.fail, blocked: u.blocked, done: u.done, assignments: u.assignments,
+      ticketsReported: u.tickets_reported, ticketsToRetest: u.tickets_to_retest,
     }));
   }
 
@@ -376,25 +415,15 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   async function uploadShot(ctx, testId) {
     const user = await requireUser(ctx);
     knownTest(testId);
-    const body = await ctx.body();
-    if (!SHOT_MIMES.includes(body.mime)) throw new HttpError(415, 'unsupported_type', 'Screenshots must be JPEG, PNG or WebP.');
-    const name = text(body.name ?? 'screenshot', 'Name', { min: 1, max: 200 });
-    const width = int(body.width, 'Width', 1, 30000);
-    const height = int(body.height, 'Height', 1, 30000);
-    if (typeof body.dataBase64 !== 'string') throw bad('dataBase64 is required.');
-    const b64 = body.dataBase64.replace(/^data:[^,]*;base64,/, '');
-    if (!b64 || b64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) throw bad('dataBase64 is not valid base64.');
-    const data = Buffer.from(b64, 'base64');
-    if (data.length > SHOT_MAX_BYTES) throw new HttpError(413, 'too_large', 'A screenshot can be at most 2 MB.');
-    if (!looksLike(body.mime, data)) throw new HttpError(415, 'unsupported_type', 'The file is not a valid image of the stated type.');
+    const { name, mime, width, height, data } = parseShot(await ctx.body());
     const shot = await withTx(pool, async (db) => {
       await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`${user.id}|${testId}`]);
-      const [{ n }] = await q('SELECT count(*)::int AS n FROM screenshots WHERE user_id = $1 AND test_id = $2', [user.id, testId], db);
+      const [{ n }] = await q('SELECT count(*)::int AS n FROM screenshots WHERE user_id = $1 AND test_id = $2 AND ticket_id IS NULL', [user.id, testId], db);
       if (n >= SHOTS_PER_TEST) throw new HttpError(409, 'too_many', `A test can have at most ${SHOTS_PER_TEST} screenshots.`);
       const [row] = await q(
         `INSERT INTO screenshots (user_id, test_id, name, mime, width, height, size, data)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, name, size, width, height`,
-        [user.id, testId, name, body.mime, width, height, data.length, data], db);
+        [user.id, testId, name, mime, width, height, data.length, data], db);
       await db.query('UPDATE users SET last_active_at = now() WHERE id = $1', [user.id]);
       return row;
     });
@@ -404,7 +433,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   async function deleteShot(ctx, id) {
     const user = await requireUser(ctx);
     if (!UUID_RE.test(id)) throw new HttpError(404, 'not_found', 'No such screenshot.');
-    const rows = await q('DELETE FROM screenshots WHERE id = $1 AND user_id = $2 RETURNING id', [id, user.id]);
+    const rows = await q('DELETE FROM screenshots WHERE id = $1 AND user_id = $2 AND ticket_id IS NULL RETURNING id', [id, user.id]);
     if (!rows.length) throw new HttpError(404, 'not_found', 'No such screenshot.');
     sendEmpty(ctx.res);
   }
@@ -412,8 +441,12 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   async function getShot(ctx, id) {
     const user = await requireUser(ctx);
     if (!UUID_RE.test(id)) throw new HttpError(404, 'not_found', 'No such screenshot.');
-    const [shot] = await q('SELECT user_id, mime, data FROM screenshots WHERE id = $1', [id]);
-    if (!shot || (shot.user_id !== user.id && user.role !== 'admin')) throw new HttpError(404, 'not_found', 'No such screenshot.');
+    const [shot] = await q(
+      `SELECT s.user_id, s.mime, s.data, s.ticket_id, t.reporter_id, t.assignee_id
+       FROM screenshots s LEFT JOIN tickets t ON t.id = s.ticket_id WHERE s.id = $1`, [id]);
+    const allowed = shot && (shot.user_id === user.id || user.role === 'admin'
+      || (shot.ticket_id && canSeeTicket(user, shot)));
+    if (!allowed) throw new HttpError(404, 'not_found', 'No such screenshot.');
     const res = ctx.res;
     res.statusCode = 200;
     res.setHeader('Content-Type', shot.mime);
@@ -480,8 +513,24 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
       return { moduleId: m.id, title: m.title, tests: m.tests, pass: r.pass, fail: r.fail, blocked: r.blocked, testers: r.testers };
     });
 
-    const byUser = (await userStats()).map(({ id, name, email: mail, status, role, pass, fail, blocked, done, lastActiveAt, assignments }) =>
-      ({ id, name, email: mail, status, role, pass, fail, blocked, done, lastActiveAt, assignments }));
+    const byUser = (await userStats()).map(({ id, name, email: mail, status, role, pass, fail, blocked, done, lastActiveAt, assignments, ticketsReported, ticketsToRetest }) =>
+      ({ id, name, email: mail, status, role, pass, fail, blocked, done, lastActiveAt, assignments, ticketsReported, ticketsToRetest }));
+
+    const [tk] = await q(`
+      SELECT count(*) FILTER (WHERE status = 'open')::int AS open,
+             count(*) FILTER (WHERE status = 'in_progress')::int AS in_progress,
+             count(*) FILTER (WHERE status = 'retest')::int AS retest,
+             count(*) FILTER (WHERE status = 'reopened')::int AS reopened,
+             count(*) FILTER (WHERE status = 'closed' AND closed_at >= now() - interval '7 days')::int AS closed7,
+             count(*) FILTER (WHERE status <> 'closed' AND severity = 'critical')::int AS critical,
+             count(*) FILTER (WHERE status <> 'closed' AND severity = 'high')::int AS high,
+             count(*) FILTER (WHERE status <> 'closed' AND severity = 'medium')::int AS medium,
+             count(*) FILTER (WHERE status <> 'closed' AND severity = 'low')::int AS low
+      FROM tickets`);
+    const tickets = {
+      open: tk.open, in_progress: tk.in_progress, retest: tk.retest, reopened: tk.reopened, closedLast7Days: tk.closed7,
+      openBySeverity: { critical: tk.critical, high: tk.high, medium: tk.medium, low: tk.low },
+    };
 
     const activity = (await q(`
       SELECT h.at, h.user_id, u.name, h.test_id, h.status FROM result_history h JOIN users u ON u.id = h.user_id
@@ -503,7 +552,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
       users,
       totals: { pass: cov.pass, fail: cov.fail, blocked: cov.blocked, notrun: testsTotal - cov.run, testsTotal },
       coverage: { testsRunByAnyone: cov.run, testsPassedByAnyone: cov.passed },
-      byModule, byUser, activity, daily,
+      byModule, byUser, activity, daily, tickets,
     });
   }
 
@@ -597,7 +646,9 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     const history = (await q('SELECT test_id, module_id, status, at FROM result_history WHERE user_id = $1 ORDER BY at DESC, id DESC LIMIT 2000', [t.id]))
       .map((r) => ({ testId: r.test_id, moduleId: r.module_id, status: r.status, at: iso(r.at) }));
     const assignments = (await q('SELECT module_id FROM assignments WHERE user_id = $1 ORDER BY module_id', [t.id])).map((r) => r.module_id);
-    sendJson(ctx.res, 200, { user: adminUser(t), results, history, assignments });
+    const tickets = (await q(`${TICKET_SELECT} WHERE t.reporter_id = $1 OR t.assignee_id = $1 ORDER BY t.updated_at DESC, t.number DESC LIMIT 500`, [t.id]))
+      .map(ticketShape);
+    sendJson(ctx.res, 200, { user: adminUser(t), results, history, assignments, tickets });
   }
 
   async function adminTests(ctx) {
@@ -631,7 +682,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
       SELECT r.test_id, r.user_id, u.name, r.status, coalesce(r.stamp_at, r.updated_at) AS at, r.notes <> '' AS has_notes,
              coalesce(s.n, 0) AS shots
       FROM results r JOIN users u ON u.id = r.user_id
-      LEFT JOIN (SELECT user_id, test_id, count(*)::int AS n FROM screenshots WHERE test_id = ANY($1) GROUP BY user_id, test_id) s
+      LEFT JOIN (SELECT user_id, test_id, count(*)::int AS n FROM screenshots WHERE test_id = ANY($1) AND ticket_id IS NULL GROUP BY user_id, test_id) s
         ON s.user_id = r.user_id AND s.test_id = r.test_id
       WHERE r.test_id = ANY($1) ORDER BY u.name`, [ids]) : [];
     const byTest = new Map();
@@ -659,7 +710,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
       SELECT r.user_id, u.name, u.email, r.test_id, r.module_id, r.status, r.notes, r.ticket,
              coalesce(r.stamp_at, r.updated_at) AS at, r.updated_at,
              coalesce((SELECT json_agg(json_build_object('id', s.id, 'name', s.name, 'size', s.size, 'width', s.width, 'height', s.height) ORDER BY s.created_at)
-                       FROM screenshots s WHERE s.user_id = r.user_id AND s.test_id = r.test_id), '[]'::json) AS shots
+                       FROM screenshots s WHERE s.user_id = r.user_id AND s.test_id = r.test_id AND s.ticket_id IS NULL), '[]'::json) AS shots
       FROM results r JOIN users u ON u.id = r.user_id
       WHERE ${where.join(' AND ')}
       ORDER BY at DESC`, params);
@@ -723,6 +774,338 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     });
   }
 
+  // ---------- tickets ----------
+  // Ticket writes: 60 a minute per user.
+  const ticketLimiter = ticketLimiterOption || new RateLimiter({ max: 60, windowMs: 60 * 1000 });
+  function limitTicketWrite(user) {
+    const wait = ticketLimiter.hit(`ticket|${user.id}`);
+    if (wait) throw new HttpError(429, 'rate_limited', 'Too many ticket changes. Try again in a minute.', { retryAfter: wait });
+  }
+  const person = (id, name) => (id ? { id, name } : null);
+  function ticketShape(t) {
+    const test = t.test_id ? content.tests.get(t.test_id) : null;
+    return {
+      id: t.id, number: t.number, key: ticketKey(t.number), testId: t.test_id, moduleId: t.module_id,
+      testTitle: test ? test.title : null, title: t.title, description: t.description, severity: t.severity,
+      status: t.status, closeReason: t.close_reason,
+      reporter: person(t.reporter_id, t.reporter_name), assignee: person(t.assignee_id, t.assignee_name),
+      createdAt: iso(t.created_at), updatedAt: iso(t.updated_at), closedAt: iso(t.closed_at),
+      closedBy: person(t.closed_by, t.closed_by_name), shotCount: t.shot_count, commentCount: t.comment_count,
+    };
+  }
+  const eventShape = (e) => ({
+    id: Number(e.id), kind: e.kind, fromStatus: e.from_status, toStatus: e.to_status, note: e.note,
+    actor: person(e.actor_id, e.actor_name), at: iso(e.at),
+  });
+  const noTicket = () => new HttpError(404, 'not_found', 'No such ticket.');
+  // Accepts "7", "0007" or "BUG-0007".
+  function ticketNumber(param) {
+    const m = /^(?:BUG-)?(\d{1,9})$/i.exec(param);
+    if (!m) throw noTicket();
+    return Number(m[1]);
+  }
+  function noteText(value, { required = false } = {}) {
+    const s = text(value, 'Note', { max: 4000, optional: true });
+    if (required && !s) throw bad('Add a note.', 'note_required');
+    return s || null;
+  }
+  function severityOf(value, fallback) {
+    if (value === undefined || value === null) return fallback;
+    if (!SEVERITIES.includes(value)) throw bad('Severity must be critical, high, medium or low.', 'invalid_severity');
+    return value;
+  }
+  function allowFrom(t, allowed, action) {
+    if (!allowed.includes(t.status)) {
+      throw new HttpError(409, 'invalid_transition', `A ticket that is ${STATUS_LABELS[t.status]} cannot be ${action}.`, { currentStatus: t.status });
+    }
+  }
+  async function loadTicket(id, db = pool) {
+    return ticketShape((await q(`${TICKET_SELECT} WHERE t.id = $1`, [id], db))[0]);
+  }
+  async function addEvent(db, ticketId, actorId, kind, { from = null, to = null, note = null } = {}) {
+    const [e] = await q(
+      `INSERT INTO ticket_events (ticket_id, actor_id, kind, from_status, to_status, note) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+      [ticketId, actorId, kind, from, to, note], db);
+    return e;
+  }
+  // Locks the ticket row (so concurrent changes run one after another), checks the caller may see it,
+  // then runs fn(db, ticketRow) in the same transaction.
+  async function withTicket(user, number, fn) {
+    const n = ticketNumber(number);
+    return withTx(pool, async (db) => {
+      const [t] = await q('SELECT * FROM tickets WHERE number = $1 FOR UPDATE', [n], db);
+      if (!t || !canSeeTicket(user, t)) throw noTicket();
+      return fn(db, t);
+    });
+  }
+  async function changeStatus(db, t, actor, to, note, sets = '', params = []) {
+    await db.query(`UPDATE tickets SET status = $2, updated_at = now()${sets ? `, ${sets}` : ''} WHERE id = $1`, [t.id, to, ...params]);
+    await addEvent(db, t.id, actor.id, 'status', { from: t.status, to, note });
+  }
+  // A passed retest also passes the tester's own result for the test, like a normal result write.
+  async function markPassed(db, userId, test) {
+    const [old] = await q('SELECT status FROM results WHERE user_id = $1 AND test_id = $2 FOR UPDATE', [userId, test.testId], db);
+    if (old && old.status === 'pass') return;
+    const at = new Date();
+    await db.query(
+      `INSERT INTO results (user_id, test_id, module_id, status, notes, ticket, updated_at, stamp_at)
+       VALUES ($1, $2, $3, 'pass', '', '', $4, $4)
+       ON CONFLICT (user_id, test_id) DO UPDATE SET module_id = EXCLUDED.module_id, status = 'pass',
+         updated_at = EXCLUDED.updated_at, stamp_at = EXCLUDED.stamp_at`, [userId, test.testId, test.moduleId, at]);
+    await db.query('INSERT INTO result_history (user_id, test_id, module_id, status, at) VALUES ($1, $2, $3, $4, $5)',
+      [userId, test.testId, test.moduleId, 'pass', at]);
+  }
+
+  async function createTicket(ctx) {
+    const user = await requireUser(ctx);
+    const body = await ctx.body();
+    let test = null;
+    if (body.testId !== undefined && body.testId !== null && body.testId !== '') {
+      if (typeof body.testId !== 'string') throw bad('testId must be text.');
+      test = knownTest(body.testId);
+    }
+    const title = text(body.title, 'Title', { min: 1, max: 200 });
+    const description = text(body.description, 'Description', { max: 8000, optional: true });
+    const severity = severityOf(body.severity, 'medium');
+    const shotIds = body.shotIds ?? [];
+    if (!Array.isArray(shotIds) || shotIds.length > SHOTS_PER_TICKET || !shotIds.every((id) => typeof id === 'string' && UUID_RE.test(id))) {
+      throw bad(`shotIds must be a list of at most ${SHOTS_PER_TICKET} screenshot ids.`, 'invalid_shots');
+    }
+    const ids = [...new Set(shotIds.map((id) => id.toLowerCase()))];
+    if (ids.length && !test) throw bad('Screenshots can only be added when the ticket is for a test.', 'invalid_shots');
+    limitTicketWrite(user);
+    const ticket = await withTx(pool, async (db) => {
+      const [t] = await q(
+        `INSERT INTO tickets (test_id, module_id, title, description, severity, reporter_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+        [test ? test.testId : null, test ? test.moduleId : null, title, description, severity, user.id], db);
+      if (ids.length) {
+        // Copies of the reporter's own result screenshots for this test, so deleting those later keeps the ticket's.
+        const copied = await q(
+          `INSERT INTO screenshots (user_id, test_id, ticket_id, name, mime, width, height, size, data, created_at)
+           SELECT user_id, test_id, $1, name, mime, width, height, size, data, created_at FROM screenshots
+           WHERE id = ANY($2::uuid[]) AND user_id = $3 AND test_id = $4 AND ticket_id IS NULL RETURNING id`,
+          [t.id, ids, user.id, test.testId], db);
+        if (copied.length !== ids.length) throw bad('Some screenshots are not yours or not from this test.', 'invalid_shots');
+      }
+      await addEvent(db, t.id, user.id, 'created', { to: 'open' });
+      return loadTicket(t.id, db);
+    });
+    sendJson(ctx.res, 201, { ticket });
+  }
+
+  async function myTickets(ctx) {
+    const user = await requireUser(ctx);
+    const reported = await q(`${TICKET_SELECT} WHERE t.reporter_id = $1 ORDER BY t.updated_at DESC, t.number DESC LIMIT 500`, [user.id]);
+    const toRetest = await q(`${TICKET_SELECT} WHERE t.status = 'retest' AND t.assignee_id = $1 ORDER BY t.updated_at DESC, t.number DESC`, [user.id]);
+    sendJson(ctx.res, 200, { reported: reported.map(ticketShape), toRetest: toRetest.map(ticketShape) });
+  }
+
+  async function getTicket(ctx, number) {
+    const user = await requireUser(ctx);
+    const [t] = await q(`${TICKET_SELECT} WHERE t.number = $1`, [ticketNumber(number)]);
+    if (!t || !canSeeTicket(user, t)) throw noTicket();
+    const events = await q(
+      `SELECT e.*, u.name AS actor_name FROM ticket_events e LEFT JOIN users u ON u.id = e.actor_id
+       WHERE e.ticket_id = $1 ORDER BY e.at, e.id`, [t.id]);
+    const shots = await q('SELECT id, name, size, width, height FROM screenshots WHERE ticket_id = $1 ORDER BY created_at, id', [t.id]);
+    sendJson(ctx.res, 200, { ticket: ticketShape(t), events: events.map(eventShape), shots: shots.map(shotMeta) });
+  }
+
+  async function editTicket(ctx, number) {
+    const user = await requireUser(ctx);
+    const body = await ctx.body();
+    const changes = {};
+    if (body.title !== undefined) changes.title = text(body.title, 'Title', { min: 1, max: 200 });
+    if (body.description !== undefined) changes.description = text(body.description, 'Description', { max: 8000, optional: true });
+    if (body.severity !== undefined) changes.severity = severityOf(body.severity, 'medium');
+    if (!Object.keys(changes).length) throw bad('Nothing to change.');
+    limitTicketWrite(user);
+    const ticket = await withTicket(user, number, async (db, t) => {
+      if (user.role !== 'admin') {
+        if (t.reporter_id !== user.id) throw new HttpError(403, 'forbidden', 'Only the reporter or an admin can edit this ticket.');
+        if (t.status !== 'open') throw new HttpError(409, 'not_editable', 'You can edit your ticket only while it is open.');
+      }
+      const fields = Object.keys(changes).filter((k) => changes[k] !== t[k]);
+      if (fields.length) {
+        await db.query(
+          `UPDATE tickets SET ${fields.map((f, i) => `${f} = $${i + 2}`).join(', ')}, updated_at = now() WHERE id = $1`,
+          [t.id, ...fields.map((f) => changes[f])]);
+        const what = fields.map((f) => (f === 'severity' ? `severity ${t.severity} to ${changes.severity}` : f));
+        await addEvent(db, t.id, user.id, 'edit', { note: `Changed ${what.join(', ')}` });
+      }
+      return loadTicket(t.id, db);
+    });
+    sendJson(ctx.res, 200, { ticket });
+  }
+
+  async function commentTicket(ctx, number) {
+    const user = await requireUser(ctx);
+    const note = noteText((await ctx.body()).note, { required: true });
+    limitTicketWrite(user);
+    const event = await withTicket(user, number, async (db, t) => {
+      const e = await addEvent(db, t.id, user.id, 'comment', { note });
+      await db.query('UPDATE tickets SET updated_at = now() WHERE id = $1', [t.id]);
+      return { ...e, actor_name: user.name };
+    });
+    sendJson(ctx.res, 200, { event: eventShape(event) });
+  }
+
+  async function retestTicket(ctx, number) {
+    const user = await requireUser(ctx);
+    const body = await ctx.body();
+    if (body.outcome !== 'pass' && body.outcome !== 'fail') throw bad('outcome must be pass or fail.');
+    const note = noteText(body.note, { required: body.outcome === 'fail' });
+    limitTicketWrite(user);
+    const ticket = await withTicket(user, number, async (db, t) => {
+      if (user.role !== 'admin' && t.assignee_id !== user.id) {
+        throw new HttpError(403, 'forbidden', 'Only the tester asked to retest, or an admin, can do this.');
+      }
+      allowFrom(t, ['retest'], 'retested');
+      if (body.outcome === 'pass') {
+        await changeStatus(db, t, user, 'closed', note, `close_reason = 'fixed', closed_at = now(), closed_by = $3`, [user.id]);
+        const test = t.test_id ? content.tests.get(t.test_id) : null;
+        if (test && t.assignee_id) await markPassed(db, t.assignee_id, test);
+      } else {
+        await changeStatus(db, t, user, 'reopened', note, 'assignee_id = NULL');
+      }
+      return loadTicket(t.id, db);
+    });
+    sendJson(ctx.res, 200, { ticket });
+  }
+
+  async function uploadTicketShot(ctx, number) {
+    const user = await requireUser(ctx);
+    const { name, mime, width, height, data } = parseShot(await ctx.body());
+    limitTicketWrite(user);
+    const shot = await withTicket(user, number, async (db, t) => {
+      if (t.status === 'closed') throw new HttpError(409, 'ticket_closed', 'This ticket is closed. Ask an admin to reopen it first.');
+      const [{ n }] = await q('SELECT count(*)::int AS n FROM screenshots WHERE ticket_id = $1', [t.id], db);
+      if (n >= SHOTS_PER_TICKET) throw new HttpError(409, 'too_many', `A ticket can have at most ${SHOTS_PER_TICKET} screenshots.`);
+      const [row] = await q(
+        `INSERT INTO screenshots (user_id, test_id, ticket_id, name, mime, width, height, size, data)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id, name, size, width, height`,
+        [user.id, t.test_id || '', t.id, name, mime, width, height, data.length, data], db);
+      await addEvent(db, t.id, user.id, 'screenshot', { note: name });
+      await db.query('UPDATE tickets SET updated_at = now() WHERE id = $1', [t.id]);
+      return row;
+    });
+    sendJson(ctx.res, 201, { shot: shotMeta(shot) });
+  }
+
+  // Summary of a test's tickets for every signed-in user, so nobody reports the same bug twice.
+  async function testTickets(ctx, testId) {
+    const user = await requireUser(ctx);
+    knownTest(testId);
+    const rows = await q('SELECT number, title, status, severity, reporter_id, assignee_id FROM tickets WHERE test_id = $1 ORDER BY number DESC', [testId]);
+    sendJson(ctx.res, 200, rows.map((r) => ({
+      number: r.number, key: ticketKey(r.number), title: r.title, status: r.status, severity: r.severity, canOpen: canSeeTicket(user, r),
+    })));
+  }
+
+  async function adminTicketAction(ctx, number, action) {
+    const admin = await requireAdmin(ctx);
+    const body = await ctx.body();
+    let note, reason, assigneeId;
+    if (action === 'reopen') note = noteText(body.note, { required: true });
+    else note = noteText(body.note);
+    if (action === 'send-retest' && body.assigneeId !== undefined && body.assigneeId !== null && body.assigneeId !== '') {
+      if (typeof body.assigneeId !== 'string' || !UUID_RE.test(body.assigneeId)) throw bad('Choose an approved tester.', 'invalid_assignee');
+      assigneeId = body.assigneeId;
+    }
+    if (action === 'close') {
+      if (body.reason === undefined || body.reason === null || body.reason === '') throw bad('Choose a reason for closing.', 'reason_required');
+      if (!CLOSE_REASONS.includes(body.reason)) throw bad('Reason must be fixed, wont_fix, duplicate or not_a_bug.', 'invalid_reason');
+      reason = body.reason;
+    }
+    limitTicketWrite(admin);
+    const ticket = await withTicket(admin, number, async (db, t) => {
+      if (action === 'start') {
+        allowFrom(t, ['open', 'reopened'], 'started');
+        await changeStatus(db, t, admin, 'in_progress', note);
+      } else if (action === 'send-retest') {
+        allowFrom(t, ['open', 'in_progress', 'reopened'], 'sent for retest');
+        const target = assigneeId || t.reporter_id;
+        if (!target) throw bad('The reporter has left. Choose who should retest.', 'assignee_required');
+        const [u] = await q(`SELECT id, name FROM users WHERE id = $1 AND status = 'approved' FOR SHARE`, [target], db);
+        if (!u) throw bad('Choose an approved tester.', 'invalid_assignee');
+        await changeStatus(db, t, admin, 'retest', note, 'assignee_id = $3', [u.id]);
+        await addEvent(db, t.id, admin.id, 'assign', { note: `Assigned to ${u.name}` });
+      } else if (action === 'close') {
+        allowFrom(t, ['open', 'in_progress', 'retest', 'reopened'], 'closed');
+        await changeStatus(db, t, admin, 'closed', note, 'close_reason = $3, closed_at = now(), closed_by = $4', [reason, admin.id]);
+      } else if (action === 'reopen') {
+        allowFrom(t, ['closed'], 'reopened');
+        await changeStatus(db, t, admin, 'reopened', note, 'close_reason = NULL, closed_at = NULL, closed_by = NULL');
+      }
+      return loadTicket(t.id, db);
+    });
+    sendJson(ctx.res, 200, { ticket });
+  }
+
+  // Filters shared by the admin list and its per-status counts (everything except status).
+  function ticketFilters(sp) {
+    const where = ['true'];
+    const params = [];
+    const add = (sql, value) => { params.push(value); where.push(sql.replace('?', `$${params.length}`)); };
+    const module = sp.get('module'), severity = sp.get('severity'), reporter = sp.get('reporter'), assignee = sp.get('assignee');
+    if (module) add('t.module_id = ?', module);
+    if (severity) add('t.severity = ?', severityOf(severity));
+    if (reporter) { if (!UUID_RE.test(reporter)) throw bad('Unknown reporter.'); add('t.reporter_id = ?', reporter); }
+    if (assignee) { if (!UUID_RE.test(assignee)) throw bad('Unknown assignee.'); add('t.assignee_id = ?', assignee); }
+    const term = (sp.get('q') || '').trim().slice(0, 200);
+    if (term) {
+      params.push(`%${term.replace(/[\\%_]/g, '\\$&')}%`);
+      const p = `$${params.length}`;
+      let cond = `t.title ILIKE ${p} OR t.description ILIKE ${p} OR ('BUG-' || lpad(t.number::text, 4, '0')) ILIKE ${p}`;
+      const m = /^(?:bug-?)?(\d{1,9})$/i.exec(term);
+      if (m) { params.push(Number(m[1])); cond += ` OR t.number = $${params.length}`; }
+      where.push(`(${cond})`);
+    }
+    return { where, params };
+  }
+
+  async function adminTickets(ctx) {
+    await requireAdmin(ctx);
+    const sp = ctx.url.searchParams;
+    const status = sp.get('status') === 'all' ? '' : sp.get('status') || '';
+    if (status && !TICKET_STATUSES.includes(status)) throw bad('Unknown status.');
+    const cursor = Number(sp.get('cursor') || 0);
+    if (!Number.isInteger(cursor) || cursor < 0) throw bad('Bad cursor.');
+    const { where, params } = ticketFilters(sp);
+    const counts = { open: 0, in_progress: 0, retest: 0, reopened: 0, closed: 0 };
+    for (const r of await q(`SELECT t.status, count(*)::int AS n FROM tickets t WHERE ${where.join(' AND ')} GROUP BY t.status`, params)) counts[r.status] = r.n;
+    const total = status ? counts[status] : Object.values(counts).reduce((a, b) => a + b, 0);
+    const listWhere = [...where];
+    const listParams = [...params];
+    if (status) { listParams.push(status); listWhere.push(`t.status = $${listParams.length}`); }
+    listParams.push(TICKET_PAGE, cursor);
+    const rows = await q(
+      `${TICKET_SELECT} WHERE ${listWhere.join(' AND ')} ORDER BY t.updated_at DESC, t.number DESC
+       LIMIT $${listParams.length - 1} OFFSET $${listParams.length}`, listParams);
+    sendJson(ctx.res, 200, {
+      tickets: rows.map(ticketShape), total, counts,
+      nextCursor: cursor + TICKET_PAGE < total ? String(cursor + TICKET_PAGE) : null,
+    });
+  }
+
+  async function exportTicketsCsv(ctx) {
+    await requireAdmin(ctx);
+    const rows = (await q(`${TICKET_SELECT} ORDER BY t.number`)).map(ticketShape);
+    const csv = toCsv(
+      ['Key', 'Status', 'Severity', 'Module', 'Test id', 'Test title', 'Title', 'Reporter', 'Assignee', 'Created', 'Updated', 'Closed', 'Close reason', 'Description'],
+      rows.map((t) => [
+        t.key, t.status, t.severity, (t.moduleId && content.moduleById.get(t.moduleId)?.title) || t.moduleId || '', t.testId || '', t.testTitle || '',
+        t.title, t.reporter ? t.reporter.name : 'Former member', t.assignee ? t.assignee.name : '',
+        t.createdAt, t.updatedAt, t.closedAt || '', t.closeReason || '', t.description,
+      ]));
+    const res = ctx.res;
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="bodhinox-tickets-${new Date().toISOString().slice(0, 10)}.csv"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(csv);
+  }
+
   async function healthz(ctx) {
     try {
       await pool.query('SELECT 1');
@@ -750,6 +1133,17 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     ['DELETE', /^\/api\/my\/shots\/([^/]+)$/, deleteShot],
     ['GET', /^\/api\/shots\/([^/]+)$/, getShot],
     ['GET', /^\/api\/tests\/([^/]+)\/team$/, team],
+    ['GET', /^\/api\/tests\/([^/]+)\/tickets$/, testTickets],
+    ['POST', /^\/api\/tickets$/, createTicket],
+    ['GET', /^\/api\/my\/tickets$/, myTickets],
+    ['GET', /^\/api\/tickets\/([^/]+)$/, getTicket],
+    ['PATCH', /^\/api\/tickets\/([^/]+)$/, editTicket],
+    ['POST', /^\/api\/tickets\/([^/]+)\/comments$/, commentTicket],
+    ['POST', /^\/api\/tickets\/([^/]+)\/retest$/, retestTicket],
+    ['POST', /^\/api\/tickets\/([^/]+)\/shots$/, uploadTicketShot],
+    ['GET', /^\/api\/admin\/tickets$/, adminTickets],
+    ['GET', /^\/api\/admin\/tickets\/export\.csv$/, exportTicketsCsv],
+    ['POST', /^\/api\/admin\/tickets\/([^/]+)\/(start|send-retest|close|reopen)$/, adminTicketAction],
     ['GET', /^\/api\/admin\/overview$/, overview],
     ['GET', /^\/api\/admin\/users$/, listUsers],
     ['POST', /^\/api\/admin\/users\/([^/]+)\/(approve|reject|disable|enable|role|temp-password)$/, userAction],

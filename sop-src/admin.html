@@ -36,6 +36,8 @@
   --blocked-soft: rgba(255, 149, 0, 0.15);
   --notrun: #6e6e73;
   --notrun-soft: rgba(118, 118, 128, 0.12);
+  --medium: #8a6100;
+  --medium-soft: rgba(255, 204, 0, 0.16);
   --bar-bg: rgba(245, 245, 247, 0.8);
   --side-bg: rgba(245, 245, 247, 0.72);
   --scrim: rgba(0, 0, 0, 0.3);
@@ -73,6 +75,8 @@
     --blocked-soft: rgba(255, 159, 10, 0.18);
     --notrun: #98989d;
     --notrun-soft: rgba(118, 118, 128, 0.24);
+    --medium: #ffd60a;
+    --medium-soft: rgba(255, 214, 10, 0.16);
     --bar-bg: rgba(22, 22, 23, 0.78);
     --side-bg: rgba(22, 22, 23, 0.7);
     --scrim: rgba(0, 0, 0, 0.55);
@@ -107,6 +111,8 @@
   --blocked-soft: rgba(255, 159, 10, 0.18);
   --notrun: #98989d;
   --notrun-soft: rgba(118, 118, 128, 0.24);
+  --medium: #ffd60a;
+  --medium-soft: rgba(255, 214, 10, 0.16);
   --bar-bg: rgba(22, 22, 23, 0.78);
   --side-bg: rgba(22, 22, 23, 0.7);
   --scrim: rgba(0, 0, 0, 0.55);
@@ -212,6 +218,16 @@ input:focus, select:focus { outline: none; border-color: var(--accent); box-shad
 .pill.rejected { background: var(--fail-soft); color: var(--fail); }
 .pill.disabled { background: var(--notrun-soft); color: var(--notrun); }
 .pill.role { background: var(--accent-soft); color: var(--accent-text); }
+/* Ticket status and severity: always a word next to the colour. */
+.pill.t-open, .pill.t-in_progress { background: var(--accent-soft); color: var(--accent-text); }
+.pill.t-retest { background: var(--pass-soft); color: var(--pass); }
+.pill.t-reopened { background: var(--fail-soft); color: var(--fail); }
+.pill.t-closed { background: var(--notrun-soft); color: var(--notrun); }
+.pill.sev-critical { background: var(--fail-soft); color: var(--fail); }
+.pill.sev-high { background: var(--blocked-soft); color: var(--blocked); }
+.pill.sev-medium { background: var(--medium-soft); color: var(--medium); }
+.pill.sev-low { background: var(--notrun-soft); color: var(--notrun); }
+.dot.sev-critical { background: var(--fail); } .dot.sev-high { background: var(--blocked); } .dot.sev-medium { background: var(--medium); } .dot.sev-low { background: var(--notrun); }
 
 /* ---------- Top bar ---------- */
 .topbar {
@@ -442,6 +458,26 @@ dialog::backdrop { background: var(--scrim); }
 .tester-block + .tester-block { border-top: 1px solid var(--hairline); }
 .tester-block .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 
+/* Tickets */
+textarea {
+  font: inherit; font-size: 15px; color: var(--text); background: var(--field);
+  border: 1px solid var(--hairline-strong); border-radius: 10px; padding: 9px 12px;
+  width: 100%; min-height: 88px; resize: vertical; line-height: 1.45;
+}
+textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.row .side .when { font-size: 13px; color: var(--text-3); min-width: 86px; text-align: right; }
+.t-key { font-family: var(--mono); font-size: 0.88em; color: var(--text-2); font-weight: 500; }
+.tev { list-style: none; margin: 0; padding: 0; }
+.tev li { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.tev li + li { border-top: 1px solid var(--hairline); }
+.tev .top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; font-size: 14px; }
+.tev .top .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tev .top time { font-size: 13px; color: var(--text-3); white-space: nowrap; }
+.compose { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--hairline); }
+.t-head { display: flex; flex-direction: column; gap: 8px; }
+.t-head h2 { font-size: 20px; overflow-wrap: anywhere; }
+.t-head .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
 /* Lightbox */
 dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; }
 dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.82); }
@@ -496,6 +532,11 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   .row.user-row { flex-wrap: wrap; }
   .row.user-row .side { width: 100%; padding-left: 56px; justify-content: space-between; }
   .row.user-row .side.acts { justify-content: flex-end; }
+  .tk-filters > div:not(.search) { flex: 1 1 calc(50% - 5px); }
+  .row.ticket-row { flex-wrap: wrap; }
+  .row.ticket-row .side { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+  .row.ticket-row .side .when { margin-left: auto; min-width: 0; }
+  .tev li { padding: 12px 14px; }
   .card-head { padding: 14px 14px 8px; }
   .card-body { padding: 0 14px 14px; }
   .fcard { padding: 14px; }
@@ -560,6 +601,11 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.3v.2"/></svg>
         <span class="lbl">Failures</span>
       </a>
+      <a class="nav-link" href="#tickets" data-nav="tickets">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7.5a4 4 0 0 1 8 0v1H8z"/><rect x="6.5" y="8.5" width="11" height="11" rx="5.5"/><path d="M12 12v7.5M3.5 13h3M17.5 13h3M4.5 8.5l2.5 1.5M19.5 8.5L17 10M4.5 19l2.5-2M19.5 19L17 17"/></svg>
+        <span class="lbl">Tickets</span>
+        <span class="badge" id="tickets-badge" hidden></span>
+      </a>
       <a class="nav-link" href="#activity" data-nav="activity">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
         <span class="lbl">Activity</span>
@@ -576,6 +622,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       <section class="page" id="sec-users" data-section="users" hidden></section>
       <section class="page" id="sec-tests" data-section="tests" hidden></section>
       <section class="page" id="sec-failures" data-section="failures" hidden></section>
+      <section class="page" id="sec-tickets" data-section="tickets" hidden></section>
       <section class="page" id="sec-activity" data-section="activity" hidden></section>
     </main>
   </div>
@@ -633,6 +680,14 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   function statusKey(s) { return STATUS_LABEL[s] ? s : 'notrun'; }
   function statusPill(s) { var k = statusKey(s); return html`<span class="pill ${k}"><span class="dot ${k}" aria-hidden="true"></span>${STATUS_LABEL[k]}</span>`; }
   function accountPill(s) { var k = ACCOUNT_LABEL[s] ? s : 'disabled'; return html`<span class="pill ${k}">${ACCOUNT_LABEL[k] || s}</span>`; }
+  var T_STATUS = { open: 'Open', in_progress: 'In progress', retest: 'Ready for retest', reopened: 'Reopened', closed: 'Closed' };
+  var T_REASON = { fixed: 'Fixed', wont_fix: 'Won’t fix', duplicate: 'Duplicate', not_a_bug: 'Not a bug' };
+  var SEVERITY = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' };
+  var SEV_ORDER = ['critical', 'high', 'medium', 'low'];
+  function tStatusLabel(t) { var l = T_STATUS[t.status] || t.status || ''; return t.status === 'closed' && T_REASON[t.closeReason] ? l + ' · ' + T_REASON[t.closeReason] : l; }
+  function tStatusPill(t) { return html`<span class="pill t-${T_STATUS[t.status] ? t.status : 'closed'}">${tStatusLabel(t)}</span>`; }
+  function sevPill(s) { var k = SEVERITY[s] ? s : 'medium'; return html`<span class="pill sev-${k}"><span class="dot sev-${k}" aria-hidden="true"></span>${SEVERITY[k]}</span>`; }
+  function personName(p) { return p && p.name ? p.name : 'Former member'; }
   function n(x) { x = Number(x); return isFinite(x) ? x : 0; }
   function fmtNum(x) { return n(x).toLocaleString('en-US'); }
   function pct(a, b) { b = n(b); if (!b) return 0; return Math.max(0, Math.min(100, Math.round((n(a) / b) * 100))); }
@@ -681,6 +736,8 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     tests: { module: '', status: '', q: '', items: null, cursor: null, error: null, loadingMore: false, seq: 0 },
     failures: { module: '', user: '', status: '', q: '', items: null, error: null, seq: 0 },
     activity: { module: '', user: '', status: '', q: '', items: null, error: null },
+    tickets: { tab: 'open', module: '', severity: '', reporter: '', assignee: '', q: '', items: null, total: undefined, cursor: null, counts: null, error: null, loadingMore: false, extraPages: false, seq: 0 },
+    ticketBadge: null,        // open + reopened
     sheet: null,              // { kind: 'user'|'test', id, data, panel, busy, error, histLimit }
     resultsCache: {},         // userId -> { at, data }
     lastRefresh: 0,
@@ -853,13 +910,13 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   function approvedAdmins() { return (S.users || []).filter(function (u) { return u.role === 'admin' && u.status === 'approved'; }).length; }
 
   /* ---------- Navigation ---------- */
-  var SECTIONS = ['overview', 'users', 'tests', 'failures', 'activity'];
+  var SECTIONS = ['overview', 'users', 'tests', 'failures', 'tickets', 'activity'];
   function sectionFromHash() { var h = (location.hash || '').replace(/^#/, ''); return SECTIONS.indexOf(h) >= 0 ? h : 'overview'; }
   function showSection(name, focus) {
     S.section = name;
     SECTIONS.forEach(function (s) { $('#sec-' + s).hidden = s !== name; });
     $all('[data-nav]').forEach(function (a) { if (a.getAttribute('data-nav') === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    var titles = { overview: 'Overview', users: 'Users', tests: 'Test cases', failures: 'Failures', activity: 'Activity' };
+    var titles = { overview: 'Overview', users: 'Users', tests: 'Test cases', failures: 'Failures', tickets: 'Tickets', activity: 'Activity' };
     document.title = titles[name] + ' · Admin · Bodhinox Connect Testing';
     ensureShell(name);
     loadSection(name, false);
@@ -869,6 +926,11 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     if (filter) {
       if (name === 'users' && filter.tab) { S.usersTab = filter.tab; if (S.loaded.users) { $all('input[name="utab"]').forEach(function (r) { r.checked = r.value === S.usersTab; }); } }
       if (name === 'tests' && filter.module !== undefined) { S.tests.module = filter.module; S.tests.status = ''; S.tests.q = ''; S.tests.items = null; var sec = $('#sec-tests'); if (sec.firstChild) { sec.innerHTML = ''; } }
+      if (name === 'tickets') {
+        var T = S.tickets;
+        T.tab = filter.tab || 'all'; T.severity = filter.severity || ''; T.module = ''; T.reporter = ''; T.assignee = ''; T.q = '';
+        T.items = null; T.error = null; var tks = $('#sec-tickets'); if (tks.firstChild) tks.innerHTML = '';
+      }
     }
     if (location.hash !== '#' + name) location.hash = name; else showSection(name, true);
   }
@@ -913,6 +975,18 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
           </div>
         </div>
         <div data-region="body"></div>`);
+    } else if (name === 'tickets') {
+      var T = S.tickets;
+      setHTML(sec, html`${head('Tickets', 'Bugs reported by testers, from report to retest.', html`<a class="btn" href="/api/admin/tickets/export.csv" download>${IC.download}Export CSV</a>`)}
+        <div class="filters"><div class="seg" role="radiogroup" aria-label="Ticket status" id="tickets-tabs">${ticketTabs()}</div></div>
+        <div class="filters tk-filters">
+          <div><label class="field-label" for="tk-module">Module</label><select id="tk-module">${moduleOptions(T.module, 'All modules')}</select></div>
+          <div><label class="field-label" for="tk-severity">Severity</label><select id="tk-severity"><option value="">Any severity</option>${SEV_ORDER.map(function (s) { return html`<option value="${s}"${raw(T.severity === s ? ' selected' : '')}>${SEVERITY[s]}</option>`; })}</select></div>
+          <div><label class="field-label" for="tk-reporter">Reporter</label><select id="tk-reporter">${userOptions(T.reporter, 'Anyone')}</select></div>
+          <div><label class="field-label" for="tk-assignee">Assignee</label><select id="tk-assignee">${userOptions(T.assignee, 'Anyone')}</select></div>
+          <div class="search"><label class="field-label" for="tk-q">Search</label>${raw('<span style="position:relative;display:block">')}${IC.search}<input type="search" id="tk-q" placeholder="BUG number, title or description" autocomplete="off" value="${T.q}">${raw('</span>')}</div>
+        </div>
+        <div data-region="body"></div>`);
     } else if (name === 'activity') {
       setHTML(sec, html`${head('Activity', 'Result changes from every tester, newest first.')}
         <div class="filters">
@@ -927,8 +1001,8 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   }
   function region(name) { return $('#sec-' + name + ' [data-region="body"]'); }
   function refreshUserSelects() {
-    [['#fail-user', S.failures.user], ['#act-user', S.activity.user]].forEach(function (p) {
-      var el = $(p[0]); if (el && document.activeElement !== el) setHTML(el, userOptions(p[1], 'All testers'));
+    [['#fail-user', S.failures.user], ['#act-user', S.activity.user], ['#tk-reporter', S.tickets.reporter, 'Anyone'], ['#tk-assignee', S.tickets.assignee, 'Anyone']].forEach(function (p) {
+      var el = $(p[0]); if (el && document.activeElement !== el) setHTML(el, userOptions(p[1], p[2] || 'All testers'));
     });
   }
 
@@ -943,6 +1017,16 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     else if (S.overview && S.overview.users) pending = n(S.overview.users.pending);
     var b = $('#pending-badge');
     if (pending) { b.textContent = pending; b.hidden = false; b.setAttribute('aria-label', pending + ' waiting for approval'); } else b.hidden = true;
+    var tb = $('#tickets-badge'); var open = S.ticketBadge;
+    if (open) { tb.textContent = open; tb.hidden = false; tb.setAttribute('aria-label', open + ' open or reopened'); } else tb.hidden = true;
+  }
+  // Counts in the list response cover every status; the badge needs them unfiltered.
+  function setTicketCounts(counts, unfiltered) {
+    if (!counts || !unfiltered) return;
+    S.ticketBadge = n(counts.open) + n(counts.reopened); updateBadge();
+  }
+  function loadTicketBadge() {
+    return api('GET', '/api/admin/tickets' + qs({ status: 'reopened' })).then(function (d) { setTicketCounts(d && d.counts, true); });
   }
   function loadUsers() {
     return api('GET', '/api/admin/users').then(function (d) {
@@ -956,13 +1040,19 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     if (!silent && !S.loaded[name] && r) setHTML(r, name === 'overview' ? overviewSkeleton() : skeletonRows(6, name === 'users'));
     var p;
     if (name === 'overview') {
-      p = api('GET', '/api/admin/overview' + qs({ tz: browserTZ() })).then(function (d) { S.overview = d || {}; S.loaded.overview = true; updateBadge(); renderOverview(); });
+      p = api('GET', '/api/admin/overview' + qs({ tz: browserTZ() })).then(function (d) {
+        S.overview = d || {}; S.loaded.overview = true;
+        if (S.overview.tickets) S.ticketBadge = n(S.overview.tickets.open) + n(S.overview.tickets.reopened);
+        updateBadge(); renderOverview();
+      });
     } else if (name === 'users') {
       p = loadUsers().then(function () { S.loaded.users = true; renderUsers(); });
     } else if (name === 'tests') {
       p = loadTests(false, silent);
     } else if (name === 'failures') {
       p = loadFailures(silent);
+    } else if (name === 'tickets') {
+      p = loadTickets(false, silent);
     } else if (name === 'activity') {
       p = loadActivity();
     }
@@ -976,7 +1066,9 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     if (!S.section) return;
     loadSection(S.section, silent);
     if (S.section !== 'users') loadUsers().catch(function () {});
+    if (S.section !== 'tickets' && S.section !== 'overview') loadTicketBadge().catch(function () {});
     if (S.sheet && S.sheet.kind === 'user') loadSheetResults(S.sheet.id, true);
+    if (S.sheet && S.sheet.kind === 'ticket') loadTicketSheet(S.sheet.id, true);
   }
 
   /* ---------- Overview ---------- */
@@ -1003,6 +1095,22 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       <button type="button" class="card kpi" data-act="goto" data-section="failures" data-status="blocked"><span class="label"><span class="dot blocked" aria-hidden="true"></span>Blocked</span><span class="value">${fmtNum(tot.blocked)}</span><span class="sub">See blocked</span></button>
     </div>`;
 
+    var tk = o.tickets; var bugs = '';
+    if (tk) {
+      var bySev = tk.openBySeverity || {};
+      var openish = n(tk.open) + n(tk.in_progress) + n(tk.retest) + n(tk.reopened);
+      bugs = html`<div><div class="card-head" style="padding:0 4px 10px"><div><h2>Bugs</h2><p>${fmtNum(openish)} not closed yet</p></div><a class="btn plain sm" href="#tickets">See tickets</a></div><div class="kpis">
+        ${SEV_ORDER.map(function (s) {
+          var v = n(bySev[s]);
+          return html`<button type="button" class="card kpi${raw(s === 'critical' && v ? ' attention' : '')}" data-act="goto" data-section="tickets" data-tab="all" data-severity="${s}" aria-label="${SEVERITY[s]}: ${fmtNum(v)} not closed. See ${SEVERITY[s].toLowerCase()} tickets">
+            <span class="label"><span class="dot sev-${s}" aria-hidden="true"></span>${SEVERITY[s]}</span><span class="value">${fmtNum(v)}</span><span class="sub">not closed</span></button>`;
+        })}
+        <button type="button" class="card kpi" data-act="goto" data-section="tickets" data-tab="retest"><span class="label">Ready for retest</span><span class="value">${fmtNum(tk.retest)}</span><span class="sub">Waiting on testers</span></button>
+        <button type="button" class="card kpi${raw(n(tk.reopened) ? ' attention' : '')}" data-act="goto" data-section="tickets" data-tab="reopened"><span class="label">Reopened</span><span class="value">${fmtNum(tk.reopened)}</span><span class="sub">Still broken after a fix</span></button>
+        <button type="button" class="card kpi" data-act="goto" data-section="tickets" data-tab="closed"><span class="label">Closed</span><span class="value">${fmtNum(tk.closedLast7Days)}</span><span class="sub">in the last 7 days</span></button>
+      </div></div>`;
+    }
+
     var daily = normalizeDaily(o.daily);
     var chartTotal = daily.reduce(function (a, d) { return a + d.results; }, 0);
     var chart = html`<div class="card"><div class="card-head"><div><h2>Last 14 days</h2><p>${fmtNum(chartTotal)} results recorded</p></div></div><div class="card-body chart">${barChart(daily)}</div></div>`;
@@ -1023,12 +1131,12 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
 
     var bu = listOf(o.byUser, []);
     var testers = html`<div class="card"><div class="card-head"><h2>Testers</h2><a class="btn plain sm" href="#users">Manage users</a></div>
-      ${bu.length ? html`<div class="table-wrap"><table class="tbl-users"><thead><tr><th scope="col">Tester</th><th scope="col">Account</th><th class="n" scope="col">Done</th><th class="n" scope="col">Pass</th><th class="n" scope="col">Fail</th><th class="n" scope="col">Blocked</th><th scope="col">Last active</th></tr></thead><tbody>
+      ${bu.length ? html`<div class="table-wrap"><table class="tbl-users"><thead><tr><th scope="col">Tester</th><th scope="col">Account</th><th class="n" scope="col">Done</th><th class="n" scope="col">Pass</th><th class="n" scope="col">Fail</th><th class="n" scope="col">Blocked</th>${tk ? html`<th class="n" scope="col">Bugs reported</th><th class="n" scope="col">To retest</th>` : ''}<th scope="col">Last active</th></tr></thead><tbody>
         ${bu.map(function (u) {
-          return html`<tr><td><button type="button" class="linkish" data-act="open-user" data-id="${u.id}">${u.name}</button>${u.role === 'admin' ? html` <span class="pill role">Admin</span>` : ''}</td><td>${accountPill(u.status)}</td><td class="n">${fmtNum(u.done)}</td><td class="n">${fmtNum(u.pass)}</td><td class="n">${fmtNum(u.fail)}</td><td class="n">${fmtNum(u.blocked)}</td><td class="small muted">${timeTag(u.lastActiveAt)}</td></tr>`;
+          return html`<tr><td><button type="button" class="linkish" data-act="open-user" data-id="${u.id}">${u.name}</button>${u.role === 'admin' ? html` <span class="pill role">Admin</span>` : ''}</td><td>${accountPill(u.status)}</td><td class="n">${fmtNum(u.done)}</td><td class="n">${fmtNum(u.pass)}</td><td class="n">${fmtNum(u.fail)}</td><td class="n">${fmtNum(u.blocked)}</td>${tk ? html`<td class="n">${fmtNum(u.ticketsReported)}</td><td class="n">${fmtNum(u.ticketsToRetest)}</td>` : ''}<td class="small muted">${timeTag(u.lastActiveAt)}</td></tr>`;
         })}</tbody></table></div>` : html`<div class="empty">No testers yet.</div>`}</div>`;
 
-    setHTML(region('overview'), html`<div class="stack">${kpis}<div class="grid-2">${chart}${latest}</div>${modules}${testers}</div>`);
+    setHTML(region('overview'), html`<div class="stack">${kpis}${bugs}<div class="grid-2">${chart}${latest}</div>${modules}${testers}</div>`);
   }
   function normalizeDaily(daily) {
     var given = listOf(daily, []);
@@ -1107,9 +1215,15 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       ${ring(u.pass, u.fail, u.blocked, total)}
       <span class="grow"><span class="title">${u.name}${u.role === 'admin' ? html`<span class="pill role">Admin</span>` : ''}${u.status !== 'approved' ? accountPill(u.status) : ''}</span>
         <span class="meta">${u.email}</span>
-        <span class="meta">${assignChips(u)}</span></span>
+        <span class="meta">${assignChips(u)}</span>${userTicketLine(u)}</span>
       <span class="side">${countsLine(u.pass, u.fail, u.blocked)}<span class="small faint" style="min-width:86px;text-align:right">${relTime(u.lastActiveAt)}</span>${IC.chev}</span>
     </button></li>`;
+  }
+
+  function userTicketLine(u) {
+    var rep = n(u.ticketsReported), re = n(u.ticketsToRetest);
+    if (!rep && !re) return '';
+    return html`<span class="meta">${rep ? fmtNum(rep) + (rep === 1 ? ' bug reported' : ' bugs reported') : ''}${rep && re ? ' · ' : ''}${re ? fmtNum(re) + ' waiting for their retest' : ''}</span>`;
   }
 
   /* ---------- User actions ---------- */
@@ -1152,6 +1266,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     if (!sheetEl.open) sheetEl.showModal();
     var closeBtn = $('#sheet [data-act="close-sheet"]'); if (closeBtn) closeBtn.focus();
     if (kind === 'user') loadSheetResults(id, false);
+    else if (kind === 'ticket') loadTicketSheet(id, false);
     else loadTestSheet(id);
   }
   function closeSheet() { if (sheetEl.open) sheetEl.close(); }
@@ -1178,7 +1293,8 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     list.forEach(function (x) { x.moduleId = x.moduleId || x.module_id || testModule(x.testId); x.status = statusKey(x.status); });
     var hist = listOf(d && d.history, []).map(function (h) { return Object.assign({}, h, { testId: h.testId || h.test_id }); })
       .sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });
-    return { results: list, history: hist, assignments: d && Array.isArray(d.assignments) ? d.assignments : null, user: d && d.user };
+    var tickets = d && Array.isArray(d.tickets) ? d.tickets.slice().sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); }) : null;
+    return { results: list, history: hist, assignments: d && Array.isArray(d.assignments) ? d.assignments : null, user: d && d.user, tickets: tickets };
   }
   function renderSheet() {
     if (!S.sheet) return;
@@ -1186,7 +1302,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     var active = document.activeElement && sheetEl.contains(document.activeElement) ? document.activeElement : null;
     var activeKey = active ? (active.id || active.getAttribute('data-act') || '') : '';
     var activePanel = active ? active.getAttribute('data-panel') : null;
-    if (S.sheet.kind === 'user') renderUserSheet(); else renderTestSheet();
+    if (S.sheet.kind === 'user') renderUserSheet(); else if (S.sheet.kind === 'ticket') renderTicketSheet(); else renderTestSheet();
     if (toastEl && !toastEl.hidden && sheetEl.open) sheetEl.appendChild(toastEl); // re-render wiped it
     var nb = $('#sheet .sheet-body'); if (nb) nb.scrollTop = top;
     if (activeKey) {
@@ -1305,7 +1421,15 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     var tl = html`<div><h3 class="group-title">Status changes</h3>${hist.length ? html`<div class="card"><ol class="tl">${hist.slice(0, lim).map(function (h) {
       return html`<li><time datetime="${h.at || ''}" title="${fmtFull(h.at)}">${h.at ? fmtDay(toDate(h.at)) + ', ' + fmtTime(h.at) : ''}</time><span class="t"><span class="mono">${h.testId}</span> <span class="muted">${testTitle(h.testId)}</span></span>${statusPill(h.status)}</li>`;
     })}</ol>${hist.length > lim ? html`<div class="load-more"><button type="button" class="btn sm" data-act="hist-more">Show ${Math.min(100, hist.length - lim)} more</button></div>` : ''}</div>` : emptyBox('No status changes yet.')}</div>`;
-    return html`${prog}${failBlock}${tl}`;
+    var tix = '';
+    if (data.tickets) {
+      var rep = data.tickets.filter(function (t) { return t.reporter && t.reporter.id === u.id; }).length;
+      var re = data.tickets.filter(function (t) { return t.status === 'retest' && t.assignee && t.assignee.id === u.id; }).length;
+      tix = html`<div><h3 class="group-title">Tickets · ${fmtNum(rep)} reported · ${fmtNum(re)} waiting for their retest</h3>${data.tickets.length
+        ? html`<div class="card"><ul class="list">${data.tickets.map(function (t) { return ticketRow(t, u.id); })}</ul></div>`
+        : emptyBox('No tickets reported by or assigned to ' + u.name + '.')}</div>`;
+    }
+    return html`${prog}${tix}${failBlock}${tl}`;
   }
 
   /* ---------- Test cases ---------- */
@@ -1439,6 +1563,277 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       })}</div>`);
   }
 
+  /* ---------- Tickets ---------- */
+  var T_TABS = [['open', 'Open'], ['in_progress', 'In progress'], ['retest', 'Ready for retest'], ['reopened', 'Reopened'], ['closed', 'Closed'], ['all', 'All']];
+  function ticketKey(t) { return t.key || ('BUG-' + String(n(t.number)).padStart(4, '0')); }
+  function ticketTabs() {
+    var c = S.tickets.counts;
+    return T_TABS.map(function (tb) {
+      var v = !c ? null : tb[0] === 'all' ? ['open', 'in_progress', 'retest', 'reopened', 'closed'].reduce(function (a, k) { return a + n(c[k]); }, 0) : n(c[tb[0]]);
+      return html`<label><input type="radio" name="tktab" value="${tb[0]}"${raw(S.tickets.tab === tb[0] ? ' checked' : '')}><span>${tb[1]}${v !== null ? html` <b>${fmtNum(v)}</b>` : ''}</span></label>`;
+    });
+  }
+  function ticketsUnfiltered() { var T = S.tickets; return !T.module && !T.severity && !T.reporter && !T.assignee && !T.q.trim(); }
+  function loadTickets(more, silent) {
+    var T = S.tickets; var seq = ++T.seq;
+    var params = { status: T.tab === 'all' ? '' : T.tab, module: T.module, severity: T.severity, reporter: T.reporter, assignee: T.assignee, q: T.q.trim() };
+    if (more) { params.cursor = T.cursor; T.loadingMore = true; renderTickets(); }
+    else if (!silent || !T.items) { T.items = null; T.error = null; renderTickets(); }
+    var unfiltered = ticketsUnfiltered();
+    return api('GET', '/api/admin/tickets' + qs(params)).then(function (d) {
+      if (seq !== T.seq) return;
+      var items = listOf(d, ['tickets', 'items']);
+      if (d && d.counts) { T.counts = d.counts; setTicketCounts(d.counts, unfiltered); }
+      if (!more && d && d.total !== undefined) T.total = n(d.total);
+      if (more) T.items = (T.items || []).concat(items);
+      else if (silent && T.items && T.extraPages) { var map = {}; items.forEach(function (x) { map[x.number] = x; }); T.items = T.items.map(function (x) { return map[x.number] || x; }); }
+      else T.items = items;
+      if (more) T.extraPages = true; else if (!silent) T.extraPages = false;
+      if (more || !silent || !T.extraPages) T.cursor = (d && d.nextCursor) || null;
+      T.loadingMore = false; T.error = null; S.loaded.tickets = true;
+      renderTickets();
+    }, function (e) {
+      if (seq !== T.seq) return;
+      T.loadingMore = false;
+      if (more) { toast(e.message, true); renderTickets(); return; }
+      if (silent && T.items) return;
+      T.error = e.message; renderTickets();
+      throw e;
+    });
+  }
+  function renderTickets() {
+    var T = S.tickets; var r = region('tickets'); if (!r) return;
+    var tabs = $('#tickets-tabs');
+    if (tabs) { var foc = document.activeElement && document.activeElement.name === 'tktab'; setHTML(tabs, ticketTabs()); if (foc) { var c = $('input[name="tktab"]:checked'); if (c) c.focus(); } }
+    if (T.error) { setHTML(r, errorBox(T.error)); return; }
+    if (!T.items) { setHTML(r, skeletonRows(6, false)); return; }
+    if (!T.items.length) {
+      var label = T.tab === 'all' ? '' : (T_TABS.filter(function (x) { return x[0] === T.tab; })[0] || ['', ''])[1].toLowerCase() + ' ';
+      setHTML(r, emptyBox(ticketsUnfiltered() ? 'No ' + label + 'tickets.' : 'No ' + label + 'tickets match these filters.'));
+      return;
+    }
+    var shown = T.items.length;
+    var line = T.total !== undefined && T.total > shown ? fmtNum(shown) + ' of ' + fmtNum(T.total) + ' tickets shown' : fmtNum(shown) + ' ticket' + (shown === 1 ? '' : 's') + (T.cursor ? ' shown · more available' : '');
+    setHTML(r, html`<p class="count-line">${line}</p>
+      <div class="card"><ul class="list">${T.items.map(function (t) { return ticketRow(t); })}</ul></div>
+      ${T.cursor ? html`<div class="load-more"><button type="button" class="btn" data-act="more-tickets"${raw(T.loadingMore ? ' disabled' : '')}>${T.loadingMore ? 'Loading…' : 'Show more'}</button></div>` : ''}`);
+  }
+  function ticketWhere(t) {
+    var mod = t.moduleId || testModule(t.testId);
+    if (!t.testId) return (mod ? moduleTitle(mod) + ' · ' : '') + 'General bug, no test';
+    return (mod ? moduleTitle(mod) + ' · ' : '') + t.testId + ' ' + (t.testTitle || testTitle(t.testId));
+  }
+  function ticketRow(t) {
+    return html`<li><button type="button" class="row ticket-row" data-act="open-ticket" data-id="${t.number}">
+      <span class="grow"><span class="title"><span class="t-key">${ticketKey(t)}</span>${t.title}</span>
+        <span class="meta">${ticketWhere(t)}</span>
+        <span class="meta faint">Reporter: ${personName(t.reporter)} · Assignee: ${t.assignee ? personName(t.assignee) : 'Nobody'}</span></span>
+      <span class="side">${sevPill(t.severity)}${tStatusPill(t)}<span class="when">${t.updatedAt ? timeTag(t.updatedAt) : ''}</span>${IC.chev}</span>
+    </button></li>`;
+  }
+
+  /* Ticket sheet */
+  function loadTicketSheet(num, silent) {
+    return api('GET', '/api/tickets/' + encodeURIComponent(num)).then(function (d) {
+      if (!S.sheet || S.sheet.kind !== 'ticket' || String(S.sheet.id) !== String(num)) return;
+      S.sheet.data = { ticket: (d && d.ticket) || null, events: listOf(d && d.events, []), shots: shotsOf(d && d.shots) };
+      S.sheet.loadError = '';
+      var a = document.activeElement;
+      if (silent && (S.sheet.busy || (a && sheetEl.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))) return; // don't disturb typing
+      renderSheet();
+    }, function (e) {
+      if (!S.sheet || S.sheet.kind !== 'ticket' || String(S.sheet.id) !== String(num)) return;
+      if (silent && S.sheet.data) return;
+      S.sheet.loadError = e.message; renderSheet();
+    });
+  }
+  var T_ACTIONS = {
+    start: { from: ['open', 'reopened'] },
+    retest: { from: ['open', 'in_progress', 'reopened'] },
+    close: { from: ['open', 'in_progress', 'retest', 'reopened'] },
+    reopen: { from: ['closed'] }
+  };
+  function canDo(t, act) { return T_ACTIONS[act].from.indexOf(t.status) >= 0; }
+  function whyNot(t, act) {
+    if (canDo(t, act)) return '';
+    if (act === 'start') return t.status === 'in_progress' ? 'Already in progress' : t.status === 'retest' ? 'Waiting for retest' : 'Ticket is closed';
+    if (act === 'retest') return t.status === 'retest' ? 'Already waiting for retest' : 'Reopen it first';
+    if (act === 'close') return 'Already closed';
+    if (act === 'reopen') return 'Not closed';
+    return '';
+  }
+  function approvedUsers() {
+    return (S.users || []).filter(function (u) { return u.status === 'approved'; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+  }
+  function draft() { return S.sheet.draft || (S.sheet.draft = {}); }
+  function tkCan(panel) {
+    var d = draft();
+    if (panel === 'retest') return !!d.assignee;
+    if (panel === 'close') return !!d.reason;
+    if (panel === 'reopen') return !!(d.note || '').trim();
+    if (panel === 'edit') { var tl = (d.title || '').trim(); return tl.length > 0 && tl.length <= 200 && (d.desc || '').length <= 8000; }
+    if (panel === 'comment') return !!(d.comment || '').trim() && d.comment.length <= 4000;
+    return true;
+  }
+  function syncTicketButtons() {
+    $all('#sheet [data-act="tk-submit"]').forEach(function (b) { b.disabled = S.sheet.busy || !tkCan(b.getAttribute('data-panel')); });
+  }
+  function tkSubmitBtn(panel, label, extraClass) {
+    return html`<button type="button" class="btn sm ${raw(extraClass || 'primary')}" data-act="tk-submit" data-panel="${panel}"${raw(S.sheet.busy || !tkCan(panel) ? ' disabled' : '')}>${label}</button>`;
+  }
+  function tkCancel(panel) { return html`<button type="button" class="btn plain sm" data-act="panel" data-panel="${panel}">Cancel</button>`; }
+  function ticketPanel(t, panel) {
+    var d = draft();
+    if (panel === 'retest') {
+      var users = approvedUsers();
+      if (d.assignee === undefined) d.assignee = t.reporter && users.some(function (u) { return u.id === t.reporter.id; }) ? t.reporter.id : '';
+      return html`<label class="field-label" for="tk-assign" style="margin:0">Who should retest it</label>
+        <select id="tk-assign"><option value="">Choose a tester</option>${users.map(function (u) { return html`<option value="${u.id}"${raw(u.id === d.assignee ? ' selected' : '')}>${u.name}${t.reporter && t.reporter.id === u.id ? ' (reporter)' : ''}</option>`; })}</select>
+        ${t.reporter && !users.some(function (u) { return u.id === t.reporter.id; }) ? html`<p class="hint">The reporter can’t sign in now. Choose someone else.</p>` : !t.reporter ? html`<p class="hint">The reporter is a former member. Choose someone else.</p>` : ''}
+        <label class="field-label" for="tk-note" style="margin:0">Note (optional)</label>
+        <textarea id="tk-note" maxlength="4000" placeholder="For example: fixed in build 1.4.2">${d.note || ''}</textarea>
+        <div class="panel-row">${tkSubmitBtn('retest', 'Send for retest')}${tkCancel('retest')}</div>`;
+    }
+    if (panel === 'close') {
+      return html`<fieldset style="border:0;margin:0;padding:0"><legend class="field-label">Reason</legend><div class="seg" role="radiogroup" aria-label="Close reason">${Object.keys(T_REASON).map(function (k) {
+          return html`<label><input type="radio" name="tk-reason" value="${k}"${raw(d.reason === k ? ' checked' : '')}><span>${T_REASON[k]}</span></label>`;
+        })}</div></fieldset>
+        <label class="field-label" for="tk-note" style="margin:0">Note (optional)</label>
+        <textarea id="tk-note" maxlength="4000" placeholder="Why is it closed?">${d.note || ''}</textarea>
+        <p class="hint">Closes the ticket without a retest.</p>
+        <div class="panel-row">${tkSubmitBtn('close', 'Close ticket')}${tkCancel('close')}</div>`;
+    }
+    if (panel === 'reopen') {
+      return html`<label class="field-label" for="tk-note" style="margin:0">What is still wrong? (required)</label>
+        <textarea id="tk-note" maxlength="4000" required aria-required="true">${d.note || ''}</textarea>
+        <div class="panel-row">${tkSubmitBtn('reopen', 'Reopen ticket')}${tkCancel('reopen')}</div>`;
+    }
+    if (panel === 'edit') {
+      if (d.title === undefined) { d.title = t.title || ''; d.desc = t.description || ''; d.sev = SEVERITY[t.severity] ? t.severity : 'medium'; }
+      return html`<label class="field-label" for="tk-title" style="margin:0">Title</label>
+        <input type="text" id="tk-title" maxlength="200" value="${d.title}" autocomplete="off">
+        <fieldset style="border:0;margin:0;padding:0"><legend class="field-label">Severity</legend><div class="seg" role="radiogroup" aria-label="Severity">${SEV_ORDER.map(function (s) {
+          return html`<label><input type="radio" name="tk-sev" value="${s}"${raw(d.sev === s ? ' checked' : '')}><span><span class="dot sev-${s}" aria-hidden="true"></span>${SEVERITY[s]}</span></label>`;
+        })}</div></fieldset>
+        <label class="field-label" for="tk-desc" style="margin:0">Description</label>
+        <textarea id="tk-desc" maxlength="8000" style="min-height:140px">${d.desc}</textarea>
+        <div class="panel-row">${tkSubmitBtn('edit', 'Save changes')}${tkCancel('edit')}</div>`;
+    }
+    return '';
+  }
+  function eventLine(e) {
+    var who = e.actor ? e.actor.name : 'Former member';
+    var what;
+    if (e.kind === 'created') what = 'reported this bug';
+    else if (e.kind === 'comment') what = 'commented';
+    else if (e.kind === 'assign') what = 'changed who retests it';
+    else if (e.kind === 'edit') what = 'edited the details';
+    else if (e.kind === 'screenshot') what = 'added a screenshot';
+    else if (e.kind === 'status') {
+      var to = e.toStatus;
+      what = to === 'in_progress' ? 'started work' : to === 'retest' ? 'sent it for retest' : to === 'closed' ? 'closed it' :
+        to === 'reopened' ? (e.fromStatus === 'retest' ? 'retested it: still broken' : 'reopened it') : 'changed the status';
+    } else what = 'updated the ticket';
+    var trans = e.kind === 'status' && (e.fromStatus || e.toStatus) ? (T_STATUS[e.fromStatus] || e.fromStatus || '—') + ' → ' + (T_STATUS[e.toStatus] || e.toStatus || '—') : '';
+    return html`<li><div class="top"><span class="what"><b>${who}</b> ${what}${trans ? html`<span class="faint small" style="display:block">${trans}</span>` : ''}</span>${e.at ? html`<time datetime="${e.at}" title="${fmtFull(e.at)}">${fmtDay(toDate(e.at)) + ', ' + fmtTime(e.at)}</time>` : ''}</div>${e.note ? html`<div class="note">${e.note}</div>` : ''}</li>`;
+  }
+  function renderTicketSheet() {
+    var sh = S.sheet; var d = sh.data;
+    var fallback = 'BUG-' + String(sh.id).padStart(4, '0');
+    if (!d || !d.ticket) {
+      setHTML(sheetEl, html`${sheetBar(fallback)}<div class="sheet-body">${sh.loadError ? errorBox(sh.loadError, 'sheet-retry') : skeletonRows(4, false)}</div>`);
+      return;
+    }
+    var t = d.ticket; var key = ticketKey(t);
+    var head = html`<div class="t-head"><h2>${t.title}</h2><div class="pills">${sevPill(t.severity)}${tStatusPill(t)}</div></div>`;
+    var mod = t.moduleId || testModule(t.testId);
+    var details = html`<div><h3 class="group-title">Details</h3><div class="card kv">
+      <div class="k">Linked test</div><div class="v">${t.testId ? html`<span class="mono">${t.testId}</span> ${t.testTitle || testTitle(t.testId)}<br><button type="button" class="btn plain sm" style="min-height:32px;padding:4px 6px;margin-left:-6px" data-act="find-test" data-id="${t.testId}">Open in Test cases</button>` : 'None. General bug.'}</div>
+      <div class="k">Module</div><div class="v">${mod ? moduleTitle(mod) : '—'}</div>
+      <div class="k">Reporter</div><div class="v">${personName(t.reporter)}</div>
+      <div class="k">Assignee</div><div class="v">${t.assignee ? personName(t.assignee) : 'Nobody'}</div>
+      <div class="k">Reported</div><div class="v">${t.createdAt ? fmtFull(t.createdAt) : '—'}</div>
+      <div class="k">Updated</div><div class="v">${t.updatedAt ? fmtFull(t.updatedAt) : '—'}</div>
+      ${t.status === 'closed' ? html`<div class="k">Closed</div><div class="v">${t.closedAt ? fmtFull(t.closedAt) : '—'}${t.closedBy ? ' by ' + personName(t.closedBy) : ''}${T_REASON[t.closeReason] ? ' · ' + T_REASON[t.closeReason] : ''}</div>` : ''}
+    </div></div>`;
+    var desc = html`<div><h3 class="group-title">Description</h3>${t.description ? html`<div class="note">${t.description}</div>` : html`<div class="note empty">No description.</div>`}</div>`;
+    var shots = d.shots.length ? html`<div><h3 class="group-title">Screenshots · ${d.shots.length}</h3>${shotThumbs(d.shots, key)}</div>` : '';
+
+    var rows = [];
+    var startWhy = whyNot(t, 'start');
+    rows.push(actionRow('tk-start', 'Start work', { disabled: !!startWhy, why: startWhy }));
+    [['retest', 'Send for retest'], ['close', 'Close'], ['reopen', 'Reopen']].forEach(function (p) {
+      var why = whyNot(t, p[0]);
+      rows.push(actionRow('panel', p[1], { extra: ' data-panel="' + p[0] + '"', expanded: sh.panel === p[0], disabled: !!why, why: why }));
+      if (sh.panel === p[0] && !why) rows.push(html`<li class="panel">${ticketPanel(t, p[0])}</li>`);
+    });
+    rows.push(actionRow('panel', 'Edit title, description or severity', { extra: ' data-panel="edit"', expanded: sh.panel === 'edit' }));
+    if (sh.panel === 'edit') rows.push(html`<li class="panel">${ticketPanel(t, 'edit')}</li>`);
+    var errHere = function (at) { return sh.error && sh.errorAt === at ? html`<div class="inline-error" id="tk-error" role="alert" tabindex="-1" style="margin-bottom:10px">${sh.error}</div>` : ''; };
+    var actions = html`<div><h3 class="group-title">Actions</h3>${errHere('actions')}<div class="card"><ul class="list actions-list">${rows}</ul></div></div>`;
+
+    var dr = draft();
+    var timeline = html`<div><h3 class="group-title">Timeline and comments · ${d.events.length}</h3>${errHere('comment')}<div class="card">
+      ${d.events.length ? html`<ol class="tev">${d.events.map(eventLine)}</ol>` : html`<div class="empty">No activity yet.</div>`}
+      <div class="compose"><label class="field-label" for="tk-comment" style="margin:0">Add a comment</label>
+        <textarea id="tk-comment" maxlength="4000" placeholder="Visible to the reporter and the assignee">${dr.comment || ''}</textarea>
+        <div class="panel-row">${tkSubmitBtn('comment', 'Add comment')}</div></div>
+    </div></div>`;
+
+    setHTML(sheetEl, html`${sheetBar(key)}<div class="sheet-body">${head}${actions}${details}${desc}${shots}${timeline}</div>`);
+  }
+  function ticketDone(num, d, msg) {
+    var sh = S.sheet;
+    if (sh && sh.kind === 'ticket' && String(sh.id) === String(num)) {
+      if (d && d.ticket && sh.data) sh.data.ticket = d.ticket;
+      if (d && d.event && sh.data) sh.data.events = sh.data.events.concat([d.event]);
+      sh.busy = false; sh.panel = null; sh.error = ''; sh.draft = msg === 'comment' ? Object.assign(draft(), { comment: '' }) : { comment: draft().comment };
+      renderSheet();
+      loadTicketSheet(num, true);
+    }
+    if (msg !== 'comment') toast(msg);
+    if (S.section === 'tickets') loadTickets(false, true).catch(function () {});
+    else if (S.section === 'overview') loadSection('overview', true);
+    else loadTicketBadge().catch(function () {});
+  }
+  function ticketFail(num, e, at) {
+    var sh = S.sheet;
+    if (sh && sh.kind === 'ticket' && String(sh.id) === String(num)) {
+      sh.busy = false; sh.error = e.message; sh.errorAt = at; renderSheet();
+      var al = $('#sheet [role="alert"]'); if (al) al.focus();
+      if (e.status === 409) { // changed elsewhere: show the current state and keep the message
+        loadTicketSheet(num, true);
+        if (S.section === 'tickets') loadTickets(false, true).catch(function () {});
+      }
+    } else toast(e.message, true);
+  }
+  function ticketSubmit(panel) {
+    var sh = S.sheet; var num = sh.id; var d = draft(); var t = sh.data && sh.data.ticket; if (!t || !tkCan(panel)) return;
+    var key = ticketKey(t); var base = '/api/admin/tickets/' + encodeURIComponent(num);
+    var note = (d.note || '').trim(); var req; var msg;
+    if (panel === 'retest') {
+      var who = userById(d.assignee);
+      req = api('POST', base + '/send-retest', note ? { assigneeId: d.assignee, note: note } : { assigneeId: d.assignee });
+      msg = key + ' sent for retest' + (who ? ' to ' + who.name : '') + '.';
+    } else if (panel === 'close') {
+      req = api('POST', base + '/close', note ? { reason: d.reason, note: note } : { reason: d.reason });
+      msg = key + ' closed: ' + T_REASON[d.reason] + '.';
+    } else if (panel === 'reopen') {
+      req = api('POST', base + '/reopen', { note: note }); msg = key + ' reopened.';
+    } else if (panel === 'edit') {
+      req = api('PATCH', '/api/tickets/' + encodeURIComponent(num), { title: d.title.trim(), description: d.desc, severity: d.sev }); msg = key + ' saved.';
+    } else if (panel === 'comment') {
+      req = api('POST', '/api/tickets/' + encodeURIComponent(num) + '/comments', { note: d.comment.trim() }); msg = 'comment';
+    } else return;
+    sh.busy = true; sh.error = ''; renderSheet();
+    req.then(function (res) { ticketDone(num, res, msg); }, function (e) { ticketFail(num, e, panel === 'comment' ? 'comment' : 'actions'); });
+  }
+  function ticketStart() {
+    var sh = S.sheet; var num = sh.id; var t = sh.data && sh.data.ticket; if (!t || !canDo(t, 'start')) return;
+    sh.busy = true; sh.error = ''; renderSheet();
+    api('POST', '/api/admin/tickets/' + encodeURIComponent(num) + '/start', {}).then(function (res) { ticketDone(num, res, ticketKey(t) + ' is in progress.'); }, function (e) { ticketFail(num, e, 'actions'); });
+  }
+
   /* ---------- Activity ---------- */
   function loadActivity() {
     var A = S.activity; var seq = A.seq = (A.seq || 0) + 1;
@@ -1513,6 +1908,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         var sec = el.getAttribute('data-section');
         if (sec === 'users') go('users', { tab: el.getAttribute('data-tab') || 'all' });
         else if (sec === 'tests') go('tests', { module: el.getAttribute('data-module') || '' });
+        else if (sec === 'tickets') go('tickets', { tab: el.getAttribute('data-tab') || 'all', severity: el.getAttribute('data-severity') || '' });
         else if (sec === 'failures') {
           S.failures.status = el.getAttribute('data-status') || '';
           $all('input[name="fstat"]').forEach(function (r) { r.checked = r.value === S.failures.status; });
@@ -1523,7 +1919,12 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         break;
       case 'open-user': openSheet('user', id); break;
       case 'open-test': openSheet('test', id); break;
+      case 'open-ticket': openSheet('ticket', id); break;
+      case 'tk-start': ticketStart(); break;
+      case 'tk-submit': ticketSubmit(el.getAttribute('data-panel')); break;
+      case 'more-tickets': loadTickets(true); break;
       case 'find-test':
+        closeSheet();
         S.tests.q = id; S.tests.module = ''; S.tests.status = '';
         var tsec = $('#sec-tests'); if (tsec) tsec.innerHTML = '';
         S.tests.items = null; go('tests');
@@ -1542,8 +1943,10 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         var pn = el.getAttribute('data-panel');
         S.sheet.panel = S.sheet.panel === pn ? null : pn; S.sheet.error = '';
         S.sheet.tempValue = null; S.sheet.assignDraft = null; S.sheet.delTyped = '';
+        if (S.sheet.kind === 'ticket') S.sheet.draft = { comment: draft().comment };
         renderSheet();
-        var first = S.sheet.panel === 'temp' ? $('#temp-pw') : S.sheet.panel === 'delete' ? $('#del-confirm') : S.sheet.panel === 'assign' ? $('#sheet input[name="assign"]') : null;
+        var first = S.sheet.panel === 'temp' ? $('#temp-pw') : S.sheet.panel === 'delete' ? $('#del-confirm') : S.sheet.panel === 'assign' ? $('#sheet input[name="assign"]')
+          : S.sheet.panel === 'retest' ? $('#tk-assign') : S.sheet.panel === 'close' ? $('#sheet input[name="tk-reason"]') : S.sheet.panel === 'reopen' ? $('#tk-note') : S.sheet.panel === 'edit' ? $('#tk-title') : null;
         if (first) first.focus();
         else { var opener = $('#sheet [data-act="panel"][data-panel="' + pn + '"]'); if (opener) opener.focus(); }
         break;
@@ -1591,7 +1994,10 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         }, function (er) { failSheet(id, er); });
         break;
       case 'hist-more': S.sheet.histLimit += 100; renderSheet(); break;
-      case 'sheet-retry': S.sheet.loadError = ''; renderSheet(); loadSheetResults(S.sheet.id, false); break;
+      case 'sheet-retry':
+        S.sheet.loadError = ''; renderSheet();
+        if (S.sheet.kind === 'ticket') loadTicketSheet(S.sheet.id, false); else loadSheetResults(S.sheet.id, false);
+        break;
       case 'close-sheet': closeSheet(); break;
       case 'more-tests': loadTests(true); break;
       case 'shot': openLightbox(el); break;
@@ -1612,6 +2018,10 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       var u = userById(S.sheet.id); var b = $('#sheet [data-act="delete-confirm"]');
       if (b && u) b.disabled = S.sheet.busy || t.value.trim() !== String(u.name).trim();
     } else if (t.id === 'temp-pw') { S.sheet.tempValue = t.value; }
+    else if (t.id === 'tk-q') { S.tickets.q = t.value; debounce('tkq', function () { loadTickets(false).catch(function () {}); }, 300); }
+    else if (S.sheet && S.sheet.kind === 'ticket' && /^tk-(note|comment|title|desc)$/.test(t.id)) {
+      draft()[t.id.slice(3)] = t.value; syncTicketButtons();
+    }
   }
   function onChange(e) {
     var t = e.target;
@@ -1622,6 +2032,11 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     else if (t.id === 'tests-status') { S.tests.status = t.value; loadTests(false).catch(function () {}); }
     else if (t.id === 'fail-module') { S.failures.module = t.value; loadFailures(false).catch(function () {}); }
     else if (t.id === 'fail-user') { S.failures.user = t.value; loadFailures(false).catch(function () {}); }
+    else if (t.name === 'tktab') { S.tickets.tab = t.value; S.tickets.items = null; loadTickets(false).catch(function () {}); }
+    else if (/^tk-(module|severity|reporter|assignee)$/.test(t.id)) { S.tickets[t.id.slice(3)] = t.value; loadTickets(false).catch(function () {}); }
+    else if (t.id === 'tk-assign') { draft().assignee = t.value; syncTicketButtons(); }
+    else if (t.name === 'tk-reason') { draft().reason = t.value; syncTicketButtons(); }
+    else if (t.name === 'tk-sev') { draft().sev = t.value; syncTicketButtons(); }
     else if (t.id === 'act-user' || t.id === 'act-module' || t.id === 'act-status') {
       S.activity[t.id.slice(4)] = t.value; renderActivity();
       loadActivity().catch(function (er) { var r = region('activity'); if (r) setHTML(r, errorBox(er.message)); });
@@ -1666,7 +2081,9 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
           if (mq.addEventListener) mq.addEventListener('change', applyTheme);
         }
         loadUsers().catch(function () {});
-        showSection(sectionFromHash(), false);
+        var first = sectionFromHash();
+        if (first !== 'tickets' && first !== 'overview') loadTicketBadge().catch(function () {});
+        showSection(first, false);
       });
     }, function (e) {
       if (e.status === 401) return; // already redirecting

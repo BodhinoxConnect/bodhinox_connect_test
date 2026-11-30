@@ -228,4 +228,88 @@ test('initials and word matching', () => {
   assert.equal(Pure.matchWords('unread badge', ['badge', 'store']), false);
 });
 
+test('ticket keys and status labels', () => {
+  assert.equal(Pure.ticketKey(7), 'BUG-0007');
+  assert.equal(Pure.ticketKey(9999), 'BUG-9999');
+  assert.equal(Pure.ticketKey(12345), 'BUG-12345', 'grows past four digits');
+  assert.equal(Pure.ticketKey(0), '');
+  assert.equal(Pure.ticketKey(1.5), '');
+  assert.equal(Pure.ticketKey('x'), '');
+  assert.equal(Pure.ticketStatusLabel('retest'), 'Ready for retest');
+  assert.equal(Pure.ticketStatusLabel('in_progress'), 'In progress');
+  assert.equal(Pure.ticketStatusLabel('closed', 'wont_fix'), 'Closed · Won’t fix');
+  assert.equal(Pure.ticketStatusLabel('closed', 'toString'), 'Closed', 'no prototype lookups');
+  assert.equal(Pure.ticketStatusLabel('open', 'fixed'), 'Open', 'a reason only shows on closed');
+  assert.equal(Pure.ticketStatusLabel('constructor'), 'Open');
+});
+
+test('server tickets map to a safe shape; bad numbers are dropped and the key is computed', () => {
+  const t = Pure.fromServerTicket({
+    id: 'u1', number: 7, key: '<img src=x>', testId: 'INB-LIST-01', moduleId: 'inbox', testTitle: 'Open a chat',
+    title: 'T'.repeat(300), description: 'd', severity: 'urgent', status: 'closed', closeReason: 'duplicate',
+    reporter: { id: 'r1', name: 'Asha' }, assignee: null, closedBy: { id: 5, name: 'Admin' },
+    createdAt: '2026-11-30T10:00:00.000Z', updatedAt: 'nope', closedAt: '2026-11-30T11:00:00.000Z', shotCount: 2, commentCount: -1
+  });
+  assert.equal(t.key, 'BUG-0007');
+  assert.equal(t.title.length, 200);
+  assert.equal(t.severity, 'medium', 'unknown severity falls back to medium');
+  assert.equal(t.closeReason, 'duplicate');
+  assert.deepEqual(t.reporter, { id: 'r1', name: 'Asha' });
+  assert.deepEqual(t.closedBy, { id: '5', name: 'Admin' });
+  assert.equal(t.assignee, null);
+  assert.equal(t.updatedAt, null);
+  assert.equal(t.commentCount, 0);
+  assert.equal(Pure.fromServerTicket({ number: 3, status: 'open', closeReason: 'fixed', testId: '../x' }).closeReason, null);
+  assert.equal(Pure.fromServerTicket({ number: 3, testId: '../x' }).testId, null);
+  assert.equal(Pure.fromServerTicket({ number: 3, status: 'weird' }).status, 'open');
+  assert.equal(Pure.fromServerTicket({ number: 3, canOpen: true }).canOpen, true);
+  assert.equal(Pure.fromServerTicket({ number: 3, canOpen: 'yes' }).canOpen, false, 'only a real true opens');
+  assert.equal(Pure.fromServerTicket({ number: -1 }), null);
+  assert.equal(Pure.fromServerTicket([1]), null);
+  assert.deepEqual(Pure.fromServerTickets([{ number: 1 }, null, { number: 'x' }, { number: 2 }]).map((x) => x.key), ['BUG-0001', 'BUG-0002']);
+  assert.deepEqual(Pure.fromServerTickets('nope'), []);
+});
+
+test('ticket events sort oldest first and ticket screenshots get safe URLs', () => {
+  const ev = Pure.fromServerEvents([
+    { id: 2, kind: 'comment', note: 'later', actor: { id: 'a', name: 'Asha' }, at: '2026-11-30T12:00:00.000Z' },
+    { id: 1, kind: 'created', toStatus: 'open', actor: null, at: '2026-11-30T10:00:00.000Z' },
+    { id: 3, kind: 'hack', fromStatus: 'x', toStatus: 'retest', at: '2026-11-30T13:00:00.000Z' },
+    'junk'
+  ]);
+  assert.deepEqual(ev.map((e) => e.id), ['1', '2', '3']);
+  assert.equal(ev[0].actor, null);
+  assert.equal(ev[2].kind, 'other');
+  assert.equal(ev[2].fromStatus, null);
+  assert.equal(ev[2].toStatus, 'retest');
+  assert.deepEqual(Pure.fromServerShots([{ id: 'abc-1', name: 'a.png', size: 10, width: 2, height: 3 }, { id: '../x' }]),
+    [{ id: 'abc-1', name: 'a.png', url: '/api/shots/abc-1', bytes: 10, w: 2, h: 3 }]);
+});
+
+test('report pre-fill: first line of notes, or "fails"; steps and expected follow the notes', () => {
+  const d = Pure.ticketDraft('Open a chat', '  Spinner never stops\nsecond line ', ['Open Inbox', 'Tap a chat'], ['Messages load']);
+  assert.equal(d.title, 'Open a chat: Spinner never stops');
+  assert.equal(d.description, 'Spinner never stops\nsecond line\n\nSteps:\n1. Open Inbox\n2. Tap a chat\n\nExpected:\n- Messages load');
+  const e = Pure.ticketDraft('Open a chat', '', [], []);
+  assert.equal(e.title, 'Open a chat: fails');
+  assert.equal(e.description, '');
+  assert.equal(Pure.ticketDraft('x'.repeat(250), '', [], []).title.length, 200);
+});
+
+test('ticket permissions follow the spec: reporter edits while open, assignee retests in retest', () => {
+  const me = { id: 'u1', role: 'tester' };
+  const base = { reporter: { id: 'u1', name: 'Me' }, assignee: null, status: 'open' };
+  assert.deepEqual(Pure.ticketPerms(base, me), { edit: true, comment: true, addShot: true, retest: false });
+  assert.equal(Pure.ticketPerms({ ...base, status: 'in_progress' }, me).edit, false);
+  assert.equal(Pure.ticketPerms({ ...base, status: 'closed' }, me).addShot, false);
+  const assigned = { reporter: { id: 'u2', name: 'Other' }, assignee: { id: 'u1', name: 'Me' }, status: 'retest' };
+  assert.deepEqual(Pure.ticketPerms(assigned, me), { edit: false, comment: true, addShot: true, retest: true });
+  assert.equal(Pure.ticketPerms({ ...assigned, status: 'reopened' }, me).retest, false);
+  const other = { reporter: null, assignee: { id: 'u9', name: 'X' }, status: 'retest' };
+  assert.deepEqual(Pure.ticketPerms(other, me), { edit: false, comment: false, addShot: false, retest: false });
+  assert.deepEqual(Pure.ticketPerms(other, { id: 'a', role: 'admin' }), { edit: true, comment: true, addShot: true, retest: false });
+  const list = [assigned, { ...assigned, status: 'closed' }, { ...assigned, assignee: { id: 'u2' } }, null];
+  assert.equal(Pure.retestCount(list, 'u1'), 1);
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

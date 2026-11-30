@@ -50,18 +50,19 @@ export class Client {
   get(p, o) { return this.req('GET', p, undefined, o); }
   post(p, b, o) { return this.req('POST', p, b, o); }
   put(p, b, o) { return this.req('PUT', p, b, o); }
+  patch(p, b, o) { return this.req('PATCH', p, b, o); }
   del(p, o) { return this.req('DELETE', p, undefined, o); }
   login(email, password) { return this.post('/api/auth/login', { email, password }); }
 }
 
-export async function setup({ publicDir } = {}) {
+export async function setup({ publicDir, ticketLimiter } = {}) {
   const db = await startPglite();
   const pool = createPool(db.url, { max: 1 });
   await migrate(pool);
   await migrate(pool); // idempotent
   await bootstrapSuperAdmin(pool, ROOT_EMAIL, ROOT_PASSWORD);
   const handler = createApp({
-    pool, content: indexContent(FIXTURE), publicDir, publicUrl: null, production: false, superAdminEmail: OWNER_EMAIL,
+    pool, content: indexContent(FIXTURE), publicDir, publicUrl: null, production: false, superAdminEmail: OWNER_EMAIL, ticketLimiter,
   });
   const server = createServer(handler);
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));

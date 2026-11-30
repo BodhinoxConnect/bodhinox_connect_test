@@ -693,6 +693,125 @@ dialog.focus::backdrop { background: var(--bg); }
 .auth-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 14px; }
 .auth-links .btn { font-size: 14px; }
 
+/* ---------- Bug tickets (online mode) ---------- */
+:root {
+  --tk-prog: #4745c4; --tk-prog-soft: rgba(88, 86, 214, 0.12);
+  --tk-retest: #8a3fb0; --tk-retest-soft: rgba(175, 82, 222, 0.13); --tk-retest-line: rgba(138, 63, 176, 0.36);
+  --sev-medium: #d4a300;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --tk-prog: #a9a7ff; --tk-prog-soft: rgba(94, 92, 230, 0.26); --tk-retest: #dc94ff; --tk-retest-soft: rgba(191, 90, 242, 0.2); --tk-retest-line: rgba(220, 148, 255, 0.42); --sev-medium: #ffd60a; }
+}
+:root[data-theme="dark"] { --tk-prog: #a9a7ff; --tk-prog-soft: rgba(94, 92, 230, 0.26); --tk-retest: #dc94ff; --tk-retest-soft: rgba(191, 90, 242, 0.2); --tk-retest-line: rgba(220, 148, 255, 0.42); --sev-medium: #ffd60a; }
+.tkst { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 1px 7px; line-height: 1.5; white-space: nowrap; }
+.s-open { background: var(--accent-soft); color: var(--accent-text); }
+.s-in_progress { background: var(--tk-prog-soft); color: var(--tk-prog); }
+.s-retest { background: var(--tk-retest-soft); color: var(--tk-retest); }
+.s-reopened { background: var(--fail-soft); color: var(--fail); }
+.s-closed { background: var(--pass-soft); color: var(--pass); }
+.s-closed.r-other { background: var(--notrun-soft); color: var(--text-3); }
+.sev { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.sev::before, .sev-d { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--notrun); flex: none; display: inline-block; }
+.sev-critical { color: var(--fail); } .sev-critical::before, .sev-d.critical { background: var(--ring-fail); }
+.sev-high { color: var(--blocked); } .sev-high::before, .sev-d.high { background: var(--ring-blocked); }
+.sev-medium::before, .sev-d.medium { background: var(--sev-medium); }
+.sev-low { color: var(--text-3); font-weight: 500; } .sev-low::before, .sev-d.low { background: var(--notrun); }
+.tk-key { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.tk-block .field-label { margin-bottom: 8px; }
+.tk-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.tk-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tk-chips:empty { display: none; }
+.tk-chip {
+  position: relative; display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 16px;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: default; white-space: nowrap;
+}
+.tk-chip .k { font-family: var(--mono); font-size: 12px; }
+button.tk-chip { cursor: pointer; transition: filter 0.15s, transform 0.1s; }
+button.tk-chip:hover { filter: brightness(0.96); }
+button.tk-chip:active { transform: scale(0.97); }
+button.tk-chip::after { content: ""; position: absolute; inset: -6px -2px; }
+.tk-none { font-size: 13px; color: var(--text-3); }
+.bug-prompt {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 6px 6px 6px 14px; border-radius: 12px;
+  background: var(--fail-soft); box-shadow: inset 0 0 0 1px var(--fail-line); animation: fade 0.2s ease;
+}
+.bug-prompt svg.i { color: var(--fail); }
+.bug-prompt p { margin: 0; flex: 1; min-width: 150px; font-size: 14px; font-weight: 500; }
+.toast {
+  position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200;
+  background: var(--text); color: var(--bg); font-size: 14px; font-weight: 500; padding: 12px 18px; border-radius: 12px;
+  box-shadow: var(--shadow-lg); max-width: calc(100vw - 32px); animation: sheet-in 0.2s var(--ease);
+}
+.toast.error { background: var(--fail); color: #fff; }
+dialog.sheet.wide { width: min(680px, calc(100vw - 32px)); }
+dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
+.sheet-h .grow { flex: 1; }
+.sheet-h .tk-hchips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; flex: 1; min-width: 0; }
+.sheet-foot {
+  position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 20px 16px; background: var(--surface); border-top: 0.5px solid var(--sep);
+}
+.form { display: grid; gap: 18px; }
+.form .field-label { margin-bottom: 6px; }
+.form .hint { font-size: 12.5px; color: var(--text-3); margin: 0 0 8px; }
+.form-err { color: var(--fail); background: var(--fail-soft); border-radius: 10px; padding: 9px 12px; font-size: 14px; margin: 0; }
+.pick { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.pick label { position: relative; display: block; width: 124px; cursor: pointer; border-radius: 10px; }
+.pick img { display: block; width: 124px; height: 84px; object-fit: cover; border-radius: 10px; background: var(--fill); box-shadow: 0 0 0 0.5px var(--hairline-strong); transition: opacity 0.15s; }
+.pick input { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.pick input:not(:checked) ~ img { opacity: 0.45; }
+.pick input:focus-visible ~ img { box-shadow: 0 0 0 3px var(--accent-ring); }
+.pick .size { display: block; font-size: 11px; color: var(--text-3); margin-top: 3px; }
+.att { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tk-title { margin: 0 0 6px; font-size: 21px; line-height: 1.25; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.tk-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: 13px; color: var(--text-3); }
+.tk-sec { margin-top: 20px; }
+.tk-sec > h3 { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-3); margin: 0 0 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+.tk-sec > h3 .btn { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.tk-desc { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tk-desc.none { color: var(--text-3); font-style: italic; }
+.tk-test { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; margin-top: 14px; border-radius: 12px; background: var(--fill); color: var(--text); border: 0; width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.tk-test:hover { background: var(--fill-2); }
+.tk-test .gl-t { flex: 1; min-width: 0; }
+.tk-test .gl-t b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-test .gl-t span { display: block; font-size: 12.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-test.static { cursor: default; }
+.tk-retest { margin-top: 18px; padding: 14px 16px 16px; border-radius: 14px; background: var(--tk-retest-soft); box-shadow: inset 0 0 0 1px var(--tk-retest-line); display: grid; gap: 10px; }
+.tk-retest h3 { margin: 0; font-size: 16px; letter-spacing: -0.01em; }
+.tk-retest p { margin: 0; font-size: 14px; color: var(--text-2); }
+.tk-retest .hint { font-size: 12.5px; color: var(--text-3); margin: 0 0 6px; }
+.tk-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn.pass { background: var(--pass); color: #fff; }
+.btn.pass:hover { filter: brightness(1.08); background: var(--pass); }
+:root[data-theme="dark"] .btn.pass { color: #000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.pass { color: #000; } }
+.btn.danger:not(.plain) { background: var(--fail-soft); }
+.btn.danger:not(.plain):hover { background: var(--fail-soft); filter: brightness(0.96); }
+.tl { list-style: none; margin: 0; padding: 0; }
+.tl > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 10px 0; }
+.tl > li + li { border-top: 0.5px solid var(--sep); }
+.tl .avatar { width: 28px; height: 28px; font-size: 11px; }
+.tl .avatar.sys { background: var(--fill); color: var(--text-3); }
+.tl .ev { font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.tl .ev b { font-weight: 600; }
+.tl .when { font-size: 12.5px; color: var(--text-3); }
+.tl .note { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; background: var(--surface-2); box-shadow: inset 0 0 0 0.5px var(--hairline); border-radius: 10px; padding: 8px 12px; }
+.tk-compose { display: grid; gap: 8px; margin-top: 12px; }
+.tk-compose .row { display: flex; justify-content: flex-end; gap: 10px; }
+.tk-msg { padding: 10px 20px 26px; color: var(--text-2); }
+.tklist { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-sm); overflow: hidden; }
+.tklist > li + li { border-top: 0.5px solid var(--sep); }
+.tkrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 11px 14px 11px 16px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tkrow:hover { background: var(--fill); }
+.tkrow:focus-visible { outline-offset: -3px; border-radius: 12px; }
+.tkr-main { flex: 1; min-width: 0; }
+.tkr-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.tkr-main b { display: block; margin-top: 3px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tkr-where { display: block; font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tkrow .when { font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
+.tk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 16px 0 12px; }
+.nav-item .cnt.acc { color: var(--tk-retest); background: var(--tk-retest-soft); }
+
 @media (pointer: coarse) {
   .btn { min-height: 44px; }
   .icon-btn { width: 44px; height: 44px; }
@@ -701,6 +820,7 @@ dialog.focus::backdrop { background: var(--bg); }
   .seg span { min-height: 40px; }
   .nav-item, .nav-mod { min-height: 44px; }
   .nav-fold { width: 44px; height: 44px; }
+  .tk-chip { min-height: 40px; padding: 0 14px; }
 }
 @media (max-width: 1100px) { .main { padding: 28px 28px 140px; } }
 @media (max-width: 900px) {
@@ -762,6 +882,15 @@ dialog.focus::backdrop { background: var(--bg); }
   .focus-bar .auto-t { display: none; }
   dialog.palette { margin-top: 12px; height: calc(100vh - 24px); width: calc(100vw - 16px); }
   .auth-card { padding: 26px 20px 22px; }
+  dialog.sheet.wide { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border-radius: 16px; }
+  .sheet-h, .sheet-b { padding-left: 16px; padding-right: 16px; }
+  .sheet-foot { padding: 10px 16px max(14px, env(safe-area-inset-bottom)); }
+  .sheet-foot .btn { flex: 1; }
+  .tkrow { align-items: flex-start; flex-wrap: wrap; padding: 10px 12px 10px 14px; }
+  .tkrow .chev { display: none; }
+  .tkrow .when { flex-basis: 100%; }
+  .tk-actions .btn { flex: 1; }
+  .tk-tools .seg { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
@@ -770,7 +899,7 @@ dialog.focus::backdrop { background: var(--bg); }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff; color: #000; font-size: 11pt; }
-  .topbar, .sidebar, .scrim, .notices, .icon-btn, .seg, .quick, .toolbar, .tabs, textarea, .ticket-field input, .shots-head .btn, .shots-head .hint, .tc-tools, dialog, .chev { display: none !important; }
+  .topbar, .sidebar, .scrim, .notices, .icon-btn, .seg, .quick, .toolbar, .tabs, textarea, .ticket-field input, .shots-head .btn, .shots-head .hint, .tc-tools, dialog, .chev, .bug-prompt, .tk-line .btn, .toast { display: none !important; }
   .shell { display: block; }
   .main { padding: 0; }
   .area-head { position: static; background: none; backdrop-filter: none; }
@@ -1190,6 +1319,98 @@ dialog.focus::backdrop { background: var(--bg); }
       if (n || st.busy) return 'Saving…';
       return 'Saved';
     };
+    /* ----- Bug tickets ----- */
+    var TK_STATUSES = ['open', 'in_progress', 'retest', 'reopened', 'closed'];
+    var TK_SEVERITIES = ['critical', 'high', 'medium', 'low'];
+    var TK_REASONS = ['fixed', 'wont_fix', 'duplicate', 'not_a_bug'];
+    var TK_KINDS = ['created', 'status', 'comment', 'assign', 'edit', 'screenshot'];
+    function own(map, k) { return Object.prototype.hasOwnProperty.call(map, k); }
+    function oneOf(v, list, dflt) { return typeof v === 'string' && list.indexOf(v) >= 0 ? v : dflt; }
+    function person(x) {
+      return x && typeof x === 'object' && (typeof x.id === 'string' || typeof x.id === 'number') && String(x.id)
+        ? { id: String(x.id).slice(0, 64), name: s(x.name, 120) } : null;
+    }
+    function shotFrom(x) {
+      if (!x || typeof x.id !== 'string' || !SHOT_ID_RE.test(x.id)) return null;
+      return { id: x.id, name: s(x.name, 200), url: '/api/shots/' + encodeURIComponent(x.id), bytes: num(x.size), w: num(x.width), h: num(x.height) };
+    }
+    P.TICKET_STATUSES = TK_STATUSES;
+    P.SEVERITIES = TK_SEVERITIES;
+    P.TICKET_STATUS_LABEL = { open: 'Open', in_progress: 'In progress', retest: 'Ready for retest', reopened: 'Reopened', closed: 'Closed' };
+    P.CLOSE_REASON_LABEL = { fixed: 'Fixed', wont_fix: 'Won’t fix', duplicate: 'Duplicate', not_a_bug: 'Not a bug' };
+    P.SEVERITY_LABEL = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' };
+    /* 7 -> "BUG-0007"; grows past 9999 naturally. */
+    P.ticketKey = function (n) {
+      n = Number(n);
+      if (!(n > 0) || Math.floor(n) !== n) return '';
+      var k = String(n);
+      while (k.length < 4) k = '0' + k;
+      return 'BUG-' + k;
+    };
+    P.ticketStatusLabel = function (status, reason) {
+      var l = own(P.TICKET_STATUS_LABEL, status) ? P.TICKET_STATUS_LABEL[status] : 'Open';
+      if (status === 'closed' && own(P.CLOSE_REASON_LABEL, reason)) l += ' · ' + P.CLOSE_REASON_LABEL[reason];
+      return l;
+    };
+    /* A ticket (full or summary) from the server in a safe shape; null when it has no valid number. */
+    P.fromServerTicket = function (t) {
+      if (!t || typeof t !== 'object' || Array.isArray(t)) return null;
+      var n = Number(t.number);
+      if (!(n > 0) || Math.floor(n) !== n) return null;
+      var status = oneOf(t.status, TK_STATUSES, 'open');
+      return {
+        id: s(t.id, 64), number: n, key: P.ticketKey(n),
+        testId: typeof t.testId === 'string' && KEY_RE.test(t.testId) ? t.testId : null,
+        moduleId: s(t.moduleId, 80) || null, testTitle: s(t.testTitle, 300),
+        title: s(t.title, 200), description: s(t.description, 8000),
+        severity: oneOf(t.severity, TK_SEVERITIES, 'medium'), status: status,
+        closeReason: status === 'closed' ? oneOf(t.closeReason, TK_REASONS, null) : null,
+        reporter: person(t.reporter), assignee: person(t.assignee), closedBy: person(t.closedBy),
+        createdAt: iso(t.createdAt), updatedAt: iso(t.updatedAt), closedAt: iso(t.closedAt),
+        shotCount: num(t.shotCount), commentCount: num(t.commentCount), canOpen: t.canOpen === true
+      };
+    };
+    P.fromServerTickets = function (list) {
+      return (Array.isArray(list) ? list : []).map(P.fromServerTicket).filter(Boolean);
+    };
+    P.fromServerEvents = function (list) {
+      return (Array.isArray(list) ? list : []).filter(function (e) { return e && typeof e === 'object'; }).map(function (e) {
+        return {
+          id: s(String(e.id === undefined || e.id === null ? '' : e.id), 40), kind: oneOf(e.kind, TK_KINDS, 'other'),
+          fromStatus: oneOf(e.fromStatus, TK_STATUSES, null), toStatus: oneOf(e.toStatus, TK_STATUSES, null),
+          note: s(e.note, 8000), actor: person(e.actor), at: iso(e.at)
+        };
+      }).sort(function (a, b) { return timeOf(a.at) - timeOf(b.at); });
+    };
+    P.fromServerShots = function (list) {
+      return (Array.isArray(list) ? list : []).map(shotFrom).filter(Boolean);
+    };
+    /* Report sheet pre-fill: "<test title>: <first line of notes or "fails">" and notes + steps + expected. */
+    P.ticketDraft = function (testTitle, notes, steps, expected) {
+      var note = String(notes || '').trim();
+      var first = note.split(/\r?\n/)[0].trim();
+      var title = ((String(testTitle || '').trim() || 'Bug') + ': ' + (first || 'fails')).slice(0, 200);
+      var parts = [];
+      if (note) parts.push(note);
+      if (steps && steps.length) parts.push('Steps:\n' + steps.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'));
+      if (expected && expected.length) parts.push('Expected:\n' + expected.map(function (x) { return '- ' + x; }).join('\n'));
+      return { title: title, description: parts.join('\n\n').slice(0, 8000) };
+    };
+    /* What the signed-in user may do with a ticket in the tester app (the server enforces the same). */
+    P.ticketPerms = function (t, me) {
+      var admin = !!me && me.role === 'admin';
+      var mine = !!me && !!t.reporter && t.reporter.id === me.id;
+      var assigned = !!me && !!t.assignee && t.assignee.id === me.id;
+      return {
+        edit: admin || (mine && t.status === 'open'),
+        comment: admin || mine || assigned,
+        addShot: (admin || mine || assigned) && t.status !== 'closed',
+        retest: assigned && t.status === 'retest'
+      };
+    };
+    P.retestCount = function (list, meId) {
+      return (Array.isArray(list) ? list : []).filter(function (t) { return t && t.status === 'retest' && t.assignee && t.assignee.id === meId; }).length;
+    };
     P.initials = function (name) {
       var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
       if (!parts.length) return '?';
@@ -1270,6 +1491,14 @@ dialog.focus::backdrop { background: var(--bg); }
   var currentSection = null;
   var shellBuilt = false;
   var ui = {};
+  /* Online bug tickets */
+  var myTk = { loaded: false, failed: false, reported: [], toRetest: [], nums: {} };
+  var tkPage = { tab: 'retest', st: 'all' };
+  var testTkCache = {};
+  var bugPrompt = {};           /* test id -> true while the "Report a bug for this?" prompt shows */
+  var repState = null;          /* open report sheet */
+  var tkState = null;           /* open ticket sheet */
+  var tkAttachFor = null;       /* 'report' | 'retest' | 'ticket' */
 
   /* ---------- DOM helpers ---------- */
   function h(tag, attrs, children) {
@@ -1327,7 +1556,8 @@ dialog.focus::backdrop { background: var(--bg); }
     help: 'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z',
     grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
     print: 'M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z',
-    upload: 'M12 20V9M7.5 13.5L12 9l4.5 4.5M5 4h14'
+    upload: 'M12 20V9M7.5 13.5L12 9l4.5 4.5M5 4h14',
+    bug: 'M8.5 9.5a3.5 3.5 0 0 1 7 0V15a3.5 3.5 0 0 1-7 0zM12 9.5V18.5M8.5 12.5H4.5M19.5 12.5h-4M8.6 16.2l-3 2.3M15.4 16.2l3 2.3M9.2 7.4L7 5M14.8 7.4L17 5'
   };
   function icon(name) {
     var ns = 'http://www.w3.org/2000/svg';
@@ -1681,6 +1911,10 @@ dialog.focus::backdrop { background: var(--bg); }
     updateTestUI(id);
     updateProgressFor(id);
     rememberLast(id);
+    if (MODE === 'online') {
+      if (status === 'fail') bugPrompt[id] = true; else delete bugPrompt[id];
+      paintBugPrompt(id);
+    }
     announce(id + ' marked ' + STATUS_LABEL[status] + '.');
     return true;
   }
@@ -2133,6 +2367,7 @@ dialog.focus::backdrop { background: var(--bg); }
     buildShortcuts();
 
     append(app, [ui.live, ui.topbar, h('div', { class: 'shell' }, [ui.sidebar, ui.mainEl]), ui.scrim, ui.lightbox, ui.palette, ui.focus, ui.keys, ui.shotInput, ui.importInput]);
+    if (MODE === 'online') buildTicketUi(app);
     shellBuilt = true;
     applyTheme();
     syncTopbarHeight();
@@ -2152,6 +2387,11 @@ dialog.focus::backdrop { background: var(--bg); }
     ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#home', 'aria-current': view === 'home' ? 'page' : null }, [icon('home'), h('span', { class: 't' }, 'Home')])));
     ui.navIssues = h('span', { class: 'cnt', hidden: !issues, 'aria-label': issues + ' failed or blocked' }, String(issues));
     ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#results', 'aria-current': view === 'results' ? 'page' : null }, [icon('flag'), h('span', { class: 't' }, 'My results'), ui.navIssues])));
+    if (MODE === 'online') {
+      ui.navTk = h('span', { class: 'cnt acc', hidden: true });
+      ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#tickets', 'aria-current': view === 'tickets' ? 'page' : null }, [icon('bug'), h('span', { class: 't' }, 'My tickets'), ui.navTk])));
+      updateTkBadge();
+    }
     Pure.GROUPS.forEach(function (g) {
       var mods = MODULES.filter(function (m) { return Pure.groupFor(m.id) === g; });
       if (!mods.length) return;
@@ -2271,6 +2511,7 @@ dialog.focus::backdrop { background: var(--bg); }
       renderModule(BY_MODULE[openModuleId], keep);
       openCards.forEach(function (id) { var c = document.getElementById('t-' + id); if (c) setTestOpen(c, true, { instant: true }); });
     } else if (view === 'results') renderResults();
+    else if (view === 'tickets') renderTicketsPage();
     else if (view === 'home') renderHome();
   }
   function startView(name, title) {
@@ -2704,8 +2945,10 @@ dialog.focus::backdrop { background: var(--bg); }
           h('span', { class: 'field-label', id: p + 'sl-' + id }, 'Status'),
           h('div', { class: 'status-row' }, [seg, h('p', { class: 'stamp', 'aria-live': 'polite' }, stampText(r))])
         ]),
+        MODE === 'online' ? bugPromptEl(id) : null,
         h('div', null, [h('label', { class: 'field-label', for: p + 'n-' + id }, 'Actual result / notes'), notes, h('div', { class: 'pv', 'data-pv': 'notes' })]),
-        h('div', { class: 'ticket-field' }, [h('label', { class: 'field-label', for: p + 'k-' + id }, 'Bug / ticket'), ticket, h('div', { class: 'pv', 'data-pv': 'ticket' })]),
+        MODE === 'online' ? ticketsBlock(id, p)
+          : h('div', { class: 'ticket-field' }, [h('label', { class: 'field-label', for: p + 'k-' + id }, 'Bug / ticket'), ticket, h('div', { class: 'pv', 'data-pv': 'ticket' })]),
         h('div', { class: 'shots', tabindex: '0', role: 'group', 'aria-label': 'Screenshots for ' + id + '. Focus here and paste, or drop images on the card.' }, [
           h('div', { class: 'shots-head' }, [
             h('span', { class: 'field-label' }, ['Screenshots ', h('span', { class: 'shots-count' })]),
@@ -2747,7 +2990,7 @@ dialog.focus::backdrop { background: var(--bg); }
         btn.setAttribute('aria-expanded', 'true');
         autosizeIn(card);
         rememberLast(id);
-        if (MODE === 'online') loadTeam(id);
+        if (MODE === 'online') { loadTeam(id); loadTestTickets(id); }
       }
       var st = statusOf(id);
       if (opts.focusNotes || (opts.fromUser && (st === 'fail' || st === 'blocked'))) {
@@ -2934,7 +3177,7 @@ dialog.focus::backdrop { background: var(--bg); }
       h('button', { type: 'button', class: 'btn', 'data-act': 'focus-next', disabled: focusState.i >= focusState.ids.length - 1, 'aria-keyshortcuts': 'J', 'aria-label': 'Next test case' }, [h('span', { class: 'nav-t' }, 'Next'), icon('chevron')])
     ]);
     rememberLast(id);
-    if (MODE === 'online') loadTeam(id);
+    if (MODE === 'online') { loadTeam(id); loadTestTickets(id); }
   }
   function focusMove(d) {
     if (!focusState) return;
@@ -3132,6 +3375,7 @@ dialog.focus::backdrop { background: var(--bg); }
     try { s = decodeURIComponent(String(hash || '').replace(/^#/, '')); } catch (e) { return null; }
     if (!s || s === 'home') return { view: 'home' };
     if (s === 'results') return { view: 'results' };
+    if (s === 'tickets' && MODE === 'online') return { view: 'tickets' };
     if (TESTS[s]) return { view: 'module', mid: TESTS[s].m.id, section: TESTS[s].a.id, tab: 'tests', item: 't-' + s };
     if (TROUBLE[s]) {
       var x = TROUBLE[s].x;
@@ -3149,6 +3393,7 @@ dialog.focus::backdrop { background: var(--bg); }
     closeSidebar();
     if (route.view === 'home') { renderHome(); window.scrollTo(0, 0); return; }
     if (route.view === 'results') { renderResults(); window.scrollTo(0, 0); return; }
+    if (route.view === 'tickets') { renderTicketsPage(); window.scrollTo(0, 0); return; }
     if (view !== 'module' || openModuleId !== route.mid) renderModule(BY_MODULE[route.mid]);
     var m = BY_MODULE[route.mid];
     var target = null;
@@ -3269,7 +3514,8 @@ dialog.focus::backdrop { background: var(--bg); }
       ensureDetail(card);
       var r = data.results[card.getAttribute('data-test')];
       card.querySelector('[data-pv="notes"]').textContent = r && r.notes ? r.notes : '—';
-      card.querySelector('[data-pv="ticket"]').textContent = r && r.ticket ? r.ticket : '—';
+      var pvt = card.querySelector('[data-pv="ticket"]');
+      if (pvt) pvt.textContent = r && r.ticket ? r.ticket : '—';
       card.hidden = false;
     });
   }
@@ -3344,6 +3590,7 @@ dialog.focus::backdrop { background: var(--bg); }
     if (t === ui.lightbox) { closeLightbox(); return; }
     if (ui.palette && t === ui.palette) { ui.palette.close(); return; }
     if (ui.keys && t === ui.keys) { ui.keys.close(); return; }
+    if (ui.tkSheet && t === ui.tkSheet) { closeTicketSheet(); return; }
     if (!act || (actEl.tagName === 'INPUT' || actEl.tagName === 'SELECT' || actEl.tagName === 'TEXTAREA')) return;
     var id = cardIdOf(actEl);
     var card = actEl.closest('.tc');
@@ -3405,7 +3652,7 @@ dialog.focus::backdrop { background: var(--bg); }
       case 'attach': attachTarget = id; ui.shotInput.value = ''; ui.shotInput.click(); break;
       case 'view-shot': openLightbox(id, actEl.getAttribute('data-shot')); break;
       case 'del-shot': removeShot(id, actEl.getAttribute('data-shot')); break;
-      default: break;
+      default: if (MODE === 'online') onTicketAct(act, actEl, id); break;
     }
   }
 
@@ -3428,13 +3675,15 @@ dialog.focus::backdrop { background: var(--bg); }
       /* First Esc leaves the field; the next one closes. */
       e.preventDefault();
       tgt.blur();
+      var dlg = tgt.closest('dialog.tk-dialog');
+      if (dlg) { var cb = dlg.querySelector('.sheet-h .icon-btn'); if (cb) cb.focus(); return; }
       var c = tgt.closest('.tc');
       if (c) c.querySelector('.tc-open').focus({ preventScroll: true });
       else if (focusState) focusFirst();
       return;
     }
     if (focusState && ui.focus.open) {
-      if (typing || mod || e.altKey) return;
+      if (typing || mod || e.altKey || tkDialogOpen()) return;
       if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowRight') { e.preventDefault(); focusMove(1); }
       else if (e.key === 'k' || e.key === 'K' || e.key === 'ArrowLeft') { e.preventDefault(); focusMove(-1); }
       else if (/^[1-4]$/.test(e.key)) {
@@ -3507,6 +3756,7 @@ dialog.focus::backdrop { background: var(--bg); }
       else if (act === 'sends') { sendsOnly = t.checked; applyFilter(); }
       else if (act === 'auto-advance') lsSet(AUTO_KEY, t.checked ? '1' : '0');
       else if (act === 'results-module') { resultsFilter.mid = t.value; renderResults(); var s2 = ui.main.querySelector('[data-act="results-module"]'); if (s2) s2.focus(); }
+      else if (act === 'tk-st') { tkPage.st = t.value; renderTicketsPage(); var r3 = ui.main.querySelector('input[data-act="tk-st"]:checked'); if (r3) r3.focus(); }
       else if (act === 'results-status') { resultsFilter.st = t.value; renderResults(); var r2 = ui.main.querySelector('input[data-act="results-status"]:checked'); if (r2) r2.focus(); }
     });
     document.addEventListener('input', function (e) {
@@ -3525,6 +3775,13 @@ dialog.focus::backdrop { background: var(--bg); }
       if (c && ui.main.contains(c) && c.getAttribute('data-test') !== selId) selectRow(c, false);
     });
     document.addEventListener('paste', function (e) {
+      if (MODE === 'online' && e.target.closest && e.target.closest('dialog.tk-dialog')) {
+        var tf = imageFilesFrom(e.clipboardData);
+        if (!tf.length) return;
+        e.preventDefault();
+        addTicketFiles(e.target.closest('dialog') === ui.repSheet ? 'report' : (tkState && tkState.data && Pure.ticketPerms(tkState.data.ticket, ME).retest ? 'retest' : 'ticket'), tf);
+        return;
+      }
       var z = dropZone(e.target);
       if (!z) return;
       var files = imageFilesFrom(e.clipboardData);
@@ -4012,6 +4269,7 @@ dialog.focus::backdrop { background: var(--bg); }
       updateGlobalProgress();
       routeInitial();
       Sync.pump(true);
+      startTicketRefresh();
     }, loadError);
   }
   function loadError() {
@@ -4019,6 +4277,754 @@ dialog.focus::backdrop { background: var(--bg); }
     append(ui.main, [h('h1', { class: 'page-h' }, 'Can’t reach the server'), h('p', { class: 'lede' }, 'Your results could not be loaded. Check your connection, then try again.'),
       h('button', { type: 'button', class: 'btn primary', 'data-act': 'retry-load' }, 'Try again')]);
     setSaveState('Offline', 'offline');
+  }
+
+  /* ---------- Online: bug tickets ----------
+   * Tickets are written straight to the server (not queued like results): a bug report needs a
+   * number back, and a create that fails ambiguously must not be resent blindly. Every text from
+   * the server goes into text nodes or attributes, never HTML.
+   */
+  var STALE_CODES = ['invalid_transition', 'not_editable', 'ticket_closed'];
+  var TK_NET = 'Can’t reach the server. Check your connection and try again.';
+  var toastTimer = null;
+  var tkLastLoad = 0;
+  var tkTimer = null;
+
+  function buildTicketUi(app) {
+    ui.repSheet = h('dialog', { class: 'sheet wide tk-dialog', 'aria-labelledby': 'rep-h' });
+    ui.tkSheet = h('dialog', { class: 'sheet wide tk-dialog', 'aria-labelledby': 'tks-h' });
+    ui.tkShotInput = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/*', multiple: true, hidden: true, 'aria-hidden': 'true', tabindex: '-1' });
+    ui.toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite', hidden: true });
+    ui.repSheet.addEventListener('close', function () { repState = null; ui.repSheet.textContent = ''; });
+    ui.tkSheet.addEventListener('close', function () { tkState = null; ui.tkSheet.textContent = ''; });
+    ui.tkShotInput.addEventListener('change', function () {
+      var files = ui.tkShotInput.files;
+      if (tkAttachFor && files && files.length) addTicketFiles(tkAttachFor, files);
+      ui.tkShotInput.value = '';
+    });
+    append(app, [ui.repSheet, ui.tkSheet, ui.tkShotInput, ui.toast]);
+  }
+  function tkDialogOpen() { return !!((ui.repSheet && ui.repSheet.open) || (ui.tkSheet && ui.tkSheet.open)); }
+  function showDialog(d) { if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); } }
+  function closeDialog(d) { if (d && d.open) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); } }
+
+  /* Toast: a modal dialog sits in the top layer, so the toast lives inside the topmost open one. */
+  function toast(msg, isError) {
+    var t = ui.toast;
+    if (!t) { notify(msg, { warn: !!isError }); return; }
+    var open = [ui.tkSheet, ui.repSheet, ui.focus].filter(function (d) { return d && d.open; });
+    var host = open[0] || document.body;
+    if (t.parentNode !== host) host.appendChild(t);
+    t.textContent = msg;
+    t.className = 'toast' + (isError ? ' error' : '');
+    t.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, isError ? 6000 : 3200);
+  }
+
+  function tkStatusEl(t) {
+    return h('span', { class: 'tkst s-' + t.status + (t.status === 'closed' && t.closeReason !== 'fixed' ? ' r-other' : '') }, Pure.ticketStatusLabel(t.status, t.closeReason));
+  }
+  function sevEl(sev) { return h('span', { class: 'sev sev-' + sev }, Pure.SEVERITY_LABEL[sev] || 'Medium'); }
+  function personName(p) { return p ? (p.name || 'Unnamed') : 'Former member'; }
+  function canOpenTicket(t) { return !!ME && (t.canOpen || ME.role === 'admin' || !!myTk.nums[t.number]); }
+  function tkErr(res, fallback) {
+    if (!res) return TK_NET;
+    var code = errCode(res);
+    if (res.status === 401) { showAuth('signin', { over: true, reauth: true }); return 'Sign in again to continue.'; }
+    if (res.status === 429) return 'That was a lot of changes in a short time. Try again in ' + waitText(res) + '.';
+    if (code === 'invalid_transition') return 'This ticket changed in the meantime, so that is no longer possible. The latest version is shown.';
+    if (code === 'not_editable') return 'This ticket can no longer be edited because work on it has started. Add a comment instead.';
+    if (code === 'ticket_closed') return 'This ticket is closed, so screenshots can no longer be added.';
+    if (code === 'too_many') return 'A ticket can have up to ' + SHOT_MAX_PER_TEST + ' screenshots.';
+    if (code === 'note_required') return 'Write a note first.';
+    if (res.status === 404) return 'This ticket is no longer available to you.';
+    return errMessage(res, fallback);
+  }
+  function testWhere(t) {
+    var e = t.testId && TESTS[t.testId];
+    if (e) return t.testId + ' · ' + e.m.title + ' › ' + Pure.plainText(e.t.title);
+    if (t.testId) return t.testId + (t.testTitle ? ' · ' + t.testTitle : '');
+    return 'General bug, not linked to a test';
+  }
+
+  /* ----- My tickets (sidebar badge, page) ----- */
+  function loadMyTickets(force) {
+    if (MODE !== 'online' || !ME) return Promise.resolve();
+    if (!force && Date.now() - tkLastLoad < 4000) return Promise.resolve();
+    tkLastLoad = Date.now();
+    return api('GET', '/api/my/tickets').then(function (res) {
+      if (!res.ok || !res.data) {
+        if (!myTk.loaded && !myTk.failed) { myTk.failed = true; if (view === 'tickets') renderTicketsPage(true); }
+        return;
+      }
+      var rep = Pure.fromServerTickets(res.data.reported);
+      var rt = Pure.fromServerTickets(res.data.toRetest);
+      var nums = {};
+      rep.concat(rt).forEach(function (t) { nums[t.number] = true; });
+      Object.keys(myTk.nums).forEach(function (n) { if (myTk.nums[n] === 'new') nums[n] = nums[n] || 'new'; });
+      var changed = !myTk.loaded || myTk.failed || JSON.stringify([rep, rt]) !== JSON.stringify([myTk.reported, myTk.toRetest]);
+      myTk = { loaded: true, failed: false, reported: rep, toRetest: rt, nums: nums };
+      updateTkBadge();
+      if (changed) {
+        if (view === 'tickets') renderTicketsPage(true);
+        Object.keys(testTkCache).forEach(paintTestTickets);
+      }
+    }, function () {
+      if (!myTk.loaded && !myTk.failed) { myTk.failed = true; if (view === 'tickets') renderTicketsPage(true); }
+    });
+  }
+  function startTicketRefresh() {
+    loadMyTickets(true);
+    if (tkTimer) return;
+    tkTimer = setInterval(function () { if (document.visibilityState !== 'hidden') loadMyTickets(); }, 60000);
+    window.addEventListener('focus', function () { loadMyTickets(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') loadMyTickets(); });
+  }
+  function updateTkBadge() {
+    if (!ui.navTk) return;
+    var n = ME ? Pure.retestCount(myTk.toRetest, ME.id) : 0;
+    ui.navTk.hidden = !n;
+    ui.navTk.textContent = String(n);
+    ui.navTk.setAttribute('aria-label', n + ' waiting for your retest');
+  }
+  function renderTicketsPage(keep) {
+    var y = window.scrollY;
+    var fa = document.activeElement;
+    var focusN = keep && fa && ui.main.contains(fa) && fa.getAttribute ? fa.getAttribute('data-n') : null;
+    startView('tickets', 'My tickets');
+    var parts = [
+      h('h1', { class: 'page-h' }, 'My tickets'),
+      h('p', { class: 'lede' }, 'Bugs you reported, and fixes waiting for you to check.')
+    ];
+    if (!myTk.loaded) {
+      if (myTk.failed) {
+        parts.push(h('p', { class: 'empty' }, 'Your tickets could not be loaded.'));
+        parts.push(h('button', { type: 'button', class: 'btn primary', 'data-act': 'tk-reload' }, 'Try again'));
+      } else {
+        parts.push(h('p', { class: 'loading' }, 'Loading your tickets…'));
+        loadMyTickets(true);
+      }
+      append(ui.main, parts);
+      renderSidebar();
+      return;
+    }
+    var tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'My tickets' }, [
+      ['retest', 'Waiting for my retest', myTk.toRetest.length], ['reported', 'Reported by me', myTk.reported.length]
+    ].map(function (x) {
+      var on = tkPage.tab === x[0];
+      return h('button', { type: 'button', class: 'tab', role: 'tab', id: 'tkt-' + x[0], 'aria-selected': String(on), 'aria-controls': 'tk-panel', tabindex: on ? '0' : '-1', 'data-act': 'tk-tab', 'data-tab': x[0] },
+        [x[1], h('span', { class: 'n' }, ' ' + NUM.format(x[2]))]);
+    }));
+    parts.push(h('div', { class: 'tk-tools' }, tabs));
+    var panel = h('div', { id: 'tk-panel', role: 'tabpanel', 'aria-labelledby': 'tkt-' + tkPage.tab });
+    var list;
+    if (tkPage.tab === 'retest') {
+      list = myTk.toRetest.slice();
+      if (!list.length) panel.appendChild(h('p', { class: 'empty' }, 'Nothing is waiting for you. When an admin fixes a bug and asks you to check it, it appears here.'));
+    } else {
+      var byStatus = {};
+      myTk.reported.forEach(function (t) { byStatus[t.status] = (byStatus[t.status] || 0) + 1; });
+      var seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Status' });
+      [['all', 'All', myTk.reported.length]].concat(Pure.TICKET_STATUSES.map(function (s) { return [s, Pure.TICKET_STATUS_LABEL[s], byStatus[s] || 0]; })).forEach(function (f) {
+        seg.appendChild(h('label', null, [h('input', { type: 'radio', name: 'tkst', value: f[0], checked: tkPage.st === f[0], 'data-act': 'tk-st' }), h('span', null, f[1] + ' ' + NUM.format(f[2]))]));
+      });
+      panel.appendChild(h('div', { class: 'tk-tools' }, seg));
+      list = myTk.reported.filter(function (t) { return tkPage.st === 'all' || t.status === tkPage.st; });
+      if (!myTk.reported.length) panel.appendChild(h('p', { class: 'empty' }, 'You have not reported a bug yet. Mark a test Fail, then choose Report bug.'));
+      else if (!list.length) panel.appendChild(h('p', { class: 'empty' }, 'No tickets with this status.'));
+    }
+    list.sort(function (a, b) { return Pure.timeOf(b.updatedAt) - Pure.timeOf(a.updatedAt); });
+    if (list.length) panel.appendChild(h('ul', { class: 'tklist' }, list.map(tkRow)));
+    parts.push(panel);
+    append(ui.main, parts);
+    renderSidebar();
+    if (keep) {
+      window.scrollTo(0, y);
+      var again = focusN && ui.main.querySelector('[data-n="' + cssId(focusN) + '"]');
+      if (again) again.focus({ preventScroll: true });
+    }
+  }
+  function tkRow(t) {
+    return h('li', null, h('button', { type: 'button', class: 'tkrow', 'data-act': 'tk-open', 'data-n': t.number }, [
+      h('span', { class: 'tkr-main' }, [
+        h('span', { class: 'tkr-top' }, [h('span', { class: 'tk-key' }, t.key), tkStatusEl(t), sevEl(t.severity)]),
+        h('b', null, t.title || 'Untitled'),
+        h('span', { class: 'tkr-where' }, testWhere(t))
+      ]),
+      h('span', { class: 'when' }, t.updatedAt ? 'Updated ' + fmtSaved(t.updatedAt) : ''),
+      h('span', { class: 'chev', 'aria-hidden': 'true' }, icon('chevron'))
+    ]));
+  }
+
+  /* ----- Tickets block and Fail prompt on a test card ----- */
+  function ticketsBlock(id, p) {
+    var ul = h('ul', { class: 'tk-chips', 'data-tk': id, 'aria-labelledby': p + 'tkl-' + id });
+    fillChips(ul, id);
+    return h('div', { class: 'tk-block' }, [
+      h('span', { class: 'field-label', id: p + 'tkl-' + id }, 'Tickets'),
+      h('div', { class: 'tk-line' }, [ul, h('button', { type: 'button', class: 'btn', 'data-act': 'report-bug' }, [icon('bug'), 'Report bug'])])
+    ]);
+  }
+  function bugPromptEl(id) {
+    return h('div', { class: 'bug-prompt', 'data-bp': id, role: 'group', 'aria-label': 'Report a bug', hidden: !bugPrompt[id] }, [
+      icon('bug'), h('p', null, 'Report a bug for this?'),
+      h('button', { type: 'button', class: 'btn primary', 'data-act': 'report-bug' }, 'Report bug'),
+      h('button', { type: 'button', class: 'btn plain', 'data-act': 'bp-dismiss' }, 'Not now')
+    ]);
+  }
+  function paintBugPrompt(id) {
+    each(document.querySelectorAll('[data-bp="' + cssId(id) + '"]'), function (el) { el.hidden = !bugPrompt[id]; });
+  }
+  function loadTestTickets(id, force) {
+    var c = testTkCache[id];
+    if (c && !force && Date.now() - c.at < 60000) { paintTestTickets(id); return; }
+    api('GET', '/api/tests/' + encodeURIComponent(id) + '/tickets').then(function (res) {
+      if (!res.ok) { if (!testTkCache[id]) testTkCache[id] = { at: Date.now(), list: [], failed: true }; paintTestTickets(id); return; }
+      var raw = Array.isArray(res.data) ? res.data : res.data && Array.isArray(res.data.tickets) ? res.data.tickets : [];
+      testTkCache[id] = { at: Date.now(), list: Pure.fromServerTickets(raw) };
+      paintTestTickets(id);
+    }, function () { paintTestTickets(id); });
+  }
+  function paintTestTickets(id) {
+    each(document.querySelectorAll('[data-tk="' + cssId(id) + '"]'), function (ul) { fillChips(ul, id); });
+  }
+  function fillChips(ul, id) {
+    ul.textContent = '';
+    var c = testTkCache[id];
+    if (!c) return;
+    if (c.failed && !c.list.length) { ul.appendChild(h('li', { class: 'tk-none' }, 'Tickets could not be loaded.')); return; }
+    if (!c.list.length) { ul.appendChild(h('li', { class: 'tk-none' }, 'No bugs reported for this test.')); return; }
+    var full = {};
+    myTk.reported.concat(myTk.toRetest).forEach(function (x) { full[x.number] = x; });
+    c.list.slice().sort(function (a, b) { return a.number - b.number; }).forEach(function (t) {
+      if (full[t.number] && full[t.number].status === t.status) t = Object.assign({}, full[t.number], { canOpen: t.canOpen });
+      var st = Pure.ticketStatusLabel(t.status, t.closeReason);
+      var cls = 'tk-chip s-' + t.status + (t.status === 'closed' && t.closeReason !== 'fixed' ? ' r-other' : '');
+      var text = [h('span', { class: 'k' }, t.key), ' · ' + st];
+      var tip = t.key + ': ' + t.title + ' (' + (Pure.SEVERITY_LABEL[t.severity] || 'Medium') + ' severity, ' + st + ')';
+      if (canOpenTicket(t)) {
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: cls, 'data-act': 'tk-open', 'data-n': t.number, title: tip, 'aria-label': 'Open ' + tip }, text)));
+      } else {
+        ul.appendChild(h('li', null, h('span', { class: cls, tabindex: '0', title: tip + '. Reported by someone else.' },
+          text.concat([h('span', { class: 'sr-only' }, ', ' + t.title + ', ' + (Pure.SEVERITY_LABEL[t.severity] || 'Medium') + ' severity, reported by someone else')]))));
+      }
+    });
+  }
+
+  /* ----- Screenshots for tickets (shrunk like result screenshots, uploaded on submit) ----- */
+  function addTicketFiles(target, fileList) {
+    var files = Array.prototype.filter.call(fileList || [], function (f) { return /^image\//.test(f.type); });
+    if (!files.length) { toast('Only image files can be attached.', true); return; }
+    var have = target === 'report' ? (repState ? repState.extra.length + repState.picked() : 0)
+      : target === 'retest' ? (tkState ? tkState.retestShots.length + tkState.data.shots.length : 0)
+        : (tkState && tkState.data ? tkState.data.shots.length : 0);
+    if (target === 'report' && !repState) return;
+    if (target !== 'report' && !(tkState && tkState.data)) return;
+    var room = SHOT_MAX_PER_TEST - have;
+    if (files.length > room) {
+      toast('A ticket can have up to ' + SHOT_MAX_PER_TEST + ' screenshots.', true);
+      files = files.slice(0, Math.max(0, room));
+      if (!files.length) return;
+    }
+    var owner = target === 'report' ? repState : tkState;
+    setTkBusy('Shrinking ' + plural(files.length, 'image') + '…');
+    var shrunk = [];
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        return shrinkImage(f).then(function (img) {
+          var m = /^data:(image\/(?:png|jpeg|webp));base64,(.*)$/.exec(img.dataUrl);
+          if (!m) return;
+          if (img.bytes > SHOT_MAX_BYTES) { toast((f.name || 'An image') + ' is larger than 2 MB after shrinking and was skipped.', true); return; }
+          shrunk.push({ id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: (f.name || 'pasted image').slice(0, 200), mime: m[1], dataBase64: m[2], dataUrl: img.dataUrl, w: img.w, h: img.h, bytes: img.bytes });
+        }, function () { toast('One file could not be read as an image and was skipped.', true); });
+      });
+    });
+    chain.then(function () {
+      setTkBusy('');
+      if (!shrunk.length) return;
+      if (target === 'report') { if (repState !== owner) return; repState.extra = repState.extra.concat(shrunk); paintExtra(ui.repSheet, repState.extra, 'rep-del-shot'); }
+      else if (target === 'retest') { if (tkState !== owner) return; tkState.retestShots = tkState.retestShots.concat(shrunk); paintExtra(ui.tkSheet, tkState.retestShots, 'rt-del-shot'); }
+      else {
+        if (tkState !== owner) return;
+        var n = tkState.number;
+        setTkBusy('Uploading…');
+        uploadTicketShots(n, shrunk).then(function (failed) {
+          setTkBusy('');
+          if (failed.length) toast(plural(failed.length, 'screenshot') + ' could not be added.', true);
+          else toast(plural(shrunk.length, 'screenshot') + ' added');
+          if (tkState && tkState.number === n) loadTicket();
+        });
+      }
+      announce(plural(shrunk.length, 'screenshot') + ' ready.');
+    });
+  }
+  function setTkBusy(text) {
+    each(document.querySelectorAll('dialog.tk-dialog .busy'), function (b) { b.hidden = !text; b.textContent = text || ''; });
+  }
+  function paintExtra(dlg, list, delAct) {
+    var ul = dlg.querySelector('[data-extra]');
+    if (!ul) return;
+    ul.textContent = '';
+    list.forEach(function (x, i) {
+      var img = h('img', { alt: '' });
+      img.src = x.dataUrl;
+      ul.appendChild(h('li', { class: 'thumb' }, [
+        h('button', { type: 'button', class: 'thumb-open', 'data-act': 'tk-view-local', 'data-i': i, 'data-list': delAct, 'aria-label': 'View attached screenshot ' + (i + 1) }, img),
+        h('span', { class: 'size' }, Pure.formatBytes(x.bytes)),
+        h('button', { type: 'button', class: 'icon-btn thumb-del', 'data-act': delAct, 'data-i': i, 'aria-label': 'Remove attached screenshot ' + (i + 1) }, icon('close'))
+      ]));
+    });
+  }
+  /* Uploads one by one; resolves with the ones that failed. */
+  function uploadTicketShots(n, list) {
+    var failed = [];
+    var chain = Promise.resolve();
+    list.forEach(function (x) {
+      chain = chain.then(function () {
+        return api('POST', '/api/tickets/' + n + '/shots', { name: x.name, mime: x.mime, width: x.w, height: x.h, dataBase64: x.dataBase64 })
+          .then(function (res) { if (!res.ok) failed.push(x); }, function () { failed.push(x); });
+      });
+    });
+    return chain.then(function () { return failed; });
+  }
+  function openLightboxShot(src, label, shot) {
+    ui.lbImg.src = src;
+    ui.lbImg.alt = label;
+    ui.lbCaption.textContent = label + (shot && shot.w && shot.h ? ' · ' + shot.w + ' × ' + shot.h : '') + (shot && shot.bytes ? ' · ' + Pure.formatBytes(shot.bytes) : '');
+    showDialog(ui.lightbox);
+  }
+  function shotsHead(label, attachAct, attachText) {
+    return h('div', { class: 'att' }, [
+      label ? h('span', { class: 'field-label', style: 'margin:0' }, label) : null,
+      h('button', { type: 'button', class: 'btn', 'data-act': attachAct }, [icon('clip'), attachText]),
+      h('span', { class: 'busy', hidden: true })
+    ]);
+  }
+
+  /* ----- Report bug sheet ----- */
+  function openReport(testId) {
+    var e = TESTS[testId];
+    if (!e) return;
+    closeDialog(ui.tkSheet);
+    var r = data.results[testId] || emptyResult();
+    var draft = Pure.ticketDraft(Pure.plainText(e.t.title), r.notes, (e.t.steps || []).map(Pure.plainText), (e.t.expected || []).map(Pure.plainText));
+    var shots = r.shots.filter(function (x) { return !x.pending && x.url; });
+    var pending = r.shots.length - shots.length;
+    var err = h('p', { class: 'form-err', role: 'alert', hidden: true });
+    var title = h('input', { type: 'text', id: 'rep-title', maxlength: '200', required: true, autocomplete: 'off' });
+    title.value = draft.title;
+    var desc = h('textarea', { id: 'rep-desc', rows: '6', maxlength: '8000', 'aria-describedby': 'rep-desc-h' });
+    desc.value = draft.description;
+    var sevSeg = h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 'rep-sev-l' }, Pure.SEVERITIES.map(function (sv) {
+      return h('label', null, [h('input', { type: 'radio', name: 'rep-sev', value: sv, checked: sv === 'medium' }), h('span', null, [h('i', { class: 'sev-d ' + sv, 'aria-hidden': 'true' }), Pure.SEVERITY_LABEL[sv]])]);
+    }));
+    var pick = null;
+    if (shots.length) {
+      pick = h('ul', { class: 'pick', 'aria-label': 'Screenshots of this test' }, shots.map(function (x, i) {
+        var img = h('img', { alt: '', loading: 'lazy' });
+        img.src = x.url;
+        return h('li', null, h('label', null, [
+          h('input', { type: 'checkbox', value: x.id, checked: true, 'data-pick': '1', 'aria-label': 'Include screenshot ' + (i + 1) + (x.bytes ? ', ' + Pure.formatBytes(x.bytes) : '') }),
+          img, h('span', { class: 'size' }, x.bytes ? Pure.formatBytes(x.bytes) : (x.name || ''))
+        ]));
+      }));
+    }
+    var submit = h('button', { type: 'submit', class: 'btn primary' }, [icon('bug'), 'Report bug']);
+    var form = h('form', { novalidate: true }, [
+      h('div', { class: 'sheet-h' }, [h('h2', { id: 'rep-h' }, 'Report a bug'), h('button', { type: 'button', class: 'icon-btn', 'data-act': 'rep-close', 'aria-label': 'Close' }, icon('close'))]),
+      h('div', { class: 'sheet-b' }, h('div', { class: 'form' }, [
+        h('p', { class: 'tk-meta' }, ['For ', h('span', { class: 'tk-key' }, testId), ' · ' + e.m.title + ' › ' + e.a.title]),
+        h('div', null, [h('label', { class: 'field-label', for: 'rep-title' }, 'Title'), title]),
+        h('div', null, [h('span', { class: 'field-label', id: 'rep-sev-l' }, 'Severity'), sevSeg]),
+        h('div', null, [h('label', { class: 'field-label', for: 'rep-desc' }, 'What happened'), h('p', { class: 'hint', id: 'rep-desc-h' }, 'Your notes and the test’s steps are filled in. Change anything that helps a developer see the bug.'), desc]),
+        h('div', null, [
+          h('span', { class: 'field-label' }, 'Screenshots'),
+          shots.length ? h('p', { class: 'hint' }, 'Ticked screenshots of this test are copied to the ticket.') : h('p', { class: 'hint' }, 'This test has no screenshots yet.'),
+          pending ? h('p', { class: 'hint' }, plural(pending, 'screenshot') + ' still uploading can be added to the ticket later.') : null,
+          pick,
+          h('div', { style: 'margin-top:10px' }, shotsHead('', 'rep-attach', 'Attach more')),
+          h('ul', { class: 'thumbs', 'data-extra': '1' })
+        ]),
+        err
+      ])),
+      h('div', { class: 'sheet-foot' }, [h('button', { type: 'button', class: 'btn', 'data-act': 'rep-close' }, 'Cancel'), submit])
+    ]);
+    repState = {
+      testId: testId, extra: [], busy: false, err: err,
+      picked: function () { return form.querySelectorAll('input[data-pick]:checked').length; }
+    };
+    form.addEventListener('submit', function (ev) { ev.preventDefault(); submitReport(form, submit); });
+    desc.addEventListener('input', function () { autosize(desc); });
+    ui.repSheet.textContent = '';
+    ui.repSheet.appendChild(form);
+    showDialog(ui.repSheet);
+    autosize(desc);
+    title.focus();
+  }
+  function submitReport(form, btn) {
+    var st = repState;
+    if (!st || st.busy) return;
+    var err = st.err;
+    err.hidden = true;
+    var title = form.querySelector('#rep-title').value.trim();
+    if (!title) { err.textContent = 'Give the bug a short title.'; err.hidden = false; form.querySelector('#rep-title').focus(); return; }
+    var sevIn = form.querySelector('input[name="rep-sev"]:checked');
+    var shotIds = Array.prototype.map.call(form.querySelectorAll('input[data-pick]:checked'), function (i) { return i.value; });
+    if (shotIds.length + st.extra.length > SHOT_MAX_PER_TEST) { err.textContent = 'A ticket can have up to ' + SHOT_MAX_PER_TEST + ' screenshots. Untick or remove some.'; err.hidden = false; return; }
+    var body = { testId: st.testId, title: title.slice(0, 200), description: form.querySelector('#rep-desc').value.slice(0, 8000), severity: sevIn ? sevIn.value : 'medium', shotIds: shotIds };
+    st.busy = true;
+    btn.disabled = true;
+    btn.lastChild.textContent = 'Reporting…';
+    function done(msg) {
+      st.busy = false;
+      btn.disabled = false;
+      btn.lastChild.textContent = 'Report bug';
+      if (msg) { err.textContent = msg; err.hidden = false; }
+    }
+    api('POST', '/api/tickets', body).then(function (res) {
+      var t = res.ok && res.data ? Pure.fromServerTicket(res.data.ticket) : null;
+      if (!t) { done(tkErr(res, 'The bug was not reported. Try again.')); return; }
+      myTk.nums[t.number] = 'new';
+      var extra = st.extra;
+      st.extra = [];
+      return (extra.length ? uploadTicketShots(t.number, extra) : Promise.resolve([])).then(function (failed) {
+        delete bugPrompt[st.testId];
+        paintBugPrompt(st.testId);
+        if (repState === st) closeDialog(ui.repSheet);
+        toast(t.key + ' reported');
+        announce(t.key + ' reported.');
+        if (failed.length) notify(plural(failed.length, 'attached screenshot') + ' could not be added to ' + t.key + '. Open the ticket from My tickets to add ' + (failed.length === 1 ? 'it' : 'them') + ' again.', { warn: true });
+        loadTestTickets(st.testId, true);
+        loadMyTickets(true);
+      });
+    }, function () {
+      /* The request may have reached the server: do not invite a blind second report. */
+      done('The connection dropped before the server answered. Check My tickets before reporting again, in case it went through.');
+      loadTestTickets(st.testId, true);
+      loadMyTickets(true);
+    });
+  }
+
+  /* ----- Ticket sheet ----- */
+  function openTicket(n) {
+    n = Number(n);
+    if (!(n > 0)) return;
+    closeDialog(ui.repSheet);
+    tkState = { number: n, data: null, editing: false, retestShots: [], busy: false };
+    ui.tkSheet.textContent = '';
+    append(ui.tkSheet, [sheetHead([h('span', { class: 'tk-key' }, Pure.ticketKey(n))]), h('p', { class: 'tk-msg', id: 'tks-h' }, 'Loading ' + Pure.ticketKey(n) + '…')]);
+    showDialog(ui.tkSheet);
+    loadTicket();
+  }
+  function closeTicketSheet() { closeDialog(ui.tkSheet); }
+  function sheetHead(chips) {
+    return h('div', { class: 'sheet-h' }, [h('div', { class: 'tk-hchips' }, chips), h('button', { type: 'button', class: 'icon-btn', 'data-act': 'tk-close', 'aria-label': 'Close' }, icon('close'))]);
+  }
+  function loadTicket() {
+    var st = tkState;
+    if (!st) return Promise.resolve();
+    return api('GET', '/api/tickets/' + st.number).then(function (res) {
+      if (tkState !== st) return;
+      if (res.ok && res.data && Pure.fromServerTicket(res.data.ticket)) {
+        st.data = { ticket: Pure.fromServerTicket(res.data.ticket), events: Pure.fromServerEvents(res.data.events), shots: Pure.fromServerShots(res.data.shots) };
+        renderTicketSheet();
+        return;
+      }
+      if (st.data) { toast(tkErr(res, 'The ticket could not be refreshed.'), true); return; }
+      tkSheetMessage(res.status === 404 ? 'This ticket is not available. It may not be shared with you.' : tkErr(res, 'The ticket could not be loaded.'), res.status !== 404);
+    }, function () {
+      if (tkState !== st) return;
+      if (st.data) toast(TK_NET, true); else tkSheetMessage(TK_NET, true);
+    });
+  }
+  function tkSheetMessage(text, retry) {
+    ui.tkSheet.textContent = '';
+    append(ui.tkSheet, [sheetHead([h('span', { class: 'tk-key' }, Pure.ticketKey(tkState.number))]), h('div', { class: 'tk-msg' }, [
+      h('p', { id: 'tks-h' }, text),
+      retry ? h('button', { type: 'button', class: 'btn primary', 'data-act': 'tk-retry' }, 'Try again') : null
+    ])]);
+  }
+  function fieldVal(sel) { var el = ui.tkSheet.querySelector(sel); return el ? el.value : ''; }
+  function eventText(e) {
+    var L = Pure.TICKET_STATUS_LABEL;
+    if (e.kind === 'created') return 'reported this bug';
+    if (e.kind === 'comment') return 'commented';
+    if (e.kind === 'edit') return 'edited the details';
+    if (e.kind === 'screenshot') return 'added a screenshot';
+    if (e.kind === 'assign') return 'changed who retests it';
+    if (e.kind === 'status') {
+      if (e.toStatus === 'retest') return 'sent it for retest';
+      if (e.toStatus === 'in_progress') return 'started work';
+      if (e.toStatus === 'reopened') return e.fromStatus === 'retest' ? 'retested: still broken' : 'reopened it';
+      if (e.toStatus === 'closed') return e.fromStatus === 'retest' ? 'retested and closed it' : 'closed it';
+      if (e.toStatus) return 'changed the status' + (e.fromStatus ? ' from ' + L[e.fromStatus] : '') + ' to ' + L[e.toStatus];
+    }
+    return 'updated it';
+  }
+  function renderTicketSheet() {
+    var st = tkState;
+    var d = st.data;
+    var t = d.ticket;
+    var perms = Pure.ticketPerms(t, ME);
+    var keepComment = fieldVal('[data-f="comment"]');
+    var keepNote = fieldVal('[data-f="rt-note"]');
+    var scrollTop = ui.tkSheet.scrollTop;
+    var active = document.activeElement && ui.tkSheet.contains(document.activeElement) ? document.activeElement.getAttribute('data-act') || document.activeElement.getAttribute('data-f') : null;
+    ui.tkSheet.textContent = '';
+    var body = h('div', { class: 'sheet-b' });
+    var meta = [h('span', null, 'Reported by ' + personName(t.reporter) + (t.createdAt ? ' · ' + fmtDateTime(t.createdAt) : ''))];
+    if (t.assignee) meta.push(h('span', null, (t.status === 'closed' ? 'Retested by ' : 'Retest by ') + (ME && t.assignee.id === ME.id ? 'you' : personName(t.assignee))));
+    if (t.status === 'closed' && t.closedAt) meta.push(h('span', null, 'Closed ' + fmtDateTime(t.closedAt) + (t.closedBy ? ' by ' + personName(t.closedBy) : '')));
+    append(body, [h('h2', { class: 'tk-title', id: 'tks-h' }, t.title || 'Untitled'), h('p', { class: 'tk-meta' }, meta)]);
+    var e = t.testId && TESTS[t.testId];
+    if (e) {
+      body.appendChild(h('button', { type: 'button', class: 'tk-test', 'data-act': 'tk-jump', 'data-id': t.testId, 'aria-label': 'Go to test ' + t.testId + ': ' + Pure.plainText(e.t.title) }, [
+        h('span', { class: 'gl-t' }, [h('b', null, Pure.plainText(e.t.title)), h('span', null, t.testId + ' · ' + e.m.title + ' › ' + e.a.title)]),
+        h('span', { class: 'chev', 'aria-hidden': 'true' }, icon('chevron'))
+      ]));
+    } else if (t.testId) {
+      body.appendChild(h('div', { class: 'tk-test static' }, h('span', { class: 'gl-t' }, [h('b', null, t.testTitle || t.testId), h('span', null, t.testId + ' · not in this version of the guide')])));
+    }
+    if (perms.retest) body.appendChild(retestBox(t, keepNote));
+    if (st.editing) body.appendChild(editForm(t));
+    else {
+      body.appendChild(h('section', { class: 'tk-sec', 'aria-labelledby': 'tks-dh' }, [
+        h('h3', { id: 'tks-dh' }, ['Description', perms.edit ? h('button', { type: 'button', class: 'btn plain', 'data-act': 'tk-edit' }, 'Edit') : null]),
+        h('p', { class: 'tk-desc' + (t.description ? '' : ' none') }, t.description || 'No description.')
+      ]));
+    }
+    if (d.shots.length || perms.addShot) {
+      var thumbs = h('ul', { class: 'thumbs' }, d.shots.map(function (x, i) {
+        var img = h('img', { alt: '', loading: 'lazy', decoding: 'async' });
+        img.src = x.url;
+        return h('li', { class: 'thumb' }, [
+          h('button', { type: 'button', class: 'thumb-open', 'data-act': 'tk-view-shot', 'data-i': i, 'aria-label': 'View screenshot ' + (i + 1) + (x.bytes ? ', ' + Pure.formatBytes(x.bytes) : '') }, img),
+          h('span', { class: 'size' }, x.bytes ? Pure.formatBytes(x.bytes) : (x.name || ''))
+        ]);
+      }));
+      body.appendChild(h('section', { class: 'tk-sec', 'aria-labelledby': 'tks-sh' }, [
+        h('h3', { id: 'tks-sh' }, ['Screenshots ' + (d.shots.length ? '(' + d.shots.length + ')' : ''),
+          perms.addShot && !perms.retest ? h('button', { type: 'button', class: 'btn plain', 'data-act': 'tk-attach' }, [icon('clip'), 'Add']) : null]),
+        perms.addShot && !perms.retest ? h('span', { class: 'busy', hidden: true }) : null,
+        d.shots.length ? thumbs : h('p', { class: 'tk-desc none' }, 'No screenshots.')
+      ]));
+    }
+    var tl = h('ol', { class: 'tl' }, d.events.map(function (ev) {
+      return h('li', null, [
+        h('span', { class: 'avatar' + (ev.actor ? '' : ' sys'), 'aria-hidden': 'true' }, ev.actor ? Pure.initials(ev.actor.name) : '?'),
+        h('div', null, [
+          h('div', { class: 'ev' }, [h('b', null, ev.actor ? (ME && ev.actor.id === ME.id ? 'You' : personName(ev.actor)) : 'Former member'), h('span', null, eventText(ev)), h('span', { class: 'when' }, ev.at ? fmtDateTime(ev.at) : '')]),
+          ev.note ? h('p', { class: 'note' }, ev.note) : null
+        ])
+      ]);
+    }));
+    var acts = [h('h3', { id: 'tks-ah' }, 'Activity'), d.events.length ? tl : h('p', { class: 'tk-desc none' }, 'No activity yet.')];
+    if (perms.comment) {
+      var ta = h('textarea', { 'data-f': 'comment', rows: '2', maxlength: '4000', 'aria-label': 'Add a comment', placeholder: 'Add a comment' });
+      ta.value = keepComment;
+      ta.addEventListener('input', function () { autosize(ta); });
+      var cerr = h('p', { class: 'form-err', role: 'alert', hidden: true, 'data-f': 'c-err' });
+      var cform = h('form', { class: 'tk-compose', novalidate: true }, [ta, cerr, h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn primary', 'data-act': 'tk-comment' }, 'Comment'))]);
+      cform.addEventListener('submit', function (ev2) { ev2.preventDefault(); submitComment(ta, cerr, cform.querySelector('button')); });
+      acts.push(cform);
+    }
+    body.appendChild(h('section', { class: 'tk-sec', 'aria-labelledby': 'tks-ah' }, acts));
+    append(ui.tkSheet, [sheetHead([h('span', { class: 'tk-key' }, t.key), tkStatusEl(t), sevEl(t.severity)]), body]);
+    if (perms.retest) paintExtra(ui.tkSheet, st.retestShots, 'rt-del-shot');
+    ui.tkSheet.scrollTop = scrollTop;
+    each(ui.tkSheet.querySelectorAll('textarea'), function (x) { if (x.value) autosize(x); });
+    var back = active && (ui.tkSheet.querySelector('[data-act="' + cssId(active) + '"]') || ui.tkSheet.querySelector('[data-f="' + cssId(active) + '"]'));
+    if (back) back.focus({ preventScroll: true });
+  }
+  function retestBox(t, keepNote) {
+    var note = h('textarea', { id: 'rt-note', 'data-f': 'rt-note', rows: '2', maxlength: '4000', placeholder: 'What you saw when you ran it again', 'aria-describedby': 'rt-note-h' });
+    note.value = keepNote;
+    note.addEventListener('input', function () { autosize(note); });
+    return h('section', { class: 'tk-retest', 'aria-labelledby': 'rt-h' }, [
+      h('h3', { id: 'rt-h' }, 'Check the fix'),
+      h('p', null, 'Run ' + (t.testId || 'the test') + ' again. If it works, close the ticket; if not, send it back with a note.'),
+      h('div', null, [h('label', { class: 'field-label', for: 'rt-note' }, 'Note'), h('p', { class: 'hint', id: 'rt-note-h' }, 'Required if it is still broken.'), note]),
+      shotsHead('Screenshots', 'rt-attach', 'Attach'),
+      h('ul', { class: 'thumbs', 'data-extra': '1' }),
+      h('p', { class: 'form-err', role: 'alert', hidden: true, 'data-f': 'rt-err' }),
+      h('div', { class: 'tk-actions' }, [
+        h('button', { type: 'button', class: 'btn pass', 'data-act': 'rt-pass' }, [icon('check'), 'Fixed — close']),
+        h('button', { type: 'button', class: 'btn danger', 'data-act': 'rt-fail' }, [icon('warn'), 'Still broken'])
+      ])
+    ]);
+  }
+  function editForm(t) {
+    var title = h('input', { type: 'text', id: 'tke-title', maxlength: '200', value: t.title });
+    title.value = t.title;
+    var desc = h('textarea', { id: 'tke-desc', rows: '5', maxlength: '8000' });
+    desc.value = t.description;
+    desc.addEventListener('input', function () { autosize(desc); });
+    var seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 'tke-sev-l' }, Pure.SEVERITIES.map(function (sv) {
+      return h('label', null, [h('input', { type: 'radio', name: 'tke-sev', value: sv, checked: sv === t.severity }), h('span', null, [h('i', { class: 'sev-d ' + sv, 'aria-hidden': 'true' }), Pure.SEVERITY_LABEL[sv]])]);
+    }));
+    var err = h('p', { class: 'form-err', role: 'alert', hidden: true });
+    var save = h('button', { type: 'submit', class: 'btn primary' }, 'Save');
+    var f = h('form', { class: 'form tk-sec', novalidate: true, 'aria-label': 'Edit ticket' }, [
+      h('div', null, [h('label', { class: 'field-label', for: 'tke-title' }, 'Title'), title]),
+      h('div', null, [h('span', { class: 'field-label', id: 'tke-sev-l' }, 'Severity'), seg]),
+      h('div', null, [h('label', { class: 'field-label', for: 'tke-desc' }, 'Description'), desc]),
+      err,
+      h('div', { class: 'tk-actions', style: 'justify-content:flex-end' }, [h('button', { type: 'button', class: 'btn', 'data-act': 'tk-edit-cancel' }, 'Cancel'), save])
+    ]);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var st = tkState;
+      if (!st || st.busy) return;
+      var nt = title.value.trim();
+      if (!nt) { err.textContent = 'The title can’t be empty.'; err.hidden = false; title.focus(); return; }
+      var sv = f.querySelector('input[name="tke-sev"]:checked');
+      var patch = {};
+      if (nt !== t.title) patch.title = nt;
+      if (desc.value !== t.description) patch.description = desc.value;
+      if (sv && sv.value !== t.severity) patch.severity = sv.value;
+      if (!Object.keys(patch).length) { st.editing = false; renderTicketSheet(); return; }
+      st.busy = true;
+      save.disabled = true;
+      api('PATCH', '/api/tickets/' + st.number, patch).then(function (res) {
+        st.busy = false;
+        save.disabled = false;
+        if (!res.ok) { err.textContent = tkErr(res, 'The changes were not saved.'); err.hidden = false; if (STALE_CODES.indexOf(errCode(res)) >= 0 || res.status === 403) { st.editing = false; loadTicket(); } return; }
+        st.editing = false;
+        toast('Changes saved');
+        loadTicket();
+        loadMyTickets(true);
+        if (t.testId) loadTestTickets(t.testId, true);
+      }, function () { st.busy = false; save.disabled = false; err.textContent = TK_NET; err.hidden = false; });
+    });
+    setTimeout(function () { autosize(desc); title.focus(); }, 0);
+    return f;
+  }
+  function submitComment(ta, err, btn) {
+    var st = tkState;
+    if (!st || st.busy) return;
+    var note = ta.value.trim();
+    err.hidden = true;
+    if (!note) { err.textContent = 'Write a comment first.'; err.hidden = false; ta.focus(); return; }
+    st.busy = true;
+    btn.disabled = true;
+    api('POST', '/api/tickets/' + st.number + '/comments', { note: note.slice(0, 4000) }).then(function (res) {
+      st.busy = false;
+      btn.disabled = false;
+      if (!res.ok) { err.textContent = tkErr(res, 'The comment was not added.'); err.hidden = false; return; }
+      ta.value = '';
+      toast('Comment added');
+      loadTicket();
+    }, function () { st.busy = false; btn.disabled = false; err.textContent = TK_NET; err.hidden = false; });
+  }
+  function submitRetest(outcome) {
+    var st = tkState;
+    if (!st || st.busy || !st.data) return;
+    var t = st.data.ticket;
+    var noteEl = ui.tkSheet.querySelector('[data-f="rt-note"]');
+    var err = ui.tkSheet.querySelector('[data-f="rt-err"]');
+    var note = noteEl ? noteEl.value.trim() : '';
+    err.hidden = true;
+    if (outcome === 'fail' && !note) { err.textContent = 'Say what is still broken, so it can be fixed.'; err.hidden = false; noteEl.focus(); return; }
+    st.busy = true;
+    var btns = ui.tkSheet.querySelectorAll('.tk-actions .btn');
+    each(btns, function (b) { b.disabled = true; });
+    function fail(msg) { st.busy = false; each(btns, function (b) { b.disabled = false; }); err.textContent = msg; err.hidden = false; }
+    var shots = st.retestShots;
+    (shots.length ? uploadTicketShots(st.number, shots) : Promise.resolve([])).then(function (failed) {
+      st.retestShots = failed;
+      if (failed.length) { paintExtra(ui.tkSheet, failed, 'rt-del-shot'); fail(plural(failed.length, 'screenshot') + ' could not be uploaded. Try again, or remove ' + (failed.length === 1 ? 'it' : 'them') + '.'); return; }
+      return api('POST', '/api/tickets/' + st.number + '/retest', { outcome: outcome, note: note.slice(0, 4000) }).then(function (res) {
+        if (!res.ok) {
+          fail(tkErr(res, 'That did not go through. Try again.'));
+          if (STALE_CODES.indexOf(errCode(res)) >= 0 || res.status === 403) { st.busy = false; loadTicket(); }
+          return;
+        }
+        st.busy = false;
+        if (noteEl) noteEl.value = '';
+        /* Still broken clears the assignee, so someone who did not report it loses access: close the sheet. */
+        if (outcome === 'fail') closeTicketSheet();
+        toast(outcome === 'pass' ? t.key + ' closed as fixed' : t.key + ' sent back: still broken');
+        announce(outcome === 'pass' ? t.key + ' closed.' : t.key + ' reopened.');
+        if (outcome === 'pass' && t.testId) refreshResult(t.testId);
+        if (outcome === 'pass') loadTicket();
+        loadMyTickets(true);
+        if (t.testId) loadTestTickets(t.testId, true);
+      });
+    }, function () { fail(TK_NET); });
+  }
+  /* After "Fixed — close" the server marks my result for the linked test Pass; show that here. */
+  function refreshResult(testId) {
+    api('GET', '/api/my/results').then(function (res) {
+      if (!res.ok || !res.data || !ME) return;
+      var all = Pure.applyOutbox(Pure.fromServerResults(res.data.results), Outbox.all(), ME.id).results;
+      var nr = all[testId];
+      var cur = data.results[testId];
+      if (!nr || (cur && Pure.timeOf(cur.updatedAt) > Pure.timeOf(nr.updatedAt))) return;
+      var old = statusOf(testId);
+      data.results[testId] = nr;
+      moveCount(testId, old, nr.status);
+      updateTestUI(testId);
+      syncFields(testId, null);
+      refreshThumbs(testId);
+      updateProgressFor(testId);
+      if (nr.status !== 'fail') { delete bugPrompt[testId]; paintBugPrompt(testId); }
+    }, function () { /* shown on next load */ });
+  }
+
+  function onTicketAct(act, el, id) {
+    switch (act) {
+      case 'report-bug': if (id) openReport(id); break;
+      case 'bp-dismiss': {
+        delete bugPrompt[id];
+        var host = el.closest('.tc-inner');
+        paintBugPrompt(id);
+        var ta = host && host.querySelector('textarea[data-act="notes"]');
+        if (ta) ta.focus({ preventScroll: true });
+        break;
+      }
+      case 'tk-open': openTicket(el.getAttribute('data-n')); break;
+      case 'tk-tab': {
+        tkPage.tab = el.getAttribute('data-tab') === 'reported' ? 'reported' : 'retest';
+        renderTicketsPage();
+        var tb = document.getElementById('tkt-' + tkPage.tab);
+        if (tb) tb.focus();
+        break;
+      }
+      case 'tk-reload': myTk.failed = false; renderTicketsPage(); break;
+      case 'rep-close': closeDialog(ui.repSheet); break;
+      case 'rep-attach': tkAttachFor = 'report'; ui.tkShotInput.click(); break;
+      case 'rep-del-shot': if (repState) { repState.extra.splice(Number(el.getAttribute('data-i')), 1); paintExtra(ui.repSheet, repState.extra, 'rep-del-shot'); } break;
+      case 'rt-attach': tkAttachFor = 'retest'; ui.tkShotInput.click(); break;
+      case 'rt-del-shot': if (tkState) { tkState.retestShots.splice(Number(el.getAttribute('data-i')), 1); paintExtra(ui.tkSheet, tkState.retestShots, 'rt-del-shot'); } break;
+      case 'tk-attach': tkAttachFor = 'ticket'; ui.tkShotInput.click(); break;
+      case 'tk-view-local': {
+        var list = el.getAttribute('data-list') === 'rep-del-shot' ? (repState ? repState.extra : []) : (tkState ? tkState.retestShots : []);
+        var x = list[Number(el.getAttribute('data-i'))];
+        if (x) openLightboxShot(x.dataUrl, 'Attached screenshot', x);
+        break;
+      }
+      case 'tk-view-shot': {
+        var s2 = tkState && tkState.data && tkState.data.shots[Number(el.getAttribute('data-i'))];
+        if (s2) openLightboxShot(s2.url, tkState.data.ticket.key + ' screenshot', s2);
+        break;
+      }
+      case 'tk-close': closeTicketSheet(); break;
+      case 'tk-retry': openTicket(tkState ? tkState.number : 0); break;
+      case 'tk-edit': if (tkState) { tkState.editing = true; renderTicketSheet(); } break;
+      case 'tk-edit-cancel': if (tkState) { tkState.editing = false; renderTicketSheet(); } break;
+      case 'rt-pass': submitRetest('pass'); break;
+      case 'rt-fail': submitRetest('fail'); break;
+      case 'tk-jump': {
+        var tid = el.getAttribute('data-id');
+        closeTicketSheet();
+        if (ui.focus && ui.focus.open) ui.focus.close();
+        if (TESTS[tid]) navigateTo('#' + tid);
+        break;
+      }
+      default: break;
+    }
   }
 
   /* ---------- Startup ---------- */

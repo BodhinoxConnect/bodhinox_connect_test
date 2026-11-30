@@ -111,7 +111,50 @@ CREATE TABLE IF NOT EXISTS audit (
 CREATE INDEX IF NOT EXISTS audit_at_idx ON audit(at);
 `,
   },
+  {
+    // Bug tickets. Additive only: a new sequence, new tables and one new nullable column.
+    id: 2,
+    sql: `
+CREATE SEQUENCE IF NOT EXISTS ticket_number_seq;
+CREATE TABLE IF NOT EXISTS tickets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  number int NOT NULL UNIQUE DEFAULT nextval('ticket_number_seq'),
+  test_id text,
+  module_id text,
+  title text NOT NULL CHECK (length(title) BETWEEN 1 AND 200),
+  description text NOT NULL DEFAULT '' CHECK (length(description) <= 8000),
+  severity text NOT NULL DEFAULT 'medium' CHECK (severity IN ('critical', 'high', 'medium', 'low')),
+  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'in_progress', 'retest', 'reopened', 'closed')),
+  close_reason text CHECK (close_reason IN ('fixed', 'wont_fix', 'duplicate', 'not_a_bug')),
+  reporter_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  assignee_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  closed_at timestamptz,
+  closed_by uuid REFERENCES users(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS tickets_status_idx ON tickets(status);
+CREATE INDEX IF NOT EXISTS tickets_module_idx ON tickets(module_id);
+CREATE INDEX IF NOT EXISTS tickets_reporter_idx ON tickets(reporter_id);
+CREATE INDEX IF NOT EXISTS tickets_assignee_idx ON tickets(assignee_id);
+CREATE INDEX IF NOT EXISTS tickets_test_idx ON tickets(test_id);
+CREATE TABLE IF NOT EXISTS ticket_events (
+  id bigserial PRIMARY KEY,
+  ticket_id uuid NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
+  actor_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  kind text NOT NULL CHECK (kind IN ('created', 'status', 'comment', 'assign', 'edit', 'screenshot')),
+  from_status text,
+  to_status text,
+  note text CHECK (length(note) <= 4000),
+  at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ticket_events_ticket_idx ON ticket_events(ticket_id, at);
+ALTER TABLE screenshots ADD COLUMN IF NOT EXISTS ticket_id uuid REFERENCES tickets(id) ON DELETE CASCADE;
+CREATE INDEX IF NOT EXISTS screenshots_ticket_idx ON screenshots(ticket_id);
+`,
+  },
 ];
+export { MIGRATIONS };
 
 export async function migrate(pool) {
   const client = await pool.connect();
