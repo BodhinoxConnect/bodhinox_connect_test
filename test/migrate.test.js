@@ -23,7 +23,7 @@ test('the ticket migration runs on a live database and keeps existing data', asy
     // The step itself is safe to run again even without the bookkeeping row.
     await pool.query(MIGRATIONS[1].sql);
 
-    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2]);
+    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3]);
     assert.equal((await pool.query('SELECT count(*)::int AS n FROM users')).rows[0].n, 1);
     const r = (await pool.query('SELECT status, notes FROM results WHERE user_id = $1', [id])).rows[0];
     assert.deepEqual(r, { status: 'fail', notes: 'kept' });
@@ -38,6 +38,66 @@ test('the ticket migration runs on a live database and keeps existing data', asy
     assert.equal(t2.number, 2);
     await assert.rejects(pool.query(`INSERT INTO tickets (title, severity) VALUES ('bad', 'urgent')`));
     await assert.rejects(pool.query(`INSERT INTO tickets (title) VALUES ('')`));
+  } finally {
+    await pool.end();
+    await db.stop();
+  }
+});
+
+test('the feedback migration keeps every existing ticket as a bug with its number, and is safe to re-run', async () => {
+  const db = await startPglite();
+  const pool = createPool(db.url, { max: 1 });
+  try {
+    // A live database before feedback: steps 1 and 2, with bug tickets in several states.
+    await pool.query('CREATE TABLE schema_migrations (id int PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
+    await pool.query(MIGRATIONS[0].sql);
+    await pool.query(MIGRATIONS[1].sql);
+    await pool.query('INSERT INTO schema_migrations (id) VALUES (1), (2)');
+    const [{ id: uid }] = (await pool.query(
+      `INSERT INTO users (name, email, password_hash, role, status) VALUES ('Old', 'old@example.test', 'x', 'tester', 'approved') RETURNING id`)).rows;
+    for (let i = 1; i <= 5; i++) await pool.query(`INSERT INTO tickets (title, test_id, module_id, description, reporter_id) VALUES ($1, 'ALP-A-01', 'alpha', 'old text', $2)`, [`Old ${i}`, uid]);
+    await pool.query(`DELETE FROM tickets WHERE number = 2`); // a gap must stay a gap
+    await pool.query(`UPDATE tickets SET status = 'closed', close_reason = 'wont_fix', closed_at = now() WHERE number = 3`);
+    const [{ id: tid }] = (await pool.query('SELECT id FROM tickets WHERE number = 4')).rows;
+    await pool.query(`INSERT INTO ticket_events (ticket_id, actor_id, kind, note) VALUES ($1, $2, 'comment', 'kept comment')`, [tid, uid]);
+    await pool.query(`INSERT INTO screenshots (user_id, test_id, ticket_id, name, mime, width, height, size, data) VALUES ($1, 'ALP-A-01', $2, 's.png', 'image/png', 1, 1, $3, $4)`, [uid, tid, PNG.length, PNG]);
+    const before = (await pool.query('SELECT id, number, title, description, status, close_reason, created_at FROM tickets ORDER BY number')).rows;
+
+    await migrate(pool);
+    await migrate(pool);
+    await pool.query(MIGRATIONS[2].sql); // the step itself is idempotent
+    await pool.query(MIGRATIONS[2].sql);
+
+    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3]);
+    const after = (await pool.query('SELECT id, number, title, description, status, close_reason, created_at, kind, area_id, priority, details FROM tickets ORDER BY number')).rows;
+    assert.deepEqual(after.map(({ kind, area_id, priority, details, ...rest }) => rest), before);
+    assert.ok(after.every((r) => r.kind === 'bug' && r.area_id === null && r.priority === null && JSON.stringify(r.details) === '{}'));
+    assert.deepEqual(after.map((r) => r.number), [1, 3, 4, 5]);
+    assert.equal((await pool.query(`SELECT count(*)::int AS n FROM ticket_events WHERE note = 'kept comment'`)).rows[0].n, 1);
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM screenshots WHERE ticket_id = $1', [tid])).rows[0].n, 1);
+
+    // The old unique constraint is gone; (kind, number) is unique instead.
+    const cons = (await pool.query(`SELECT conname FROM pg_constraint WHERE conrelid = 'tickets'::regclass AND contype = 'u'`)).rows;
+    assert.deepEqual(cons, []);
+    await pool.query(`INSERT INTO tickets (number, kind, title) VALUES (1, 'feature', 'feature one')`);
+    await assert.rejects(pool.query(`INSERT INTO tickets (number, kind, title) VALUES (1, 'bug', 'dup bug')`));
+    await assert.rejects(pool.query(`INSERT INTO tickets (number, kind, title) VALUES (1, 'feature', 'dup feature')`));
+    // Bug numbering continues where it was.
+    assert.equal((await pool.query(`INSERT INTO tickets (title) VALUES ('next bug') RETURNING number`)).rows[0].number, 6);
+    // Constraints: kind, priority, details shape and kind-specific close reasons. PGlite's socket can
+    // drop the connection after some check violations, so each one is followed by a throwaway ping.
+    const violates = async (sql) => {
+      await assert.rejects(pool.query(sql), (e) => e.code === '23514', sql);
+      await pool.query('SELECT 1').catch(() => {});
+    };
+    await violates(`INSERT INTO tickets (kind, title) VALUES ('idea', 'x')`);
+    await violates(`INSERT INTO tickets (title, priority) VALUES ('x', 'urgent')`);
+    await violates(`INSERT INTO tickets (title, details) VALUES ('x', '[]')`);
+    await violates(`INSERT INTO tickets (kind, title, close_reason) VALUES ('bug', 'x', 'done')`);
+    await violates(`INSERT INTO tickets (number, kind, title, close_reason) VALUES (90, 'feature', 'x', 'not_a_bug')`);
+    await violates(`UPDATE tickets SET close_reason = 'done' WHERE number = 3 AND kind = 'bug'`);
+    await pool.query(`INSERT INTO tickets (number, kind, title, close_reason) VALUES (91, 'feature', 'x', 'already_exists')`);
+    await pool.query(`UPDATE tickets SET close_reason = 'duplicate' WHERE number = 3 AND kind = 'bug'`);
   } finally {
     await pool.end();
     await db.stop();

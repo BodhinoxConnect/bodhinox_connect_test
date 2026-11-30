@@ -286,14 +286,134 @@ test('ticket events sort oldest first and ticket screenshots get safe URLs', () 
     [{ id: 'abc-1', name: 'a.png', url: '/api/shots/abc-1', bytes: 10, w: 2, h: 3 }]);
 });
 
-test('report pre-fill: first line of notes, or "fails"; steps and expected follow the notes', () => {
-  const d = Pure.ticketDraft('Open a chat', '  Spinner never stops\nsecond line ', ['Open Inbox', 'Tap a chat'], ['Messages load']);
+test('bug pre-fill from a test: title from notes, numbered steps, expected lines, notes as the actual result', () => {
+  const d = Pure.bugPrefill('Open a chat', '  Spinner never stops\nsecond line ', ['Open Inbox', 'Tap a chat'], ['Messages load', 'No spinner']);
   assert.equal(d.title, 'Open a chat: Spinner never stops');
-  assert.equal(d.description, 'Spinner never stops\nsecond line\n\nSteps:\n1. Open Inbox\n2. Tap a chat\n\nExpected:\n- Messages load');
-  const e = Pure.ticketDraft('Open a chat', '', [], []);
+  assert.equal(d.steps, '1. Open Inbox\n2. Tap a chat');
+  assert.equal(d.expected, 'Messages load\nNo spinner');
+  assert.equal(d.actual, 'Spinner never stops\nsecond line');
+  const e = Pure.bugPrefill('Open a chat', '', [], []);
   assert.equal(e.title, 'Open a chat: fails');
-  assert.equal(e.description, '');
-  assert.equal(Pure.ticketDraft('x'.repeat(250), '', [], []).title.length, 200);
+  assert.deepEqual([e.steps, e.expected, e.actual], ['', '', '']);
+  assert.equal(Pure.bugPrefill('x'.repeat(250), '', [], []).title.length, 200);
+  assert.equal(Pure.bugPrefill('t', 'n'.repeat(3000), [], []).actual.length, 2000, 'actual is capped at its limit');
+});
+
+test('ticket keys per kind and key parsing (old bare numbers are bugs)', () => {
+  assert.equal(Pure.ticketKey(3, 'feature'), 'FEAT-0003');
+  assert.equal(Pure.ticketKey(3, 'bug'), 'BUG-0003');
+  assert.deepEqual(Pure.parseTicketKey('BUG-0007'), { kind: 'bug', number: 7 });
+  assert.deepEqual(Pure.parseTicketKey('feat-3'), { kind: 'feature', number: 3 });
+  assert.deepEqual(Pure.parseTicketKey('12'), { kind: 'bug', number: 12 });
+  assert.deepEqual(Pure.parseTicketKey(' FEAT-12345 '), { kind: 'feature', number: 12345 });
+  for (const bad of ['', 'BUG-', 'BUG-0', 'TASK-1', '1.5', '-1', null, undefined, 'BUG-1/../x']) assert.equal(Pure.parseTicketKey(bad), null, String(bad));
+});
+
+test('feature labels, close reasons per kind, and the good reason', () => {
+  assert.equal(Pure.ticketStatusLabel('open', null, 'feature'), 'Submitted');
+  assert.equal(Pure.ticketStatusLabel('retest', null, 'feature'), 'Ready to verify');
+  assert.equal(Pure.ticketStatusLabel('open', null, 'bug'), 'Open');
+  assert.equal(Pure.ticketStatusLabel('closed', 'done', 'feature'), 'Closed · Done');
+  assert.equal(Pure.ticketStatusLabel('closed', 'already_exists', 'feature'), 'Closed · Already exists');
+  assert.equal(Pure.ticketStatusLabel('closed', 'fixed', 'feature'), 'Closed', 'a bug reason does not show on a feature');
+  assert.equal(Pure.ticketStatusLabel('closed', 'done'), 'Closed', 'a feature reason does not show on a bug');
+  assert.equal(Pure.goodReason('feature'), 'done');
+  assert.equal(Pure.goodReason('bug'), 'fixed');
+});
+
+test('server feature tickets: kind, key, priority, only known details; tests only on bugs', () => {
+  const f = Pure.fromServerTicket({ number: 3, kind: 'feature', status: 'closed', closeReason: 'done', priority: 'must', severity: null, testId: 'INB-LIST-01',
+    moduleId: 'inbox', areaId: 'list', moduleTitle: 'Inbox', areaTitle: 'Chat list',
+    details: { problem: 'p', proposal: 'q', users: 7, evil: '<x>', acceptance: 'a\nb' } });
+  assert.equal(f.key, 'FEAT-0003');
+  assert.equal(f.kind, 'feature');
+  assert.equal(f.priority, 'must');
+  assert.equal(f.closeReason, 'done');
+  assert.equal(f.testId, null, 'features never link a test');
+  assert.deepEqual(f.details, { problem: 'p', proposal: 'q', users: '', benefit: '', acceptance: 'a\nb', examples: '' });
+  assert.equal(f.areaTitle, 'Chat list');
+  const b = Pure.fromServerTicket({ number: 4, details: { frequency: 'weekly', steps: 's' } });
+  assert.equal(b.kind, 'bug', 'no kind means an old bug');
+  assert.equal(b.details.frequency, '', 'unknown frequency dropped');
+  assert.equal(b.priority, null);
+  assert.equal(Pure.hasDetails(b), true);
+  assert.equal(Pure.hasDetails(Pure.fromServerTicket({ number: 5, details: {} })), false);
+  assert.equal(Pure.fromServerTicket({ number: 6, kind: 'feature', status: 'closed', closeReason: 'fixed' }).closeReason, null);
+});
+
+test('feedback validation: required fields, where rules, priority and frequency, limits on trimmed text', () => {
+  const bug = { moduleId: 'inbox', areaId: 'list', title: 'T', severity: 'high', details: { steps: '1. a', expected: 'e', actual: 'a', frequency: 'always' }, description: '' };
+  assert.deepEqual(Pure.feedbackErrors('bug', bug), {});
+  assert.deepEqual(Object.keys(Pure.feedbackErrors('bug', { details: {} })).sort(), ['actual', 'expected', 'frequency', 'moduleId', 'steps', 'title']);
+  assert.ok(Pure.feedbackErrors('bug', { ...bug, areaId: null }).areaId);
+  assert.deepEqual(Pure.feedbackErrors('bug', { ...bug, moduleId: null, areaId: null, testId: 'INB-LIST-01' }), {}, 'a test is enough');
+  assert.ok(Pure.feedbackErrors('bug', { ...bug, title: '   ' }).title, 'spaces only is empty');
+  assert.ok(Pure.feedbackErrors('bug', { ...bug, details: { ...bug.details, expected: 'x'.repeat(2001) } }).expected);
+  assert.deepEqual(Pure.feedbackErrors('bug', { ...bug, details: { ...bug.details, expected: ' ' + 'x'.repeat(2000) + ' ' } }), {}, 'counted trimmed');
+  assert.ok(Pure.feedbackErrors('bug', { ...bug, details: { ...bug.details, frequency: 'weekly' } }).frequency);
+  assert.ok(Pure.feedbackErrors('bug', { ...bug, details: { ...bug.details, environment: 'x'.repeat(301) } }).environment);
+  const feat = { moduleId: null, areaId: null, title: 'Idea', priority: 'nice', details: { problem: 'p', proposal: 'q' } };
+  assert.deepEqual(Pure.feedbackErrors('feature', feat), {}, 'whole app is fine');
+  assert.ok(Pure.feedbackErrors('feature', { ...feat, priority: '' }).priority);
+  assert.ok(Pure.feedbackErrors('feature', { ...feat, details: { problem: 'p' } }).proposal);
+  assert.ok(Pure.feedbackErrors('feature', { ...feat, details: { ...feat.details, examples: 'x'.repeat(1001) } }).examples);
+  assert.ok(Pure.feedbackErrors('feature', { ...feat, description: 'x'.repeat(8001) }).description);
+});
+
+test('feedback body: trimmed, empty optional details left out, no severity on features, no test on features', () => {
+  const b = Pure.feedbackBody('bug', { moduleId: 'inbox', areaId: 'list', testId: 'INB-LIST-01', title: ' T ', severity: 'urgent',
+    details: { steps: ' s ', expected: 'e', actual: 'a', frequency: 'once', environment: ' ', account: 'Owner' }, description: '  ' }, ['abc']);
+  assert.deepEqual(b, { kind: 'bug', title: 'T', details: { steps: 's', expected: 'e', actual: 'a', frequency: 'once', account: 'Owner' },
+    moduleId: 'inbox', areaId: 'list', testId: 'INB-LIST-01', severity: 'medium', shotIds: ['abc'] });
+  const f = Pure.feedbackBody('feature', { moduleId: null, areaId: null, testId: 'X-1', title: 'Idea', priority: 'must', severity: 'high',
+    details: { problem: 'p', proposal: 'q', users: '', benefit: 'b' }, description: 'more' });
+  assert.deepEqual(f, { kind: 'feature', title: 'Idea', details: { problem: 'p', proposal: 'q', benefit: 'b' }, priority: 'must', description: 'more' });
+});
+
+test('environment text from the user agent', () => {
+  const chromeWin = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  assert.equal(Pure.environmentFrom(chromeWin, 1536, 864), 'Chrome 131 · Windows · 1536×864 window');
+  assert.equal(Pure.environmentFrom(chromeWin + ' Edg/131.0.0.0', 0, 0), 'Edge 131 · Windows');
+  assert.equal(Pure.environmentFrom('Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1', 390, 844), 'Safari 17 · iPhone · 390×844 window');
+  assert.equal(Pure.environmentFrom('Mozilla/5.0 (Macintosh; Intel Mac OS X 14.5; rv:128.0) Gecko/20100101 Firefox/128.0'), 'Firefox 128 · macOS');
+  assert.equal(Pure.environmentFrom(''), 'Browser');
+});
+
+test('steps: Enter continues the numbering, Enter on an empty number ends the list, mid-text is left alone', () => {
+  assert.deepEqual(Pure.continueSteps('1. Open Inbox', 13), { text: '1. Open Inbox\n2. ', caret: 17 });
+  assert.deepEqual(Pure.continueSteps('1. a\n2. ', 8), { text: '1. a\n', caret: 5 });
+  assert.equal(Pure.continueSteps('Open Inbox', 10), null, 'no number, normal Enter');
+  assert.equal(Pure.continueSteps('1. Open Inbox', 5), null, 'caret mid-line');
+  assert.deepEqual(Pure.continueSteps('9) x', 4), { text: '9) x\n10. ', caret: 9 });
+});
+
+test('character counter shows from 80% of the limit and flags over-limit', () => {
+  assert.equal(Pure.counter(159, 200), null);
+  assert.deepEqual(Pure.counter(160, 200), { text: '160 / 200', over: false });
+  assert.deepEqual(Pure.counter(4001, 4000), { text: '4,001 / 4,000', over: true });
+  assert.equal(Pure.counter(10, 0), null);
+});
+
+test('drafts: only the same kind, only known string fields', () => {
+  const text = JSON.stringify({ kind: 'bug', savedAt: '2026-11-30T10:00:00.000Z', sevTouched: true, values: { title: 'T', steps: 's', problem: 'not a bug field', moduleId: 7, evil: 'x' } });
+  const d = Pure.parseDraft('bug', text);
+  assert.deepEqual(d.values, { title: 'T', steps: 's' });
+  assert.equal(d.sevTouched, true);
+  assert.equal(Pure.parseDraft('feature', text), null, 'a bug draft never fills the feature form');
+  assert.equal(Pure.parseDraft('bug', 'nope'), null);
+  assert.equal(Pure.parseDraft('bug', '[1]'), null);
+});
+
+test('result change confirmation: first result applies, later changes and clears ask', () => {
+  assert.equal(Pure.changePrompt('GS-SIGNUP-01', 'notrun', 'pass'), null);
+  assert.equal(Pure.changePrompt('GS-SIGNUP-01', 'pass', 'pass'), null);
+  assert.deepEqual(Pure.changePrompt('GS-SIGNUP-01', 'pass', 'fail'),
+    { title: 'Change result?', body: 'GS-SIGNUP-01 is marked Pass. Change it to Fail?', confirm: 'Change to Fail', destructive: true });
+  assert.equal(Pure.changePrompt('GS-SIGNUP-01', 'fail', 'blocked').destructive, false);
+  assert.equal(Pure.changePrompt('GS-SIGNUP-01', 'blocked', 'pass').confirm, 'Change to Pass');
+  assert.deepEqual(Pure.changePrompt('GS-SIGNUP-01', 'pass', 'notrun'),
+    { title: 'Change result?', body: 'Clear the Pass result for GS-SIGNUP-01?', confirm: 'Clear result', destructive: true });
+  assert.equal(Pure.changePrompt('X', 'weird', 'pass'), null);
 });
 
 test('ticket permissions follow the spec: reporter edits while open, assignee retests in retest', () => {

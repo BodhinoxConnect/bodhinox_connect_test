@@ -23,9 +23,38 @@ const TICKET_PAGE = 100;
 const SHOTS_PER_TICKET = 12;
 const SEVERITIES = ['critical', 'high', 'medium', 'low'];
 const TICKET_STATUSES = ['open', 'in_progress', 'retest', 'reopened', 'closed'];
-const CLOSE_REASONS = ['fixed', 'wont_fix', 'duplicate', 'not_a_bug'];
-const STATUS_LABELS = { open: 'open', in_progress: 'in progress', retest: 'ready for retest', reopened: 'reopened', closed: 'closed' };
-const ticketKey = (n) => `BUG-${String(n).padStart(4, '0')}`;
+const KINDS = ['bug', 'feature'];
+const CLOSE_REASONS = { bug: ['fixed', 'wont_fix', 'duplicate', 'not_a_bug'], feature: ['done', 'wont_do', 'duplicate', 'already_exists'] };
+const PASS_REASON = { bug: 'fixed', feature: 'done' };
+const PRIORITIES = ['must', 'should', 'nice'];
+const FREQUENCIES = ['always', 'sometimes', 'once'];
+// The structured fields of each kind: [key, label, max length, required].
+const DETAIL_FIELDS = {
+  bug: [
+    ['steps', 'Steps to reproduce', 4000, true],
+    ['expected', 'Expected result', 2000, true],
+    ['actual', 'Actual result', 2000, true],
+    ['frequency', 'How often', 20, true],
+    ['environment', 'Environment', 300, false],
+    ['account', 'Account or role used', 200, false],
+  ],
+  feature: [
+    ['problem', 'Problem or need', 4000, true],
+    ['proposal', 'What it should do', 4000, true],
+    ['users', 'Who needs it', 300, false],
+    ['benefit', 'Why it matters', 2000, false],
+    ['acceptance', 'How we will know it is done', 4000, false],
+    ['examples', 'Examples or links', 1000, false],
+  ],
+};
+const STATUS_LABELS = {
+  bug: { open: 'open', in_progress: 'in progress', retest: 'ready for retest', reopened: 'reopened', closed: 'closed' },
+  feature: { open: 'submitted', in_progress: 'in progress', retest: 'ready to verify', reopened: 'reopened', closed: 'closed' },
+};
+const KEY_PREFIX = { bug: 'BUG', feature: 'FEAT' };
+const ticketKey = (n, kind = 'bug') => `${KEY_PREFIX[kind] || 'BUG'}-${String(n).padStart(4, '0')}`;
+// SQL for a ticket's key, matching ticketKey().
+const KEY_SQL = `(CASE WHEN t.kind = 'feature' THEN 'FEAT-' ELSE 'BUG-' END || lpad(t.number::text, 4, '0'))`;
 // One ticket row with the names and counts the API returns. Callers append WHERE / ORDER BY.
 const TICKET_SELECT = `
   SELECT t.*, ru.name AS reporter_name, au.name AS assignee_name, cu.name AS closed_by_name,
@@ -47,6 +76,37 @@ function text(value, field, { min = 0, max, trim = true, optional = false } = {}
   if (s.length < min) throw bad(min <= 1 ? `${field} is required.` : `${field} must be at least ${min} characters.`);
   if (max && s.length > max) throw bad(`${field} must be at most ${max} characters.`);
   return s;
+}
+// A 400 that names the request field it is about ("title", "details.steps"), for inline messages.
+const badField = (field, message, code = 'invalid') => new HttpError(400, code, message, { field });
+function fieldText(value, field, label, opts) {
+  try { return text(value, label, opts); } catch (err) { err.extra = { ...(err.extra || {}), field }; throw err; }
+}
+const given = (v) => v !== undefined && v !== null && v !== '';
+// The details object of a ticket with every field of its kind present ('' when not set).
+function fullDetails(kind, d) {
+  const src = d && typeof d === 'object' ? d : {};
+  return Object.fromEntries((DETAIL_FIELDS[kind] || DETAIL_FIELDS.bug).map(([k]) => [k, typeof src[k] === 'string' ? src[k] : '']));
+}
+// Validates a details object for a kind. With partial, only the keys present are checked and returned.
+function parseDetails(kind, value, { partial = false } = {}) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) throw badField('details', 'details must be an object.', 'invalid_details');
+  const fields = DETAIL_FIELDS[kind];
+  const known = new Set(fields.map(([k]) => k));
+  for (const k of Object.keys(value)) {
+    if (!known.has(k)) throw badField(`details.${k}`, `"${k}" is not a field of a ${kind === 'feature' ? 'feature request' : 'bug report'}.`, 'unknown_detail');
+  }
+  const out = {};
+  for (const [key, label, max, required] of fields) {
+    if (partial && value[key] === undefined) continue;
+    if (key === 'frequency') {
+      if (!FREQUENCIES.includes(value[key])) throw badField('details.frequency', 'How often must be always, sometimes or once.', 'invalid_frequency');
+      out[key] = value[key];
+      continue;
+    }
+    out[key] = fieldText(value[key], `details.${key}`, label, { min: required ? 1 : 0, max, optional: !required });
+  }
+  return out;
 }
 function email(value) {
   const e = text(value, 'Email', { min: 3, max: 254 }).toLowerCase();
@@ -213,9 +273,9 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   }
   // Testers with at least one assigned module may only change results in those modules; testers with
   // none may test everything; admins are never restricted. One query: true when no rows or a match.
-  async function requireAssigned(user, moduleId) {
+  async function requireAssigned(user, moduleId, db = pool) {
     if (user.role === 'admin') return;
-    const [{ ok }] = await q('SELECT coalesce(bool_or(module_id = $2), true) AS ok FROM assignments WHERE user_id = $1', [user.id, moduleId]);
+    const [{ ok }] = await q('SELECT coalesce(bool_or(module_id = $2), true) AS ok FROM assignments WHERE user_id = $1', [user.id, moduleId], db);
     if (!ok) throw new HttpError(403, 'not_assigned', "This module isn't assigned to you. Ask an admin to assign it.");
   }
 
@@ -541,10 +601,19 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
              count(*) FILTER (WHERE status <> 'closed' AND severity = 'high')::int AS high,
              count(*) FILTER (WHERE status <> 'closed' AND severity = 'medium')::int AS medium,
              count(*) FILTER (WHERE status <> 'closed' AND severity = 'low')::int AS low
-      FROM tickets`);
+      FROM tickets WHERE kind = 'bug'`);
+    const [fk] = await q(`
+      SELECT count(*) FILTER (WHERE status = 'open')::int AS open,
+             count(*) FILTER (WHERE status = 'in_progress')::int AS in_progress,
+             count(*) FILTER (WHERE status = 'retest')::int AS retest,
+             count(*) FILTER (WHERE status = 'reopened')::int AS reopened,
+             count(*) FILTER (WHERE status = 'closed' AND closed_at >= now() - interval '7 days')::int AS closed7
+      FROM tickets WHERE kind = 'feature'`);
+    // Bug numbers stay at the top level for older pages; feature requests have their own block.
     const tickets = {
       open: tk.open, in_progress: tk.in_progress, retest: tk.retest, reopened: tk.reopened, closedLast7Days: tk.closed7,
       openBySeverity: { critical: tk.critical, high: tk.high, medium: tk.medium, low: tk.low },
+      features: { open: fk.open, in_progress: fk.in_progress, retest: fk.retest, reopened: fk.reopened, closedLast7Days: fk.closed7 },
     };
 
     const activity = (await q(`
@@ -801,10 +870,16 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   }
   const person = (id, name) => (id ? { id, name } : null);
   function ticketShape(t) {
+    const kind = t.kind || 'bug';
     const test = t.test_id ? content.tests.get(t.test_id) : null;
+    const mod = t.module_id ? content.moduleById.get(t.module_id) : null;
+    // Tickets made before sections were recorded take the section of their test.
+    const areaId = t.area_id || (test ? test.areaId : null);
     return {
-      id: t.id, number: t.number, key: ticketKey(t.number), testId: t.test_id, moduleId: t.module_id,
-      testTitle: test ? test.title : null, title: t.title, description: t.description, severity: t.severity,
+      id: t.id, number: t.number, kind, key: ticketKey(t.number, kind), testId: t.test_id, moduleId: t.module_id,
+      moduleTitle: mod ? mod.title : null, areaId, areaTitle: (mod && areaId && mod.areas.get(areaId)) || null,
+      testTitle: test ? test.title : null, title: t.title, description: t.description,
+      severity: kind === 'bug' ? t.severity : null, priority: t.priority ?? null, details: fullDetails(kind, t.details),
       status: t.status, closeReason: t.close_reason,
       reporter: person(t.reporter_id, t.reporter_name), assignee: person(t.assignee_id, t.assignee_name),
       createdAt: iso(t.created_at), updatedAt: iso(t.updated_at), closedAt: iso(t.closed_at),
@@ -816,11 +891,47 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     actor: person(e.actor_id, e.actor_name), at: iso(e.at),
   });
   const noTicket = () => new HttpError(404, 'not_found', 'No such ticket.');
-  // Accepts "7", "0007" or "BUG-0007".
-  function ticketNumber(param) {
-    const m = /^(?:BUG-)?(\d{1,9})$/i.exec(param);
+  // Accepts "BUG-0007", "FEAT-0003", or a bare number ("7", "0007"), which means a bug (old links).
+  function ticketRef(param) {
+    const m = /^(?:(BUG|FEAT)-)?(\d{1,9})$/i.exec(param);
     if (!m) throw noTicket();
-    return Number(m[1]);
+    return { kind: m[1] && m[1].toUpperCase() === 'FEAT' ? 'feature' : 'bug', number: Number(m[2]) };
+  }
+  // Where a ticket points: { moduleId, areaId, testId, test }. A bug needs a module and section, or a
+  // test (which gives both); a feature request may name a module and section, never a test. The
+  // legacy bug shape (no details) keeps the old rules: everything optional.
+  function ticketPlace(kind, { moduleId, areaId, testId }, { legacy = false } = {}) {
+    for (const [k, v] of [['moduleId', moduleId], ['areaId', areaId], ['testId', testId]]) {
+      if (given(v) && typeof v !== 'string') throw badField(k, `${k} must be text.`);
+    }
+    if (given(testId)) {
+      if (kind === 'feature') throw badField('testId', 'A feature request is not for a test case.', 'invalid_test');
+      const test = content.tests.get(testId);
+      if (!test) throw badField('testId', 'Unknown test id.', 'unknown_test');
+      if (given(moduleId) && moduleId !== test.moduleId) throw badField('testId', 'This test case is not in the chosen module.', 'test_mismatch');
+      if (given(areaId) && areaId !== test.areaId) throw badField('testId', 'This test case is not in the chosen section.', 'test_mismatch');
+      return { moduleId: test.moduleId, areaId: test.areaId, testId: test.testId, test };
+    }
+    const strict = kind === 'bug' && !legacy;
+    let mod = null;
+    if (given(moduleId)) {
+      mod = content.moduleById.get(moduleId);
+      if (!mod) throw badField('moduleId', 'Unknown module.', 'unknown_module');
+    } else if (strict || given(areaId)) throw badField('moduleId', 'Choose a module.', 'module_required');
+    if (given(areaId)) {
+      if (!mod.areas.has(areaId)) throw badField('areaId', 'This section is not in the chosen module.', 'unknown_area');
+    } else if (strict) throw badField('areaId', 'Choose a section.', 'area_required');
+    return { moduleId: mod ? mod.id : null, areaId: given(areaId) ? areaId : null, testId: null, test: null };
+  }
+  function priorityOf(value) {
+    if (!given(value)) throw badField('priority', 'Choose a priority.', 'priority_required');
+    if (!PRIORITIES.includes(value)) throw badField('priority', 'Priority must be must, should or nice.', 'invalid_priority');
+    return value;
+  }
+  // Bugs have a severity and no priority; feature requests the other way round.
+  function refuseOther(kind, body) {
+    if (kind === 'bug' && given(body.priority)) throw badField('priority', 'Only feature requests have a priority.', 'invalid_priority');
+    if (kind === 'feature' && given(body.severity)) throw badField('severity', 'Feature requests have a priority, not a severity.', 'invalid_severity');
   }
   function noteText(value, { required = false } = {}) {
     const s = text(value, 'Note', { max: 4000, optional: true });
@@ -829,12 +940,13 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   }
   function severityOf(value, fallback) {
     if (value === undefined || value === null) return fallback;
-    if (!SEVERITIES.includes(value)) throw bad('Severity must be critical, high, medium or low.', 'invalid_severity');
+    if (!SEVERITIES.includes(value)) throw badField('severity', 'Severity must be critical, high, medium or low.', 'invalid_severity');
     return value;
   }
   function allowFrom(t, allowed, action) {
     if (!allowed.includes(t.status)) {
-      throw new HttpError(409, 'invalid_transition', `A ticket that is ${STATUS_LABELS[t.status]} cannot be ${action}.`, { currentStatus: t.status });
+      const labels = STATUS_LABELS[t.kind] || STATUS_LABELS.bug;
+      throw new HttpError(409, 'invalid_transition', `A ticket that is ${labels[t.status]} cannot be ${action}.`, { currentStatus: t.status });
     }
   }
   async function loadTicket(id, db = pool) {
@@ -848,10 +960,10 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   }
   // Locks the ticket row (so concurrent changes run one after another), checks the caller may see it,
   // then runs fn(db, ticketRow) in the same transaction.
-  async function withTicket(user, number, fn) {
-    const n = ticketNumber(number);
+  async function withTicket(user, param, fn) {
+    const { kind, number } = ticketRef(param);
     return withTx(pool, async (db) => {
-      const [t] = await q('SELECT * FROM tickets WHERE number = $1 FOR UPDATE', [n], db);
+      const [t] = await q('SELECT * FROM tickets WHERE kind = $1 AND number = $2 FOR UPDATE', [kind, number], db);
       if (!t || !canSeeTicket(user, t)) throw noTicket();
       return fn(db, t);
     });
@@ -877,26 +989,33 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   async function createTicket(ctx) {
     const user = await requireUser(ctx);
     const body = await ctx.body();
-    let test = null;
-    if (body.testId !== undefined && body.testId !== null && body.testId !== '') {
-      if (typeof body.testId !== 'string') throw bad('testId must be text.');
-      test = knownTest(body.testId);
-      await requireAssigned(user, test.moduleId);
-    }
-    const title = text(body.title, 'Title', { min: 1, max: 200 });
-    const description = text(body.description, 'Description', { max: 8000, optional: true });
-    const severity = severityOf(body.severity, test ? test.severity : 'medium');
+    const kind = body.kind ?? 'bug';
+    if (!KINDS.includes(kind)) throw badField('kind', 'kind must be bug or feature.', 'invalid_kind');
+    // Old clients send { testId?, title, description?, severity? } with no details.
+    const legacy = kind === 'bug' && body.details === undefined;
+    const place = ticketPlace(kind, body, { legacy });
+    const test = place.test;
+    // The assignment lock applies only to bugs about a test.
+    if (test) await requireAssigned(user, test.moduleId);
+    refuseOther(kind, body);
+    const title = fieldText(body.title, 'title', 'Title', { min: 1, max: 200 });
+    const description = fieldText(body.description, 'description', 'Description', { max: 8000, optional: true });
+    const severity = kind === 'bug' ? severityOf(body.severity, test ? test.severity : 'medium') : 'medium';
+    const priority = kind === 'feature' ? priorityOf(body.priority) : null;
+    const details = legacy ? fullDetails('bug', {}) : parseDetails(kind, body.details);
     const shotIds = body.shotIds ?? [];
     if (!Array.isArray(shotIds) || shotIds.length > SHOTS_PER_TICKET || !shotIds.every((id) => typeof id === 'string' && UUID_RE.test(id))) {
-      throw bad(`shotIds must be a list of at most ${SHOTS_PER_TICKET} screenshot ids.`, 'invalid_shots');
+      throw badField('shotIds', `shotIds must be a list of at most ${SHOTS_PER_TICKET} screenshot ids.`, 'invalid_shots');
     }
     const ids = [...new Set(shotIds.map((id) => id.toLowerCase()))];
-    if (ids.length && !test) throw bad('Screenshots can only be added when the ticket is for a test.', 'invalid_shots');
+    if (ids.length && !test) throw badField('shotIds', 'Screenshots can only be copied when the ticket is for a test. Upload them after creating it.', 'invalid_shots');
     limitTicketWrite(user);
+    const seq = kind === 'feature' ? 'feature_number_seq' : 'ticket_number_seq';
     const ticket = await withTx(pool, async (db) => {
       const [t] = await q(
-        `INSERT INTO tickets (test_id, module_id, title, description, severity, reporter_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-        [test ? test.testId : null, test ? test.moduleId : null, title, description, severity, user.id], db);
+        `INSERT INTO tickets (number, kind, test_id, module_id, area_id, title, description, severity, priority, details, reporter_id)
+         VALUES (nextval('${seq}'), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+        [kind, place.testId, place.moduleId, place.areaId, title, description, severity, priority, details, user.id], db);
       if (ids.length) {
         // Copies of the reporter's own result screenshots for this test, so deleting those later keeps the ticket's.
         const copied = await q(
@@ -921,7 +1040,8 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
 
   async function getTicket(ctx, number) {
     const user = await requireUser(ctx);
-    const [t] = await q(`${TICKET_SELECT} WHERE t.number = $1`, [ticketNumber(number)]);
+    const ref = ticketRef(number);
+    const [t] = await q(`${TICKET_SELECT} WHERE t.kind = $1 AND t.number = $2`, [ref.kind, ref.number]);
     if (!t || !canSeeTicket(user, t)) throw noTicket();
     const events = await q(
       `SELECT e.*, u.name AS actor_name FROM ticket_events e LEFT JOIN users u ON u.id = e.actor_id
@@ -933,23 +1053,50 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   async function editTicket(ctx, number) {
     const user = await requireUser(ctx);
     const body = await ctx.body();
-    const changes = {};
-    if (body.title !== undefined) changes.title = text(body.title, 'Title', { min: 1, max: 200 });
-    if (body.description !== undefined) changes.description = text(body.description, 'Description', { max: 8000, optional: true });
-    if (body.severity !== undefined) changes.severity = severityOf(body.severity, 'medium');
-    if (!Object.keys(changes).length) throw bad('Nothing to change.');
+    const PLACE = ['moduleId', 'areaId', 'testId'];
+    if (body.kind !== undefined) throw badField('kind', 'The kind of a ticket cannot be changed.', 'invalid_kind');
+    if (!['title', 'description', 'severity', 'priority', 'details', ...PLACE].some((k) => body[k] !== undefined)) throw bad('Nothing to change.');
     limitTicketWrite(user);
     const ticket = await withTicket(user, number, async (db, t) => {
       if (user.role !== 'admin') {
         if (t.reporter_id !== user.id) throw new HttpError(403, 'forbidden', 'Only the reporter or an admin can edit this ticket.');
         if (t.status !== 'open') throw new HttpError(409, 'not_editable', 'You can edit your ticket only while it is open.');
       }
-      const fields = Object.keys(changes).filter((k) => changes[k] !== t[k]);
+      const kind = t.kind;
+      const changes = {};
+      if (body.title !== undefined) changes.title = fieldText(body.title, 'title', 'Title', { min: 1, max: 200 });
+      if (body.description !== undefined) changes.description = fieldText(body.description, 'description', 'Description', { max: 8000, optional: true });
+      if (kind === 'bug' && body.severity !== undefined) changes.severity = severityOf(body.severity, 'medium');
+      if (kind === 'feature' && body.priority !== undefined) changes.priority = priorityOf(body.priority);
+      refuseOther(kind, body);
+      // A new place is sent whole: moduleId, areaId and testId together (a missing one means none).
+      if (PLACE.some((k) => body[k] !== undefined)) {
+        const place = ticketPlace(kind, body);
+        if (place.test && place.testId !== t.test_id) await requireAssigned(user, place.moduleId, db);
+        changes.module_id = place.moduleId;
+        changes.area_id = place.areaId;
+        changes.test_id = place.testId;
+      }
+      let detailKeys = [];
+      if (body.details !== undefined) {
+        const patch = parseDetails(kind, body.details, { partial: true });
+        const old = fullDetails(kind, t.details);
+        detailKeys = Object.keys(patch).filter((k) => patch[k] !== old[k]);
+        if (detailKeys.length) changes.details = { ...t.details, ...patch };
+      }
+      const fields = Object.keys(changes).filter((k) => k === 'details' || changes[k] !== t[k]);
       if (fields.length) {
         await db.query(
           `UPDATE tickets SET ${fields.map((f, i) => `${f} = $${i + 2}`).join(', ')}, updated_at = now() WHERE id = $1`,
           [t.id, ...fields.map((f) => changes[f])]);
-        const what = fields.map((f) => (f === 'severity' ? `severity ${t.severity} to ${changes.severity}` : f));
+        const what = [];
+        for (const f of fields) {
+          if (f === 'severity') what.push(`severity ${t.severity} to ${changes.severity}`);
+          else if (f === 'priority') what.push(`priority ${t.priority || 'none'} to ${changes.priority}`);
+          else if (f === 'details') what.push(`details (${detailKeys.join(', ')})`);
+          else if (['module_id', 'area_id', 'test_id'].includes(f)) { if (!what.includes('place')) what.push('place'); }
+          else what.push(f);
+        }
         await addEvent(db, t.id, user.id, 'edit', { note: `Changed ${what.join(', ')}` });
       }
       return loadTicket(t.id, db);
@@ -981,8 +1128,9 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
       }
       allowFrom(t, ['retest'], 'retested');
       if (body.outcome === 'pass') {
-        await changeStatus(db, t, user, 'closed', note, `close_reason = 'fixed', closed_at = now(), closed_by = $3`, [user.id]);
-        const test = t.test_id ? content.tests.get(t.test_id) : null;
+        await changeStatus(db, t, user, 'closed', note, 'close_reason = $3, closed_at = now(), closed_by = $4', [PASS_REASON[t.kind], user.id]);
+        // Only a bug about a test passes the tester's result for it.
+        const test = t.kind === 'bug' && t.test_id ? content.tests.get(t.test_id) : null;
         if (test && t.assignee_id) await markPassed(db, t.assignee_id, test);
       } else {
         await changeStatus(db, t, user, 'reopened', note, 'assignee_id = NULL');
@@ -1015,9 +1163,9 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   async function testTickets(ctx, testId) {
     const user = await requireUser(ctx);
     knownTest(testId);
-    const rows = await q('SELECT number, title, status, severity, reporter_id, assignee_id FROM tickets WHERE test_id = $1 ORDER BY number DESC', [testId]);
+    const rows = await q(`SELECT number, title, status, severity, reporter_id, assignee_id FROM tickets WHERE test_id = $1 AND kind = 'bug' ORDER BY number DESC`, [testId]);
     sendJson(ctx.res, 200, rows.map((r) => ({
-      number: r.number, key: ticketKey(r.number), title: r.title, status: r.status, severity: r.severity, canOpen: canSeeTicket(user, r),
+      number: r.number, kind: 'bug', key: ticketKey(r.number, 'bug'), title: r.title, status: r.status, severity: r.severity, canOpen: canSeeTicket(user, r),
     })));
   }
 
@@ -1032,17 +1180,20 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
       assigneeId = body.assigneeId;
     }
     if (action === 'close') {
-      if (body.reason === undefined || body.reason === null || body.reason === '') throw bad('Choose a reason for closing.', 'reason_required');
-      if (!CLOSE_REASONS.includes(body.reason)) throw bad('Reason must be fixed, wont_fix, duplicate or not_a_bug.', 'invalid_reason');
+      if (!given(body.reason)) throw bad('Choose a reason for closing.', 'reason_required');
+      if (typeof body.reason !== 'string') throw bad('Unknown reason.', 'invalid_reason');
       reason = body.reason;
     }
     limitTicketWrite(admin);
     const ticket = await withTicket(admin, number, async (db, t) => {
+      if (action === 'close' && !CLOSE_REASONS[t.kind].includes(reason)) {
+        throw bad(`Reason must be ${CLOSE_REASONS[t.kind].join(', ')}.`, 'invalid_reason');
+      }
       if (action === 'start') {
         allowFrom(t, ['open', 'reopened'], 'started');
         await changeStatus(db, t, admin, 'in_progress', note);
       } else if (action === 'send-retest') {
-        allowFrom(t, ['open', 'in_progress', 'reopened'], 'sent for retest');
+        allowFrom(t, ['open', 'in_progress', 'reopened'], t.kind === 'feature' ? 'sent to verify' : 'sent for retest');
         const target = assigneeId || t.reporter_id;
         if (!target) throw bad('The reporter has left. Choose who should retest.', 'assignee_required');
         const [u] = await q(`SELECT id, name FROM users WHERE id = $1 AND status = 'approved' FOR SHARE`, [target], db);
@@ -1067,17 +1218,27 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     const params = [];
     const add = (sql, value) => { params.push(value); where.push(sql.replace('?', `$${params.length}`)); };
     const module = sp.get('module'), severity = sp.get('severity'), reporter = sp.get('reporter'), assignee = sp.get('assignee');
+    const kind = sp.get('kind');
+    if (kind && kind !== 'all') {
+      if (!KINDS.includes(kind)) throw bad('Unknown kind.', 'invalid_kind');
+      add('t.kind = ?', kind);
+    }
     if (module) add('t.module_id = ?', module);
-    if (severity) add('t.severity = ?', severityOf(severity));
+    if (severity) { add('t.severity = ?', severityOf(severity)); where.push(`t.kind = 'bug'`); }
     if (reporter) { if (!UUID_RE.test(reporter)) throw bad('Unknown reporter.'); add('t.reporter_id = ?', reporter); }
     if (assignee) { if (!UUID_RE.test(assignee)) throw bad('Unknown assignee.'); add('t.assignee_id = ?', assignee); }
     const term = (sp.get('q') || '').trim().slice(0, 200);
     if (term) {
       params.push(`%${term.replace(/[\\%_]/g, '\\$&')}%`);
       const p = `$${params.length}`;
-      let cond = `t.title ILIKE ${p} OR t.description ILIKE ${p} OR ('BUG-' || lpad(t.number::text, 4, '0')) ILIKE ${p}`;
-      const m = /^(?:bug-?)?(\d{1,9})$/i.exec(term);
-      if (m) { params.push(Number(m[1])); cond += ` OR t.number = $${params.length}`; }
+      let cond = `t.title ILIKE ${p} OR t.description ILIKE ${p} OR t.details::text ILIKE ${p} OR ${KEY_SQL} ILIKE ${p}`;
+      const m = /^(?:(bug|feat)-?)?(\d{1,9})$/i.exec(term);
+      if (m) {
+        params.push(Number(m[2]));
+        let numCond = `t.number = $${params.length}`;
+        if (m[1]) { params.push(m[1].toLowerCase() === 'feat' ? 'feature' : 'bug'); numCond += ` AND t.kind = $${params.length}`; }
+        cond += ` OR (${numCond})`;
+      }
       where.push(`(${cond})`);
     }
     return { where, params };
@@ -1109,13 +1270,17 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
 
   async function exportTicketsCsv(ctx) {
     await requireAdmin(ctx);
-    const rows = (await q(`${TICKET_SELECT} ORDER BY t.number`)).map(ticketShape);
+    const rows = (await q(`${TICKET_SELECT} ORDER BY t.kind, t.number`)).map(ticketShape);
+    const detailCols = [...DETAIL_FIELDS.bug, ...DETAIL_FIELDS.feature];
     const csv = toCsv(
-      ['Key', 'Status', 'Severity', 'Module', 'Test id', 'Test title', 'Title', 'Reporter', 'Assignee', 'Created', 'Updated', 'Closed', 'Close reason', 'Description'],
+      ['Key', 'Kind', 'Status', 'Severity', 'Priority', 'Module', 'Area', 'Test id', 'Test title', 'Title', 'Reporter', 'Assignee',
+        'Created', 'Updated', 'Closed', 'Close reason', 'Description', ...detailCols.map(([, label]) => label)],
       rows.map((t) => [
-        t.key, t.status, t.severity, (t.moduleId && content.moduleById.get(t.moduleId)?.title) || t.moduleId || '', t.testId || '', t.testTitle || '',
+        t.key, t.kind, t.status, t.severity || '', t.priority || '', t.moduleTitle || t.moduleId || '', t.areaTitle || t.areaId || '',
+        t.testId || '', t.testTitle || '',
         t.title, t.reporter ? t.reporter.name : 'Former member', t.assignee ? t.assignee.name : '',
         t.createdAt, t.updatedAt, t.closedAt || '', t.closeReason || '', t.description,
+        ...detailCols.map(([k]) => t.details[k] ?? ''),
       ]));
     const res = ctx.res;
     res.statusCode = 200;

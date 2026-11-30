@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Bodhinox Chat Testing</title>
+<title>Bodhinox Connect Quality Hub</title>
+<link rel="icon" type="image/png" href="__FAVICON_SRC__">
 <style>
 :root {
   color-scheme: light;
@@ -267,6 +268,7 @@ svg.ring .rg-blocked { stroke: var(--ring-blocked); }
 .brand:hover { text-decoration: none; }
 .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
 .brand-mark svg.i { width: 17px; height: 17px; stroke-width: 2.4; }
+.brand-img { width: 28px; height: 28px; border-radius: 7px; flex: none; display: block; }
 .brand-t { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .brand-t strong { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; }
 .brand-t span { font-size: 12px; color: var(--text-3); white-space: nowrap; }
@@ -663,6 +665,28 @@ dialog.lightbox img { display: block; max-width: 94vw; max-height: 86vh; border-
 dialog.lightbox .lb-bar { display: flex; align-items: center; gap: 10px; justify-content: space-between; color: #fff; font-size: 13px; padding: 0 0 8px; }
 dialog.lightbox .icon-btn { color: #fff; background: rgba(255,255,255,0.16); }
 
+/* Alert (change a recorded result, clear a form) */
+dialog.alert {
+  border: 0; padding: 20px 16px 16px; width: min(300px, calc(100vw - 48px)); border-radius: 16px; text-align: center;
+  background: var(--surface); box-shadow: var(--shadow-lg);
+}
+dialog.alert::backdrop { background: var(--scrim); }
+dialog[open].alert { animation: alert-in 0.2s var(--ease); }
+@keyframes alert-in { from { opacity: 0; transform: scale(1.06); } }
+.al-text h2 { margin: 0 0 6px; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; }
+.al-text p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
+.al-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+.al-btn {
+  font: inherit; font-size: 14px; font-weight: 500; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--fill); color: var(--text); transition: filter 0.15s, transform 0.1s;
+}
+.al-btn:hover { background: var(--fill-2); }
+.al-btn:active { transform: scale(0.97); }
+.al-btn.ok { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.al-btn.ok.destructive { background: var(--ring-fail); color: #fff; }
+.al-btn.ok:hover { filter: brightness(1.08); }
+@media (pointer: coarse) { .al-btn { min-height: 44px; } }
+
 /* Command palette */
 dialog.palette {
   border: 0; padding: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-lg);
@@ -732,6 +756,10 @@ dialog.focus::backdrop { background: var(--bg); }
 .auth-card .brand-mark { width: 48px; height: 48px; border-radius: 13px; margin: 0 auto 16px; }
 .auth-card .brand-mark svg.i { width: 26px; height: 26px; }
 .auth-card .brand-mark.warn { background: var(--blocked-soft); color: var(--blocked); }
+.auth-logo { width: fit-content; margin: 0 auto 18px; padding: 12px; border-radius: 16px; background: #fff; }
+.auth-logo img { display: block; width: 180px; height: auto; }
+:root[data-theme="dark"] .auth-logo { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.45); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .auth-logo { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.45); } }
 .auth-card h1 { text-align: center; margin: 0 0 6px; font-size: 26px; letter-spacing: -0.025em; line-height: 1.2; }
 .auth-card .sub { text-align: center; color: var(--text-2); margin: 0 0 22px; }
 .auth-card form { display: grid; gap: 14px; }
@@ -867,6 +895,99 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
 .tkrow .when { font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
 .tk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 16px 0 12px; }
 .nav-item .cnt.acc { color: var(--tk-retest); background: var(--tk-retest-soft); }
+.tk-tools .grow { flex: 1; }
+.kind { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 1px 7px 1px 5px; line-height: 1.5; white-space: nowrap; }
+.kind svg.i { width: 13px; height: 13px; }
+.kind-bug { background: var(--fail-soft); color: var(--fail); }
+.kind-feature { background: var(--tk-prog-soft); color: var(--tk-prog); }
+.prio { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--text-2); }
+.prio::before { content: ""; width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: var(--notrun); }
+.prio-must { color: var(--fail); } .prio-must::before { background: var(--ring-fail); }
+.prio-should { color: var(--blocked); } .prio-should::before { background: var(--ring-blocked); }
+.prio-nice::before { background: var(--accent); }
+.tk-empty .tk-actions { margin-top: 12px; }
+.tk-where { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 14px; color: var(--text-2); }
+.tk-where svg.i { width: 16px; height: 16px; color: var(--text-3); }
+.tk-editrow { display: flex; justify-content: flex-end; margin-top: 6px; }
+.tk-steps { margin: 0; padding-left: 22px; }
+.tk-steps li { margin: 3px 0; padding-left: 2px; overflow-wrap: anywhere; }
+.tk-steps li::marker { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.tk-ea { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+.tk-ea .tk-sec { margin: 0; padding: 12px 14px; border-radius: 12px; }
+.tk-ea .ok { background: var(--pass-soft); }
+.tk-ea .bad { background: var(--fail-soft); }
+.tk-ea .ok > h3 { color: var(--pass); }
+.tk-ea .bad > h3 { color: var(--fail); }
+.tk-facts { margin: 0; background: var(--surface-2); border-radius: 12px; box-shadow: inset 0 0 0 0.5px var(--hairline); }
+.tk-facts > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 9px 14px; }
+.tk-facts > div + div { border-top: 0.5px solid var(--sep); }
+.tk-facts dt { color: var(--text-3); font-size: 13.5px; }
+.tk-facts dd { margin: 0; overflow-wrap: anywhere; }
+.tk-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tk-check li { display: flex; gap: 10px; align-items: flex-start; overflow-wrap: anywhere; }
+.tk-check .box { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--hairline-strong); flex: none; margin-top: 2px; }
+
+/* ---------- Feedback forms (grouped inset sections) ---------- */
+.eyebrow svg.i { width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px; }
+.fb-page { max-width: 760px; }
+.fb-group { margin-top: 26px; }
+.fb-gh { margin: 0 0 7px 16px; font-family: var(--font); font-size: 12.5px; font-weight: 600; color: var(--text-3); letter-spacing: 0.04em; text-transform: uppercase; }
+.fb-card { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-sm); }
+.fb-foot { margin: 7px 16px 0; font-size: 12.5px; color: var(--text-3); }
+.fb-row { position: relative; padding: 13px 16px 14px; }
+.fb-row + .fb-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 0.5px solid var(--sep); }
+.fb-labrow { display: flex; align-items: baseline; gap: 10px; margin-bottom: 7px; }
+.fb-lab { display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+.fb-req, .fb-opt { font-size: 11.5px; font-weight: 500; color: var(--text-3); }
+.fb-req { color: var(--accent-text); }
+.fb-count { margin-left: auto; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.fb-count.over { color: var(--fail); font-weight: 600; }
+.fb-hint { margin: 0 0 8px; font-size: 12.5px; line-height: 1.45; color: var(--text-3); }
+.fb-row.inline .fb-hint { margin: 6px 0 0; }
+.fb-err { display: flex; align-items: flex-start; gap: 6px; margin: 7px 0 0; font-size: 13px; color: var(--fail); }
+.fb-err svg.i { width: 15px; height: 15px; margin-top: 2px; }
+.fb-row.invalid input[type="text"], .fb-row.invalid textarea, .fb-row.invalid select { border-color: var(--fail); }
+.fb-row.invalid input:focus, .fb-row.invalid textarea:focus, .fb-row.invalid select:focus { box-shadow: 0 0 0 3px var(--fail-soft); }
+.fb-row.invalid .fb-seg { box-shadow: 0 0 0 1px var(--fail-line); }
+.fb-form textarea { min-height: 64px; }
+.fb-form select:disabled { opacity: 0.55; cursor: not-allowed; }
+.fb-seg { display: flex; width: fit-content; max-width: 100%; }
+.fb-drop { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; padding: 18px 14px; border-radius: 12px; border: 1.5px dashed var(--hairline-strong); color: var(--text-3); text-align: center; transition: background 0.15s, border-color 0.15s; }
+.fb-drop > svg.i { width: 22px; height: 22px; }
+.fb-drop p { margin: 0; font-size: 14px; }
+.fb-drop b { color: var(--text-2); font-weight: 600; }
+.fb-form.drop .fb-drop { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.fb-pickwrap { margin-bottom: 12px; }
+.fb-banner { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--accent-soft); }
+.fb-banner svg.i { color: var(--accent-text); width: 17px; height: 17px; }
+.fb-banner p { margin: 0; flex: 1; font-size: 14px; }
+.fb-summary { margin-top: 18px; }
+.fb-bar {
+  position: sticky; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: center; gap: 10px;
+  margin-top: 22px; padding: 10px 10px 10px 16px; border-radius: 16px;
+  background: var(--bg-bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--shadow-md);
+}
+.fb-status { flex: 1; min-width: 0; font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-bar .btn.primary { min-width: 140px; }
+dialog.sheet.fb-sheet { background: var(--bg); }
+dialog.sheet .fb-form .sheet-foot { background: var(--bg-bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+dialog.sheet .fb-group:first-child { margin-top: 8px; }
+@media (min-width: 701px) {
+  .fb-row.inline { display: grid; grid-template-columns: 150px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .fb-row.inline .fb-labrow { margin: 0; padding-top: 9px; }
+}
+@media (max-width: 700px) {
+  .fb-gh { margin-left: 12px; }
+  .fb-row { padding: 12px 14px 13px; }
+  .fb-row + .fb-row::before { left: 14px; }
+  .fb-seg { width: 100%; flex-wrap: nowrap; }
+  .fb-seg label { flex: 1; min-width: 0; }
+  .fb-seg span { justify-content: center; padding: 0 6px; }
+  .fb-paste { display: none; }
+  .fb-bar .btn.primary { min-width: 0; flex: 1 1 auto; }
+  .tk-facts > div { grid-template-columns: 1fr; gap: 2px; }
+  .tk-tools .grow { display: none; }
+}
 
 @media (pointer: coarse) {
   .btn { min-height: 44px; }
@@ -976,7 +1097,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
 <script type="application/json" id="sop-data">{"v":1,"docId":"bodhinox-support-sop","savedAt":null,"tester":"","results":{}}</script>
 <script id="sop-main">
 /*
- * Bodhinox Chat testing app (tester page). Maintainer notes.
+ * Bodhinox Connect Quality Hub, tester page (the team app for testing Bodhinox Chat). Maintainer notes.
  *
  * TWO MODES, ONE PAGE
  *   Online mode: the page is served by the team server (GET /api/me answers 200 or 401).
@@ -1377,8 +1498,16 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     /* ----- Bug tickets ----- */
     var TK_STATUSES = ['open', 'in_progress', 'retest', 'reopened', 'closed'];
     var TK_SEVERITIES = ['critical', 'high', 'medium', 'low'];
-    var TK_REASONS = ['fixed', 'wont_fix', 'duplicate', 'not_a_bug'];
+    var TK_REASONS = { bug: ['fixed', 'wont_fix', 'duplicate', 'not_a_bug'], feature: ['done', 'wont_do', 'duplicate', 'already_exists'] };
     var TK_KINDS = ['created', 'status', 'comment', 'assign', 'edit', 'screenshot'];
+    var KINDS = ['bug', 'feature'];
+    var PRIORITIES = ['must', 'should', 'nice'];
+    var FREQUENCIES = ['always', 'sometimes', 'once'];
+    /* Structured fields per kind: [key, max length, required]. Frequency is an enum, handled apart. */
+    var DETAIL_FIELDS = {
+      bug: [['steps', 4000, true], ['expected', 2000, true], ['actual', 2000, true], ['frequency', 20, true], ['environment', 300, false], ['account', 200, false]],
+      feature: [['problem', 4000, true], ['proposal', 4000, true], ['users', 300, false], ['benefit', 2000, false], ['acceptance', 4000, false], ['examples', 1000, false]]
+    };
     function own(map, k) { return Object.prototype.hasOwnProperty.call(map, k); }
     function oneOf(v, list, dflt) { return typeof v === 'string' && list.indexOf(v) >= 0 ? v : dflt; }
     function person(x) {
@@ -1392,8 +1521,18 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     P.TICKET_STATUSES = TK_STATUSES;
     P.SEVERITIES = TK_SEVERITIES;
     P.TICKET_STATUS_LABEL = { open: 'Open', in_progress: 'In progress', retest: 'Ready for retest', reopened: 'Reopened', closed: 'Closed' };
-    P.CLOSE_REASON_LABEL = { fixed: 'Fixed', wont_fix: 'Won’t fix', duplicate: 'Duplicate', not_a_bug: 'Not a bug' };
+    P.FEATURE_STATUS_LABEL = { open: 'Submitted', in_progress: 'In progress', retest: 'Ready to verify', reopened: 'Reopened', closed: 'Closed' };
+    P.CLOSE_REASON_LABEL = { fixed: 'Fixed', wont_fix: 'Won’t fix', duplicate: 'Duplicate', not_a_bug: 'Not a bug', done: 'Done', wont_do: 'Won’t do', already_exists: 'Already exists' };
     P.SEVERITY_LABEL = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' };
+    P.KINDS = KINDS;
+    P.PRIORITIES = PRIORITIES;
+    P.FREQUENCIES = FREQUENCIES;
+    P.DETAIL_FIELDS = DETAIL_FIELDS;
+    P.PRIORITY_LABEL = { must: 'Must have', should: 'Should have', nice: 'Nice to have' };
+    P.FREQUENCY_LABEL = { always: 'Always', sometimes: 'Sometimes', once: 'Only once' };
+    P.KIND_LABEL = { bug: 'Bug', feature: 'Feature' };
+    /* The reason that counts as the good outcome (green) for each kind. */
+    P.goodReason = function (kind) { return kind === 'feature' ? 'done' : 'fixed'; };
     /* A test's severity from the guide content; anything missing or unknown counts as medium. */
     P.severityOf = function (t) { return oneOf(t && t.severity, TK_SEVERITIES, 'medium'); };
     /* A tester with at least one assigned module may only test those; no assignments means every module; admins never locked. */
@@ -1410,18 +1549,36 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       P.GROUPS.forEach(function (g) { if (own(raw, g) && raw[g] === true) out[g] = true; });
       return out;
     };
-    /* 7 -> "BUG-0007"; grows past 9999 naturally. */
-    P.ticketKey = function (n) {
+    /* 7 -> "BUG-0007", (3, 'feature') -> "FEAT-0003"; grows past 9999 naturally. */
+    P.ticketKey = function (n, kind) {
       n = Number(n);
       if (!(n > 0) || Math.floor(n) !== n) return '';
       var k = String(n);
       while (k.length < 4) k = '0' + k;
-      return 'BUG-' + k;
+      return (kind === 'feature' ? 'FEAT-' : 'BUG-') + k;
     };
-    P.ticketStatusLabel = function (status, reason) {
-      var l = own(P.TICKET_STATUS_LABEL, status) ? P.TICKET_STATUS_LABEL[status] : 'Open';
-      if (status === 'closed' && own(P.CLOSE_REASON_LABEL, reason)) l += ' · ' + P.CLOSE_REASON_LABEL[reason];
+    /* "BUG-0007" / "feat-3" / "7" (a bug, for old links) -> { kind, number }; anything else -> null. */
+    P.parseTicketKey = function (v) {
+      var m = /^(?:(BUG|FEAT)-)?0*([1-9][0-9]{0,8})$/i.exec(String(v === null || v === undefined ? '' : v).trim());
+      if (!m) return null;
+      return { kind: m[1] && m[1].toUpperCase() === 'FEAT' ? 'feature' : 'bug', number: Number(m[2]) };
+    };
+    P.ticketStatusLabel = function (status, reason, kind) {
+      var map = kind === 'feature' ? P.FEATURE_STATUS_LABEL : P.TICKET_STATUS_LABEL;
+      var l = own(map, status) ? map[status] : map.open;
+      var reasons = TK_REASONS[kind === 'feature' ? 'feature' : 'bug'];
+      if (status === 'closed' && reasons.indexOf(reason) >= 0) l += ' · ' + P.CLOSE_REASON_LABEL[reason];
       return l;
+    };
+    /* Only the known detail keys of the kind, as trimmed-length-capped strings (frequency: a known value or ""). */
+    P.cleanDetails = function (kind, raw) {
+      var src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+      var out = {};
+      DETAIL_FIELDS[kind === 'feature' ? 'feature' : 'bug'].forEach(function (f) {
+        var v = own(src, f[0]) ? src[f[0]] : '';
+        out[f[0]] = f[0] === 'frequency' ? oneOf(v, FREQUENCIES, '') : s(v, f[1]);
+      });
+      return out;
     };
     /* A ticket (full or summary) from the server in a safe shape; null when it has no valid number. */
     P.fromServerTicket = function (t) {
@@ -1429,17 +1586,24 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       var n = Number(t.number);
       if (!(n > 0) || Math.floor(n) !== n) return null;
       var status = oneOf(t.status, TK_STATUSES, 'open');
+      var kind = oneOf(t.kind, KINDS, 'bug');
       return {
-        id: s(t.id, 64), number: n, key: P.ticketKey(n),
-        testId: typeof t.testId === 'string' && KEY_RE.test(t.testId) ? t.testId : null,
+        id: s(t.id, 64), number: n, kind: kind, key: P.ticketKey(n, kind),
+        testId: kind === 'bug' && typeof t.testId === 'string' && KEY_RE.test(t.testId) ? t.testId : null,
         moduleId: s(t.moduleId, 80) || null, testTitle: s(t.testTitle, 300),
+        areaId: s(t.areaId, 80) || null, areaTitle: s(t.areaTitle, 300), moduleTitle: s(t.moduleTitle, 300),
         title: s(t.title, 200), description: s(t.description, 8000),
-        severity: oneOf(t.severity, TK_SEVERITIES, 'medium'), status: status,
-        closeReason: status === 'closed' ? oneOf(t.closeReason, TK_REASONS, null) : null,
+        severity: oneOf(t.severity, TK_SEVERITIES, 'medium'), priority: oneOf(t.priority, PRIORITIES, null), status: status,
+        closeReason: status === 'closed' ? oneOf(t.closeReason, TK_REASONS[kind], null) : null,
+        details: P.cleanDetails(kind, t.details),
         reporter: person(t.reporter), assignee: person(t.assignee), closedBy: person(t.closedBy),
         createdAt: iso(t.createdAt), updatedAt: iso(t.updatedAt), closedAt: iso(t.closedAt),
         shotCount: num(t.shotCount), commentCount: num(t.commentCount), canOpen: t.canOpen === true
       };
+    };
+    /* True when the ticket carries any structured detail (old tickets only have a description). */
+    P.hasDetails = function (t) {
+      return !!t && !!t.details && Object.keys(t.details).some(function (k) { return !!t.details[k]; });
     };
     P.fromServerTickets = function (list) {
       return (Array.isArray(list) ? list : []).map(P.fromServerTicket).filter(Boolean);
@@ -1456,16 +1620,119 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     P.fromServerShots = function (list) {
       return (Array.isArray(list) ? list : []).map(shotFrom).filter(Boolean);
     };
-    /* Report sheet pre-fill: "<test title>: <first line of notes or "fails">" and notes + steps + expected. */
-    P.ticketDraft = function (testTitle, notes, steps, expected) {
+    /*
+     * Bug form pre-fill from a test: title "<test title>: <first line of notes or "fails">",
+     * the test's steps numbered, its expected results one per line, and the notes as the actual result.
+     */
+    P.bugPrefill = function (testTitle, notes, steps, expected) {
       var note = String(notes || '').trim();
       var first = note.split(/\r?\n/)[0].trim();
-      var title = ((String(testTitle || '').trim() || 'Bug') + ': ' + (first || 'fails')).slice(0, 200);
-      var parts = [];
-      if (note) parts.push(note);
-      if (steps && steps.length) parts.push('Steps:\n' + steps.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'));
-      if (expected && expected.length) parts.push('Expected:\n' + expected.map(function (x) { return '- ' + x; }).join('\n'));
-      return { title: title, description: parts.join('\n\n').slice(0, 8000) };
+      return {
+        title: ((String(testTitle || '').trim() || 'Bug') + ': ' + (first || 'fails')).slice(0, 200),
+        steps: (steps || []).map(function (x, i) { return (i + 1) + '. ' + String(x).trim(); }).join('\n').slice(0, 4000),
+        expected: (expected || []).map(function (x) { return String(x).trim(); }).join('\n').slice(0, 2000),
+        actual: note.slice(0, 2000)
+      };
+    };
+    var TEXT_LIMITS = { title: 200, description: 8000 };
+    /* Field limit for the form: title, description or a detail key of the kind. */
+    P.fieldLimit = function (kind, key) {
+      if (own(TEXT_LIMITS, key)) return TEXT_LIMITS[key];
+      var f = DETAIL_FIELDS[kind === 'feature' ? 'feature' : 'bug'].filter(function (x) { return x[0] === key; })[0];
+      return f ? f[1] : 0;
+    };
+    /*
+     * Check a Report a bug / Request a feature form. v = { moduleId, areaId, testId, title, severity,
+     * priority, details: {...}, description }. Returns { field: message } (empty when valid).
+     * Length is counted on the trimmed text, like the server.
+     */
+    P.feedbackErrors = function (kind, v) {
+      var e = {};
+      var d = v && v.details && typeof v.details === 'object' ? v.details : {};
+      function len(x) { return String(x === null || x === undefined ? '' : x).trim().length; }
+      function over(key, val, max) { if (len(val) > max) e[key] = 'Keep this under ' + max.toLocaleString('en-GB') + ' characters (now ' + len(val).toLocaleString('en-GB') + ').'; }
+      v = v || {};
+      if (kind === 'bug') {
+        if (!v.testId && !v.moduleId) e.moduleId = 'Choose the module where it happened.';
+        else if (!v.testId && !v.areaId) e.areaId = 'Choose the section where it happened.';
+      }
+      if (!len(v.title)) e.title = kind === 'feature' ? 'Give the idea a short title.' : 'Give the bug a short title.';
+      over('title', v.title, 200);
+      if (kind === 'feature' && PRIORITIES.indexOf(v.priority) < 0) e.priority = 'Choose how important this is.';
+      if (kind === 'bug' && v.severity && TK_SEVERITIES.indexOf(v.severity) < 0) e.severity = 'Choose a severity.';
+      var msgs = {
+        steps: 'List the steps that lead to the bug.', expected: 'Say what should have happened.', actual: 'Say what happened instead.',
+        frequency: 'Choose how often it happens.', problem: 'Describe the problem or need.', proposal: 'Describe what it should do.'
+      };
+      DETAIL_FIELDS[kind === 'feature' ? 'feature' : 'bug'].forEach(function (f) {
+        var key = f[0];
+        if (key === 'frequency') { if (FREQUENCIES.indexOf(d.frequency) < 0) e.frequency = msgs.frequency; return; }
+        if (f[2] && !len(d[key])) e[key] = msgs[key];
+        over(key, d[key], f[1]);
+      });
+      over('description', v.description, 8000);
+      return e;
+    };
+    /* POST /api/tickets body for a valid form: trimmed text; empty optional details are left out. */
+    P.feedbackBody = function (kind, v, shotIds) {
+      var body = { kind: kind, title: String(v.title || '').trim() };
+      var details = {};
+      DETAIL_FIELDS[kind === 'feature' ? 'feature' : 'bug'].forEach(function (f) {
+        var val = String(v.details && v.details[f[0]] !== undefined && v.details[f[0]] !== null ? v.details[f[0]] : '').trim();
+        if (val || f[2]) details[f[0]] = val;
+      });
+      body.details = details;
+      if (v.moduleId) body.moduleId = v.moduleId;
+      if (v.areaId) body.areaId = v.areaId;
+      if (kind === 'bug') {
+        if (v.testId) body.testId = v.testId;
+        body.severity = TK_SEVERITIES.indexOf(v.severity) >= 0 ? v.severity : 'medium';
+      } else body.priority = v.priority;
+      var desc = String(v.description || '').trim();
+      if (desc) body.description = desc;
+      if (shotIds && shotIds.length) body.shotIds = shotIds.slice();
+      return body;
+    };
+    /* "Chrome 131 · Windows · 1536×864 window" from a user agent string and a window size. */
+    P.environmentFrom = function (ua, w, hgt) {
+      ua = String(ua || '');
+      var b = null;
+      var tests = [[/Edg(?:e|A|iOS)?\/(\d+)/, 'Edge'], [/OPR\/(\d+)/, 'Opera'], [/SamsungBrowser\/(\d+)/, 'Samsung Internet'], [/Firefox\/(\d+)/, 'Firefox'], [/FxiOS\/(\d+)/, 'Firefox'],
+        [/CriOS\/(\d+)/, 'Chrome'], [/Chrome\/(\d+)/, 'Chrome'], [/Version\/(\d+)[.\d]* (?:Mobile\/\S+ )?Safari/, 'Safari']];
+      for (var i = 0; i < tests.length && !b; i++) { var m = tests[i][0].exec(ua); if (m) b = tests[i][1] + ' ' + m[1]; }
+      var os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows'
+        : /Mac OS X|Macintosh/.test(ua) ? 'macOS' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : '';
+      var parts = [b || 'Browser', os].filter(Boolean);
+      if (w > 0 && hgt > 0) parts.push(Math.round(w) + '×' + Math.round(hgt) + ' window');
+      return parts.join(' · ').slice(0, 300);
+    };
+    /* Enter at the end of "3. Tap Send" continues with "4. "; Enter on an empty "4. " ends the list. */
+    P.continueSteps = function (text, caret) {
+      text = String(text || '');
+      var start = text.lastIndexOf('\n', caret - 1) + 1;
+      var line = text.slice(start, caret);
+      if (text.slice(caret).split('\n')[0] !== '') return null;
+      var m = /^(\d{1,3})[.)]\s*(.*)$/.exec(line);
+      if (!m) return null;
+      if (!m[2].trim()) return { text: text.slice(0, start) + text.slice(caret), caret: start };
+      var ins = '\n' + (Number(m[1]) + 1) + '. ';
+      return { text: text.slice(0, caret) + ins + text.slice(caret), caret: caret + ins.length };
+    };
+    /* The counter under a field: shown from 80% of the limit; "over" past it. */
+    P.counter = function (length, max) {
+      if (!max || length < Math.floor(max * 0.8)) return null;
+      return { text: length.toLocaleString('en-GB') + ' / ' + max.toLocaleString('en-GB'), over: length > max };
+    };
+    /* A saved form draft (localStorage text) back as plain strings; anything odd is dropped. */
+    P.parseDraft = function (kind, text) {
+      var raw;
+      try { raw = JSON.parse(String(text || '')); } catch (e) { return null; }
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.kind !== kind) return null;
+      var keys = ['moduleId', 'areaId', 'testId', 'title', 'severity', 'priority', 'description'].concat(DETAIL_FIELDS[kind === 'feature' ? 'feature' : 'bug'].map(function (f) { return f[0]; }));
+      var out = { kind: kind, savedAt: iso(raw.savedAt), sevTouched: raw.sevTouched === true, values: {} };
+      var vals = raw.values && typeof raw.values === 'object' && !Array.isArray(raw.values) ? raw.values : {};
+      keys.forEach(function (k) { if (own(vals, k) && typeof vals[k] === 'string') out.values[k] = vals[k].slice(0, 8000); });
+      return out;
     };
     /* What the signed-in user may do with a ticket in the tester app (the server enforces the same). */
     P.ticketPerms = function (t, me) {
@@ -1488,6 +1755,18 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       var a = parts[0].charAt(0);
       var b = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
       return (a + b).toUpperCase();
+    };
+    /*
+     * Changing a recorded result asks first. null = apply now (first result, or no change);
+     * otherwise the alert's text and whether its confirm button is destructive (Fail and clearing).
+     */
+    var RESULT_LABEL = { notrun: 'Not run', pass: 'Pass', fail: 'Fail', blocked: 'Blocked' };
+    P.changePrompt = function (id, from, to) {
+      if (STATUSES.indexOf(from) < 0 || STATUSES.indexOf(to) < 0 || from === to || from === 'notrun') return null;
+      if (to === 'notrun') {
+        return { title: 'Change result?', body: 'Clear the ' + RESULT_LABEL[from] + ' result for ' + id + '?', confirm: 'Clear result', destructive: true };
+      }
+      return { title: 'Change result?', body: id + ' is marked ' + RESULT_LABEL[from] + '. Change it to ' + RESULT_LABEL[to] + '?', confirm: 'Change to ' + RESULT_LABEL[to], destructive: to === 'fail' };
     };
     /* Every word must appear in the lower-cased haystack. */
     P.matchWords = function (hay, words) {
@@ -1530,7 +1809,14 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   var DOC_ID = (EMBEDDED_RAW && typeof EMBEDDED_RAW.docId === 'string' && EMBEDDED_RAW.docId) || DEFAULT_DOC_ID;
   var FILE_DATA = Pure.normalizeData(EMBEDDED_RAW, DOC_ID) || Pure.emptyData(DOC_ID);
   FILE_DATA.docId = DOC_ID;
-  var PRODUCT = (CONTENT && CONTENT.product) || 'Bodhinox Chat';
+  var PRODUCT = (CONTENT && CONTENT.product) || 'Bodhinox Chat';   /* the product under test */
+  var BRAND = 'Bodhinox Connect';
+  var BRAND_SUB = 'Quality Hub';
+  var BRAND_FULL = BRAND + ' ' + BRAND_SUB;
+  /* Brand images: build.mjs swaps these placeholders for data URIs (each used once). */
+  var BRAND_MARK = '__BRAND_MARK_SRC__';
+  var BRAND_LOGO = '__BRAND_LOGO_SRC__';
+  function brandImg(src) { return /^data:image\/png;base64,/.test(src) ? src : ''; }
 
   /* ---------- App state ---------- */
   var MODE = 'file';            /* 'file' | 'online' */
@@ -1570,12 +1856,13 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   var ui = {};
   /* Online bug tickets */
   var myTk = { loaded: false, failed: false, reported: [], toRetest: [], nums: {} };
-  var tkPage = { tab: 'retest', st: 'all' };
+  var tkPage = { tab: 'retest', st: 'all', kind: 'all' };
   var testTkCache = {};
   var bugPrompt = {};           /* test id -> true while the "Report a bug for this?" prompt shows */
   var repState = null;          /* open report sheet */
   var tkState = null;           /* open ticket sheet */
   var tkAttachFor = null;       /* 'report' | 'retest' | 'ticket' */
+  var fbKind = 'bug';           /* feedback page open: 'bug' | 'feature' */
 
   /* ---------- DOM helpers ---------- */
   function h(tag, attrs, children) {
@@ -1635,6 +1922,10 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
     print: 'M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z',
     upload: 'M12 20V9M7.5 13.5L12 9l4.5 4.5M5 4h14',
+    bulb: 'M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z',
+    image: 'M4.5 5.5h15v13h-15zM4.5 15.5l4-4 3.5 3.5 2.5-2.5 5 5M15.5 9.2h.01',
+    trash: 'M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7M10.5 10.5v6M13.5 10.5v6',
+    ticket: 'M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5v-2a2.5 2.5 0 0 0 0-5zM14.5 6v12',
     bug: 'M8.5 9.5a3.5 3.5 0 0 1 7 0V15a3.5 3.5 0 0 1-7 0zM12 9.5V18.5M8.5 12.5H4.5M19.5 12.5h-4M8.6 16.2l-3 2.3M15.4 16.2l3 2.3M9.2 7.4L7 5M14.8 7.4L17 5'
   };
   function icon(name) {
@@ -2005,6 +2296,67 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     }
     announce(id + ' marked ' + STATUS_LABEL[status] + '.');
     return true;
+  }
+  /*
+   * Result changes: the first result applies at once; changing or clearing a recorded one asks first
+   * (Pure.changePrompt). Nothing is saved until the alert is confirmed. then(applied) runs after.
+   */
+  function requestStatus(id, next, then) {
+    var old = statusOf(id);
+    if (old === next || (!TESTS[id] && !data.results[id])) { if (then) then(false); return; }
+    if (refuseLocked(id)) { updateTestUI(id); if (then) then(false); return; }
+    var p = Pure.changePrompt(id, old, next);
+    if (!p) { var ok = setStatus(id, next); if (then) then(ok); return; }
+    if (alertOpen()) { updateTestUI(id); return; }
+    confirmAlert({ title: p.title, body: p.body, confirm: p.confirm, destructive: p.destructive }).then(function (yes) {
+      if (!yes || statusOf(id) !== old) { updateTestUI(id); announce(id + ' still marked ' + STATUS_LABEL[statusOf(id)] + '.'); if (then) then(false); return; }
+      var done = setStatus(id, next);
+      if (then) then(done);
+    });
+  }
+  /* Small Apple-style alert: Cancel has focus, Esc cancels. Resolves true only on the confirm button. */
+  function buildAlert() {
+    ui.alertTitle = h('h2', { id: 'alert-t' });
+    ui.alertBody = h('p', { id: 'alert-b' });
+    ui.alertCancel = h('button', { type: 'button', class: 'al-btn', 'data-al': 'cancel' }, 'Cancel');
+    ui.alertOk = h('button', { type: 'button', class: 'al-btn ok', 'data-al': 'ok' });
+    ui.alert = h('dialog', { class: 'alert', role: 'alertdialog', 'aria-labelledby': 'alert-t', 'aria-describedby': 'alert-b' }, [
+      h('div', { class: 'al-text' }, [ui.alertTitle, ui.alertBody]),
+      h('div', { class: 'al-btns' }, [ui.alertCancel, ui.alertOk])
+    ]);
+    ui.alert.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-al]');
+      if (b) { e.stopPropagation(); ui.alert.returnValue = b.getAttribute('data-al'); ui.alert.close(b.getAttribute('data-al')); }
+    });
+    ui.alert.addEventListener('keydown', function (e) {
+      /* Arrow keys move between the two buttons, like a system alert. */
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); (document.activeElement === ui.alertOk ? ui.alertCancel : ui.alertOk).focus(); }
+      e.stopPropagation();
+    });
+    ui.alert.addEventListener('cancel', function () { ui.alert.returnValue = 'cancel'; });
+  }
+  var alertDone = null;
+  function alertOpen() { return !!(ui.alert && ui.alert.open); }
+  function confirmAlert(o) {
+    return new Promise(function (resolve) {
+      if (!ui.alert) { resolve(window.confirm(o.title + '\n\n' + o.body)); return; }
+      var back = document.activeElement;
+      ui.alertTitle.textContent = o.title;
+      ui.alertBody.textContent = o.body;
+      ui.alertOk.textContent = o.confirm;
+      ui.alertOk.className = 'al-btn ok' + (o.destructive ? ' destructive' : '');
+      ui.alert.returnValue = 'cancel';
+      if (alertDone) ui.alert.removeEventListener('close', alertDone);
+      alertDone = function () {
+        ui.alert.removeEventListener('close', alertDone);
+        alertDone = null;
+        if (back && back.focus && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
+        resolve(ui.alert.returnValue === 'ok');
+      };
+      ui.alert.addEventListener('close', alertDone);
+      showDialog(ui.alert);
+      ui.alertCancel.focus();
+    });
   }
   function stampText(r) {
     if (!r || !r.stamp) return '';
@@ -2386,9 +2738,10 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     app.textContent = '';
     ui.live = h('div', { class: 'sr-only', 'aria-live': 'polite' });
     ui.menuBtn = h('button', { type: 'button', class: 'icon-btn side-btn', 'data-act': 'sidebar', 'aria-controls': 'sidebar', 'aria-keyshortcuts': IS_MAC ? 'Meta+\\' : 'Control+\\' }, icon('sidebar'));
-    var brand = h('a', { class: 'brand', href: '#home', 'aria-label': PRODUCT + ' testing, home' }, [
-      h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, icon('check')),
-      h('span', { class: 'brand-t' }, [h('strong', null, PRODUCT), h('span', null, 'Testing')])
+    var markSrc = brandImg(BRAND_MARK);
+    var brand = h('a', { class: 'brand', href: '#home', 'aria-label': BRAND_FULL + ', home' }, [
+      markSrc ? h('img', { class: 'brand-img', src: markSrc, alt: '', width: '28', height: '28' }) : h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, icon('check')),
+      h('span', { class: 'brand-t' }, [h('strong', null, BRAND), h('span', null, BRAND_SUB)])
     ]);
     ui.searchBtn = h('button', { type: 'button', class: 'search-btn', 'data-act': 'palette', 'aria-label': 'Search controls, tests and problems', 'aria-keyshortcuts': (IS_MAC ? 'Meta+K' : 'Control+K') + ' /' }, [
       icon('search'), h('span', { class: 't' }, 'Search'), h('kbd', { 'aria-hidden': 'true' }, MOD_KEY + (IS_MAC ? 'K' : ' K'))
@@ -2455,11 +2808,13 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     buildPalette();
     buildFocus();
     buildShortcuts();
+    buildAlert();
 
     ui.shell = h('div', { class: 'shell' + (lsGet(SIDEBAR_KEY) === 'hidden' ? ' side-hidden' : '') }, [ui.sidebar, ui.mainEl]);
     navGroupsFolded = Pure.parseFolds(lsGet(NAVGROUPS_KEY));
     append(app, [ui.live, ui.topbar, ui.shell, ui.scrim, ui.lightbox, ui.palette, ui.focus, ui.keys, ui.shotInput, ui.importInput]);
     if (MODE === 'online') buildTicketUi(app);
+    app.appendChild(ui.alert);
     shellBuilt = true;
     syncSideBtn();
     applyTheme();
@@ -2482,8 +2837,12 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#results', 'aria-current': view === 'results' ? 'page' : null }, [icon('flag'), h('span', { class: 't' }, 'My results'), ui.navIssues])));
     if (MODE === 'online') {
       ui.navTk = h('span', { class: 'cnt acc', hidden: true });
-      ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#tickets', 'aria-current': view === 'tickets' ? 'page' : null }, [icon('bug'), h('span', { class: 't' }, 'My tickets'), ui.navTk])));
+      ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#tickets', 'aria-current': view === 'tickets' ? 'page' : null }, [icon('ticket'), h('span', { class: 't' }, 'My tickets'), ui.navTk])));
       updateTkBadge();
+      /* Feedback needs the server, so file mode never shows it. */
+      ui.nav.appendChild(h('li', { class: 'nav-head' }, h('span', { class: 'k', id: 'nh-fb' }, 'Feedback')));
+      ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#feedback/bug', 'aria-current': view === 'feedback' && fbKind === 'bug' ? 'page' : null }, [icon('bug'), h('span', { class: 't' }, 'Report a bug')])));
+      ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#feedback/feature', 'aria-current': view === 'feedback' && fbKind === 'feature' ? 'page' : null }, [icon('bulb'), h('span', { class: 't' }, 'Request a feature')])));
     }
     ui.navAll = h('button', { type: 'button', class: 'nav-all', 'data-act': 'nav-all' });
     ui.nav.appendChild(h('li', { class: 'nav-head' }, [h('span', { class: 'k' }, 'Modules'), ui.navAll]));
@@ -2687,11 +3046,12 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     else if (view === 'home') renderHome();
   }
   function startView(name, title) {
+    if (repState && repState.mode === 'page') { repState.saveDraftNow(); repState = null; }
     view = name;
     if (name !== 'module') { openModuleId = null; areaState = {}; currentSection = null; }
     selId = null;
     ui.main.textContent = '';
-    document.title = title + ' · ' + PRODUCT + ' Testing';
+    document.title = title + ' · ' + BRAND_FULL;
     if (spyObserver) spyObserver.disconnect();
   }
 
@@ -3284,9 +3644,10 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     var id = card.getAttribute('data-test');
     if (refuseLocked(id)) return;
     var next = toggle && statusOf(id) === s ? 'notrun' : s;
-    setStatus(id, next);
     selectRow(card, false);
-    if (next === 'fail' || next === 'blocked') setTestOpen(card, true, { focusNotes: true });
+    requestStatus(id, next, function (ok) {
+      if (ok && (next === 'fail' || next === 'blocked') && document.contains(card)) setTestOpen(card, true, { focusNotes: true });
+    });
   }
 
   /* ---------- Focus mode ---------- */
@@ -3563,6 +3924,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     if (!s || s === 'home') return { view: 'home' };
     if (s === 'results') return { view: 'results' };
     if (s === 'tickets' && MODE === 'online') return { view: 'tickets' };
+    if ((s === 'feedback/bug' || s === 'feedback/feature') && MODE === 'online') return { view: 'feedback', kind: s.slice(9) };
     if (TESTS[s]) return { view: 'module', mid: TESTS[s].m.id, section: TESTS[s].a.id, tab: 'tests', item: 't-' + s };
     if (TROUBLE[s]) {
       var x = TROUBLE[s].x;
@@ -3581,6 +3943,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     if (route.view === 'home') { renderHome(); window.scrollTo(0, 0); return; }
     if (route.view === 'results') { renderResults(); window.scrollTo(0, 0); return; }
     if (route.view === 'tickets') { renderTicketsPage(); window.scrollTo(0, 0); return; }
+    if (route.view === 'feedback') { renderFeedbackPage(route.kind); window.scrollTo(0, 0); return; }
     if (view !== 'module' || openModuleId !== route.mid) renderModule(BY_MODULE[route.mid]);
     var m = BY_MODULE[route.mid];
     var target = null;
@@ -3754,6 +4117,8 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     var types = e.dataTransfer && e.dataTransfer.types;
     return !!types && Array.prototype.indexOf.call(types, 'Files') !== -1;
   }
+  /* The open feedback form (page or per-test sheet) takes dropped images anywhere on it. */
+  function fbZone(t) { var f = t && t.closest ? t.closest('.fb-form') : null; return f && repState && repState.root === f ? f : null; }
   function dropZone(t) { return t && t.closest ? t.closest('.tc.open, .focus-card') : null; }
   var attachTarget = null;
 
@@ -3832,9 +4197,10 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         var s = actEl.getAttribute('data-s');
         if (actEl.closest('dialog.focus')) {
           var nxt = statusOf(id) === s ? 'notrun' : s;
-          setStatus(id, nxt);
-          ui.focusWrap.setAttribute('data-status', statusOf(id));
-          focusAfterMark(nxt);
+          requestStatus(id, nxt, function (ok) {
+            ui.focusWrap.setAttribute('data-status', statusOf(id));
+            if (ok) focusAfterMark(nxt);
+          });
         } else if (card) quickMark(card, s, true);
         break;
       }
@@ -3877,16 +4243,18 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       return;
     }
     if (focusState && ui.focus.open) {
-      if (typing || mod || e.altKey || tkDialogOpen()) return;
+      if (typing || mod || e.altKey || tkDialogOpen() || alertOpen()) return;
       if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowRight') { e.preventDefault(); focusMove(1); }
       else if (e.key === 'k' || e.key === 'K' || e.key === 'ArrowLeft') { e.preventDefault(); focusMove(-1); }
       else if (/^[1-4]$/.test(e.key)) {
         e.preventDefault();
         var fid = focusState.ids[focusState.i];
         var s = Pure.STATUSES[Number(e.key) - 1];
-        if (!setStatus(fid, s)) return;
-        ui.focusWrap.setAttribute('data-status', statusOf(fid));
-        focusAfterMark(s);
+        requestStatus(fid, s, function (ok) {
+          if (!ok) return;
+          ui.focusWrap.setAttribute('data-status', statusOf(fid));
+          focusAfterMark(s);
+        });
       }
       return;
     }
@@ -3944,14 +4312,18 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       var act = t.getAttribute && t.getAttribute('data-act');
       if (act === 'status') {
         var id = cardIdOf(t);
-        setStatus(id, t.value);
-        if (t.closest('dialog.focus')) { ui.focusWrap.setAttribute('data-status', statusOf(id)); focusAfterMark(t.value); }
+        var val = t.value;
+        var inFocus = !!t.closest('dialog.focus');
+        requestStatus(id, val, function (ok) {
+          if (inFocus) { ui.focusWrap.setAttribute('data-status', statusOf(id)); if (ok) focusAfterMark(val); }
+        });
       } else if (act === 'filter') { filterStatus = t.value; applyFilter(); }
       else if (act === 'sends') { sendsOnly = t.checked; applyFilter(); }
       else if (act === 'sev-filter') { filterSev = t.value; applyFilter(); }
       else if (act === 'auto-advance') lsSet(AUTO_KEY, t.checked ? '1' : '0');
       else if (act === 'results-module') { resultsFilter.mid = t.value; renderResults(); var s2 = ui.main.querySelector('[data-act="results-module"]'); if (s2) s2.focus(); }
       else if (act === 'tk-st') { tkPage.st = t.value; renderTicketsPage(); var r3 = ui.main.querySelector('input[data-act="tk-st"]:checked'); if (r3) r3.focus(); }
+      else if (act === 'tk-kind') { tkPage.kind = t.value === 'bug' || t.value === 'feature' ? t.value : 'all'; renderTicketsPage(); var r4 = ui.main.querySelector('input[data-act="tk-kind"]:checked'); if (r4) r4.focus(); }
       else if (act === 'results-status') { resultsFilter.st = t.value; renderResults(); var r2 = ui.main.querySelector('input[data-act="results-status"]:checked'); if (r2) r2.focus(); }
     });
     document.addEventListener('input', function (e) {
@@ -3978,6 +4350,13 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         addTicketFiles(e.target.closest('dialog') === ui.repSheet ? 'report' : (tkState && tkState.data && Pure.ticketPerms(tkState.data.ticket, ME).retest ? 'retest' : 'ticket'), tf);
         return;
       }
+      if (MODE === 'online' && repState && repState.mode === 'page' && view === 'feedback' && !document.querySelector('dialog[open]')) {
+        var pf = imageFilesFrom(e.clipboardData);
+        if (!pf.length) return;
+        e.preventDefault();
+        addTicketFiles('report', pf);
+        return;
+      }
       var z = dropZone(e.target);
       if (!z) return;
       var files = imageFilesFrom(e.clipboardData);
@@ -3988,18 +4367,24 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     document.addEventListener('dragover', function (e) {
       if (!hasFiles(e)) return;
       e.preventDefault();
+      var fz = fbZone(e.target);
+      if (fz) { e.dataTransfer.dropEffect = 'copy'; fz.classList.add('drop'); return; }
       var z = dropZone(e.target);
       if (!z) { e.dataTransfer.dropEffect = 'none'; return; }
       e.dataTransfer.dropEffect = 'copy';
       z.classList.add('drop');
     });
     document.addEventListener('dragleave', function (e) {
+      var fz = fbZone(e.target);
+      if (fz && !fz.contains(e.relatedTarget)) fz.classList.remove('drop');
       var z = dropZone(e.target);
       if (z && !z.contains(e.relatedTarget)) z.classList.remove('drop');
     });
     document.addEventListener('drop', function (e) {
       if (!hasFiles(e)) return;
       e.preventDefault();
+      var fz = fbZone(e.target);
+      if (fz) { fz.classList.remove('drop'); addTicketFiles('report', imageFilesFrom(e.dataTransfer)); return; }
       var z = dropZone(e.target);
       if (!z) return;
       z.classList.remove('drop');
@@ -4028,7 +4413,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       if (document.visibilityState === 'hidden') { flushStore(); Sync.flushTimers(); }
       else if (MODE === 'online') Sync.pump();
     });
-    window.addEventListener('pagehide', function () { flushStore(); Sync.flushTimers(); });
+    window.addEventListener('pagehide', function () { flushStore(); Sync.flushTimers(); if (repState && repState.saveDraftNow) repState.saveDraftNow(); });
     window.addEventListener('beforeunload', function (e) {
       var unsafe = MODE === 'file' ? changesOnlyInMemory() : Sync.unsafeToLeave();
       flushStore();
@@ -4343,11 +4728,17 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       return f;
     }
     function links(list) { return h('div', { class: 'auth-links' }, list.map(function (l) { return h('button', { type: 'button', class: 'btn plain', 'data-auth': l[0] }, l[1]); })); }
-    var mark = h('div', { class: 'brand-mark', 'aria-hidden': 'true' }, icon('check'));
+    /* The full logo on a white plate (it has a white background, so dark mode shows it as a card). */
+    function logo(fallbackIcon, warn) {
+      var src = brandImg(BRAND_LOGO);
+      if (!src) return h('div', { class: 'brand-mark' + (warn ? ' warn' : ''), 'aria-hidden': 'true' }, icon(fallbackIcon));
+      return h('div', { class: 'auth-logo' }, h('img', { src: src, alt: 'Bodhinox', width: '180' }));
+    }
+    var mark = logo('check');
 
     if (kind === 'signin') {
       append(card, [mark, h('h1', { id: 'auth-title' }, opts.reauth ? 'Sign in again' : 'Sign in'),
-        h('p', { class: 'sub' }, opts.note || (opts.reauth ? 'Your session ended. Your changes are kept on this device and are sent when you sign in.' : PRODUCT + ' testing')),
+        h('p', { class: 'sub' }, opts.note || (opts.reauth ? 'Your session ended. Your changes are kept on this device and are sent when you sign in.' : BRAND_FULL)),
         form([field('Email', { type: 'email', name: 'email', autocomplete: 'username', required: true, value: opts.email || '' }),
           field('Password', { type: 'password', name: 'password', autocomplete: 'current-password', required: true })], 'Sign in', function (v, fail) {
           if (!v.email.trim() || !v.password) { fail('Enter your email and password.'); return null; }
@@ -4383,7 +4774,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         }), links([['signin', 'I already have an account']])]);
     } else if (kind === 'change-forced' || kind === 'change') {
       var forced = kind === 'change-forced';
-      append(card, [h('div', { class: 'brand-mark', 'aria-hidden': 'true' }, icon('lock')), h('h1', { id: 'auth-title' }, forced ? 'Choose a new password' : 'Change password'),
+      append(card, [logo('lock'), h('h1', { id: 'auth-title' }, forced ? 'Choose a new password' : 'Change password'),
         h('p', { class: 'sub' }, forced ? 'An admin set a temporary password for you. Choose your own to continue.' : 'Enter your current password, then a new one.'),
         form([field(forced ? 'Temporary password' : 'Current password', { type: 'password', name: 'current', autocomplete: 'current-password', required: true }),
           field('New password', { type: 'password', name: 'next', autocomplete: 'new-password', required: true, minlength: '10', 'aria-describedby': 'f-next-h' }, 'At least 10 characters.'),
@@ -4412,7 +4803,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     } else {
       var tx = AUTH_TEXT[kind] || AUTH_TEXT.error;
       var good = kind === 'pending' || kind === 'forgot';
-      append(card, [h('div', { class: 'brand-mark' + (good ? '' : ' warn'), 'aria-hidden': 'true' }, icon(kind === 'pending' ? 'clock' : kind === 'forgot' ? 'lock' : 'warn')),
+      append(card, [logo(kind === 'pending' ? 'clock' : kind === 'forgot' ? 'lock' : 'warn', !good),
         h('h1', { id: 'auth-title' }, tx[0]), h('p', { class: 'sub' }, tx[1]),
         h('button', { type: 'button', class: 'btn primary lg block', 'data-auth': shellBuilt && kind !== 'forgot' ? 'signout' : 'signin' }, 'Back to sign in')]);
     }
@@ -4549,11 +4940,11 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   var tkTimer = null;
 
   function buildTicketUi(app) {
-    ui.repSheet = h('dialog', { class: 'sheet wide tk-dialog', 'aria-labelledby': 'rep-h' });
+    ui.repSheet = h('dialog', { class: 'sheet wide tk-dialog fb-sheet', 'aria-labelledby': 'rep-h' });
     ui.tkSheet = h('dialog', { class: 'sheet wide tk-dialog', 'aria-labelledby': 'tks-h' });
     ui.tkShotInput = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/*', multiple: true, hidden: true, 'aria-hidden': 'true', tabindex: '-1' });
     ui.toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite', hidden: true });
-    ui.repSheet.addEventListener('close', function () { repState = null; ui.repSheet.textContent = ''; });
+    ui.repSheet.addEventListener('close', function () { if (repState && repState.mode === 'sheet') repState = null; ui.repSheet.textContent = ''; });
     ui.tkSheet.addEventListener('close', function () { tkState = null; ui.tkSheet.textContent = ''; });
     ui.tkShotInput.addEventListener('change', function () {
       var files = ui.tkShotInput.files;
@@ -4581,11 +4972,15 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   }
 
   function tkStatusEl(t) {
-    return h('span', { class: 'tkst s-' + t.status + (t.status === 'closed' && t.closeReason !== 'fixed' ? ' r-other' : '') }, Pure.ticketStatusLabel(t.status, t.closeReason));
+    return h('span', { class: 'tkst s-' + t.status + (t.status === 'closed' && t.closeReason !== Pure.goodReason(t.kind) ? ' r-other' : '') }, Pure.ticketStatusLabel(t.status, t.closeReason, t.kind));
   }
   function sevEl(sev) { return h('span', { class: 'sev sev-' + sev }, Pure.SEVERITY_LABEL[sev] || 'Medium'); }
+  function prioEl(pr) { return pr ? h('span', { class: 'prio prio-' + pr }, Pure.PRIORITY_LABEL[pr]) : null; }
+  /* Severity for bugs, priority for feature requests. */
+  function weightEl(t) { return t.kind === 'feature' ? prioEl(t.priority) : sevEl(t.severity); }
+  function kindEl(t) { return h('span', { class: 'kind kind-' + t.kind }, [icon(t.kind === 'feature' ? 'bulb' : 'bug'), Pure.KIND_LABEL[t.kind]]); }
   function personName(p) { return p ? (p.name || 'Unnamed') : 'Former member'; }
-  function canOpenTicket(t) { return !!ME && (t.canOpen || ME.role === 'admin' || !!myTk.nums[t.number]); }
+  function canOpenTicket(t) { return !!ME && (t.canOpen || ME.role === 'admin' || !!myTk.nums[t.key]); }
   function tkErr(res, fallback) {
     if (!res) return TK_NET;
     var code = errCode(res);
@@ -4600,11 +4995,20 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     if (res.status === 404) return 'This ticket is no longer available to you.';
     return errMessage(res, fallback);
   }
+  /* "Inbox › Chat list" from this guide's content, else the titles the server sent; features may be "Whole app". */
+  function wherePath(t) {
+    var m = t.moduleId && BY_MODULE[t.moduleId];
+    var a = m && t.areaId ? (m.areas || []).filter(function (x) { return x.id === t.areaId; })[0] : null;
+    var mt = m ? m.title : t.moduleTitle || t.moduleId || '';
+    var at = a ? a.title : t.areaTitle || t.areaId || '';
+    if (!mt) return t.kind === 'feature' ? 'Whole app' : '';
+    return at ? mt + ' › ' + at : mt;
+  }
   function testWhere(t) {
     var e = t.testId && TESTS[t.testId];
     if (e) return t.testId + ' · ' + e.m.title + ' › ' + Pure.plainText(e.t.title);
     if (t.testId) return t.testId + (t.testTitle ? ' · ' + t.testTitle : '');
-    return 'General bug, not linked to a test';
+    return wherePath(t) || 'General bug, not linked to a test';
   }
 
   /* ----- My tickets (sidebar badge, page) ----- */
@@ -4620,7 +5024,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       var rep = Pure.fromServerTickets(res.data.reported);
       var rt = Pure.fromServerTickets(res.data.toRetest);
       var nums = {};
-      rep.concat(rt).forEach(function (t) { nums[t.number] = true; });
+      rep.concat(rt).forEach(function (t) { nums[t.key] = true; });
       Object.keys(myTk.nums).forEach(function (n) { if (myTk.nums[n] === 'new') nums[n] = nums[n] || 'new'; });
       var changed = !myTk.loaded || myTk.failed || JSON.stringify([rep, rt]) !== JSON.stringify([myTk.reported, myTk.toRetest]);
       myTk = { loaded: true, failed: false, reported: rep, toRetest: rt, nums: nums };
@@ -4645,7 +5049,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     var n = ME ? Pure.retestCount(myTk.toRetest, ME.id) : 0;
     ui.navTk.hidden = !n;
     ui.navTk.textContent = String(n);
-    ui.navTk.setAttribute('aria-label', n + ' waiting for your retest');
+    ui.navTk.setAttribute('aria-label', n + ' waiting for you to check');
   }
   function renderTicketsPage(keep) {
     var y = window.scrollY;
@@ -4654,7 +5058,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     startView('tickets', 'My tickets');
     var parts = [
       h('h1', { class: 'page-h' }, 'My tickets'),
-      h('p', { class: 'lede' }, 'Bugs you reported, and fixes waiting for you to check.')
+      h('p', { class: 'lede' }, 'Bugs and feature requests you sent, and fixes waiting for you to check.')
     ];
     if (!myTk.loaded) {
       if (myTk.failed) {
@@ -4668,30 +5072,47 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       renderSidebar();
       return;
     }
+    var kindOk = function (t) { return tkPage.kind === 'all' || t.kind === tkPage.kind; };
+    var toRetest = myTk.toRetest.filter(kindOk);
+    var reported = myTk.reported.filter(kindOk);
     var tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'My tickets' }, [
-      ['retest', 'Waiting for my retest', myTk.toRetest.length], ['reported', 'Reported by me', myTk.reported.length]
+      ['retest', 'Waiting for me', toRetest.length], ['reported', 'Sent by me', reported.length]
     ].map(function (x) {
       var on = tkPage.tab === x[0];
       return h('button', { type: 'button', class: 'tab', role: 'tab', id: 'tkt-' + x[0], 'aria-selected': String(on), 'aria-controls': 'tk-panel', tabindex: on ? '0' : '-1', 'data-act': 'tk-tab', 'data-tab': x[0] },
         [x[1], h('span', { class: 'n' }, ' ' + NUM.format(x[2]))]);
     }));
-    parts.push(h('div', { class: 'tk-tools' }, tabs));
+    var all = myTk.reported.concat(myTk.toRetest.filter(function (t) { return !myTk.reported.some(function (r) { return r.key === t.key; }); }));
+    var kindN = { all: all.length, bug: 0, feature: 0 };
+    all.forEach(function (t) { kindN[t.kind]++; });
+    var kseg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Kind' }, [['all', 'All'], ['bug', 'Bugs'], ['feature', 'Features']].map(function (k) {
+      return h('label', null, [h('input', { type: 'radio', name: 'tkkind', value: k[0], checked: tkPage.kind === k[0], 'data-act': 'tk-kind' }), h('span', null, k[1] + ' ' + NUM.format(kindN[k[0]]))]);
+    }));
+    parts.push(h('div', { class: 'tk-tools' }, [tabs, h('span', { class: 'grow' }), kseg]));
     var panel = h('div', { id: 'tk-panel', role: 'tabpanel', 'aria-labelledby': 'tkt-' + tkPage.tab });
     var list;
+    var featLabels = tkPage.kind === 'feature';
     if (tkPage.tab === 'retest') {
-      list = myTk.toRetest.slice();
-      if (!list.length) panel.appendChild(h('p', { class: 'empty' }, 'Nothing is waiting for you. When an admin fixes a bug and asks you to check it, it appears here.'));
+      list = toRetest.slice();
+      if (!list.length) panel.appendChild(h('p', { class: 'empty' }, 'Nothing is waiting for you. When an admin fixes a bug or builds a feature and asks you to check it, it appears here.'));
     } else {
       var byStatus = {};
-      myTk.reported.forEach(function (t) { byStatus[t.status] = (byStatus[t.status] || 0) + 1; });
+      reported.forEach(function (t) { byStatus[t.status] = (byStatus[t.status] || 0) + 1; });
       var seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Status' });
-      [['all', 'All', myTk.reported.length]].concat(Pure.TICKET_STATUSES.map(function (s) { return [s, Pure.TICKET_STATUS_LABEL[s], byStatus[s] || 0]; })).forEach(function (f) {
+      [['all', 'All', reported.length]].concat(Pure.TICKET_STATUSES.map(function (s) { return [s, (featLabels ? Pure.FEATURE_STATUS_LABEL : Pure.TICKET_STATUS_LABEL)[s], byStatus[s] || 0]; })).forEach(function (f) {
         seg.appendChild(h('label', null, [h('input', { type: 'radio', name: 'tkst', value: f[0], checked: tkPage.st === f[0], 'data-act': 'tk-st' }), h('span', null, f[1] + ' ' + NUM.format(f[2]))]));
       });
       panel.appendChild(h('div', { class: 'tk-tools' }, seg));
-      list = myTk.reported.filter(function (t) { return tkPage.st === 'all' || t.status === tkPage.st; });
-      if (!myTk.reported.length) panel.appendChild(h('p', { class: 'empty' }, 'You have not reported a bug yet. Mark a test Fail, then choose Report bug.'));
-      else if (!list.length) panel.appendChild(h('p', { class: 'empty' }, 'No tickets with this status.'));
+      list = reported.filter(function (t) { return tkPage.st === 'all' || t.status === tkPage.st; });
+      if (!myTk.reported.length) {
+        panel.appendChild(h('div', { class: 'empty tk-empty' }, [
+          h('p', null, 'You have not sent anything yet. Report a bug or request a feature, or mark a test Fail and choose Report bug.'),
+          h('div', { class: 'tk-actions' }, [
+            h('a', { class: 'btn', href: '#feedback/bug' }, [icon('bug'), 'Report a bug']),
+            h('a', { class: 'btn', href: '#feedback/feature' }, [icon('bulb'), 'Request a feature'])
+          ])
+        ]));
+      } else if (!list.length) panel.appendChild(h('p', { class: 'empty' }, tkPage.kind === 'all' ? 'No tickets with this status.' : 'No ' + (tkPage.kind === 'bug' ? 'bugs' : 'feature requests') + ' with this status.'));
     }
     list.sort(function (a, b) { return Pure.timeOf(b.updatedAt) - Pure.timeOf(a.updatedAt); });
     if (list.length) panel.appendChild(h('ul', { class: 'tklist' }, list.map(tkRow)));
@@ -4705,9 +5126,9 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     }
   }
   function tkRow(t) {
-    return h('li', null, h('button', { type: 'button', class: 'tkrow', 'data-act': 'tk-open', 'data-n': t.number }, [
+    return h('li', null, h('button', { type: 'button', class: 'tkrow', 'data-act': 'tk-open', 'data-n': t.key }, [
       h('span', { class: 'tkr-main' }, [
-        h('span', { class: 'tkr-top' }, [h('span', { class: 'tk-key' }, t.key), tkStatusEl(t), sevEl(t.severity)]),
+        h('span', { class: 'tkr-top' }, [kindEl(t), h('span', { class: 'tk-key' }, t.key), tkStatusEl(t), weightEl(t)]),
         h('b', null, t.title || 'Untitled'),
         h('span', { class: 'tkr-where' }, testWhere(t))
       ]),
@@ -4755,15 +5176,15 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     if (c.failed && !c.list.length) { ul.appendChild(h('li', { class: 'tk-none' }, 'Tickets could not be loaded.')); return; }
     if (!c.list.length) { ul.appendChild(h('li', { class: 'tk-none' }, 'No bugs reported for this test.')); return; }
     var full = {};
-    myTk.reported.concat(myTk.toRetest).forEach(function (x) { full[x.number] = x; });
+    myTk.reported.concat(myTk.toRetest).forEach(function (x) { full[x.key] = x; });
     c.list.slice().sort(function (a, b) { return a.number - b.number; }).forEach(function (t) {
-      if (full[t.number] && full[t.number].status === t.status) t = Object.assign({}, full[t.number], { canOpen: t.canOpen });
-      var st = Pure.ticketStatusLabel(t.status, t.closeReason);
-      var cls = 'tk-chip s-' + t.status + (t.status === 'closed' && t.closeReason !== 'fixed' ? ' r-other' : '');
+      if (full[t.key] && full[t.key].status === t.status) t = Object.assign({}, full[t.key], { canOpen: t.canOpen });
+      var st = Pure.ticketStatusLabel(t.status, t.closeReason, t.kind);
+      var cls = 'tk-chip s-' + t.status + (t.status === 'closed' && t.closeReason !== Pure.goodReason(t.kind) ? ' r-other' : '');
       var text = [h('span', { class: 'k' }, t.key), ' · ' + st];
       var tip = t.key + ': ' + t.title + ' (' + (Pure.SEVERITY_LABEL[t.severity] || 'Medium') + ' severity, ' + st + ')';
       if (canOpenTicket(t)) {
-        ul.appendChild(h('li', null, h('button', { type: 'button', class: cls, 'data-act': 'tk-open', 'data-n': t.number, title: tip, 'aria-label': 'Open ' + tip }, text)));
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: cls, 'data-act': 'tk-open', 'data-n': t.key, title: tip, 'aria-label': 'Open ' + tip }, text)));
       } else {
         ul.appendChild(h('li', null, h('span', { class: cls, tabindex: '0', title: tip + '. Reported by someone else.' },
           text.concat([h('span', { class: 'sr-only' }, ', ' + t.title + ', ' + (Pure.SEVERITY_LABEL[t.severity] || 'Medium') + ' severity, reported by someone else')]))));
@@ -4803,24 +5224,24 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     chain.then(function () {
       setTkBusy('');
       if (!shrunk.length) return;
-      if (target === 'report') { if (repState !== owner) return; repState.extra = repState.extra.concat(shrunk); paintExtra(ui.repSheet, repState.extra, 'rep-del-shot'); }
+      if (target === 'report') { if (repState !== owner) return; repState.extra = repState.extra.concat(shrunk); paintExtra(repState.root, repState.extra, 'rep-del-shot'); }
       else if (target === 'retest') { if (tkState !== owner) return; tkState.retestShots = tkState.retestShots.concat(shrunk); paintExtra(ui.tkSheet, tkState.retestShots, 'rt-del-shot'); }
       else {
         if (tkState !== owner) return;
-        var n = tkState.number;
+        var n = tkState.key;
         setTkBusy('Uploading…');
         uploadTicketShots(n, shrunk).then(function (failed) {
           setTkBusy('');
           if (failed.length) toast(plural(failed.length, 'screenshot') + ' could not be added.', true);
           else toast(plural(shrunk.length, 'screenshot') + ' added');
-          if (tkState && tkState.number === n) loadTicket();
+          if (tkState && tkState.key === n) loadTicket();
         });
       }
       announce(plural(shrunk.length, 'screenshot') + ' ready.');
     });
   }
   function setTkBusy(text) {
-    each(document.querySelectorAll('dialog.tk-dialog .busy'), function (b) { b.hidden = !text; b.textContent = text || ''; });
+    each(document.querySelectorAll('dialog.tk-dialog .busy, .fb-form .busy'), function (b) { b.hidden = !text; b.textContent = text || ''; });
   }
   function paintExtra(dlg, list, delAct) {
     var ul = dlg.querySelector('[data-extra]');
@@ -4837,12 +5258,12 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     });
   }
   /* Uploads one by one; resolves with the ones that failed. */
-  function uploadTicketShots(n, list) {
+  function uploadTicketShots(key, list) {
     var failed = [];
     var chain = Promise.resolve();
     list.forEach(function (x) {
       chain = chain.then(function () {
-        return api('POST', '/api/tickets/' + n + '/shots', { name: x.name, mime: x.mime, width: x.w, height: x.h, dataBase64: x.dataBase64 })
+        return api('POST', '/api/tickets/' + encodeURIComponent(key) + '/shots', { name: x.name, mime: x.mime, width: x.w, height: x.h, dataBase64: x.dataBase64 })
           .then(function (res) { if (!res.ok) failed.push(x); }, function () { failed.push(x); });
       });
     });
@@ -4862,118 +5283,461 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     ]);
   }
 
-  /* ----- Report bug sheet ----- */
-  function openReport(testId) {
-    var e = TESTS[testId];
-    if (!e) return;
-    closeDialog(ui.tkSheet);
-    var r = data.results[testId] || emptyResult();
-    var draft = Pure.ticketDraft(Pure.plainText(e.t.title), r.notes, (e.t.steps || []).map(Pure.plainText), (e.t.expected || []).map(Pure.plainText));
-    var shots = r.shots.filter(function (x) { return !x.pending && x.url; });
-    var pending = r.shots.length - shots.length;
-    var err = h('p', { class: 'form-err', role: 'alert', hidden: true });
-    var title = h('input', { type: 'text', id: 'rep-title', maxlength: '200', required: true, autocomplete: 'off' });
-    title.value = draft.title;
-    var desc = h('textarea', { id: 'rep-desc', rows: '6', maxlength: '8000', 'aria-describedby': 'rep-desc-h' });
-    desc.value = draft.description;
-    var sevSeg = h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 'rep-sev-l' }, Pure.SEVERITIES.map(function (sv) {
-      return h('label', null, [h('input', { type: 'radio', name: 'rep-sev', value: sv, checked: sv === Pure.severityOf(e.t) }), h('span', null, [h('i', { class: 'sev-d ' + sv, 'aria-hidden': 'true' }), Pure.SEVERITY_LABEL[sv]])]);
-    }));
-    var pick = null;
-    if (shots.length) {
-      pick = h('ul', { class: 'pick', 'aria-label': 'Screenshots of this test' }, shots.map(function (x, i) {
-        var img = h('img', { alt: '', loading: 'lazy' });
-        img.src = x.url;
-        return h('li', null, h('label', null, [
-          h('input', { type: 'checkbox', value: x.id, checked: true, 'data-pick': '1', 'aria-label': 'Include screenshot ' + (i + 1) + (x.bytes ? ', ' + Pure.formatBytes(x.bytes) : '') }),
-          img, h('span', { class: 'size' }, x.bytes ? Pure.formatBytes(x.bytes) : (x.name || ''))
-        ]));
-      }));
+  /* ----- Feedback forms: Report a bug / Request a feature ----------------------------------
+   * One builder makes both forms. mode 'page' is the full page (#feedback/bug, #feedback/feature)
+   * with a local draft; mode 'sheet' is the per-test Report bug sheet, pre-filled from the test.
+   * Screenshots are shrunk on the device and uploaded after the ticket exists (like before).
+   */
+  var FB_DRAFT_KEY = 'bodhinox-sop-fb:';
+  var FB_TEXT = {
+    bug: { title: 'Report a bug', lede: 'Tell us what went wrong, where, and how to make it happen again. Clear steps get a bug fixed sooner.', submit: 'Report bug', busy: 'Reporting…', done: ' reported' },
+    feature: { title: 'Request a feature', lede: 'Describe a problem worth solving or an idea that would make ' + PRODUCT + ' better. Say who it helps and why.', submit: 'Submit request', busy: 'Submitting…', done: ' submitted' }
+  };
+  function fbDraftKey(kind) { return FB_DRAFT_KEY + (ME ? ME.id : '') + ':' + kind; }
+
+  function buildFeedbackForm(kind, opts) {
+    opts = opts || {};
+    var isBug = kind === 'bug';
+    var mode = opts.mode === 'sheet' ? 'sheet' : 'page';
+    var p = mode === 'sheet' ? 'fs-' : 'fp-';
+    var T = FB_TEXT[kind];
+    var st = { kind: kind, mode: mode, fields: {}, extra: [], busy: false, tried: false, sevTouched: false, cleared: false };
+    var order = [];
+
+    /* ----- field rows ----- */
+    function addField(key, cfg) {
+      var count = h('span', { class: 'fb-count', 'aria-live': 'off', hidden: true });
+      var lab = h(cfg.labelFor ? 'label' : 'span', { class: 'fb-lab', for: cfg.labelFor || null, id: p + key + '-l' }, [
+        cfg.label, cfg.required ? h('span', { class: 'fb-req' }, 'Required') : h('span', { class: 'fb-opt' }, 'Optional')
+      ]);
+      var hint = h('p', { class: 'fb-hint', id: p + key + '-h', hidden: !cfg.hint }, cfg.hint || '');
+      var err = h('p', { class: 'fb-err', id: p + key + '-e', hidden: true });
+      var ctl = h('div', { class: 'fb-ctl' }, cfg.inline ? [cfg.control, hint, err] : [hint, cfg.control, err]);
+      var row = h('div', { class: 'fb-row' + (cfg.inline ? ' inline' : ''), 'data-f': key }, [h('div', { class: 'fb-labrow' }, [lab, count]), ctl]);
+      var target = cfg.describe || cfg.control;
+      target.setAttribute('aria-describedby', hint.id);
+      if (cfg.required) target.setAttribute('aria-required', 'true');
+      var f = { key: key, row: row, err: err, hint: hint, count: count, target: target, get: cfg.get, set: cfg.set, focus: cfg.focus || function () { cfg.control.focus(); }, max: cfg.max || 0 };
+      st.fields[key] = f;
+      order.push(key);
+      return row;
     }
-    var submit = h('button', { type: 'submit', class: 'btn primary' }, [icon('bug'), 'Report bug']);
-    var form = h('form', { novalidate: true }, [
-      h('div', { class: 'sheet-h' }, [h('h2', { id: 'rep-h' }, 'Report a bug'), h('button', { type: 'button', class: 'icon-btn', 'data-act': 'rep-close', 'aria-label': 'Close' }, icon('close'))]),
-      h('div', { class: 'sheet-b' }, h('div', { class: 'form' }, [
-        h('p', { class: 'tk-meta' }, ['For ', h('span', { class: 'tk-key' }, testId), ' · ' + e.m.title + ' › ' + e.a.title]),
-        h('div', null, [h('label', { class: 'field-label', for: 'rep-title' }, 'Title'), title]),
-        h('div', null, [h('span', { class: 'field-label', id: 'rep-sev-l' }, 'Severity'), sevSeg]),
-        h('div', null, [h('label', { class: 'field-label', for: 'rep-desc' }, 'What happened'), h('p', { class: 'hint', id: 'rep-desc-h' }, 'Your notes and the test’s steps are filled in. Change anything that helps a developer see the bug.'), desc]),
-        h('div', null, [
-          h('span', { class: 'field-label' }, 'Screenshots'),
-          shots.length ? h('p', { class: 'hint' }, 'Ticked screenshots of this test are copied to the ticket.') : h('p', { class: 'hint' }, 'This test has no screenshots yet.'),
-          pending ? h('p', { class: 'hint' }, plural(pending, 'screenshot') + ' still uploading can be added to the ticket later.') : null,
-          pick,
-          h('div', { style: 'margin-top:10px' }, shotsHead('', 'rep-attach', 'Attach more')),
-          h('ul', { class: 'thumbs', 'data-extra': '1' })
-        ]),
-        err
-      ])),
-      h('div', { class: 'sheet-foot' }, [h('button', { type: 'button', class: 'btn', 'data-act': 'rep-close' }, 'Cancel'), submit])
+    function textField(key, label, o) {
+      var max = Pure.fieldLimit(kind, key);
+      var attrs = { id: p + key, name: key, autocomplete: 'off', placeholder: o.placeholder || null, spellcheck: o.spell === false ? 'false' : null };
+      var el = o.area ? h('textarea', Object.assign(attrs, { rows: String(o.rows || 3) })) : h('input', Object.assign(attrs, { type: 'text' }));
+      el.addEventListener('input', function () { if (o.area) autosize(el); paintCount(key); fieldTouched(key); });
+      return addField(key, { label: label, required: !!o.required, hint: o.hint, control: el, labelFor: el.id, max: max, inline: !!o.inline,
+        get: function () { return el.value; }, set: function (v) { el.value = v || ''; if (o.area) autosize(el); paintCount(key); } });
+    }
+    function segField(key, label, list, labels, o) {
+      var name = p + key;
+      var g = h('div', { class: 'seg fb-seg', role: 'radiogroup', 'aria-labelledby': p + key + '-l' }, list.map(function (v) {
+        return h('label', null, [h('input', { type: 'radio', name: name, value: v }), h('span', null, [o.dots ? h('i', { class: 'sev-d ' + v, 'aria-hidden': 'true' }) : null, labels[v]])]);
+      }));
+      g.addEventListener('change', function () { if (o.onChange) o.onChange(); fieldTouched(key); });
+      function get() { var c = g.querySelector('input:checked'); return c ? c.value : ''; }
+      return addField(key, { label: label, required: !!o.required, hint: o.hint, control: g, inline: !!o.inline, get: get,
+        set: function (v) { each(g.querySelectorAll('input'), function (i) { i.checked = i.value === v; }); },
+        focus: function () { (g.querySelector('input:checked') || g.querySelector('input')).focus(); } });
+    }
+    function selectField(key, label, sel, o) {
+      sel.id = p + key;
+      sel.addEventListener('change', function () { if (o.onChange) o.onChange(); fieldTouched(key); });
+      return addField(key, { label: label, required: !!o.required, hint: o.hint, control: sel, labelFor: sel.id, inline: true,
+        get: function () { return sel.value; }, set: function (v) { sel.value = v || ''; if (sel.value !== (v || '')) sel.value = ''; } });
+    }
+    function group(title, rows, foot) {
+      var gid = p + 'g-' + title.toLowerCase().replace(/[^a-z]+/g, '-');
+      return h('section', { class: 'fb-group', 'aria-labelledby': gid }, [
+        h('h2', { class: 'fb-gh', id: gid }, title),
+        h('div', { class: 'fb-card' }, rows),
+        foot ? h('p', { class: 'fb-foot' }, foot) : null
+      ]);
+    }
+    function paintCount(key) {
+      var f = st.fields[key];
+      if (!f || !f.max) return;
+      var c = Pure.counter(String(f.get()).trim().length, f.max);
+      f.count.hidden = !c;
+      if (c) { f.count.textContent = c.text; f.count.classList.toggle('over', c.over); }
+    }
+
+    /* ----- Where: Module -> Section -> Test case ----- */
+    var modSel = h('select');
+    modSel.appendChild(h('option', { value: '' }, isBug ? 'Choose a module' : 'Whole app'));
+    Pure.GROUPS.forEach(function (g) {
+      var mods = READY.filter(function (m) { return Pure.groupFor(m.id) === g; });
+      if (mods.length) modSel.appendChild(h('optgroup', { label: g }, mods.map(function (m) { return h('option', { value: m.id }, m.title); })));
+    });
+    var areaSel = h('select');
+    var testSel = isBug ? h('select') : null;
+    function fillAreas() {
+      var m = BY_MODULE[modSel.value];
+      areaSel.textContent = '';
+      areaSel.appendChild(h('option', { value: '' }, !m ? (isBug ? 'Choose a module first' : 'Choose a module to pick a section') : isBug ? 'Choose a section' : 'Any section'));
+      if (m) (m.areas || []).forEach(function (a) { areaSel.appendChild(h('option', { value: a.id }, a.title)); });
+      areaSel.disabled = !m;
+    }
+    function fillTests() {
+      if (!testSel) return;
+      var m = BY_MODULE[modSel.value];
+      var a = m && (m.areas || []).filter(function (x) { return x.id === areaSel.value; })[0];
+      var locked = !!m && isLocked(m.id);
+      testSel.textContent = '';
+      testSel.appendChild(h('option', { value: '' }, a && !locked ? 'Not tied to one test case' : locked ? 'Not available: module not assigned to you' : 'Choose a section first'));
+      if (a && !locked) (a.tests || []).forEach(function (t) { testSel.appendChild(h('option', { value: t.id }, t.id + ' · ' + Pure.plainText(t.title))); });
+      testSel.disabled = !a || locked;
+      var f = st.fields.testId;
+      if (f) f.hint.textContent = locked ? 'This module isn’t assigned to you, so report the bug for its section.' : 'Pick it if the bug showed up while you ran a test case.';
+    }
+    function onTestChange(fromUser) {
+      var e = testSel && testSel.value ? TESTS[testSel.value] : null;
+      if (e && !st.sevTouched) st.fields.severity.set(Pure.severityOf(e.t));
+      if (e && fromUser) {
+        var r = data.results[e.t.id] || emptyResult();
+        var pre = Pure.bugPrefill(Pure.plainText(e.t.title), r.notes, (e.t.steps || []).map(Pure.plainText), (e.t.expected || []).map(Pure.plainText));
+        var filled = [];
+        ['steps', 'expected', 'actual'].forEach(function (k) { if (!st.fields[k].get().trim() && pre[k]) { st.fields[k].set(pre[k]); filled.push(k); } });
+        if (filled.length) announce('Filled ' + filled.map(function (k) { return { steps: 'steps', expected: 'expected result', actual: 'actual result' }[k]; }).join(', ') + ' from ' + e.t.id + '.');
+        revalidate();
+      }
+      paintPick(e ? e.t.id : null);
+    }
+    var whereRows = [
+      selectField('moduleId', 'Module', modSel, { required: isBug, onChange: function () { fillAreas(); fillTests(); onTestChange(false); } }),
+      selectField('areaId', 'Section', areaSel, { required: isBug, onChange: function () { fillTests(); onTestChange(false); } })
+    ];
+    if (isBug) whereRows.push(selectField('testId', 'Test case', testSel, { onChange: function () { onTestChange(true); } }));
+
+    /* ----- What happened / The idea ----- */
+    var groups = [group('Where', whereRows, isBug ? 'The section is enough when the bug did not happen in a test case.' : 'Leave it on Whole app when the idea is not about one module.')];
+    if (isBug) {
+      groups.push(group('What happened', [
+        textField('title', 'Title', { required: true, placeholder: 'Short summary, e.g. “Send button does nothing on a new chat”' }),
+        segField('severity', 'Severity', Pure.SEVERITIES, Pure.SEVERITY_LABEL, { dots: true, hint: 'Critical: blocks work or loses data. High: a main feature fails. Medium: wrong but there is a way round. Low: cosmetic.',
+          onChange: function () { st.sevTouched = true; } }),
+        textField('steps', 'Steps to reproduce', { required: true, area: true, rows: 4, placeholder: '1. Open Inbox\n2. Tap a chat\n3. Type a message and tap Send', hint: 'One step per line, starting from a page anyone can open. Press Enter to number the next step.' }),
+        textField('expected', 'Expected result', { required: true, area: true, rows: 2, placeholder: 'What should have happened' }),
+        textField('actual', 'Actual result', { required: true, area: true, rows: 2, placeholder: 'What happened instead, including any error message' }),
+        segField('frequency', 'How often', Pure.FREQUENCIES, Pure.FREQUENCY_LABEL, { required: true })
+      ]));
+      groups.push(group('Context', [
+        textField('environment', 'Environment', { hint: 'Browser, system and window size, filled in from this device. Change it if the bug happened elsewhere.', spell: false }),
+        textField('account', 'Account or role used', { placeholder: 'e.g. Owner of the demo workspace, or an Agent' })
+      ]));
+    } else {
+      groups.push(group('The idea', [
+        textField('title', 'Title', { required: true, placeholder: 'Short summary, e.g. “Schedule a broadcast for later”' }),
+        segField('priority', 'Priority', Pure.PRIORITIES, Pure.PRIORITY_LABEL, { required: true, hint: 'Must have: work is blocked without it. Should have: important, with a way round today. Nice to have: an improvement.' }),
+        textField('problem', 'Problem or need', { required: true, area: true, rows: 3, placeholder: 'What is hard or impossible today, and when does it come up?' }),
+        textField('proposal', 'What it should do', { required: true, area: true, rows: 3, placeholder: 'Describe the behaviour you would like to see' })
+      ]));
+      groups.push(group('Details', [
+        textField('users', 'Who needs it', { placeholder: 'Roles, e.g. Owners and Admins' }),
+        textField('benefit', 'Why it matters', { area: true, rows: 2, placeholder: 'Time saved, customers helped, mistakes avoided' }),
+        textField('acceptance', 'How we’ll know it’s done', { area: true, rows: 3, hint: 'One point per line. Each becomes a check when the request is verified.', placeholder: 'A broadcast can be set to send at a chosen date and time\nScheduled broadcasts can be cancelled' }),
+        textField('examples', 'Examples or links', { area: true, rows: 2, spell: false, placeholder: 'Links to other products, documents or tickets' })
+      ]));
+    }
+
+    /* ----- Screenshots ----- */
+    var pickWrap = h('div', { class: 'fb-pickwrap', hidden: true });
+    var shotsBusy = h('span', { class: 'busy', hidden: true });
+    var drop = h('div', { class: 'fb-drop' }, [
+      icon('image'),
+      h('p', null, [h('b', null, 'Drop images here'), h('span', { class: 'fb-paste' }, ' or paste with ' + MOD_KEY + '+V')]),
+      h('button', { type: 'button', class: 'btn', 'data-act': 'rep-attach' }, [icon('clip'), 'Choose images']),
+      shotsBusy
     ]);
-    repState = {
-      testId: testId, extra: [], busy: false, err: err,
-      picked: function () { return form.querySelectorAll('input[data-pick]:checked').length; }
+    var thumbs = h('ul', { class: 'thumbs', 'data-extra': '1' });
+    groups.push(h('section', { class: 'fb-group', 'aria-labelledby': p + 'g-shots' }, [
+      h('h2', { class: 'fb-gh', id: p + 'g-shots' }, isBug ? 'Screenshots' : 'Mock-ups or screenshots'),
+      h('div', { class: 'fb-card' }, h('div', { class: 'fb-row' }, [pickWrap, drop, thumbs])),
+      h('p', { class: 'fb-foot' }, 'Up to ' + SHOT_MAX_PER_TEST + ' images. Large images are made smaller on this device before upload.')
+    ]));
+    function paintPick(testId) {
+      pickWrap.textContent = '';
+      var r = testId && data.results[testId];
+      var shots = r ? r.shots.filter(function (x) { return !x.pending && x.url; }) : [];
+      var pending = r ? r.shots.length - shots.length : 0;
+      pickWrap.hidden = !shots.length && !pending;
+      if (pickWrap.hidden) return;
+      append(pickWrap, [
+        h('p', { class: 'fb-hint' }, shots.length ? 'Ticked screenshots of ' + testId + ' are copied to the ticket.' : ''),
+        pending ? h('p', { class: 'fb-hint' }, plural(pending, 'screenshot') + ' of ' + testId + ' still uploading can be added to the ticket later.') : null,
+        shots.length ? h('ul', { class: 'pick', 'aria-label': 'Screenshots of ' + testId }, shots.map(function (x, i) {
+          var img = h('img', { alt: '', loading: 'lazy' });
+          img.src = x.url;
+          return h('li', null, h('label', null, [
+            h('input', { type: 'checkbox', value: x.id, checked: true, 'data-pick': '1', 'aria-label': 'Include screenshot ' + (i + 1) + ' of ' + testId + (x.bytes ? ', ' + Pure.formatBytes(x.bytes) : '') }),
+            img, h('span', { class: 'size' }, x.bytes ? Pure.formatBytes(x.bytes) : (x.name || ''))
+          ]));
+        })) : null
+      ]);
+    }
+
+    /* ----- Anything else ----- */
+    groups.push(group('Anything else', [textField('description', 'Notes', { area: true, rows: 3, placeholder: isBug ? 'Anything that could help, e.g. it started after a change' : 'Anything else the team should know' })]));
+
+    /* ----- Bar ----- */
+    var summary = h('p', { class: 'form-err fb-summary', role: 'alert', hidden: true });
+    var submit = h('button', { type: 'submit', class: 'btn primary' }, [icon(isBug ? 'bug' : 'send'), h('span', null, T.submit)]);
+    var status = h('span', { class: 'fb-status', 'aria-live': 'polite' });
+    var bar = mode === 'page'
+      ? h('div', { class: 'fb-bar' }, [status, h('button', { type: 'button', class: 'btn', 'data-act': 'fb-clear' }, 'Clear'), submit])
+      : h('div', { class: 'sheet-foot' }, [h('button', { type: 'button', class: 'btn', 'data-act': 'rep-close' }, 'Cancel'), submit]);
+    var banner = h('div', { class: 'fb-banner', hidden: true });
+    var root = mode === 'page'
+      ? h('form', { class: 'fb-form', novalidate: true, 'aria-label': T.title }, [banner].concat(groups, [summary, bar]))
+      : h('form', { class: 'fb-form', novalidate: true }, [
+        h('div', { class: 'sheet-h' }, [h('h2', { id: 'rep-h' }, T.title), h('button', { type: 'button', class: 'icon-btn', 'data-act': 'rep-close', 'aria-label': 'Close' }, icon('close'))]),
+        h('div', { class: 'sheet-b' }, groups.concat([summary])),
+        bar
+      ]);
+    st.root = root;
+    st.submitBtn = submit;
+    st.summary = summary;
+
+    /* ----- values, validation ----- */
+    st.values = function () {
+      var v = { moduleId: modSel.value || null, areaId: areaSel.value || null, testId: testSel && testSel.value ? testSel.value : null, details: {} };
+      v.title = st.fields.title.get();
+      v.description = st.fields.description.get();
+      if (isBug) v.severity = st.fields.severity.get() || 'medium'; else v.priority = st.fields.priority.get();
+      Pure.DETAIL_FIELDS[kind].forEach(function (f) { v.details[f[0]] = st.fields[f[0]].get(); });
+      return v;
     };
-    form.addEventListener('submit', function (ev) { ev.preventDefault(); submitReport(form, submit); });
-    desc.addEventListener('input', function () { autosize(desc); });
-    ui.repSheet.textContent = '';
-    ui.repSheet.appendChild(form);
-    showDialog(ui.repSheet);
-    autosize(desc);
-    title.focus();
+    st.showErrors = function (errs, only) {
+      Object.keys(st.fields).forEach(function (k) {
+        if (only && only !== k) return;
+        var f = st.fields[k];
+        var msg = errs[k] || '';
+        f.err.textContent = '';
+        if (msg) append(f.err, [icon('warn'), msg]);
+        f.err.hidden = !msg;
+        f.row.classList.toggle('invalid', !!msg);
+        f.target.setAttribute('aria-describedby', msg ? f.hint.id + ' ' + f.err.id : f.hint.id);
+        if (msg) f.target.setAttribute('aria-invalid', 'true'); else f.target.removeAttribute('aria-invalid');
+      });
+    };
+    function fieldTouched(key) {
+      revalidate();
+      scheduleDraft();
+    }
+    /* After the first Submit, messages follow the fields live (also after a pre-fill). */
+    function revalidate() {
+      if (!st.tried) return;
+      var errs = Pure.feedbackErrors(kind, st.values());
+      st.showErrors(errs);
+      var n = Object.keys(errs).length;
+      if (!n) summary.hidden = true; else if (!summary.hidden) summary.textContent = n === 1 ? 'Check the highlighted field.' : 'Check the ' + n + ' highlighted fields.';
+    }
+    st.firstError = function (errs) {
+      for (var i = 0; i < order.length; i++) if (errs[order[i]]) return st.fields[order[i]];
+      return null;
+    };
+    st.picked = function () { return root.querySelectorAll('input[data-pick]:checked').length; };
+    st.pickedIds = function () { return Array.prototype.map.call(root.querySelectorAll('input[data-pick]:checked'), function (i) { return i.value; }); };
+    st.dirty = function () {
+      var v = st.values();
+      if (st.extra.length || v.moduleId || v.title.trim() || v.description.trim() || (!isBug && v.priority)) return true;
+      return Pure.DETAIL_FIELDS[kind].some(function (f) { return f[0] !== 'environment' && String(v.details[f[0]] || '').trim(); });
+    };
+
+    /* ----- drafts (page only) ----- */
+    var draftTimer = null;
+    function scheduleDraft() {
+      if (mode !== 'page') return;
+      if (draftTimer) clearTimeout(draftTimer);
+      draftTimer = setTimeout(st.saveDraftNow, 500);
+    }
+    st.saveDraftNow = function () {
+      if (draftTimer) { clearTimeout(draftTimer); draftTimer = null; }
+      if (mode !== 'page' || st.cleared || !ME) return;
+      if (!st.dirty()) { lsSet(fbDraftKey(kind), null); status.textContent = ''; return; }
+      var v = st.values();
+      var flat = { moduleId: v.moduleId || '', areaId: v.areaId || '', testId: v.testId || '', title: v.title, description: v.description, severity: v.severity || '', priority: v.priority || '' };
+      Object.keys(v.details).forEach(function (k) { flat[k] = v.details[k]; });
+      var at = nowIso();
+      lsSet(fbDraftKey(kind), JSON.stringify({ kind: kind, savedAt: at, sevTouched: st.sevTouched, values: flat }));
+      status.textContent = 'Draft saved · ' + fmtSaved(at);
+    };
+    st.discardDraft = function () { st.cleared = true; if (draftTimer) clearTimeout(draftTimer); lsSet(fbDraftKey(kind), null); };
+    root.addEventListener('input', function (e) { if (!e.target.closest('[data-f]')) return; scheduleDraft(); });
+
+    /* ----- steps: Enter numbers the next line; an empty field starts at "1. " ----- */
+    if (isBug) {
+      var stepsEl = st.fields.steps.target;
+      stepsEl.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.isComposing || stepsEl.selectionStart !== stepsEl.selectionEnd) return;
+        var r = Pure.continueSteps(stepsEl.value, stepsEl.selectionStart);
+        if (!r) return;
+        e.preventDefault();
+        stepsEl.value = r.text;
+        stepsEl.setSelectionRange(r.caret, r.caret);
+        stepsEl.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      stepsEl.addEventListener('focus', function () { if (!stepsEl.value) { stepsEl.value = '1. '; stepsEl.setSelectionRange(3, 3); } });
+      stepsEl.addEventListener('blur', function () { if (/^\s*1[.)]\s*$/.test(stepsEl.value)) { stepsEl.value = ''; paintCount('steps'); } });
+    }
+
+    /* ----- starting values ----- */
+    fillAreas();
+    fillTests();
+    if (isBug) st.fields.severity.set('medium');
+    if (isBug) st.fields.environment.set(Pure.environmentFrom(navigator.userAgent, window.innerWidth, window.innerHeight));
+    function setWhere(mid, aid, tid) {
+      st.fields.moduleId.set(BY_MODULE[mid] ? mid : '');
+      fillAreas();
+      st.fields.areaId.set(aid);
+      fillTests();
+      if (testSel) st.fields.testId.set(tid);
+    }
+    if (opts.testId && TESTS[opts.testId]) {
+      var te = TESTS[opts.testId];
+      setWhere(te.m.id, te.a.id, opts.testId);
+      var rr = data.results[opts.testId] || emptyResult();
+      var pre = Pure.bugPrefill(Pure.plainText(te.t.title), rr.notes, (te.t.steps || []).map(Pure.plainText), (te.t.expected || []).map(Pure.plainText));
+      st.fields.title.set(pre.title);
+      st.fields.steps.set(pre.steps);
+      st.fields.expected.set(pre.expected);
+      st.fields.actual.set(pre.actual);
+      st.fields.severity.set(Pure.severityOf(te.t));
+      paintPick(opts.testId);
+    } else if (opts.draft) {
+      var dv = opts.draft.values;
+      setWhere(dv.moduleId || '', dv.areaId || '', dv.testId || '');
+      Object.keys(st.fields).forEach(function (k) {
+        if (k === 'moduleId' || k === 'areaId' || k === 'testId') return;
+        if (typeof dv[k] === 'string' && (dv[k] || k !== 'environment')) st.fields[k].set(dv[k]);
+      });
+      if (isBug && !dv.severity) st.fields.severity.set('medium');
+      st.sevTouched = opts.draft.sevTouched;
+      paintPick(testSel && testSel.value ? testSel.value : null);
+      if (st.dirty()) {
+        append(banner, [icon('clock'), h('p', null, 'Your draft' + (opts.draft.savedAt ? ' from ' + fmtSaved(opts.draft.savedAt) : '') + ' is back where you left it.'), h('button', { type: 'button', class: 'btn plain', 'data-act': 'fb-clear' }, 'Start over')]);
+        banner.hidden = false;
+        status.textContent = 'Draft restored';
+      }
+    }
+    root.addEventListener('submit', function (ev) { ev.preventDefault(); submitFeedback(st); });
+    st.afterMount = function () {
+      each(root.querySelectorAll('textarea'), function (x) { autosize(x); });
+      Object.keys(st.fields).forEach(paintCount);
+    };
+    return st;
   }
-  function submitReport(form, btn) {
+
+  function renderFeedbackPage(kind) {
+    kind = kind === 'feature' ? 'feature' : 'bug';
+    startView('feedback', FB_TEXT[kind].title);
+    fbKind = kind;
+    var st = buildFeedbackForm(kind, { mode: 'page', draft: Pure.parseDraft(kind, lsGet(fbDraftKey(kind))) });
+    repState = st;
+    append(ui.main, h('div', { class: 'fb-page' }, [
+      h('p', { class: 'eyebrow' }, [icon(kind === 'bug' ? 'bug' : 'bulb'), 'Feedback']),
+      h('h1', { class: 'page-h' }, FB_TEXT[kind].title),
+      h('p', { class: 'lede' }, FB_TEXT[kind].lede),
+      st.root
+    ]));
+    renderSidebar();
+    st.afterMount();
+  }
+  /* Clear the open feedback page (asks first when something was entered). */
+  function clearFeedback() {
     var st = repState;
+    if (!st || st.mode !== 'page') return;
+    function reset() { st.discardDraft(); renderFeedbackPage(st.kind); toast('Form cleared'); var t = ui.main.querySelector('.fb-form select, .fb-form input'); if (t) t.focus({ preventScroll: true }); }
+    if (!st.dirty()) { reset(); return; }
+    confirmAlert({ title: 'Clear this form?', body: 'Everything you entered and attached here is removed. This can’t be undone.', confirm: 'Clear', destructive: true }).then(function (yes) { if (yes && repState === st) reset(); });
+  }
+
+  /* ----- Per-test Report bug sheet: the same bug form, pre-filled from the test ----- */
+  function openReport(testId) {
+    if (!TESTS[testId]) return;
+    closeDialog(ui.tkSheet);
+    var st = buildFeedbackForm('bug', { mode: 'sheet', testId: testId });
+    repState = st;
+    ui.repSheet.textContent = '';
+    ui.repSheet.appendChild(st.root);
+    showDialog(ui.repSheet);
+    st.afterMount();
+    st.fields.title.target.focus();
+  }
+
+  function submitFeedback(st) {
     if (!st || st.busy) return;
-    var err = st.err;
-    err.hidden = true;
-    var title = form.querySelector('#rep-title').value.trim();
-    if (!title) { err.textContent = 'Give the bug a short title.'; err.hidden = false; form.querySelector('#rep-title').focus(); return; }
-    var sevIn = form.querySelector('input[name="rep-sev"]:checked');
-    var shotIds = Array.prototype.map.call(form.querySelectorAll('input[data-pick]:checked'), function (i) { return i.value; });
-    if (shotIds.length + st.extra.length > SHOT_MAX_PER_TEST) { err.textContent = 'A ticket can have up to ' + SHOT_MAX_PER_TEST + ' screenshots. Untick or remove some.'; err.hidden = false; return; }
-    var body = { testId: st.testId, title: title.slice(0, 200), description: form.querySelector('#rep-desc').value.slice(0, 8000), severity: sevIn ? sevIn.value : 'medium', shotIds: shotIds };
+    st.tried = true;
+    st.summary.hidden = true;
+    var v = st.values();
+    var errs = Pure.feedbackErrors(st.kind, v);
+    st.showErrors(errs);
+    var n = Object.keys(errs).length;
+    if (n) {
+      st.summary.textContent = n === 1 ? 'Check the highlighted field.' : 'Check the ' + n + ' highlighted fields.';
+      st.summary.hidden = false;
+      var first = st.firstError(errs);
+      if (first) { first.row.scrollIntoView({ block: 'center', behavior: REDUCED_MOTION ? 'auto' : 'smooth' }); first.focus(); }
+      return;
+    }
+    var shotIds = st.pickedIds();
+    if (shotIds.length + st.extra.length > SHOT_MAX_PER_TEST) {
+      st.summary.textContent = 'A ticket can have up to ' + SHOT_MAX_PER_TEST + ' screenshots. Untick or remove some.';
+      st.summary.hidden = false;
+      return;
+    }
+    var body = Pure.feedbackBody(st.kind, v, shotIds);
+    var T = FB_TEXT[st.kind];
+    var label = st.submitBtn.lastChild;
     st.busy = true;
-    btn.disabled = true;
-    btn.lastChild.textContent = 'Reporting…';
+    st.submitBtn.disabled = true;
+    label.textContent = T.busy;
     function done(msg) {
       st.busy = false;
-      btn.disabled = false;
-      btn.lastChild.textContent = 'Report bug';
-      if (msg) { err.textContent = msg; err.hidden = false; }
+      st.submitBtn.disabled = false;
+      label.textContent = T.submit;
+      if (msg) { st.summary.textContent = msg; st.summary.hidden = false; }
     }
     api('POST', '/api/tickets', body).then(function (res) {
       var t = res.ok && res.data ? Pure.fromServerTicket(res.data.ticket) : null;
-      if (!t) { done(tkErr(res, 'The bug was not reported. Try again.')); return; }
-      myTk.nums[t.number] = 'new';
+      if (!t) {
+        var field = res.data && typeof res.data.field === 'string' ? res.data.field.replace(/^details\./, '') : '';
+        if (field && st.fields[field]) { var one = {}; one[field] = errMessage(res, 'Check this field.'); st.showErrors(one, field); st.fields[field].focus(); }
+        done(tkErr(res, st.kind === 'bug' ? 'The bug was not reported. Try again.' : 'The request was not submitted. Try again.'));
+        return;
+      }
+      myTk.nums[t.key] = 'new';
       var extra = st.extra;
       st.extra = [];
-      return (extra.length ? uploadTicketShots(t.number, extra) : Promise.resolve([])).then(function (failed) {
-        delete bugPrompt[st.testId];
-        paintBugPrompt(st.testId);
-        if (repState === st) closeDialog(ui.repSheet);
-        toast(t.key + ' reported');
-        announce(t.key + ' reported.');
+      return (extra.length ? uploadTicketShots(t.key, extra) : Promise.resolve([])).then(function (failed) {
+        if (v.testId) { delete bugPrompt[v.testId]; paintBugPrompt(v.testId); loadTestTickets(v.testId, true); }
+        if (st.mode === 'page') { st.discardDraft(); if (repState === st) renderFeedbackPage(st.kind); }
+        else if (repState === st) closeDialog(ui.repSheet);
+        openTicket(t.key);
+        toast(t.key + T.done);
+        announce(t.key + T.done + '.');
         if (failed.length) notify(plural(failed.length, 'attached screenshot') + ' could not be added to ' + t.key + '. Open the ticket from My tickets to add ' + (failed.length === 1 ? 'it' : 'them') + ' again.', { warn: true });
-        loadTestTickets(st.testId, true);
         loadMyTickets(true);
       });
     }, function () {
       /* The request may have reached the server: do not invite a blind second report. */
-      done('The connection dropped before the server answered. Check My tickets before reporting again, in case it went through.');
-      loadTestTickets(st.testId, true);
+      done('The connection dropped before the server answered. Check My tickets before sending it again, in case it went through.');
+      if (v.testId) loadTestTickets(v.testId, true);
       loadMyTickets(true);
     });
   }
 
   /* ----- Ticket sheet ----- */
-  function openTicket(n) {
-    n = Number(n);
-    if (!(n > 0)) return;
+  /* Opens a ticket by key ("BUG-0007", "FEAT-0003"); a bare number is a bug, like old links. */
+  function openTicket(ref) {
+    var k = Pure.parseTicketKey(ref);
+    if (!k) return;
+    var key = Pure.ticketKey(k.number, k.kind);
     closeDialog(ui.repSheet);
-    tkState = { number: n, data: null, editing: false, retestShots: [], busy: false };
+    tkState = { key: key, kind: k.kind, data: null, editing: false, retestShots: [], busy: false };
     ui.tkSheet.textContent = '';
-    append(ui.tkSheet, [sheetHead([h('span', { class: 'tk-key' }, Pure.ticketKey(n))]), h('p', { class: 'tk-msg', id: 'tks-h' }, 'Loading ' + Pure.ticketKey(n) + '…')]);
+    append(ui.tkSheet, [sheetHead([h('span', { class: 'tk-key' }, key)]), h('p', { class: 'tk-msg', id: 'tks-h' }, 'Loading ' + key + '…')]);
     showDialog(ui.tkSheet);
     loadTicket();
   }
@@ -4984,57 +5748,127 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
   function loadTicket() {
     var st = tkState;
     if (!st) return Promise.resolve();
-    return api('GET', '/api/tickets/' + st.number).then(function (res) {
+    return api('GET', '/api/tickets/' + encodeURIComponent(st.key)).then(function (res) {
       if (tkState !== st) return;
-      if (res.ok && res.data && Pure.fromServerTicket(res.data.ticket)) {
-        st.data = { ticket: Pure.fromServerTicket(res.data.ticket), events: Pure.fromServerEvents(res.data.events), shots: Pure.fromServerShots(res.data.shots) };
+      var t = res.ok && res.data ? Pure.fromServerTicket(res.data.ticket) : null;
+      if (t && t.key === st.key) {
+        st.data = { ticket: t, events: Pure.fromServerEvents(res.data.events), shots: Pure.fromServerShots(res.data.shots) };
+        st.kind = t.kind;
         renderTicketSheet();
         return;
       }
       if (st.data) { toast(tkErr(res, 'The ticket could not be refreshed.'), true); return; }
-      tkSheetMessage(res.status === 404 ? 'This ticket is not available. It may not be shared with you.' : tkErr(res, 'The ticket could not be loaded.'), res.status !== 404);
+      tkSheetMessage(res.status === 404 || t ? 'This ticket is not available. It may not be shared with you.' : tkErr(res, 'The ticket could not be loaded.'), res.status !== 404 && !t);
     }, function () {
       if (tkState !== st) return;
       if (st.data) toast(TK_NET, true); else tkSheetMessage(TK_NET, true);
     });
   }
+  /* A redraw of a dialog must not drop a toast that is showing inside it. */
+  function keepToastIn(host) {
+    var had = !!ui.toast && ui.toast.parentNode === host && !ui.toast.hidden;
+    return function () { if (had) host.appendChild(ui.toast); };
+  }
   function tkSheetMessage(text, retry) {
+    var keepToast = keepToastIn(ui.tkSheet);
     ui.tkSheet.textContent = '';
-    append(ui.tkSheet, [sheetHead([h('span', { class: 'tk-key' }, Pure.ticketKey(tkState.number))]), h('div', { class: 'tk-msg' }, [
+    append(ui.tkSheet, [sheetHead([h('span', { class: 'tk-key' }, tkState.key)]), h('div', { class: 'tk-msg' }, [
       h('p', { id: 'tks-h' }, text),
       retry ? h('button', { type: 'button', class: 'btn primary', 'data-act': 'tk-retry' }, 'Try again') : null
     ])]);
+    keepToast();
   }
   function fieldVal(sel) { var el = ui.tkSheet.querySelector(sel); return el ? el.value : ''; }
-  function eventText(e) {
-    var L = Pure.TICKET_STATUS_LABEL;
-    if (e.kind === 'created') return 'reported this bug';
+  function eventText(e, kind) {
+    var feat = kind === 'feature';
+    var L = feat ? Pure.FEATURE_STATUS_LABEL : Pure.TICKET_STATUS_LABEL;
+    if (e.kind === 'created') return feat ? 'requested this feature' : 'reported this bug';
     if (e.kind === 'comment') return 'commented';
     if (e.kind === 'edit') return 'edited the details';
     if (e.kind === 'screenshot') return 'added a screenshot';
-    if (e.kind === 'assign') return 'changed who retests it';
+    if (e.kind === 'assign') return feat ? 'changed who verifies it' : 'changed who retests it';
     if (e.kind === 'status') {
-      if (e.toStatus === 'retest') return 'sent it for retest';
+      if (e.toStatus === 'retest') return feat ? 'sent it to verify' : 'sent it for retest';
       if (e.toStatus === 'in_progress') return 'started work';
-      if (e.toStatus === 'reopened') return e.fromStatus === 'retest' ? 'retested: still broken' : 'reopened it';
-      if (e.toStatus === 'closed') return e.fromStatus === 'retest' ? 'retested and closed it' : 'closed it';
+      if (e.toStatus === 'reopened') return e.fromStatus === 'retest' ? (feat ? 'verified: not done yet' : 'retested: still broken') : 'reopened it';
+      if (e.toStatus === 'closed') return e.fromStatus === 'retest' ? (feat ? 'verified and closed it' : 'retested and closed it') : 'closed it';
       if (e.toStatus) return 'changed the status' + (e.fromStatus ? ' from ' + L[e.fromStatus] : '') + ' to ' + L[e.toStatus];
     }
     return 'updated it';
+  }
+  /* Text with http(s) links made clickable (everything else stays text). */
+  function linkedText(text) {
+    var frag = document.createDocumentFragment();
+    var re = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      frag.appendChild(h('a', { href: m[0], target: '_blank', rel: 'noopener noreferrer nofollow' }, m[0]));
+      last = re.lastIndex;
+    }
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    return frag;
+  }
+  /* The structured fields as readable sections (only the ones filled in). */
+  function detailSections(t) {
+    var d = t.details;
+    var out = [];
+    function sec(id, title, body) { out.push(h('section', { class: 'tk-sec tk-detail', 'aria-labelledby': 'tkd-' + id }, [h('h3', { id: 'tkd-' + id }, title), body])); }
+    function text(v) { return h('p', { class: 'tk-desc' }, v); }
+    function lines(v) { return String(v).split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
+    if (t.kind === 'feature') {
+      if (d.problem) sec('problem', 'Problem or need', text(d.problem));
+      if (d.proposal) sec('proposal', 'What it should do', text(d.proposal));
+      if (d.users) sec('users', 'Who needs it', text(d.users));
+      if (d.benefit) sec('benefit', 'Why it matters', text(d.benefit));
+      if (d.acceptance) {
+        sec('done', 'Done when', h('ul', { class: 'tk-check' }, lines(d.acceptance).map(function (x) {
+          return h('li', null, [h('span', { class: 'box', 'aria-hidden': 'true' }), h('span', null, x.replace(/^(?:[-*•]|\d+[.)]|\[\s?\])\s*/, ''))]);
+        })));
+      }
+      if (d.examples) sec('examples', 'Examples', h('p', { class: 'tk-desc' }, linkedText(d.examples)));
+    } else {
+      if (d.steps) {
+        var st = lines(d.steps);
+        var numbered = st.length > 1 && st.every(function (x) { return /^\d+[.)]\s*/.test(x); });
+        sec('steps', 'Steps to reproduce', numbered ? h('ol', { class: 'tk-steps' }, st.map(function (x) { return h('li', null, x.replace(/^\d+[.)]\s*/, '')); })) : text(d.steps));
+      }
+      if (d.expected || d.actual) {
+        out.push(h('div', { class: 'tk-ea' }, [
+          d.expected ? h('section', { class: 'tk-sec tk-detail ok', 'aria-labelledby': 'tkd-exp' }, [h('h3', { id: 'tkd-exp' }, 'Expected'), text(d.expected)]) : null,
+          d.actual ? h('section', { class: 'tk-sec tk-detail bad', 'aria-labelledby': 'tkd-act' }, [h('h3', { id: 'tkd-act' }, 'Actual'), text(d.actual)]) : null
+        ]));
+      }
+      var rows = [];
+      if (d.frequency) rows.push(['How often', Pure.FREQUENCY_LABEL[d.frequency]]);
+      if (d.environment) rows.push(['Environment', d.environment]);
+      if (d.account) rows.push(['Account', d.account]);
+      if (rows.length) {
+        out.push(h('section', { class: 'tk-sec', 'aria-labelledby': 'tkd-ctx' }, [h('h3', { id: 'tkd-ctx' }, 'Context'),
+          h('dl', { class: 'tk-facts' }, rows.map(function (r) { return h('div', null, [h('dt', null, r[0]), h('dd', null, r[1])]); }))]));
+      }
+    }
+    return out;
   }
   function renderTicketSheet() {
     var st = tkState;
     var d = st.data;
     var t = d.ticket;
+    var feat = t.kind === 'feature';
     var perms = Pure.ticketPerms(t, ME);
     var keepComment = fieldVal('[data-f="comment"]');
     var keepNote = fieldVal('[data-f="rt-note"]');
     var scrollTop = ui.tkSheet.scrollTop;
     var active = document.activeElement && ui.tkSheet.contains(document.activeElement) ? document.activeElement.getAttribute('data-act') || document.activeElement.getAttribute('data-f') : null;
+    var keepToast = keepToastIn(ui.tkSheet);
     ui.tkSheet.textContent = '';
     var body = h('div', { class: 'sheet-b' });
-    var meta = [h('span', null, 'Reported by ' + personName(t.reporter) + (t.createdAt ? ' · ' + fmtDateTime(t.createdAt) : ''))];
-    if (t.assignee) meta.push(h('span', null, (t.status === 'closed' ? 'Retested by ' : 'Retest by ') + (ME && t.assignee.id === ME.id ? 'you' : personName(t.assignee))));
+    var meta = [h('span', null, (feat ? 'Requested by ' : 'Reported by ') + personName(t.reporter) + (t.createdAt ? ' · ' + fmtDateTime(t.createdAt) : ''))];
+    if (t.assignee) {
+      var who = ME && t.assignee.id === ME.id ? 'you' : personName(t.assignee);
+      meta.push(h('span', null, (t.status === 'closed' ? (feat ? 'Verified by ' : 'Retested by ') : (feat ? 'To verify: ' : 'Retest by ')) + who));
+    }
     if (t.status === 'closed' && t.closedAt) meta.push(h('span', null, 'Closed ' + fmtDateTime(t.closedAt) + (t.closedBy ? ' by ' + personName(t.closedBy) : '')));
     append(body, [h('h2', { class: 'tk-title', id: 'tks-h' }, t.title || 'Untitled'), h('p', { class: 'tk-meta' }, meta)]);
     var e = t.testId && TESTS[t.testId];
@@ -5045,14 +5879,21 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       ]));
     } else if (t.testId) {
       body.appendChild(h('div', { class: 'tk-test static' }, h('span', { class: 'gl-t' }, [h('b', null, t.testTitle || t.testId), h('span', null, t.testId + ' · not in this version of the guide')])));
+    } else {
+      body.appendChild(h('p', { class: 'tk-where' }, [icon(feat ? 'grid' : 'flag'), h('span', null, wherePath(t) || 'No module given')]));
     }
     if (perms.retest) body.appendChild(retestBox(t, keepNote));
     if (st.editing) body.appendChild(editForm(t));
     else {
-      body.appendChild(h('section', { class: 'tk-sec', 'aria-labelledby': 'tks-dh' }, [
-        h('h3', { id: 'tks-dh' }, ['Description', perms.edit ? h('button', { type: 'button', class: 'btn plain', 'data-act': 'tk-edit' }, 'Edit') : null]),
-        h('p', { class: 'tk-desc' + (t.description ? '' : ' none') }, t.description || 'No description.')
-      ]));
+      var structured = Pure.hasDetails(t);
+      if (structured) append(body, detailSections(t));
+      if (structured && perms.edit) body.appendChild(h('div', { class: 'tk-editrow' }, h('button', { type: 'button', class: 'btn plain', 'data-act': 'tk-edit' }, 'Edit details')));
+      if (!structured || t.description) {
+        body.appendChild(h('section', { class: 'tk-sec', 'aria-labelledby': 'tks-dh' }, [
+          h('h3', { id: 'tks-dh' }, [structured ? 'Anything else' : 'Description', perms.edit && !structured ? h('button', { type: 'button', class: 'btn plain', 'data-act': 'tk-edit' }, 'Edit') : null]),
+          h('p', { class: 'tk-desc' + (t.description ? '' : ' none') }, t.description || 'No description.')
+        ]));
+      }
     }
     if (d.shots.length || perms.addShot) {
       var thumbs = h('ul', { class: 'thumbs' }, d.shots.map(function (x, i) {
@@ -5064,7 +5905,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         ]);
       }));
       body.appendChild(h('section', { class: 'tk-sec', 'aria-labelledby': 'tks-sh' }, [
-        h('h3', { id: 'tks-sh' }, ['Screenshots ' + (d.shots.length ? '(' + d.shots.length + ')' : ''),
+        h('h3', { id: 'tks-sh' }, [(feat ? 'Mock-ups and screenshots ' : 'Screenshots ') + (d.shots.length ? '(' + d.shots.length + ')' : ''),
           perms.addShot && !perms.retest ? h('button', { type: 'button', class: 'btn plain', 'data-act': 'tk-attach' }, [icon('clip'), 'Add']) : null]),
         perms.addShot && !perms.retest ? h('span', { class: 'busy', hidden: true }) : null,
         d.shots.length ? thumbs : h('p', { class: 'tk-desc none' }, 'No screenshots.')
@@ -5074,7 +5915,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       return h('li', null, [
         h('span', { class: 'avatar' + (ev.actor ? '' : ' sys'), 'aria-hidden': 'true' }, ev.actor ? Pure.initials(ev.actor.name) : '?'),
         h('div', null, [
-          h('div', { class: 'ev' }, [h('b', null, ev.actor ? (ME && ev.actor.id === ME.id ? 'You' : personName(ev.actor)) : 'Former member'), h('span', null, eventText(ev)), h('span', { class: 'when' }, ev.at ? fmtDateTime(ev.at) : '')]),
+          h('div', { class: 'ev' }, [h('b', null, ev.actor ? (ME && ev.actor.id === ME.id ? 'You' : personName(ev.actor)) : 'Former member'), h('span', null, eventText(ev, t.kind)), h('span', { class: 'when' }, ev.at ? fmtDateTime(ev.at) : '')]),
           ev.note ? h('p', { class: 'note' }, ev.note) : null
         ])
       ]);
@@ -5090,7 +5931,8 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       acts.push(cform);
     }
     body.appendChild(h('section', { class: 'tk-sec', 'aria-labelledby': 'tks-ah' }, acts));
-    append(ui.tkSheet, [sheetHead([h('span', { class: 'tk-key' }, t.key), tkStatusEl(t), sevEl(t.severity)]), body]);
+    append(ui.tkSheet, [sheetHead([kindEl(t), h('span', { class: 'tk-key' }, t.key), tkStatusEl(t), weightEl(t)]), body]);
+    keepToast();
     if (perms.retest) paintExtra(ui.tkSheet, st.retestShots, 'rt-del-shot');
     ui.tkSheet.scrollTop = scrollTop;
     each(ui.tkSheet.querySelectorAll('textarea'), function (x) { if (x.value) autosize(x); });
@@ -5098,55 +5940,107 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     if (back) back.focus({ preventScroll: true });
   }
   function retestBox(t, keepNote) {
-    var note = h('textarea', { id: 'rt-note', 'data-f': 'rt-note', rows: '2', maxlength: '4000', placeholder: 'What you saw when you ran it again', 'aria-describedby': 'rt-note-h' });
+    var feat = t.kind === 'feature';
+    var note = h('textarea', { id: 'rt-note', 'data-f': 'rt-note', rows: '2', maxlength: '4000', placeholder: feat ? 'What you saw when you tried it' : 'What you saw when you ran it again', 'aria-describedby': 'rt-note-h' });
     note.value = keepNote;
     note.addEventListener('input', function () { autosize(note); });
     return h('section', { class: 'tk-retest', 'aria-labelledby': 'rt-h' }, [
-      h('h3', { id: 'rt-h' }, 'Check the fix'),
-      h('p', null, 'Run ' + (t.testId || 'the test') + ' again. If it works, close the ticket; if not, send it back with a note.'),
-      h('div', null, [h('label', { class: 'field-label', for: 'rt-note' }, 'Note'), h('p', { class: 'hint', id: 'rt-note-h' }, 'Required if it is still broken.'), note]),
+      h('h3', { id: 'rt-h' }, feat ? 'Check the feature' : 'Check the fix'),
+      h('p', null, feat ? 'Try it out against what was asked. If it does the job, close the request; if not, send it back with a note.'
+        : 'Run ' + (t.testId || 'the steps') + ' again. If it works, close the ticket; if not, send it back with a note.'),
+      h('div', null, [h('label', { class: 'field-label', for: 'rt-note' }, 'Note'), h('p', { class: 'hint', id: 'rt-note-h' }, feat ? 'Required if it is not done yet.' : 'Required if it is still broken.'), note]),
       shotsHead('Screenshots', 'rt-attach', 'Attach'),
       h('ul', { class: 'thumbs', 'data-extra': '1' }),
       h('p', { class: 'form-err', role: 'alert', hidden: true, 'data-f': 'rt-err' }),
       h('div', { class: 'tk-actions' }, [
-        h('button', { type: 'button', class: 'btn pass', 'data-act': 'rt-pass' }, [icon('check'), 'Fixed — close']),
-        h('button', { type: 'button', class: 'btn danger', 'data-act': 'rt-fail' }, [icon('warn'), 'Still broken'])
+        h('button', { type: 'button', class: 'btn pass', 'data-act': 'rt-pass' }, [icon('check'), feat ? 'Done — close' : 'Fixed — close']),
+        h('button', { type: 'button', class: 'btn danger', 'data-act': 'rt-fail' }, [icon('warn'), feat ? 'Not yet' : 'Still broken'])
       ])
     ]);
   }
+  /* Edit (reporter while open): title, severity or priority, the structured fields and the notes. */
   function editForm(t) {
-    var title = h('input', { type: 'text', id: 'tke-title', maxlength: '200', value: t.title });
-    title.value = t.title;
-    var desc = h('textarea', { id: 'tke-desc', rows: '5', maxlength: '8000' });
-    desc.value = t.description;
-    desc.addEventListener('input', function () { autosize(desc); });
-    var seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 'tke-sev-l' }, Pure.SEVERITIES.map(function (sv) {
-      return h('label', null, [h('input', { type: 'radio', name: 'tke-sev', value: sv, checked: sv === t.severity }), h('span', null, [h('i', { class: 'sev-d ' + sv, 'aria-hidden': 'true' }), Pure.SEVERITY_LABEL[sv]])]);
-    }));
+    var feat = t.kind === 'feature';
     var err = h('p', { class: 'form-err', role: 'alert', hidden: true });
     var save = h('button', { type: 'submit', class: 'btn primary' }, 'Save');
-    var f = h('form', { class: 'form tk-sec', novalidate: true, 'aria-label': 'Edit ticket' }, [
-      h('div', null, [h('label', { class: 'field-label', for: 'tke-title' }, 'Title'), title]),
-      h('div', null, [h('span', { class: 'field-label', id: 'tke-sev-l' }, 'Severity'), seg]),
-      h('div', null, [h('label', { class: 'field-label', for: 'tke-desc' }, 'Description'), desc]),
+    var rows = [];
+    var inputs = {};
+    function textRow(key, label, area, rowsN) {
+      var id = 'tke-' + key;
+      var el = area ? h('textarea', { id: id, rows: String(rowsN || 3) }) : h('input', { type: 'text', id: id });
+      el.value = key === 'title' ? t.title : key === 'description' ? t.description : (t.details[key] || '');
+      if (area) el.addEventListener('input', function () { autosize(el); });
+      inputs[key] = el;
+      rows.push(h('div', null, [h('label', { class: 'field-label', for: id }, label), el]));
+    }
+    function segRow(key, label, list, labels, cur, dots) {
+      var seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 'tke-' + key + '-l' }, list.map(function (v) {
+        return h('label', null, [h('input', { type: 'radio', name: 'tke-' + key, value: v, checked: v === cur }), h('span', null, [dots ? h('i', { class: 'sev-d ' + v, 'aria-hidden': 'true' }) : null, labels[v]])]);
+      }));
+      inputs[key] = seg;
+      rows.push(h('div', null, [h('span', { class: 'field-label', id: 'tke-' + key + '-l' }, label), seg]));
+    }
+    var structured = Pure.hasDetails(t);
+    textRow('title', 'Title');
+    if (feat) segRow('priority', 'Priority', Pure.PRIORITIES, Pure.PRIORITY_LABEL, t.priority);
+    else segRow('severity', 'Severity', Pure.SEVERITIES, Pure.SEVERITY_LABEL, t.severity, true);
+    if (structured) {
+      if (feat) {
+        textRow('problem', 'Problem or need', true); textRow('proposal', 'What it should do', true); textRow('users', 'Who needs it');
+        textRow('benefit', 'Why it matters', true, 2); textRow('acceptance', 'How we’ll know it’s done (one point per line)', true); textRow('examples', 'Examples or links', true, 2);
+      } else {
+        textRow('steps', 'Steps to reproduce', true, 4); textRow('expected', 'Expected result', true, 2); textRow('actual', 'Actual result', true, 2);
+        segRow('frequency', 'How often', Pure.FREQUENCIES, Pure.FREQUENCY_LABEL, t.details.frequency);
+        textRow('environment', 'Environment'); textRow('account', 'Account or role used');
+      }
+    }
+    textRow('description', structured ? 'Anything else' : 'Description', true, structured ? 3 : 5);
+    var f = h('form', { class: 'form tk-sec', novalidate: true, 'aria-label': 'Edit ticket' }, rows.concat([
       err,
       h('div', { class: 'tk-actions', style: 'justify-content:flex-end' }, [h('button', { type: 'button', class: 'btn', 'data-act': 'tk-edit-cancel' }, 'Cancel'), save])
-    ]);
+    ]));
+    function val(key) {
+      var el = inputs[key];
+      if (!el) return undefined;
+      if (el.tagName === 'DIV') { var c = el.querySelector('input:checked'); return c ? c.value : ''; }
+      return el.value;
+    }
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var st = tkState;
       if (!st || st.busy) return;
-      var nt = title.value.trim();
-      if (!nt) { err.textContent = 'The title can’t be empty.'; err.hidden = false; title.focus(); return; }
-      var sv = f.querySelector('input[name="tke-sev"]:checked');
+      var v = { moduleId: t.moduleId, areaId: t.areaId, testId: t.testId, title: val('title'), description: val('description'), severity: val('severity'), priority: val('priority'), details: {} };
+      Pure.DETAIL_FIELDS[t.kind].forEach(function (x) { v.details[x[0]] = structured ? val(x[0]) : t.details[x[0]]; });
+      var errs = structured ? Pure.feedbackErrors(t.kind, v) : {};
+      if (!structured) {
+        if (!String(v.title).trim()) errs.title = 'The title can’t be empty.';
+        if (String(v.title).trim().length > 200) errs.title = 'Keep the title under 200 characters.';
+      }
+      delete errs.moduleId; delete errs.areaId;
+      var keys = Object.keys(errs);
+      if (keys.length) {
+        err.textContent = errs[keys[0]] + (keys.length > 1 ? ' (' + (keys.length - 1) + ' more to fix)' : '');
+        err.hidden = false;
+        var fe = inputs[keys[0]];
+        if (fe) (fe.tagName === 'DIV' ? fe.querySelector('input') : fe).focus();
+        return;
+      }
       var patch = {};
+      var nt = String(v.title).trim();
       if (nt !== t.title) patch.title = nt;
-      if (desc.value !== t.description) patch.description = desc.value;
-      if (sv && sv.value !== t.severity) patch.severity = sv.value;
+      if (v.description !== t.description) patch.description = v.description;
+      if (!feat && v.severity && v.severity !== t.severity) patch.severity = v.severity;
+      if (feat && v.priority && v.priority !== t.priority) patch.priority = v.priority;
+      if (structured) {
+        var nd = {};
+        var changed = false;
+        Pure.DETAIL_FIELDS[t.kind].forEach(function (x) { nd[x[0]] = String(v.details[x[0]] || '').trim(); if (nd[x[0]] !== t.details[x[0]]) changed = true; });
+        if (changed) patch.details = nd;
+      }
       if (!Object.keys(patch).length) { st.editing = false; renderTicketSheet(); return; }
       st.busy = true;
       save.disabled = true;
-      api('PATCH', '/api/tickets/' + st.number, patch).then(function (res) {
+      api('PATCH', '/api/tickets/' + encodeURIComponent(st.key), patch).then(function (res) {
         st.busy = false;
         save.disabled = false;
         if (!res.ok) { err.textContent = tkErr(res, 'The changes were not saved.'); err.hidden = false; if (STALE_CODES.indexOf(errCode(res)) >= 0 || res.status === 403) { st.editing = false; loadTicket(); } return; }
@@ -5157,7 +6051,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         if (t.testId) loadTestTickets(t.testId, true);
       }, function () { st.busy = false; save.disabled = false; err.textContent = TK_NET; err.hidden = false; });
     });
-    setTimeout(function () { autosize(desc); title.focus(); }, 0);
+    setTimeout(function () { each(f.querySelectorAll('textarea'), autosize); inputs.title.focus(); }, 0);
     return f;
   }
   function submitComment(ta, err, btn) {
@@ -5168,7 +6062,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     if (!note) { err.textContent = 'Write a comment first.'; err.hidden = false; ta.focus(); return; }
     st.busy = true;
     btn.disabled = true;
-    api('POST', '/api/tickets/' + st.number + '/comments', { note: note.slice(0, 4000) }).then(function (res) {
+    api('POST', '/api/tickets/' + encodeURIComponent(st.key) + '/comments', { note: note.slice(0, 4000) }).then(function (res) {
       st.busy = false;
       btn.disabled = false;
       if (!res.ok) { err.textContent = tkErr(res, 'The comment was not added.'); err.hidden = false; return; }
@@ -5185,16 +6079,16 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
     var err = ui.tkSheet.querySelector('[data-f="rt-err"]');
     var note = noteEl ? noteEl.value.trim() : '';
     err.hidden = true;
-    if (outcome === 'fail' && !note) { err.textContent = 'Say what is still broken, so it can be fixed.'; err.hidden = false; noteEl.focus(); return; }
+    if (outcome === 'fail' && !note) { err.textContent = t.kind === 'feature' ? 'Say what is still missing, so it can be finished.' : 'Say what is still broken, so it can be fixed.'; err.hidden = false; noteEl.focus(); return; }
     st.busy = true;
     var btns = ui.tkSheet.querySelectorAll('.tk-actions .btn');
     each(btns, function (b) { b.disabled = true; });
     function fail(msg) { st.busy = false; each(btns, function (b) { b.disabled = false; }); err.textContent = msg; err.hidden = false; }
     var shots = st.retestShots;
-    (shots.length ? uploadTicketShots(st.number, shots) : Promise.resolve([])).then(function (failed) {
+    (shots.length ? uploadTicketShots(st.key, shots) : Promise.resolve([])).then(function (failed) {
       st.retestShots = failed;
       if (failed.length) { paintExtra(ui.tkSheet, failed, 'rt-del-shot'); fail(plural(failed.length, 'screenshot') + ' could not be uploaded. Try again, or remove ' + (failed.length === 1 ? 'it' : 'them') + '.'); return; }
-      return api('POST', '/api/tickets/' + st.number + '/retest', { outcome: outcome, note: note.slice(0, 4000) }).then(function (res) {
+      return api('POST', '/api/tickets/' + encodeURIComponent(st.key) + '/retest', { outcome: outcome, note: note.slice(0, 4000) }).then(function (res) {
         if (!res.ok) {
           fail(tkErr(res, 'That did not go through. Try again.'));
           if (STALE_CODES.indexOf(errCode(res)) >= 0 || res.status === 403) { st.busy = false; loadTicket(); }
@@ -5204,9 +6098,9 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         if (noteEl) noteEl.value = '';
         /* Still broken clears the assignee, so someone who did not report it loses access: close the sheet. */
         if (outcome === 'fail') closeTicketSheet();
-        toast(outcome === 'pass' ? t.key + ' closed as fixed' : t.key + ' sent back: still broken');
+        toast(outcome === 'pass' ? t.key + (t.kind === 'feature' ? ' closed as done' : ' closed as fixed') : t.key + (t.kind === 'feature' ? ' sent back: not done yet' : ' sent back: still broken'));
         announce(outcome === 'pass' ? t.key + ' closed.' : t.key + ' reopened.');
-        if (outcome === 'pass' && t.testId) refreshResult(t.testId);
+        if (outcome === 'pass' && t.kind === 'bug' && t.testId) refreshResult(t.testId);
         if (outcome === 'pass') loadTicket();
         loadMyTickets(true);
         if (t.testId) loadTestTickets(t.testId, true);
@@ -5253,8 +6147,9 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
       }
       case 'tk-reload': myTk.failed = false; renderTicketsPage(); break;
       case 'rep-close': closeDialog(ui.repSheet); break;
+      case 'fb-clear': clearFeedback(); break;
       case 'rep-attach': tkAttachFor = 'report'; ui.tkShotInput.click(); break;
-      case 'rep-del-shot': if (repState) { repState.extra.splice(Number(el.getAttribute('data-i')), 1); paintExtra(ui.repSheet, repState.extra, 'rep-del-shot'); } break;
+      case 'rep-del-shot': if (repState) { repState.extra.splice(Number(el.getAttribute('data-i')), 1); paintExtra(repState.root, repState.extra, 'rep-del-shot'); } break;
       case 'rt-attach': tkAttachFor = 'retest'; ui.tkShotInput.click(); break;
       case 'rt-del-shot': if (tkState) { tkState.retestShots.splice(Number(el.getAttribute('data-i')), 1); paintExtra(ui.tkSheet, tkState.retestShots, 'rt-del-shot'); } break;
       case 'tk-attach': tkAttachFor = 'ticket'; ui.tkShotInput.click(); break;
@@ -5270,7 +6165,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
         break;
       }
       case 'tk-close': closeTicketSheet(); break;
-      case 'tk-retry': openTicket(tkState ? tkState.number : 0); break;
+      case 'tk-retry': if (tkState) openTicket(tkState.key); break;
       case 'tk-edit': if (tkState) { tkState.editing = true; renderTicketSheet(); } break;
       case 'tk-edit-cancel': if (tkState) { tkState.editing = false; renderTicketSheet(); } break;
       case 'rt-pass': submitRetest('pass'); break;

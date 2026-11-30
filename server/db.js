@@ -153,6 +153,52 @@ ALTER TABLE screenshots ADD COLUMN IF NOT EXISTS ticket_id uuid REFERENCES ticke
 CREATE INDEX IF NOT EXISTS screenshots_ticket_idx ON screenshots(ticket_id);
 `,
   },
+  {
+    // Feature requests and structured bug reports. Every existing ticket becomes a bug with its
+    // number unchanged. Numbers are unique per kind: the new (kind, number) index is created before
+    // the old unique constraint on number is dropped, all in this step's transaction. Safe to re-run.
+    id: 3,
+    sql: `
+CREATE SEQUENCE IF NOT EXISTS feature_number_seq;
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'bug';
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS area_id text;
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS priority text;
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS details jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE tickets DROP CONSTRAINT IF EXISTS tickets_kind_check;
+ALTER TABLE tickets ADD CONSTRAINT tickets_kind_check CHECK (kind IN ('bug', 'feature'));
+ALTER TABLE tickets DROP CONSTRAINT IF EXISTS tickets_priority_check;
+ALTER TABLE tickets ADD CONSTRAINT tickets_priority_check CHECK (priority IN ('must', 'should', 'nice'));
+ALTER TABLE tickets DROP CONSTRAINT IF EXISTS tickets_details_check;
+ALTER TABLE tickets ADD CONSTRAINT tickets_details_check CHECK (jsonb_typeof(details) = 'object');
+CREATE UNIQUE INDEX IF NOT EXISTS tickets_kind_number_idx ON tickets(kind, number);
+DO $$
+DECLARE c record;
+BEGIN
+  -- The old single-column unique constraint on number (Postgres names it tickets_number_key).
+  FOR c IN
+    SELECT con.conname FROM pg_constraint con
+    JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attname = 'number'
+    WHERE con.conrelid = 'tickets'::regclass AND con.contype = 'u' AND con.conkey = ARRAY[a.attnum]
+  LOOP
+    EXECUTE format('ALTER TABLE tickets DROP CONSTRAINT %I', c.conname);
+  END LOOP;
+  -- The old close-reason check allowed bug reasons only; the kind-aware one is added below.
+  FOR c IN
+    SELECT con.conname FROM pg_constraint con
+    WHERE con.conrelid = 'tickets'::regclass AND con.contype = 'c' AND con.conname <> 'tickets_close_reason_kind_check'
+      AND pg_get_constraintdef(con.oid) LIKE '%close_reason%'
+  LOOP
+    EXECUTE format('ALTER TABLE tickets DROP CONSTRAINT %I', c.conname);
+  END LOOP;
+END $$;
+ALTER TABLE tickets DROP CONSTRAINT IF EXISTS tickets_close_reason_kind_check;
+ALTER TABLE tickets ADD CONSTRAINT tickets_close_reason_kind_check CHECK (
+  close_reason IS NULL
+  OR (kind = 'bug' AND close_reason IN ('fixed', 'wont_fix', 'duplicate', 'not_a_bug'))
+  OR (kind = 'feature' AND close_reason IN ('done', 'wont_do', 'duplicate', 'already_exists')));
+CREATE INDEX IF NOT EXISTS tickets_kind_status_idx ON tickets(kind, status);
+`,
+  },
 ];
 export { MIGRATIONS };
 

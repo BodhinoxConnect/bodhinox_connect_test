@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
-<title>Admin · Bodhinox Connect Testing</title>
+<title>Bodhinox Connect Quality Hub · Admin</title>
+<link rel="icon" type="image/png" href="__FAVICON_SRC__">
 <style>
 /* Tokens copied from template.html so the admin page matches the tester app. */
 :root {
@@ -227,6 +228,13 @@ input:focus, select:focus { outline: none; border-color: var(--accent); box-shad
 .pill.sev-high { background: var(--blocked-soft); color: var(--blocked); }
 .pill.sev-medium { background: var(--medium-soft); color: var(--medium); }
 .pill.sev-low { background: var(--notrun-soft); color: var(--notrun); }
+.pill.pri-must { background: var(--fail-soft); color: var(--fail); }
+.pill.pri-should { background: var(--accent-soft); color: var(--accent-text); }
+.pill.pri-nice { background: var(--notrun-soft); color: var(--notrun); }
+.kind { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; line-height: 1; padding: 4px 8px 4px 6px; border-radius: 6px; white-space: nowrap; }
+.kind svg.i { width: 14px; height: 14px; stroke-width: 2; }
+.kind.bug { background: var(--fail-soft); color: var(--fail); }
+.kind.feat { background: var(--accent-soft); color: var(--accent-text); }
 .dot.sev-critical { background: var(--fail); } .dot.sev-high { background: var(--blocked); } .dot.sev-medium { background: var(--medium); } .dot.sev-low { background: var(--notrun); }
 
 /* ---------- Top bar ---------- */
@@ -238,10 +246,10 @@ input:focus, select:focus { outline: none; border-color: var(--accent); box-shad
   border-bottom: 1px solid var(--hairline);
 }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.brand-mark { width: 28px; height: 28px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
-.brand-mark svg { width: 17px; height: 17px; }
-.brand strong { font-size: 15px; font-weight: 600; white-space: nowrap; }
-.brand span { font-size: 13px; color: var(--text-3); white-space: nowrap; }
+.brand-mark { width: 28px; height: 28px; border-radius: 7px; display: block; flex: none; object-fit: contain; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.brand strong { font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-spacer { flex: 1; }
 .updated { font-size: 12px; color: var(--text-3); white-space: nowrap; margin-right: 4px; }
 .me { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); padding: 0 6px; min-width: 0; }
@@ -284,6 +292,8 @@ main { padding: 28px 32px 64px; min-width: 0; outline: none; }
 .filters > * { flex: 1 1 180px; min-width: 0; }
 .filters .search { flex: 2 1 260px; }
 .filters .seg { flex: 0 0 auto; }
+.seg label > span svg.i { width: 16px; height: 16px; }
+.filters.tk-kinds { margin-bottom: 10px; }
 .count-line { font-size: 13px; color: var(--text-2); margin: 0 4px 10px; }
 
 /* ---------- Cards and grouped lists ---------- */
@@ -478,6 +488,28 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .t-head h2 { font-size: 20px; overflow-wrap: anywhere; }
 .t-head .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
+.t-head p { margin-top: 2px; overflow-wrap: anywhere; }
+.rep-item { padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+.rep-item + .rep-item { border-top: 1px solid var(--hairline); }
+.rep-item.inline { flex-direction: row; gap: 12px; align-items: baseline; }
+.rep-item.inline .rep-k { flex: 0 0 150px; }
+.rep-k { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.rep-v { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.rep-v.none { color: var(--text-3); font-style: italic; }
+.donelist { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; white-space: normal; }
+.donelist li { display: flex; gap: 10px; align-items: flex-start; }
+.donelist .box { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--hairline-strong); flex: none; margin-top: 2px; }
+.ed-group { font-size: 13px; font-weight: 600; color: var(--text); margin: 6px 0 -4px; }
+.ed-group:first-child { margin-top: 0; }
+.ed-field { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; min-width: 0; }
+.ed-field .hint { margin-top: 4px; }
+.ed-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.ed-field .seg, .panel fieldset .seg { display: flex; }
+.ed-field .seg label, .panel fieldset .seg label { flex: 1 1 auto; }
+.ed-field .seg label > span, .panel fieldset .seg label > span { justify-content: center; padding: 6px 10px; }
+.req { font-size: 11px; font-weight: 600; color: var(--text-3); margin-left: 4px; }
+select[disabled] { opacity: 0.55; cursor: not-allowed; }
+
 /* Lightbox */
 dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; }
 dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.82); }
@@ -510,7 +542,10 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
 }
 @media (max-width: 760px) {
   .topbar { padding: 0 6px 0 16px; padding-top: env(safe-area-inset-top); height: calc(var(--topbar-h) + env(safe-area-inset-top)); }
-  .brand span, .me b, .updated { display: none; }
+  .me, .updated { display: none; }
+  .topbar { gap: 0; }
+  .topbar .icon-btn { width: 40px; }
+  .topbar .btn.plain { padding-left: 8px; padding-right: 8px; }
   .shell { display: block; }
   .sidebar {
     position: fixed; top: auto; bottom: 0; left: 0; right: 0; height: auto; z-index: 30;
@@ -552,6 +587,9 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   .kv > div.k { padding-bottom: 0; border-top: 1px solid var(--hairline); }
   .kv > div.v { border-top: 0; padding-top: 2px; }
   .kv > div:first-child { border-top: 0; }
+  .rep-item.inline { flex-direction: column; gap: 4px; }
+  .rep-item.inline .rep-k { flex: none; }
+  .ed-pair { grid-template-columns: minmax(0, 1fr); }
   .mod-prog .name { flex-basis: 45%; }
   .tl time { width: 84px; }
   .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -568,9 +606,8 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
 <div id="app" hidden>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" class="i"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span>
-      <strong>Admin</strong>
-      <span>Bodhinox Connect Testing</span>
+      <img class="brand-mark" src="__BRAND_MARK_SRC__" alt="" width="28" height="28">
+      <span class="brand-text"><strong>Bodhinox Connect</strong><span class="brand-sub">Quality Hub · Admin</span></span>
     </div>
     <div class="bar-spacer"></div>
     <span class="updated" id="updated" aria-live="polite"></span>
@@ -671,7 +708,9 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     search: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'),
     sun: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>'),
     moon: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'),
-    download: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>')
+    download: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'),
+    bug: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7.5a4 4 0 0 1 8 0v1H8z"/><rect x="6.5" y="8.5" width="11" height="11" rx="5.5"/><path d="M12 12v7.5M3.5 13h3M17.5 13h3"/></svg>'),
+    bulb: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2V17h5v-1c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>')
   };
 
   /* ---------- Formatting ---------- */
@@ -681,12 +720,29 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   function statusPill(s) { var k = statusKey(s); return html`<span class="pill ${k}"><span class="dot ${k}" aria-hidden="true"></span>${STATUS_LABEL[k]}</span>`; }
   function accountPill(s) { var k = ACCOUNT_LABEL[s] ? s : 'disabled'; return html`<span class="pill ${k}">${ACCOUNT_LABEL[k] || s}</span>`; }
   var T_STATUS = { open: 'Open', in_progress: 'In progress', retest: 'Ready for retest', reopened: 'Reopened', closed: 'Closed' };
+  var T_STATUS_FEAT = { open: 'Submitted', in_progress: 'In progress', retest: 'Ready to verify', reopened: 'Reopened', closed: 'Closed' };
   var T_REASON = { fixed: 'Fixed', wont_fix: 'Won’t fix', duplicate: 'Duplicate', not_a_bug: 'Not a bug' };
+  var T_REASON_FEAT = { done: 'Done', wont_do: 'Won’t do', duplicate: 'Duplicate', already_exists: 'Already exists' };
   var SEVERITY = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' };
   var SEV_ORDER = ['critical', 'high', 'medium', 'low'];
-  function tStatusLabel(t) { var l = T_STATUS[t.status] || t.status || ''; return t.status === 'closed' && T_REASON[t.closeReason] ? l + ' · ' + T_REASON[t.closeReason] : l; }
+  var PRIORITY = { must: 'Must have', should: 'Should have', nice: 'Nice to have' };
+  var PRI_ORDER = ['must', 'should', 'nice'];
+  var FREQUENCY = { always: 'Always', sometimes: 'Sometimes', once: 'Only once' };
+  // Structured report fields per kind: [key, label, max length, required, kind of value]
+  var BUG_FIELDS = [['steps', 'Steps to reproduce', 4000, true], ['expected', 'Expected result', 2000, true], ['actual', 'Actual result', 2000, true],
+    ['frequency', 'How often', 0, true, 'choice'], ['environment', 'Environment', 300, false, 'line'], ['account', 'Account or role used', 200, false, 'line']];
+  var FEAT_FIELDS = [['problem', 'Problem or need', 4000, true], ['proposal', 'What it should do', 4000, true], ['users', 'Who needs it', 300, false, 'line'],
+    ['benefit', 'Why it matters', 2000, false], ['acceptance', 'Done when', 4000, false, 'list'], ['examples', 'Examples or links', 1000, false, 'links']];
+  function isFeat(t) { return !!t && t.kind === 'feature'; }
+  function tStatusMap(t) { return isFeat(t) ? T_STATUS_FEAT : T_STATUS; }
+  function tReasonMap(t) { return isFeat(t) ? T_REASON_FEAT : T_REASON; }
+  function tReasonLabel(t) { return tReasonMap(t)[t.closeReason] || T_REASON[t.closeReason] || T_REASON_FEAT[t.closeReason] || ''; }
+  function tStatusLabel(t) { var l = tStatusMap(t)[t.status] || t.status || ''; var r = tReasonLabel(t); return t.status === 'closed' && r ? l + ' · ' + r : l; }
   function tStatusPill(t) { return html`<span class="pill t-${T_STATUS[t.status] ? t.status : 'closed'}">${tStatusLabel(t)}</span>`; }
   function sevPill(s) { var k = SEVERITY[s] ? s : 'medium'; return html`<span class="pill sev-${k}"><span class="dot sev-${k}" aria-hidden="true"></span>${SEVERITY[k]}</span>`; }
+  function priPill(p) { var k = PRIORITY[p] ? p : 'should'; return html`<span class="pill pri-${k}">${PRIORITY[k]}</span>`; }
+  function kindBadge(t) { return isFeat(t) ? html`<span class="kind feat">${IC.bulb}Feature</span>` : html`<span class="kind bug">${IC.bug}Bug</span>`; }
+  function weightPill(t) { return isFeat(t) ? priPill(t.priority) : sevPill(t.severity); }
   function personName(p) { return p && p.name ? p.name : 'Former member'; }
   function n(x) { x = Number(x); return isFinite(x) ? x : 0; }
   function fmtNum(x) { return n(x).toLocaleString('en-US'); }
@@ -736,7 +792,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     tests: { module: '', status: '', severity: '', q: '', items: null, cursor: null, error: null, loadingMore: false, seq: 0 },
     failures: { module: '', user: '', status: '', q: '', items: null, error: null, seq: 0 },
     activity: { module: '', user: '', status: '', q: '', items: null, error: null },
-    tickets: { tab: 'open', module: '', severity: '', reporter: '', assignee: '', q: '', items: null, total: undefined, cursor: null, counts: null, error: null, loadingMore: false, extraPages: false, seq: 0 },
+    tickets: { kind: '', tab: 'open', module: '', severity: '', reporter: '', assignee: '', q: '', items: null, total: undefined, cursor: null, counts: null, error: null, loadingMore: false, extraPages: false, seq: 0 },
     ticketBadge: null,        // open + reopened
     sheet: null,              // { kind: 'user'|'test', id, data, panel, busy, error, histLimit }
     resultsCache: {},         // userId -> { at, data }
@@ -795,14 +851,15 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       S.modules = []; S.testIndex = {}; S.totalTests = 0;
       mods.forEach(function (m) {
         if (!m || m.status === 'planned' || !Array.isArray(m.areas)) return;
-        var count = 0;
+        var count = 0; var areas = [];
         m.areas.forEach(function (a) {
+          if (a && a.id) areas.push({ id: a.id, title: a.title || a.id });
           (a.tests || []).forEach(function (t) {
             count++;
-            S.testIndex[t.id] = { title: t.title, moduleId: m.id, moduleTitle: m.title, areaTitle: a.title, severity: SEVERITY[t.severity] ? t.severity : 'medium' };
+            S.testIndex[t.id] = { title: t.title, moduleId: m.id, moduleTitle: m.title, areaId: a.id, areaTitle: a.title, severity: SEVERITY[t.severity] ? t.severity : 'medium' };
           });
         });
-        S.modules.push({ id: m.id, title: m.title, tests: count });
+        S.modules.push({ id: m.id, title: m.title, tests: count, areas: areas });
         S.totalTests += count;
       });
     });
@@ -810,6 +867,14 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   function moduleTitle(id) {
     for (var i = 0; i < S.modules.length; i++) if (S.modules[i].id === id) return S.modules[i].title;
     return id || '';
+  }
+  function moduleAreas(id) {
+    for (var i = 0; i < S.modules.length; i++) if (S.modules[i].id === id) return S.modules[i].areas || [];
+    return [];
+  }
+  function areaTitle(moduleId, areaId) {
+    var a = moduleAreas(moduleId).filter(function (x) { return x.id === areaId; })[0];
+    return a ? a.title : (areaId || '');
   }
   function testTitle(id) { var t = S.testIndex[id]; return t ? t.title : ''; }
   function testModule(id) { var t = S.testIndex[id]; return t ? t.moduleId : ''; }
@@ -917,7 +982,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     SECTIONS.forEach(function (s) { $('#sec-' + s).hidden = s !== name; });
     $all('[data-nav]').forEach(function (a) { if (a.getAttribute('data-nav') === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var titles = { overview: 'Overview', users: 'Users', tests: 'Test cases', failures: 'Failures', tickets: 'Tickets', activity: 'Activity' };
-    document.title = titles[name] + ' · Admin · Bodhinox Connect Testing';
+    document.title = titles[name] + ' · Bodhinox Connect Quality Hub · Admin';
     ensureShell(name);
     loadSection(name, false);
     if (focus) { var h1 = $('#sec-' + name + ' h1'); if (h1) h1.focus(); window.scrollTo(0, 0); }
@@ -928,7 +993,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       if (name === 'tests' && filter.module !== undefined) { S.tests.module = filter.module; S.tests.status = ''; S.tests.q = ''; S.tests.items = null; var sec = $('#sec-tests'); if (sec.firstChild) { sec.innerHTML = ''; } }
       if (name === 'tickets') {
         var T = S.tickets;
-        T.tab = filter.tab || 'all'; T.severity = filter.severity || ''; T.module = ''; T.reporter = ''; T.assignee = ''; T.q = '';
+        T.kind = filter.kind || ''; T.tab = filter.tab || 'all'; T.severity = filter.severity || ''; T.module = ''; T.reporter = ''; T.assignee = ''; T.q = '';
         T.items = null; T.error = null; var tks = $('#sec-tickets'); if (tks.firstChild) tks.innerHTML = '';
       }
     }
@@ -978,14 +1043,17 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         <div data-region="body"></div>`);
     } else if (name === 'tickets') {
       var T = S.tickets;
-      setHTML(sec, html`${head('Tickets', 'Bugs reported by testers, from report to retest.', html`<a class="btn" href="/api/admin/tickets/export.csv" download>${IC.download}Export CSV</a>`)}
+      setHTML(sec, html`${head('Tickets', 'Bugs and feature requests from testers, from report to verified.', html`<a class="btn" href="/api/admin/tickets/export.csv" download>${IC.download}Export CSV</a>`)}
+        <div class="filters tk-kinds"><div class="seg" role="radiogroup" aria-label="Kind" id="tickets-kind">${[['', 'All'], ['bug', 'Bugs'], ['feature', 'Features']].map(function (k) {
+          return html`<label><input type="radio" name="tkkind" value="${k[0]}"${raw(T.kind === k[0] ? ' checked' : '')}><span>${k[0] === 'bug' ? IC.bug : k[0] === 'feature' ? IC.bulb : ''}${k[1]}</span></label>`;
+        })}</div></div>
         <div class="filters"><div class="seg" role="radiogroup" aria-label="Ticket status" id="tickets-tabs">${ticketTabs()}</div></div>
         <div class="filters tk-filters">
           <div><label class="field-label" for="tk-module">Module</label><select id="tk-module">${moduleOptions(T.module, 'All modules')}</select></div>
-          <div><label class="field-label" for="tk-severity">Severity</label><select id="tk-severity"><option value="">Any severity</option>${SEV_ORDER.map(function (s) { return html`<option value="${s}"${raw(T.severity === s ? ' selected' : '')}>${SEVERITY[s]}</option>`; })}</select></div>
+          <div id="tk-severity-wrap"${raw(T.kind === 'feature' ? ' hidden' : '')}><label class="field-label" for="tk-severity">Severity</label><select id="tk-severity"><option value="">Any severity</option>${SEV_ORDER.map(function (s) { return html`<option value="${s}"${raw(T.severity === s ? ' selected' : '')}>${SEVERITY[s]}</option>`; })}</select></div>
           <div><label class="field-label" for="tk-reporter">Reporter</label><select id="tk-reporter">${userOptions(T.reporter, 'Anyone')}</select></div>
           <div><label class="field-label" for="tk-assignee">Assignee</label><select id="tk-assignee">${userOptions(T.assignee, 'Anyone')}</select></div>
-          <div class="search"><label class="field-label" for="tk-q">Search</label>${raw('<span style="position:relative;display:block">')}${IC.search}<input type="search" id="tk-q" placeholder="BUG number, title or description" autocomplete="off" value="${T.q}">${raw('</span>')}</div>
+          <div class="search"><label class="field-label" for="tk-q">Search</label>${raw('<span style="position:relative;display:block">')}${IC.search}<input type="search" id="tk-q" placeholder="BUG or FEAT number, title or description" autocomplete="off" value="${T.q}">${raw('</span>')}</div>
         </div>
         <div data-region="body"></div>`);
     } else if (name === 'activity') {
@@ -1043,7 +1111,8 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     if (name === 'overview') {
       p = api('GET', '/api/admin/overview' + qs({ tz: browserTZ() })).then(function (d) {
         S.overview = d || {}; S.loaded.overview = true;
-        if (S.overview.tickets) S.ticketBadge = n(S.overview.tickets.open) + n(S.overview.tickets.reopened);
+        var otk = S.overview.tickets;
+        if (otk) { var of = otk.features || {}; S.ticketBadge = n(otk.open) + n(otk.reopened) + n(of.open) + n(of.reopened); }
         updateBadge(); renderOverview();
       });
     } else if (name === 'users') {
@@ -1100,15 +1169,29 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     if (tk) {
       var bySev = tk.openBySeverity || {};
       var openish = n(tk.open) + n(tk.in_progress) + n(tk.retest) + n(tk.reopened);
-      bugs = html`<div><div class="card-head" style="padding:0 4px 10px"><div><h2>Bugs</h2><p>${fmtNum(openish)} not closed yet</p></div><a class="btn plain sm" href="#tickets">See tickets</a></div><div class="kpis">
+      bugs = html`<div><div class="card-head" style="padding:0 4px 10px"><div><h2>Bugs</h2><p>${fmtNum(openish)} not closed yet</p></div><button type="button" class="btn plain sm" data-act="goto" data-section="tickets" data-kind="bug" data-tab="all">See bugs</button></div><div class="kpis">
         ${SEV_ORDER.map(function (s) {
           var v = n(bySev[s]);
-          return html`<button type="button" class="card kpi${raw(s === 'critical' && v ? ' attention' : '')}" data-act="goto" data-section="tickets" data-tab="all" data-severity="${s}" aria-label="${SEVERITY[s]}: ${fmtNum(v)} not closed. See ${SEVERITY[s].toLowerCase()} tickets">
+          return html`<button type="button" class="card kpi${raw(s === 'critical' && v ? ' attention' : '')}" data-act="goto" data-section="tickets" data-kind="bug" data-tab="all" data-severity="${s}" aria-label="${SEVERITY[s]}: ${fmtNum(v)} not closed. See ${SEVERITY[s].toLowerCase()} tickets">
             <span class="label"><span class="dot sev-${s}" aria-hidden="true"></span>${SEVERITY[s]}</span><span class="value">${fmtNum(v)}</span><span class="sub">not closed</span></button>`;
         })}
-        <button type="button" class="card kpi" data-act="goto" data-section="tickets" data-tab="retest"><span class="label">Ready for retest</span><span class="value">${fmtNum(tk.retest)}</span><span class="sub">Waiting on testers</span></button>
-        <button type="button" class="card kpi${raw(n(tk.reopened) ? ' attention' : '')}" data-act="goto" data-section="tickets" data-tab="reopened"><span class="label">Reopened</span><span class="value">${fmtNum(tk.reopened)}</span><span class="sub">Still broken after a fix</span></button>
-        <button type="button" class="card kpi" data-act="goto" data-section="tickets" data-tab="closed"><span class="label">Closed</span><span class="value">${fmtNum(tk.closedLast7Days)}</span><span class="sub">in the last 7 days</span></button>
+        <button type="button" class="card kpi" data-act="goto" data-section="tickets" data-kind="bug" data-tab="retest"><span class="label">Ready for retest</span><span class="value">${fmtNum(tk.retest)}</span><span class="sub">Waiting on testers</span></button>
+        <button type="button" class="card kpi${raw(n(tk.reopened) ? ' attention' : '')}" data-act="goto" data-section="tickets" data-kind="bug" data-tab="reopened"><span class="label">Reopened</span><span class="value">${fmtNum(tk.reopened)}</span><span class="sub">Still broken after a fix</span></button>
+        <button type="button" class="card kpi" data-act="goto" data-section="tickets" data-kind="bug" data-tab="closed"><span class="label">Closed</span><span class="value">${fmtNum(tk.closedLast7Days)}</span><span class="sub">in the last 7 days</span></button>
+      </div></div>`;
+    }
+    var feats = '';
+    if (tk && tk.features) {
+      var ft = tk.features;
+      var fOpen = n(ft.open) + n(ft.in_progress) + n(ft.retest) + n(ft.reopened);
+      var fcard = function (tab, label, value, sub, attention) {
+        return html`<button type="button" class="card kpi${raw(attention ? ' attention' : '')}" data-act="goto" data-section="tickets" data-kind="feature" data-tab="${tab}"><span class="label">${label}</span><span class="value">${fmtNum(value)}</span><span class="sub">${sub}</span></button>`;
+      };
+      feats = html`<div><div class="card-head" style="padding:0 4px 10px"><div><h2>Feature requests</h2><p>${fmtNum(fOpen)} not closed yet${n(ft.reopened) ? ' · ' + fmtNum(ft.reopened) + ' reopened' : ''}</p></div><button type="button" class="btn plain sm" data-act="goto" data-section="tickets" data-kind="feature" data-tab="all">See requests</button></div><div class="kpis">
+        ${fcard('open', 'Submitted', ft.open, 'Waiting for a decision')}
+        ${fcard('in_progress', 'In progress', ft.in_progress, 'Being built')}
+        ${fcard('retest', 'Ready to verify', ft.retest, 'Waiting on testers')}
+        ${fcard('closed', 'Closed', ft.closedLast7Days, 'in the last 7 days')}
       </div></div>`;
     }
 
@@ -1132,12 +1215,12 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
 
     var bu = listOf(o.byUser, []);
     var testers = html`<div class="card"><div class="card-head"><h2>Testers</h2><a class="btn plain sm" href="#users">Manage users</a></div>
-      ${bu.length ? html`<div class="table-wrap"><table class="tbl-users"><thead><tr><th scope="col">Tester</th><th scope="col">Account</th><th class="n" scope="col">Done</th><th class="n" scope="col">Pass</th><th class="n" scope="col">Fail</th><th class="n" scope="col">Blocked</th>${tk ? html`<th class="n" scope="col">Bugs reported</th><th class="n" scope="col">To retest</th>` : ''}<th scope="col">Last active</th></tr></thead><tbody>
+      ${bu.length ? html`<div class="table-wrap"><table class="tbl-users"><thead><tr><th scope="col">Tester</th><th scope="col">Account</th><th class="n" scope="col">Done</th><th class="n" scope="col">Pass</th><th class="n" scope="col">Fail</th><th class="n" scope="col">Blocked</th>${tk ? html`<th class="n" scope="col">Tickets reported</th><th class="n" scope="col">To retest</th>` : ''}<th scope="col">Last active</th></tr></thead><tbody>
         ${bu.map(function (u) {
           return html`<tr><td><button type="button" class="linkish" data-act="open-user" data-id="${u.id}">${u.name}</button>${u.role === 'admin' ? html` <span class="pill role">Admin</span>` : ''}</td><td>${accountPill(u.status)}</td><td class="n">${fmtNum(u.done)}</td><td class="n">${fmtNum(u.pass)}</td><td class="n">${fmtNum(u.fail)}</td><td class="n">${fmtNum(u.blocked)}</td>${tk ? html`<td class="n">${fmtNum(u.ticketsReported)}</td><td class="n">${fmtNum(u.ticketsToRetest)}</td>` : ''}<td class="small muted">${timeTag(u.lastActiveAt)}</td></tr>`;
         })}</tbody></table></div>` : html`<div class="empty">No testers yet.</div>`}</div>`;
 
-    setHTML(region('overview'), html`<div class="stack">${kpis}${bugs}<div class="grid-2">${chart}${latest}</div>${modules}${testers}</div>`);
+    setHTML(region('overview'), html`<div class="stack">${kpis}${bugs}${feats}<div class="grid-2">${chart}${latest}</div>${modules}${testers}</div>`);
   }
   function normalizeDaily(daily) {
     var given = listOf(daily, []);
@@ -1224,7 +1307,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   function userTicketLine(u) {
     var rep = n(u.ticketsReported), re = n(u.ticketsToRetest);
     if (!rep && !re) return '';
-    return html`<span class="meta">${rep ? fmtNum(rep) + (rep === 1 ? ' bug reported' : ' bugs reported') : ''}${rep && re ? ' · ' : ''}${re ? fmtNum(re) + ' waiting for their retest' : ''}</span>`;
+    return html`<span class="meta">${rep ? fmtNum(rep) + (rep === 1 ? ' ticket reported' : ' tickets reported') : ''}${rep && re ? ' · ' : ''}${re ? fmtNum(re) + ' waiting for their retest' : ''}</span>`;
   }
 
   /* ---------- User actions ---------- */
@@ -1574,18 +1657,20 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
 
   /* ---------- Tickets ---------- */
   var T_TABS = [['open', 'Open'], ['in_progress', 'In progress'], ['retest', 'Ready for retest'], ['reopened', 'Reopened'], ['closed', 'Closed'], ['all', 'All']];
-  function ticketKey(t) { return t.key || ('BUG-' + String(n(t.number)).padStart(4, '0')); }
+  var T_TABS_FEAT = [['open', 'Submitted'], ['in_progress', 'In progress'], ['retest', 'Ready to verify'], ['reopened', 'Reopened'], ['closed', 'Closed'], ['all', 'All']];
+  function ticketTabList() { return S.tickets.kind === 'feature' ? T_TABS_FEAT : T_TABS; }
+  function ticketKey(t) { return t.key || ((isFeat(t) ? 'FEAT-' : 'BUG-') + String(n(t.number)).padStart(4, '0')); }
   function ticketTabs() {
     var c = S.tickets.counts;
-    return T_TABS.map(function (tb) {
+    return ticketTabList().map(function (tb) {
       var v = !c ? null : tb[0] === 'all' ? ['open', 'in_progress', 'retest', 'reopened', 'closed'].reduce(function (a, k) { return a + n(c[k]); }, 0) : n(c[tb[0]]);
       return html`<label><input type="radio" name="tktab" value="${tb[0]}"${raw(S.tickets.tab === tb[0] ? ' checked' : '')}><span>${tb[1]}${v !== null ? html` <b>${fmtNum(v)}</b>` : ''}</span></label>`;
     });
   }
-  function ticketsUnfiltered() { var T = S.tickets; return !T.module && !T.severity && !T.reporter && !T.assignee && !T.q.trim(); }
+  function ticketsUnfiltered() { var T = S.tickets; return !T.kind && !T.module && !T.severity && !T.reporter && !T.assignee && !T.q.trim(); }
   function loadTickets(more, silent) {
     var T = S.tickets; var seq = ++T.seq;
-    var params = { status: T.tab === 'all' ? '' : T.tab, module: T.module, severity: T.severity, reporter: T.reporter, assignee: T.assignee, q: T.q.trim() };
+    var params = { kind: T.kind, status: T.tab === 'all' ? '' : T.tab, module: T.module, severity: T.kind === 'feature' ? '' : T.severity, reporter: T.reporter, assignee: T.assignee, q: T.q.trim() };
     if (more) { params.cursor = T.cursor; T.loadingMore = true; renderTickets(); }
     else if (!silent || !T.items) { T.items = null; T.error = null; renderTickets(); }
     var unfiltered = ticketsUnfiltered();
@@ -1595,7 +1680,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       if (d && d.counts) { T.counts = d.counts; setTicketCounts(d.counts, unfiltered); }
       if (!more && d && d.total !== undefined) T.total = n(d.total);
       if (more) T.items = (T.items || []).concat(items);
-      else if (silent && T.items && T.extraPages) { var map = {}; items.forEach(function (x) { map[x.number] = x; }); T.items = T.items.map(function (x) { return map[x.number] || x; }); }
+      else if (silent && T.items && T.extraPages) { var map = {}; items.forEach(function (x) { map[ticketKey(x)] = x; }); T.items = T.items.map(function (x) { return map[ticketKey(x)] || x; }); }
       else T.items = items;
       if (more) T.extraPages = true; else if (!silent) T.extraPages = false;
       if (more || !silent || !T.extraPages) T.cursor = (d && d.nextCursor) || null;
@@ -1617,27 +1702,40 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     if (T.error) { setHTML(r, errorBox(T.error)); return; }
     if (!T.items) { setHTML(r, skeletonRows(6, false)); return; }
     if (!T.items.length) {
-      var label = T.tab === 'all' ? '' : (T_TABS.filter(function (x) { return x[0] === T.tab; })[0] || ['', ''])[1].toLowerCase() + ' ';
-      setHTML(r, emptyBox(ticketsUnfiltered() ? 'No ' + label + 'tickets.' : 'No ' + label + 'tickets match these filters.'));
+      var label = T.tab === 'all' ? '' : (ticketTabList().filter(function (x) { return x[0] === T.tab; })[0] || ['', ''])[1].toLowerCase() + ' ';
+      var noun = T.kind === 'feature' ? 'feature requests' : T.kind === 'bug' ? 'bugs' : 'tickets';
+      var others = T.module || (T.kind !== 'feature' && T.severity) || T.reporter || T.assignee || T.q.trim();
+      setHTML(r, emptyBox(others ? 'No ' + label + noun + ' match these filters.' : 'No ' + label + noun + '.'));
       return;
     }
     var shown = T.items.length;
-    var line = T.total !== undefined && T.total > shown ? fmtNum(shown) + ' of ' + fmtNum(T.total) + ' tickets shown' : fmtNum(shown) + ' ticket' + (shown === 1 ? '' : 's') + (T.cursor ? ' shown · more available' : '');
+    var one = T.kind === 'feature' ? 'feature request' : T.kind === 'bug' ? 'bug' : 'ticket';
+    var line = T.total !== undefined && T.total > shown ? fmtNum(shown) + ' of ' + fmtNum(T.total) + ' ' + one + 's shown' : fmtNum(shown) + ' ' + one + (shown === 1 ? '' : 's') + (T.cursor ? ' shown · more available' : '');
     setHTML(r, html`<p class="count-line">${line}</p>
       <div class="card"><ul class="list">${T.items.map(function (t) { return ticketRow(t); })}</ul></div>
       ${T.cursor ? html`<div class="load-more"><button type="button" class="btn" data-act="more-tickets"${raw(T.loadingMore ? ' disabled' : '')}>${T.loadingMore ? 'Loading…' : 'Show more'}</button></div>` : ''}`);
   }
-  function ticketWhere(t) {
+  // "Module › Section" for a ticket; features without a module are about the whole app.
+  function ticketPath(t) {
+    var ti = t.testId ? S.testIndex[t.testId] : null;
     var mod = t.moduleId || testModule(t.testId);
-    if (!t.testId) return (mod ? moduleTitle(mod) + ' · ' : '') + 'General bug, no test';
-    return (mod ? moduleTitle(mod) + ' · ' : '') + t.testId + ' ' + (t.testTitle || testTitle(t.testId));
+    if (!mod) return isFeat(t) ? 'Whole app' : '';
+    var mt = t.moduleTitle || moduleTitle(mod);
+    var at = t.areaTitle || (t.areaId ? areaTitle(mod, t.areaId) : '') || (ti ? ti.areaTitle : '');
+    return at ? mt + ' › ' + at : mt;
+  }
+  function ticketWhere(t) {
+    var path = ticketPath(t);
+    if (isFeat(t)) return path;
+    if (!t.testId) return (path ? path + ' · ' : '') + 'No linked test';
+    return (path ? path + ' · ' : '') + t.testId + ' ' + (t.testTitle || testTitle(t.testId));
   }
   function ticketRow(t) {
-    return html`<li><button type="button" class="row ticket-row" data-act="open-ticket" data-id="${t.number}">
-      <span class="grow"><span class="title"><span class="t-key">${ticketKey(t)}</span>${t.title}</span>
+    return html`<li><button type="button" class="row ticket-row" data-act="open-ticket" data-id="${ticketKey(t)}">
+      <span class="grow"><span class="title">${kindBadge(t)}<span class="t-key">${ticketKey(t)}</span>${t.title}</span>
         <span class="meta">${ticketWhere(t)}</span>
         <span class="meta faint">Reporter: ${personName(t.reporter)} · Assignee: ${t.assignee ? personName(t.assignee) : 'Nobody'}</span></span>
-      <span class="side">${sevPill(t.severity)}${tStatusPill(t)}<span class="when">${t.updatedAt ? timeTag(t.updatedAt) : ''}</span>${IC.chev}</span>
+      <span class="side">${weightPill(t)}${tStatusPill(t)}<span class="when">${t.updatedAt ? timeTag(t.updatedAt) : ''}</span>${IC.chev}</span>
     </button></li>`;
   }
 
@@ -1665,8 +1763,9 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   function canDo(t, act) { return T_ACTIONS[act].from.indexOf(t.status) >= 0; }
   function whyNot(t, act) {
     if (canDo(t, act)) return '';
-    if (act === 'start') return t.status === 'in_progress' ? 'Already in progress' : t.status === 'retest' ? 'Waiting for retest' : 'Ticket is closed';
-    if (act === 'retest') return t.status === 'retest' ? 'Already waiting for retest' : 'Reopen it first';
+    var f = isFeat(t);
+    if (act === 'start') return t.status === 'in_progress' ? 'Already in progress' : t.status === 'retest' ? (f ? 'Waiting to be verified' : 'Waiting for retest') : 'Ticket is closed';
+    if (act === 'retest') return t.status === 'retest' ? (f ? 'Already waiting to be verified' : 'Already waiting for retest') : 'Reopen it first';
     if (act === 'close') return 'Already closed';
     if (act === 'reopen') return 'Not closed';
     return '';
@@ -1675,121 +1774,235 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     return (S.users || []).filter(function (u) { return u.status === 'approved'; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
   }
   function draft() { return S.sheet.draft || (S.sheet.draft = {}); }
+  function detailsOf(t) { return t && t.details && typeof t.details === 'object' ? t.details : {}; }
+  function fieldsOf(t) { return isFeat(t) ? FEAT_FIELDS : BUG_FIELDS; }
+  // The edit form sends only what changed, so fixing the title of an older ticket never forces the newer fields.
+  function editChanges() {
+    var sh = S.sheet; var t = sh.data && sh.data.ticket; var d = draft(); if (!t || d.title === undefined) return null;
+    var body = {}; var problems = [];
+    var title = (d.title || '').trim();
+    if (!title) problems.push('Title'); else if (title.length > 200) problems.push('Title (200 characters at most)');
+    if (title !== (t.title || '')) body.title = title;
+    if ((d.desc || '') !== (t.description || '')) { if (d.desc.length > 8000) problems.push('Anything else (8000 characters at most)'); body.description = d.desc; }
+    if (isFeat(t)) { if (d.pri !== (t.priority || '')) { if (!PRIORITY[d.pri]) problems.push('Priority'); body.priority = d.pri; } }
+    else if (d.sev !== (SEVERITY[t.severity] ? t.severity : 'medium')) body.severity = d.sev;
+    if (!t.testId || isFeat(t)) {
+      var mod = d.module || null; var area = d.area || null;
+      if (mod !== (t.moduleId || null) || area !== (t.areaId || null)) {
+        if (!isFeat(t) && !mod) problems.push('Module');
+        if (!isFeat(t) && !area) problems.push('Section');
+        body.moduleId = mod; body.areaId = mod ? area : null;
+      }
+    }
+    // Only the changed fields are sent (the server merges them), so an older report can be fixed one field at a time.
+    var old = detailsOf(t); var det = {};
+    fieldsOf(t).forEach(function (f) {
+      var v = String(d.det[f[0]] === undefined ? '' : d.det[f[0]]).trim();
+      if (v === String(old[f[0]] === undefined || old[f[0]] === null ? '' : old[f[0]]).trim()) return;
+      det[f[0]] = v;
+      if (f[3] && !v) problems.push(f[1]);
+      else if (f[2] && v.length > f[2]) problems.push(f[1] + ' (' + fmtNum(f[2]) + ' characters at most)');
+    });
+    if (Object.keys(det).length) body.details = det;
+    return { body: body, problems: problems, empty: !Object.keys(body).length };
+  }
   function tkCan(panel) {
     var d = draft();
     if (panel === 'retest') return !!d.assignee;
     if (panel === 'close') return !!d.reason;
     if (panel === 'reopen') return !!(d.note || '').trim();
-    if (panel === 'edit') { var tl = (d.title || '').trim(); return tl.length > 0 && tl.length <= 200 && (d.desc || '').length <= 8000; }
+    if (panel === 'edit') { var c = editChanges(); return !!c && !c.empty && !c.problems.length; }
     if (panel === 'comment') return !!(d.comment || '').trim() && d.comment.length <= 4000;
     return true;
   }
+  function editHint() {
+    var c = editChanges(); if (!c) return '';
+    if (c.problems.length) return 'Still needed: ' + c.problems.join(', ') + '.';
+    return c.empty ? 'No changes yet.' : '';
+  }
   function syncTicketButtons() {
     $all('#sheet [data-act="tk-submit"]').forEach(function (b) { b.disabled = S.sheet.busy || !tkCan(b.getAttribute('data-panel')); });
+    var h = $('#tk-edit-hint'); if (h) h.textContent = editHint();
   }
   function tkSubmitBtn(panel, label, extraClass) {
     return html`<button type="button" class="btn sm ${raw(extraClass || 'primary')}" data-act="tk-submit" data-panel="${panel}"${raw(S.sheet.busy || !tkCan(panel) ? ' disabled' : '')}>${label}</button>`;
   }
   function tkCancel(panel) { return html`<button type="button" class="btn plain sm" data-act="panel" data-panel="${panel}">Cancel</button>`; }
+  function areaOptions(moduleId, selected, anyLabel) {
+    var list = moduleAreas(moduleId);
+    if (selected && !list.some(function (a) { return a.id === selected; })) list = list.concat([{ id: selected, title: selected }]);
+    return html`<option value="">${anyLabel}</option>${list.map(function (a) { return html`<option value="${a.id}"${raw(a.id === selected ? ' selected' : '')}>${a.title}</option>`; })}`;
+  }
+  function editModuleOptions(t, selected) {
+    var list = S.modules.slice();
+    if (selected && !list.some(function (m) { return m.id === selected; })) list.push({ id: selected, title: t.moduleTitle || selected });
+    return html`<option value="">${isFeat(t) ? 'Whole app' : 'Choose a module'}</option>${list.map(function (m) { return html`<option value="${m.id}"${raw(m.id === selected ? ' selected' : '')}>${m.title}</option>`; })}`;
+  }
+  function editField(f) {
+    var d = draft(); var v = d.det[f[0]] === undefined ? '' : d.det[f[0]];
+    var id = 'tk-d-' + f[0]; var req = f[3] ? html` <span class="req" aria-hidden="true">Required</span>` : '';
+    if (f[4] === 'choice') {
+      return html`<fieldset class="ed-field"><legend class="field-label">${f[1]}${req}</legend><div class="seg" role="radiogroup" aria-label="${f[1]}">${Object.keys(FREQUENCY).map(function (k) {
+        return html`<label><input type="radio" name="tk-freq" value="${k}"${raw(v === k ? ' checked' : '')}><span>${FREQUENCY[k]}</span></label>`;
+      })}</div></fieldset>`;
+    }
+    var hint = f[0] === 'acceptance' ? 'One point per line.' : f[0] === 'steps' ? 'One step per line.' : '';
+    var label = f[0] === 'acceptance' ? 'How we’ll know it’s done' : f[1];
+    return html`<div class="ed-field"><label class="field-label" for="${id}">${label}${req}</label>${f[4] === 'line'
+      ? html`<input type="text" id="${id}" data-det="${f[0]}" maxlength="${f[2]}" value="${v}" autocomplete="off"${raw(f[3] ? ' aria-required="true"' : '')}>`
+      : html`<textarea id="${id}" data-det="${f[0]}" maxlength="${f[2]}"${raw(f[3] ? ' aria-required="true"' : '')}>${v}</textarea>`}${hint ? html`<p class="hint">${hint}</p>` : ''}</div>`;
+  }
   function ticketPanel(t, panel) {
-    var d = draft();
+    var d = draft(); var f = isFeat(t);
     if (panel === 'retest') {
       var users = approvedUsers();
       if (d.assignee === undefined) d.assignee = t.reporter && users.some(function (u) { return u.id === t.reporter.id; }) ? t.reporter.id : '';
-      return html`<label class="field-label" for="tk-assign" style="margin:0">Who should retest it</label>
+      return html`<label class="field-label" for="tk-assign" style="margin:0">${f ? 'Who should verify it' : 'Who should retest it'}</label>
         <select id="tk-assign"><option value="">Choose a tester</option>${users.map(function (u) { return html`<option value="${u.id}"${raw(u.id === d.assignee ? ' selected' : '')}>${u.name}${t.reporter && t.reporter.id === u.id ? ' (reporter)' : ''}</option>`; })}</select>
         ${t.reporter && !users.some(function (u) { return u.id === t.reporter.id; }) ? html`<p class="hint">The reporter can’t sign in now. Choose someone else.</p>` : !t.reporter ? html`<p class="hint">The reporter is a former member. Choose someone else.</p>` : ''}
         <label class="field-label" for="tk-note" style="margin:0">Note (optional)</label>
-        <textarea id="tk-note" maxlength="4000" placeholder="For example: fixed in build 1.4.2">${d.note || ''}</textarea>
-        <div class="panel-row">${tkSubmitBtn('retest', 'Send for retest')}${tkCancel('retest')}</div>`;
+        <textarea id="tk-note" maxlength="4000" placeholder="${f ? 'For example: available in build 1.5.0' : 'For example: fixed in build 1.4.2'}">${d.note || ''}</textarea>
+        <div class="panel-row">${tkSubmitBtn('retest', f ? 'Send to verify' : 'Send for retest')}${tkCancel('retest')}</div>`;
     }
     if (panel === 'close') {
-      return html`<fieldset style="border:0;margin:0;padding:0"><legend class="field-label">Reason</legend><div class="seg" role="radiogroup" aria-label="Close reason">${Object.keys(T_REASON).map(function (k) {
-          return html`<label><input type="radio" name="tk-reason" value="${k}"${raw(d.reason === k ? ' checked' : '')}><span>${T_REASON[k]}</span></label>`;
+      var reasons = tReasonMap(t);
+      return html`<fieldset style="border:0;margin:0;padding:0"><legend class="field-label">Reason</legend><div class="seg" role="radiogroup" aria-label="Close reason">${Object.keys(reasons).map(function (k) {
+          return html`<label><input type="radio" name="tk-reason" value="${k}"${raw(d.reason === k ? ' checked' : '')}><span>${reasons[k]}</span></label>`;
         })}</div></fieldset>
         <label class="field-label" for="tk-note" style="margin:0">Note (optional)</label>
         <textarea id="tk-note" maxlength="4000" placeholder="Why is it closed?">${d.note || ''}</textarea>
-        <p class="hint">Closes the ticket without a retest.</p>
-        <div class="panel-row">${tkSubmitBtn('close', 'Close ticket')}${tkCancel('close')}</div>`;
+        <p class="hint">${f ? 'Closes the request without asking anyone to verify it.' : 'Closes the ticket without a retest.'}</p>
+        <div class="panel-row">${tkSubmitBtn('close', f ? 'Close request' : 'Close ticket')}${tkCancel('close')}</div>`;
     }
     if (panel === 'reopen') {
-      return html`<label class="field-label" for="tk-note" style="margin:0">What is still wrong? (required)</label>
+      return html`<label class="field-label" for="tk-note" style="margin:0">${f ? 'What is still missing? (required)' : 'What is still wrong? (required)'}</label>
         <textarea id="tk-note" maxlength="4000" required aria-required="true">${d.note || ''}</textarea>
-        <div class="panel-row">${tkSubmitBtn('reopen', 'Reopen ticket')}${tkCancel('reopen')}</div>`;
+        <div class="panel-row">${tkSubmitBtn('reopen', f ? 'Reopen request' : 'Reopen ticket')}${tkCancel('reopen')}</div>`;
     }
     if (panel === 'edit') {
-      if (d.title === undefined) { d.title = t.title || ''; d.desc = t.description || ''; d.sev = SEVERITY[t.severity] ? t.severity : 'medium'; }
-      return html`<label class="field-label" for="tk-title" style="margin:0">Title</label>
-        <input type="text" id="tk-title" maxlength="200" value="${d.title}" autocomplete="off">
-        <fieldset style="border:0;margin:0;padding:0"><legend class="field-label">Severity</legend><div class="seg" role="radiogroup" aria-label="Severity">${SEV_ORDER.map(function (s) {
-          return html`<label><input type="radio" name="tk-sev" value="${s}"${raw(d.sev === s ? ' checked' : '')}><span><span class="dot sev-${s}" aria-hidden="true"></span>${SEVERITY[s]}</span></label>`;
-        })}</div></fieldset>
-        <label class="field-label" for="tk-desc" style="margin:0">Description</label>
-        <textarea id="tk-desc" maxlength="8000" style="min-height:140px">${d.desc}</textarea>
+      if (d.title === undefined) {
+        var od = detailsOf(t);
+        d.title = t.title || ''; d.desc = t.description || ''; d.sev = SEVERITY[t.severity] ? t.severity : 'medium'; d.pri = PRIORITY[t.priority] ? t.priority : '';
+        d.module = t.moduleId || ''; d.area = t.areaId || ''; d.det = {};
+        fieldsOf(t).forEach(function (x) { d.det[x[0]] = od[x[0]] === undefined || od[x[0]] === null ? '' : String(od[x[0]]); });
+      }
+      var where = (f || !t.testId)
+        ? html`<div class="ed-pair"><div class="ed-field"><label class="field-label" for="tk-ed-module">Module${f ? '' : html` <span class="req" aria-hidden="true">Required</span>`}</label><select id="tk-ed-module">${editModuleOptions(t, d.module)}</select></div>
+            <div class="ed-field"><label class="field-label" for="tk-ed-area">Section${f ? '' : html` <span class="req" aria-hidden="true">Required</span>`}</label><select id="tk-ed-area"${raw(d.module ? '' : ' disabled')}>${areaOptions(d.module, d.area, f ? 'Whole module' : 'Choose a section')}</select></div></div>`
+        : html`<p class="hint">Where: ${ticketPath(t)} · linked to <span class="mono">${t.testId}</span>, so the module and section follow the test.</p>`;
+      var weight = f
+        ? html`<fieldset class="ed-field"><legend class="field-label">Priority <span class="req" aria-hidden="true">Required</span></legend><div class="seg" role="radiogroup" aria-label="Priority">${PRI_ORDER.map(function (p) {
+            return html`<label><input type="radio" name="tk-pri" value="${p}"${raw(d.pri === p ? ' checked' : '')}><span>${PRIORITY[p]}</span></label>`;
+          })}</div></fieldset>`
+        : html`<fieldset class="ed-field"><legend class="field-label">Severity</legend><div class="seg" role="radiogroup" aria-label="Severity">${SEV_ORDER.map(function (s) {
+            return html`<label><input type="radio" name="tk-sev" value="${s}"${raw(d.sev === s ? ' checked' : '')}><span><span class="dot sev-${s}" aria-hidden="true"></span>${SEVERITY[s]}</span></label>`;
+          })}</div></fieldset>`;
+      return html`<h4 class="ed-group">Where</h4>${where}
+        <h4 class="ed-group">${f ? 'The idea' : 'What happened'}</h4>
+        <div class="ed-field"><label class="field-label" for="tk-title">Title <span class="req" aria-hidden="true">Required</span></label>
+        <input type="text" id="tk-title" maxlength="200" value="${d.title}" autocomplete="off" aria-required="true"></div>
+        ${weight}
+        ${fieldsOf(t).slice(0, f ? 2 : 4).map(editField)}
+        <h4 class="ed-group">${f ? 'Details' : 'Context'}</h4>
+        ${fieldsOf(t).slice(f ? 2 : 4).map(editField)}
+        <div class="ed-field"><label class="field-label" for="tk-desc">Anything else</label>
+        <textarea id="tk-desc" maxlength="8000" style="min-height:110px">${d.desc}</textarea></div>
+        <p class="hint" id="tk-edit-hint" aria-live="polite">${editHint()}</p>
         <div class="panel-row">${tkSubmitBtn('edit', 'Save changes')}${tkCancel('edit')}</div>`;
     }
     return '';
   }
-  function eventLine(e) {
+  function eventLine(e, t) {
     var who = e.actor ? e.actor.name : 'Former member';
+    var f = isFeat(t); var labels = tStatusMap(t);
     var what;
-    if (e.kind === 'created') what = 'reported this bug';
+    if (e.kind === 'created') what = f ? 'requested this feature' : 'reported this bug';
     else if (e.kind === 'comment') what = 'commented';
-    else if (e.kind === 'assign') what = 'changed who retests it';
+    else if (e.kind === 'assign') what = f ? 'changed who verifies it' : 'changed who retests it';
     else if (e.kind === 'edit') what = 'edited the details';
     else if (e.kind === 'screenshot') what = 'added a screenshot';
     else if (e.kind === 'status') {
       var to = e.toStatus;
-      what = to === 'in_progress' ? 'started work' : to === 'retest' ? 'sent it for retest' : to === 'closed' ? 'closed it' :
-        to === 'reopened' ? (e.fromStatus === 'retest' ? 'retested it: still broken' : 'reopened it') : 'changed the status';
+      what = to === 'in_progress' ? 'started work' : to === 'retest' ? (f ? 'sent it to verify' : 'sent it for retest') : to === 'closed' ? 'closed it' :
+        to === 'reopened' ? (e.fromStatus === 'retest' ? (f ? 'checked it: not done yet' : 'retested it: still broken') : 'reopened it') : 'changed the status';
     } else what = 'updated the ticket';
-    var trans = e.kind === 'status' && (e.fromStatus || e.toStatus) ? (T_STATUS[e.fromStatus] || e.fromStatus || '—') + ' → ' + (T_STATUS[e.toStatus] || e.toStatus || '—') : '';
+    var trans = e.kind === 'status' && (e.fromStatus || e.toStatus) ? (labels[e.fromStatus] || e.fromStatus || '—') + ' → ' + (labels[e.toStatus] || e.toStatus || '—') : '';
     return html`<li><div class="top"><span class="what"><b>${who}</b> ${what}${trans ? html`<span class="faint small" style="display:block">${trans}</span>` : ''}</span>${e.at ? html`<time datetime="${e.at}" title="${fmtFull(e.at)}">${fmtDay(toDate(e.at)) + ', ' + fmtTime(e.at)}</time>` : ''}</div>${e.note ? html`<div class="note">${e.note}</div>` : ''}</li>`;
+  }
+  // Plain-text links: only http(s) addresses become links; everything else stays escaped text.
+  function linkify(text) {
+    return String(text).split(/(https?:\/\/[^\s<>"']+)/).map(function (part, i) {
+      if (i % 2 === 0) return part;
+      var trail = (part.match(/[).,;:!?]+$/) || [''])[0]; var url = trail ? part.slice(0, -trail.length) : part;
+      return html`<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>${trail}`;
+    });
+  }
+  function reportValue(f, v) {
+    if (f[4] === 'choice') return FREQUENCY[v] || v;
+    if (f[4] === 'list') {
+      var items = String(v).split(/\r?\n/).map(function (x) { return x.replace(/^\s*(?:[-*•]|\[\s?\]|\d+[.)])\s*/, '').trim(); }).filter(Boolean);
+      return html`<ul class="donelist">${items.map(function (x) { return html`<li><span class="box" aria-hidden="true"></span><span>${x}</span></li>`; })}</ul>`;
+    }
+    if (f[4] === 'links') return linkify(v);
+    return v;
+  }
+  function reportBlock(t) {
+    var det = detailsOf(t);
+    var filled = fieldsOf(t).filter(function (f) { var v = det[f[0]]; return v !== undefined && v !== null && String(v).trim() !== ''; });
+    if (!filled.length) return '';
+    var title = isFeat(t) ? 'The request' : 'The report';
+    return html`<div><h3 class="group-title">${title}</h3><div class="card rep">${fieldsOf(t).map(function (f) {
+      var v = det[f[0]]; var has = v !== undefined && v !== null && String(v).trim() !== '';
+      if (!has && !f[3]) return '';
+      return html`<div class="rep-item${raw(f[4] === 'line' || f[4] === 'choice' ? ' inline' : '')}"><div class="rep-k">${f[1]}</div><div class="rep-v${raw(has ? '' : ' none')}">${has ? reportValue(f, String(v)) : 'Not given'}</div></div>`;
+    })}</div></div>`;
   }
   function renderTicketSheet() {
     var sh = S.sheet; var d = sh.data;
-    var fallback = 'BUG-' + String(sh.id).padStart(4, '0');
+    var fallback = /^\d+$/.test(String(sh.id)) ? 'BUG-' + String(sh.id).padStart(4, '0') : String(sh.id);
     if (!d || !d.ticket) {
       setHTML(sheetEl, html`${sheetBar(fallback)}<div class="sheet-body">${sh.loadError ? errorBox(sh.loadError, 'sheet-retry') : skeletonRows(4, false)}</div>`);
       return;
     }
-    var t = d.ticket; var key = ticketKey(t);
-    var head = html`<div class="t-head"><h2>${t.title}</h2><div class="pills">${sevPill(t.severity)}${tStatusPill(t)}</div></div>`;
-    var mod = t.moduleId || testModule(t.testId);
+    var t = d.ticket; var key = ticketKey(t); var f = isFeat(t);
+    var head = html`<div class="t-head"><h2>${t.title}</h2><div class="pills">${kindBadge(t)}${weightPill(t)}${tStatusPill(t)}</div><p class="muted small">${ticketPath(t) || 'No module'}</p></div>`;
     var details = html`<div><h3 class="group-title">Details</h3><div class="card kv">
-      <div class="k">Linked test</div><div class="v">${t.testId ? html`<span class="mono">${t.testId}</span> ${t.testTitle || testTitle(t.testId)}<br><button type="button" class="btn plain sm" style="min-height:32px;padding:4px 6px;margin-left:-6px" data-act="find-test" data-id="${t.testId}">Open in Test cases</button>` : 'None. General bug.'}</div>
-      <div class="k">Module</div><div class="v">${mod ? moduleTitle(mod) : '—'}</div>
+      <div class="k">Kind</div><div class="v">${f ? 'Feature request' : 'Bug'}</div>
+      <div class="k">Where</div><div class="v">${ticketPath(t) || '—'}</div>
+      ${f ? '' : html`<div class="k">Linked test</div><div class="v">${t.testId ? html`<span class="mono">${t.testId}</span> ${t.testTitle || testTitle(t.testId)}<br><button type="button" class="btn plain sm" style="min-height:32px;padding:4px 6px;margin-left:-6px" data-act="find-test" data-id="${t.testId}">Open in Test cases</button>` : 'None'}</div>`}
+      <div class="k">${f ? 'Priority' : 'Severity'}</div><div class="v">${f ? (PRIORITY[t.priority] || '—') : (SEVERITY[t.severity] || 'Medium')}</div>
       <div class="k">Reporter</div><div class="v">${personName(t.reporter)}</div>
-      <div class="k">Assignee</div><div class="v">${t.assignee ? personName(t.assignee) : 'Nobody'}</div>
-      <div class="k">Reported</div><div class="v">${t.createdAt ? fmtFull(t.createdAt) : '—'}</div>
+      <div class="k">${f ? 'Verifier' : 'Assignee'}</div><div class="v">${t.assignee ? personName(t.assignee) : 'Nobody'}</div>
+      <div class="k">${f ? 'Submitted' : 'Reported'}</div><div class="v">${t.createdAt ? fmtFull(t.createdAt) : '—'}</div>
       <div class="k">Updated</div><div class="v">${t.updatedAt ? fmtFull(t.updatedAt) : '—'}</div>
-      ${t.status === 'closed' ? html`<div class="k">Closed</div><div class="v">${t.closedAt ? fmtFull(t.closedAt) : '—'}${t.closedBy ? ' by ' + personName(t.closedBy) : ''}${T_REASON[t.closeReason] ? ' · ' + T_REASON[t.closeReason] : ''}</div>` : ''}
+      ${t.status === 'closed' ? html`<div class="k">Closed</div><div class="v">${t.closedAt ? fmtFull(t.closedAt) : '—'}${t.closedBy ? ' by ' + personName(t.closedBy) : ''}${tReasonLabel(t) ? ' · ' + tReasonLabel(t) : ''}</div>` : ''}
     </div></div>`;
-    var desc = html`<div><h3 class="group-title">Description</h3>${t.description ? html`<div class="note">${t.description}</div>` : html`<div class="note empty">No description.</div>`}</div>`;
-    var shots = d.shots.length ? html`<div><h3 class="group-title">Screenshots · ${d.shots.length}</h3>${shotThumbs(d.shots, key)}</div>` : '';
+    var report = reportBlock(t);
+    var desc = html`<div><h3 class="group-title">${report ? 'Anything else' : 'Description'}</h3>${t.description ? html`<div class="note">${t.description}</div>` : html`<div class="note empty">${report ? 'Nothing else added.' : 'No description.'}</div>`}</div>`;
+    var shots = d.shots.length ? html`<div><h3 class="group-title">${f ? 'Mock-ups and screenshots' : 'Screenshots'} · ${d.shots.length}</h3>${shotThumbs(d.shots, key)}</div>` : '';
 
     var rows = [];
     var startWhy = whyNot(t, 'start');
     rows.push(actionRow('tk-start', 'Start work', { disabled: !!startWhy, why: startWhy }));
-    [['retest', 'Send for retest'], ['close', 'Close'], ['reopen', 'Reopen']].forEach(function (p) {
+    [['retest', f ? 'Send to verify' : 'Send for retest'], ['close', 'Close'], ['reopen', 'Reopen']].forEach(function (p) {
       var why = whyNot(t, p[0]);
       rows.push(actionRow('panel', p[1], { extra: ' data-panel="' + p[0] + '"', expanded: sh.panel === p[0], disabled: !!why, why: why }));
       if (sh.panel === p[0] && !why) rows.push(html`<li class="panel">${ticketPanel(t, p[0])}</li>`);
     });
-    rows.push(actionRow('panel', 'Edit title, description or severity', { extra: ' data-panel="edit"', expanded: sh.panel === 'edit' }));
+    rows.push(actionRow('panel', f ? 'Edit the request' : 'Edit the report', { extra: ' data-panel="edit"', expanded: sh.panel === 'edit' }));
     if (sh.panel === 'edit') rows.push(html`<li class="panel">${ticketPanel(t, 'edit')}</li>`);
     var errHere = function (at) { return sh.error && sh.errorAt === at ? html`<div class="inline-error" id="tk-error" role="alert" tabindex="-1" style="margin-bottom:10px">${sh.error}</div>` : ''; };
     var actions = html`<div><h3 class="group-title">Actions</h3>${errHere('actions')}<div class="card"><ul class="list actions-list">${rows}</ul></div></div>`;
 
     var dr = draft();
     var timeline = html`<div><h3 class="group-title">Timeline and comments · ${d.events.length}</h3>${errHere('comment')}<div class="card">
-      ${d.events.length ? html`<ol class="tev">${d.events.map(eventLine)}</ol>` : html`<div class="empty">No activity yet.</div>`}
+      ${d.events.length ? html`<ol class="tev">${d.events.map(function (e) { return eventLine(e, t); })}</ol>` : html`<div class="empty">No activity yet.</div>`}
       <div class="compose"><label class="field-label" for="tk-comment" style="margin:0">Add a comment</label>
         <textarea id="tk-comment" maxlength="4000" placeholder="Visible to the reporter and the assignee">${dr.comment || ''}</textarea>
         <div class="panel-row">${tkSubmitBtn('comment', 'Add comment')}</div></div>
     </div></div>`;
 
-    setHTML(sheetEl, html`${sheetBar(key)}<div class="sheet-body">${head}${actions}${details}${desc}${shots}${timeline}</div>`);
+    setHTML(sheetEl, html`${sheetBar(key)}<div class="sheet-body">${head}${actions}${report}${desc}${shots}${details}${timeline}</div>`);
   }
   function ticketDone(num, d, msg) {
     var sh = S.sheet;
@@ -1823,14 +2036,14 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     if (panel === 'retest') {
       var who = userById(d.assignee);
       req = api('POST', base + '/send-retest', note ? { assigneeId: d.assignee, note: note } : { assigneeId: d.assignee });
-      msg = key + ' sent for retest' + (who ? ' to ' + who.name : '') + '.';
+      msg = key + (isFeat(t) ? ' sent to verify' : ' sent for retest') + (who ? ' to ' + who.name : '') + '.';
     } else if (panel === 'close') {
       req = api('POST', base + '/close', note ? { reason: d.reason, note: note } : { reason: d.reason });
-      msg = key + ' closed: ' + T_REASON[d.reason] + '.';
+      msg = key + ' closed: ' + tReasonMap(t)[d.reason] + '.';
     } else if (panel === 'reopen') {
       req = api('POST', base + '/reopen', { note: note }); msg = key + ' reopened.';
     } else if (panel === 'edit') {
-      req = api('PATCH', '/api/tickets/' + encodeURIComponent(num), { title: d.title.trim(), description: d.desc, severity: d.sev }); msg = key + ' saved.';
+      req = api('PATCH', '/api/tickets/' + encodeURIComponent(num), editChanges().body); msg = key + ' saved.';
     } else if (panel === 'comment') {
       req = api('POST', '/api/tickets/' + encodeURIComponent(num) + '/comments', { note: d.comment.trim() }); msg = 'comment';
     } else return;
@@ -1917,7 +2130,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         var sec = el.getAttribute('data-section');
         if (sec === 'users') go('users', { tab: el.getAttribute('data-tab') || 'all' });
         else if (sec === 'tests') go('tests', { module: el.getAttribute('data-module') || '' });
-        else if (sec === 'tickets') go('tickets', { tab: el.getAttribute('data-tab') || 'all', severity: el.getAttribute('data-severity') || '' });
+        else if (sec === 'tickets') go('tickets', { kind: el.getAttribute('data-kind') || '', tab: el.getAttribute('data-tab') || 'all', severity: el.getAttribute('data-severity') || '' });
         else if (sec === 'failures') {
           S.failures.status = el.getAttribute('data-status') || '';
           $all('input[name="fstat"]').forEach(function (r) { r.checked = r.value === S.failures.status; });
@@ -2030,6 +2243,8 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     else if (t.id === 'tk-q') { S.tickets.q = t.value; debounce('tkq', function () { loadTickets(false).catch(function () {}); }, 300); }
     else if (S.sheet && S.sheet.kind === 'ticket' && /^tk-(note|comment|title|desc)$/.test(t.id)) {
       draft()[t.id.slice(3)] = t.value; syncTicketButtons();
+    } else if (S.sheet && S.sheet.kind === 'ticket' && t.getAttribute('data-det') && draft().det) {
+      draft().det[t.getAttribute('data-det')] = t.value; syncTicketButtons();
     }
   }
   function onChange(e) {
@@ -2042,11 +2257,25 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     else if (t.id === 'tests-severity') { S.tests.severity = t.value; loadTests(false).catch(function () {}); }
     else if (t.id === 'fail-module') { S.failures.module = t.value; loadFailures(false).catch(function () {}); }
     else if (t.id === 'fail-user') { S.failures.user = t.value; loadFailures(false).catch(function () {}); }
+    else if (t.name === 'tkkind') {
+      S.tickets.kind = t.value; S.tickets.items = null; S.tickets.counts = null;
+      var sw = $('#tk-severity-wrap'); if (sw) sw.hidden = t.value === 'feature';
+      loadTickets(false).catch(function () {});
+    }
     else if (t.name === 'tktab') { S.tickets.tab = t.value; S.tickets.items = null; loadTickets(false).catch(function () {}); }
     else if (/^tk-(module|severity|reporter|assignee)$/.test(t.id)) { S.tickets[t.id.slice(3)] = t.value; loadTickets(false).catch(function () {}); }
     else if (t.id === 'tk-assign') { draft().assignee = t.value; syncTicketButtons(); }
     else if (t.name === 'tk-reason') { draft().reason = t.value; syncTicketButtons(); }
     else if (t.name === 'tk-sev') { draft().sev = t.value; syncTicketButtons(); }
+    else if (t.name === 'tk-pri') { draft().pri = t.value; syncTicketButtons(); }
+    else if (t.name === 'tk-freq') { draft().det.frequency = t.value; syncTicketButtons(); }
+    else if (t.id === 'tk-ed-module') {
+      var dm = draft(); dm.module = t.value; dm.area = '';
+      var ar = $('#tk-ed-area'); var tt = S.sheet.data && S.sheet.data.ticket;
+      if (ar) { setHTML(ar, areaOptions(dm.module, '', isFeat(tt) ? 'Whole module' : 'Choose a section')); ar.disabled = !dm.module; }
+      syncTicketButtons();
+    }
+    else if (t.id === 'tk-ed-area') { draft().area = t.value; syncTicketButtons(); }
     else if (t.id === 'act-user' || t.id === 'act-module' || t.id === 'act-status') {
       S.activity[t.id.slice(4)] = t.value; renderActivity();
       loadActivity().catch(function (er) { var r = region('activity'); if (r) setHTML(r, errorBox(er.message)); });

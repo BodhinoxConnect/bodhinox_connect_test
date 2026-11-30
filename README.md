@@ -1,6 +1,6 @@
-# Bodhinox Chat Support SOP
+# Bodhinox Connect Quality Hub
 
-An interactive guide for support engineers: what every screen and control in Bodhinox Chat does, step-by-step manual test cases, and troubleshooting. It covers 17 modules, 1,270 test cases and about 390 troubleshooting entries.
+Bodhinox Connect Quality Hub is the support SOP and team test-tracking app for Bodhinox Chat: an interactive guide for support engineers: what every screen and control in Bodhinox Chat does, step-by-step manual test cases, and troubleshooting. It covers 17 modules, 1,270 test cases and about 390 troubleshooting entries.
 
 ## Using the guide
 
@@ -23,6 +23,8 @@ node sop-src/save-roundtrip.test.mjs  # tests the save and merge logic
 ```
 
 Test ids such as `INB-LIST-01` are the keys of saved results. Do not rename an id once testers have used it.
+
+Brand images live in `sop-src/brand/` (`mark-128.png`, `logo-440.png`, `favicon-32.png`). The build replaces the tokens `__BRAND_MARK_SRC__`, `__BRAND_LOGO_SRC__` and `__FAVICON_SRC__` in `template.html` and `admin.html` with data URIs of those files, so every page stays one self-contained file; a token left over fails the build.
 
 ## Running the team app
 
@@ -49,6 +51,6 @@ npm test         # API tests against PGlite, then the save round-trip tests
 
 `npm run dev` creates the admin `admin@example.test` and prints its password once. Data is kept in `.pglite-dev/`; delete that folder to start fresh.
 
-Bug tickets: any signed-in tester can report a bug from a test (or a general one); it gets a permanent number such as `BUG-0007`. Admins start work, send it back to a tester for retest, close it with a reason (fixed, won't fix, duplicate, not a bug) or reopen it. The tester asked to retest either closes it as fixed, which also marks their result for that test as Pass, or sends it back with a note saying what is still broken. Testers see full detail only for tickets they reported or are retesting; everyone can see the list of a test's tickets so nobody reports the same bug twice. Every change is kept in the ticket's timeline. Admins can export all tickets as CSV from `/api/admin/tickets/export.csv`. The database tables are added at startup without touching existing results; deleting a user keeps their tickets.
+Feedback tickets: any signed-in tester can report a bug (from a test, or for a module and section, with steps to reproduce, expected and actual result and how often it happens) or request a feature (for the whole app or a module, with a priority, the problem and what it should do). Bugs get a permanent number such as `BUG-0007`, feature requests their own sequence such as `FEAT-0003`; old links with a bare number open the bug. Feature requests close as done, won't do, duplicate or already exists. Admins start work, send it back to a tester for retest, close it with a reason (fixed, won't fix, duplicate, not a bug) or reopen it. The tester asked to retest either closes it as fixed, which also marks their result for that test as Pass, or sends it back with a note saying what is still broken. Testers see full detail only for tickets they reported or are retesting; everyone can see the list of a test's tickets so nobody reports the same bug twice. Every change is kept in the ticket's timeline. Admins can export all tickets as CSV from `/api/admin/tickets/export.csv`. The database tables are added at startup without touching existing results; deleting a user keeps their tickets.
 
 Deploy on Railway: create a project with a Postgres database and a service from this repository. Set `DATABASE_URL` to the database's URL reference, `NODE_ENV=production`, `PUBLIC_URL` and `SUPER_ADMIN_EMAIL`. `railway.json` runs `npm run build`, starts with `npm start` and checks `/healthz`. After the first deploy, register with the `SUPER_ADMIN_EMAIL` address to become the admin, then approve testers at `/admin`.

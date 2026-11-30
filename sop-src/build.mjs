@@ -2,7 +2,9 @@
 // Builds ../bodhinox-support-sop.html from template.html and modules/*.json, and the team app's
 // static files: ../public/index.html (same page, content embedded), ../public/content.json
 // (the content alone) and ../public/admin.html (copied from admin.html; skipped with a warning
-// when that file does not exist yet).
+// when that file does not exist yet). In template.html and admin.html the tokens __BRAND_MARK_SRC__,
+// __BRAND_LOGO_SRC__ and __FAVICON_SRC__ become data: URIs of the images in brand/; a token left
+// over after that fails the build.
 // Usage: node docs/product-guide/sop-src/build.mjs   (no dependencies, Node 24)
 //
 // - Reads every modules/*.json (except _planned.json), validates it against the module
@@ -47,6 +49,28 @@ const PUBLIC_DIR = resolve(HERE, '..', 'public');
 const ADMIN_SRC = join(HERE, 'admin.html');
 const PLACEHOLDER = '/*__SOP_CONTENT__*/';
 const PRODUCT = 'Bodhinox Chat';
+const BRAND_DIR = join(HERE, 'brand');
+// Page tokens replaced with data: URIs of the brand images, so every page stays self-contained.
+const BRAND_TOKENS = {
+  __BRAND_MARK_SRC__: 'mark-128.png',
+  __BRAND_LOGO_SRC__: 'logo-440.png',
+  __FAVICON_SRC__: 'favicon-32.png',
+};
+const LEFTOVER_TOKEN_RE = /__[A-Z0-9_]+_SRC__/g;
+
+// Replaces every brand token in a page; a page without tokens is returned unchanged. Exits when a
+// brand image is missing or a token-like name is left over (a typo in the page).
+function brandPage(name, html) {
+  for (const [token, file] of Object.entries(BRAND_TOKENS)) {
+    if (!html.includes(token)) continue;
+    const path = join(BRAND_DIR, file);
+    if (!existsSync(path)) { console.error(`${name}: uses ${token} but ${path} does not exist`); process.exit(1); }
+    html = html.split(token).join(`data:image/png;base64,${readFileSync(path).toString('base64')}`);
+  }
+  const left = [...new Set(html.match(LEFTOVER_TOKEN_RE) || [])];
+  if (left.length) { console.error(`${name}: unknown token${left.length === 1 ? '' : 's'} left after replacement: ${left.join(', ')}`); process.exit(1); }
+  return html;
+}
 
 const errors = [];
 const warnings = [];
@@ -294,7 +318,7 @@ const ready = summaries.map(({ file, m }) => ({ ...m, file }));
 const all = [...ready, ...planned].sort((a, b) => (a.order - b.order) || a.file.localeCompare(b.file) || a.id.localeCompare(b.id));
 const modules = all.map(({ file, ...rest }) => rest);
 
-const template = readFileSync(TEMPLATE, 'utf8');
+const template = brandPage('template.html', readFileSync(TEMPLATE, 'utf8'));
 const contentOpen = '<script type="application/json" id="sop-content">';
 const dataOpen = '<script type="application/json" id="sop-data">';
 if (countOf(template, PLACEHOLDER) !== 1) { console.error(`template.html must contain ${PLACEHOLDER} exactly once`); process.exit(1); }
@@ -309,7 +333,7 @@ writeFileSync(OUT, html, 'utf8');
 mkdirSync(PUBLIC_DIR, { recursive: true });
 writeFileSync(join(PUBLIC_DIR, 'index.html'), html, 'utf8');
 writeFileSync(join(PUBLIC_DIR, 'content.json'), JSON.stringify(content), 'utf8');
-if (existsSync(ADMIN_SRC)) writeFileSync(join(PUBLIC_DIR, 'admin.html'), readFileSync(ADMIN_SRC, 'utf8'), 'utf8');
+if (existsSync(ADMIN_SRC)) writeFileSync(join(PUBLIC_DIR, 'admin.html'), brandPage('admin.html', readFileSync(ADMIN_SRC, 'utf8')), 'utf8');
 else console.warn(`warning  ${ADMIN_SRC} does not exist yet; public/admin.html not written`);
 
 for (const { file, m, stats: s } of summaries.sort((a, b) => (a.m.order - b.m.order) || a.file.localeCompare(b.file))) {

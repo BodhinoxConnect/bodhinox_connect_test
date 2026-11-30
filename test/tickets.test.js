@@ -222,7 +222,7 @@ test('visibility: detail for reporter, assignee and admin; summary for everyone'
   const summary = await X.client.get('/api/tests/ALP-A-03/tickets');
   assert.equal(summary.status, 200);
   const row = summary.data.find((s) => s.number === tk.number);
-  assert.deepEqual(row, { number: tk.number, key: tk.key, title: 'Visible to few', status: 'open', severity: 'high', canOpen: false });
+  assert.deepEqual(row, { number: tk.number, kind: 'bug', key: tk.key, title: 'Visible to few', status: 'open', severity: 'high', canOpen: false });
   assert.ok(!JSON.stringify(summary.data).includes('Steps: click save'));
   assert.equal((await R.client.get('/api/tests/ALP-A-03/tickets')).data.find((s) => s.number === tk.number).canOpen, true);
   assert.equal((await X.client.get('/api/tests/NOPE-1/tickets')).data.error, 'unknown_test');
@@ -430,7 +430,7 @@ test('overview and users show ticket counts', async () => {
   assert.equal(o.tickets.openBySeverity.critical, before.openBySeverity.critical + 1);
   assert.equal(o.tickets.openBySeverity.medium, before.openBySeverity.medium + 1);
   assert.equal(o.tickets.openBySeverity.low, before.openBySeverity.low);
-  assert.deepEqual(Object.keys(o.tickets).sort(), ['closedLast7Days', 'in_progress', 'open', 'openBySeverity', 'reopened', 'retest']);
+  assert.deepEqual(Object.keys(o.tickets).sort(), ['closedLast7Days', 'features', 'in_progress', 'open', 'openBySeverity', 'reopened', 'retest']);
   const ue = o.byUser.find((u) => u.id === E.id);
   assert.equal(ue.ticketsReported, 3);
   assert.equal(ue.ticketsToRetest, 1);
@@ -452,12 +452,14 @@ test('ticket CSV export: BOM, columns and formula guard', async () => {
   assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
   const text = bytes.subarray(3).toString('utf8');
   const lines = text.trim().split('\r\n');
-  assert.equal(lines[0], '"Key","Status","Severity","Module","Test id","Test title","Title","Reporter","Assignee","Created","Updated","Closed","Close reason","Description"');
+  assert.equal(lines[0], '"Key","Kind","Status","Severity","Priority","Module","Area","Test id","Test title","Title","Reporter","Assignee","Created","Updated","Closed","Close reason","Description",'
+    + '"Steps to reproduce","Expected result","Actual result","How often","Environment","Account or role used",'
+    + '"Problem or need","What it should do","Who needs it","Why it matters","How we will know it is done","Examples or links"');
   const { rows } = await t.pool.query('SELECT count(*)::int AS n FROM tickets');
   assert.equal(lines.length, 1 + rows[0].n);
   assert.ok(text.includes(`"'=HYPERLINK(""http://x"",""y"")"`));
   assert.ok(text.includes(`"'+cmd"`));
-  assert.ok(text.includes('"Alpha","ALP-A-01","First alpha test"'));
+  assert.ok(text.includes('"Alpha","Area one","ALP-A-01","First alpha test"'));
   assert.equal((await R.client.get('/api/admin/tickets/export.csv')).status, 403);
 });
 
