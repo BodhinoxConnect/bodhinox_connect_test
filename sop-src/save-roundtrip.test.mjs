@@ -156,4 +156,76 @@ test('file name uses tester slug and local date', () => {
   assert.equal(Pure.fileName('', new Date(2026, 0, 2)), 'bodhinox-support-sop-tester-2026-01-02.html');
 });
 
+test('sidebar groups: every listed module maps to its group, unknown ones to More', () => {
+  assert.deepEqual(Pure.GROUPS, ['Start', 'Grow', 'Sell', 'Insights', 'Settings', 'More']);
+  const expect = {
+    'getting-started': 'Start', 'team-roles': 'Start', 'whatsapp-setup': 'Start', inbox: 'Start', contacts: 'Start',
+    automation: 'Grow', templates: 'Grow', campaigns: 'Grow', ai: 'Grow', forms: 'Grow', instagram: 'Grow',
+    appointments: 'Sell', sales: 'Sell', store: 'Sell', payments: 'Sell', analytics: 'Insights', settings: 'Settings'
+  };
+  for (const [id, g] of Object.entries(expect)) assert.equal(Pure.groupFor(id), g, id);
+  assert.equal(Pure.groupFor('sample'), 'More');
+  assert.equal(Pure.groupFor('toString'), 'More', 'no prototype lookups');
+});
+
+test('server results map to the page shape; bad ids, statuses and shot ids are dropped', () => {
+  const out = Pure.fromServerResults({
+    'INB-LIST-01': { status: 'fail', notes: 'n', ticket: 't', updatedAt: '2026-11-30T10:00:00.000Z', stamp: { status: 'fail', at: '2026-11-30T10:00:00.000Z', tester: 'Asha' }, shots: [{ id: 'abc-1', name: 'a.png', size: 1200, width: 10, height: 20 }, { id: '../x', name: 'bad' }] },
+    'INB-LIST-02': { status: 'weird', stamp: { status: 'nope', at: 'x' } },
+    '<bad id>': { status: 'pass' }
+  });
+  assert.deepEqual(Object.keys(out), ['INB-LIST-01', 'INB-LIST-02']);
+  assert.deepEqual(out['INB-LIST-01'].shots, [{ id: 'abc-1', name: 'a.png', url: '/api/shots/abc-1', bytes: 1200, w: 10, h: 20 }]);
+  assert.equal(out['INB-LIST-01'].stamp.tester, 'Asha');
+  assert.equal(out['INB-LIST-02'].status, 'notrun');
+  assert.equal(out['INB-LIST-02'].stamp, null);
+  assert.deepEqual(Pure.fromServerResults([1]), {});
+  assert.deepEqual(Pure.serverBody({ status: 'pass', notes: 'x', ticket: '', shots: [1], stamp: {}, updatedAt: 'T' }), { status: 'pass', notes: 'x', ticket: '', updatedAt: 'T' });
+});
+
+test('outbox: newer queued writes win, older lose, pending shots show, deletes hide, other users ignored', () => {
+  const server = {
+    'A-1': { status: 'pass', notes: 'server', ticket: '', shots: [{ id: 's1', url: '/api/shots/s1' }, { id: 's2', url: '/api/shots/s2' }], stamp: null, updatedAt: '2026-11-30T10:00:00.000Z' },
+    'A-2': { status: 'fail', notes: 'server newer', ticket: '', shots: [], stamp: null, updatedAt: '2026-11-30T12:00:00.000Z' }
+  };
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const entries = [
+    { user: 'u1', seq: 2, kind: 'put', testId: 'A-1', body: { status: 'blocked', notes: 'queued', ticket: 'T-1', updatedAt: '2026-11-30T11:00:00.000Z' }, stamp: { status: 'blocked', tester: 'Asha', at: '2026-11-30T11:00:00.000Z' } },
+    { user: 'u1', seq: 3, kind: 'put', testId: 'A-2', body: { status: 'pass', notes: 'queued older', ticket: '', updatedAt: '2026-11-30T11:00:00.000Z' } },
+    { user: 'u1', seq: 4, kind: 'del', testId: 'A-1', shotId: 's2' },
+    { user: 'u1', seq: 5, kind: 'shot', testId: 'B-1', localId: 'L1', body: { name: 'p.png', mime: 'image/png', width: 1, height: 1, dataBase64: png } },
+    { user: 'u1', seq: 6, kind: 'shot', testId: 'B-1', localId: 'L2', body: { name: 'x', mime: 'text/html', dataBase64: 'PGI+' } },
+    { user: 'u2', seq: 1, kind: 'put', testId: 'A-1', body: { status: 'fail', notes: 'someone else', ticket: '', updatedAt: '2026-12-30T00:00:00.000Z' } }
+  ];
+  const { results, applied } = Pure.applyOutbox(server, entries, 'u1');
+  assert.equal(results['A-1'].status, 'blocked');
+  assert.equal(results['A-1'].notes, 'queued');
+  assert.equal(results['A-1'].stamp.tester, 'Asha');
+  assert.deepEqual(results['A-1'].shots.map((s) => s.id), ['s1']);
+  assert.equal(results['A-2'].notes, 'server newer', 'an older queued write does not hide a newer server row');
+  assert.equal(results['B-1'].shots.length, 1, 'non-image data URL is not shown');
+  assert.equal(results['B-1'].shots[0].pending, true);
+  assert.ok(results['B-1'].shots[0].dataUrl.startsWith('data:image/png;base64,'));
+  assert.deepEqual(applied.sort(), ['A-1', 'B-1']);
+  assert.equal(server['A-1'].shots.length, 2, 'the input is not changed');
+});
+
+test('save line text is truthful', () => {
+  assert.equal(Pure.saveLabel({ waiting: 0 }), 'Saved');
+  assert.equal(Pure.saveLabel({ waiting: 1 }), 'Saving…');
+  assert.equal(Pure.saveLabel({ waiting: 0, busy: true }), 'Saving…');
+  assert.equal(Pure.saveLabel({ waiting: 1, offline: true }), 'Offline — 1 change waiting');
+  assert.equal(Pure.saveLabel({ waiting: 3, offline: true, failing: true }), 'Offline — 3 changes waiting');
+  assert.equal(Pure.saveLabel({ waiting: 2, failing: true }), 'Couldn’t save — retrying');
+  assert.equal(Pure.saveLabel({ waiting: 0, offline: true }), 'Saved', 'offline with nothing waiting is still saved');
+});
+
+test('initials and word matching', () => {
+  assert.equal(Pure.initials('Asha Rao'), 'AR');
+  assert.equal(Pure.initials('  ravi  '), 'R');
+  assert.equal(Pure.initials(''), '?');
+  assert.equal(Pure.matchWords('unread badge in inbox', ['badge', 'inbox']), true);
+  assert.equal(Pure.matchWords('unread badge', ['badge', 'store']), false);
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

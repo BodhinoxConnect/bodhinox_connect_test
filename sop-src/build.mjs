@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-// Builds ../bodhinox-support-sop.html from template.html and modules/*.json.
+// Builds ../bodhinox-support-sop.html from template.html and modules/*.json, and the team app's
+// static files: ../public/index.html (same page, content embedded), ../public/content.json
+// (the content alone) and ../public/admin.html (copied from admin.html; skipped with a warning
+// when that file does not exist yet).
 // Usage: node docs/product-guide/sop-src/build.mjs   (no dependencies, Node 24)
 //
 // - Reads every modules/*.json (except _planned.json), validates it against the module
@@ -11,7 +14,7 @@
 //   escaped as < (and U+2028/2029 escaped), so the data can never close the element.
 // - Fails with every problem listed as "<file>: <path>: <message>".
 
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,6 +23,8 @@ const TEMPLATE = join(HERE, 'template.html');
 const MODULES_DIR = join(HERE, 'modules');
 const PLANNED_FILE = '_planned.json';
 const OUT = resolve(HERE, '..', 'bodhinox-support-sop.html');
+const PUBLIC_DIR = resolve(HERE, '..', 'public');
+const ADMIN_SRC = join(HERE, 'admin.html');
 const PLACEHOLDER = '/*__SOP_CONTENT__*/';
 const PRODUCT = 'Bodhinox Chat';
 
@@ -269,10 +274,16 @@ const json = jsonForScript(content);
 const at = template.indexOf(PLACEHOLDER);
 const html = template.slice(0, at) + json + template.slice(at + PLACEHOLDER.length);
 writeFileSync(OUT, html, 'utf8');
+mkdirSync(PUBLIC_DIR, { recursive: true });
+writeFileSync(join(PUBLIC_DIR, 'index.html'), html, 'utf8');
+writeFileSync(join(PUBLIC_DIR, 'content.json'), JSON.stringify(content), 'utf8');
+if (existsSync(ADMIN_SRC)) writeFileSync(join(PUBLIC_DIR, 'admin.html'), readFileSync(ADMIN_SRC, 'utf8'), 'utf8');
+else console.warn(`warning  ${ADMIN_SRC} does not exist yet; public/admin.html not written`);
 
 for (const { file, m, stats: s } of summaries.sort((a, b) => (a.m.order - b.m.order) || a.file.localeCompare(b.file))) {
   console.log(`ok   ${file.padEnd(28)} ${m.id.padEnd(18)} areas ${s.areas}, controls ${s.controls}, tests ${s.tests} (simple ${s.simple}, complex ${s.complex}, sends ${s.sends}), troubleshooting ${s.troubleshooting}, faq ${s.faq}`);
 }
 if (planned.length) console.log(`planned ${planned.length}: ${planned.map((p) => p.id).join(', ')}`);
 const totalTests = summaries.reduce((n, x) => n + x.stats.tests, 0);
+console.log(`wrote ${join(PUBLIC_DIR, 'index.html')}, content.json${existsSync(ADMIN_SRC) ? ', admin.html' : ''}`);
 console.log(`wrote ${OUT} (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB, ${summaries.length} ready module${summaries.length === 1 ? '' : 's'}, ${totalTests} tests)`);

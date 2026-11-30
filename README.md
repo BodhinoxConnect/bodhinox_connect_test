@@ -23,3 +23,30 @@ node sop-src/save-roundtrip.test.mjs  # tests the save and merge logic
 ```
 
 Test ids such as `INB-LIST-01` are the keys of saved results. Do not rename an id once testers have used it.
+
+## Running the team app
+
+The same guide also runs as a team app: testers sign in, results save to a shared Postgres database, and admins see everyone's progress at `/admin`. Production: https://bodhinox-connect-testing.up.railway.app
+
+Environment variables (see `.env.example`; never commit real values, this repository is public):
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string. Tables are created at startup. |
+| `PORT` | Port to listen on (default 8080; Railway sets it). |
+| `NODE_ENV` | `production` turns on Secure cookies and HSTS. |
+| `PUBLIC_URL` | Public address. Changes to data must come from this origin. |
+| `SUPER_ADMIN_EMAIL` | The owner's email. Registering with it creates an approved admin straight away. |
+| `SUPER_ADMIN_PASSWORD` | Optional. Creates that admin at startup with this password. Leave unset in production. |
+
+Local development (Node 24, no Docker needed):
+
+```
+npm install
+npm run dev      # builds, starts a local PGlite database and the app on http://localhost:8080
+npm test         # API tests against PGlite, then the save round-trip tests
+```
+
+`npm run dev` creates the admin `admin@example.test` and prints its password once. Data is kept in `.pglite-dev/`; delete that folder to start fresh.
+
+Deploy on Railway: create a project with a Postgres database and a service from this repository. Set `DATABASE_URL` to the database's URL reference, `NODE_ENV=production`, `PUBLIC_URL` and `SUPER_ADMIN_EMAIL`. `railway.json` runs `npm run build`, starts with `npm start` and checks `/healthz`. After the first deploy, register with the `SUPER_ADMIN_EMAIL` address to become the admin, then approve testers at `/admin`.

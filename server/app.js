@@ -1,0 +1,786 @@
+// The HTTP application: auth, tester and admin API, static pages.
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
+import { withTx } from './db.js';
+import { hashPassword, verifyPassword, newToken, hashToken, RateLimiter } from './security.js';
+import { HttpError, bad, securityHeaders, sendJson, sendEmpty, sendError, readJson, parseCookies, sessionCookie } from './http.js';
+import { toCsv } from './csv.js';
+
+const COOKIE = 'sop_session';
+const SESSION_DAYS = 30;
+const SESSION_MS = SESSION_DAYS * 24 * 3600 * 1000;
+const TOUCH_MS = 5 * 60 * 1000; // refresh the sliding expiry at most every 5 minutes
+const STATUSES = ['notrun', 'pass', 'fail', 'blocked'];
+const SHOT_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+const SHOT_MAX_BYTES = 2 * 1024 * 1024;
+const SHOTS_PER_TEST = 12;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TEST_PAGE = 100;
+
+// ---------- validation helpers ----------
+function text(value, field, { min = 0, max, trim = true, optional = false } = {}) {
+  if (value === undefined || value === null) {
+    if (optional) return '';
+    throw bad(`${field} is required.`);
+  }
+  if (typeof value !== 'string') throw bad(`${field} must be text.`);
+  const s = trim ? value.trim() : value;
+  if (s.length < min) throw bad(min <= 1 ? `${field} is required.` : `${field} must be at least ${min} characters.`);
+  if (max && s.length > max) throw bad(`${field} must be at most ${max} characters.`);
+  return s;
+}
+function email(value) {
+  const e = text(value, 'Email', { min: 3, max: 254 }).toLowerCase();
+  if (!EMAIL_RE.test(e)) throw bad('Enter a valid email address.');
+  return e;
+}
+const password = (value, field = 'Password') => text(value, field, { min: 10, max: 1024, trim: false });
+function int(value, field, min, max) {
+  if (!Number.isInteger(value) || value < min || value > max) throw bad(`${field} must be a whole number from ${min} to ${max}.`);
+  return value;
+}
+const iso = (d) => (d ? new Date(d).toISOString() : null);
+
+function publicUser(u) {
+  return { id: u.id, name: u.name, email: u.email, role: u.role, status: u.status, mustChangePassword: u.must_change_password };
+}
+function adminUser(u) {
+  return {
+    ...publicUser(u),
+    createdAt: iso(u.created_at), approvedAt: iso(u.approved_at),
+    lastLoginAt: iso(u.last_login_at), lastActiveAt: iso(u.last_active_at),
+  };
+}
+function shotMeta(s) {
+  return { id: s.id, name: s.name, size: s.size, width: s.width, height: s.height };
+}
+
+// Checks that the bytes really are the declared image type.
+function looksLike(mime, buf) {
+  if (mime === 'image/png') return buf.length > 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (mime === 'image/jpeg') return buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  if (mime === 'image/webp') return buf.length > 12 && buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP';
+  return false;
+}
+
+// ---------- static files ----------
+function loadStatic(publicDir) {
+  const files = new Map();
+  const add = (route, file, type) => {
+    const path = join(publicDir, file);
+    if (!existsSync(path)) return;
+    const body = readFileSync(path);
+    files.set(route, { body, gz: gzipSync(body), type, etag: `"${createHash('sha256').update(body).digest('base64url').slice(0, 27)}"` });
+  };
+  if (publicDir) {
+    add('/', 'index.html', 'text/html; charset=utf-8');
+    add('/admin', 'admin.html', 'text/html; charset=utf-8');
+    add('/content.json', 'content.json', 'application/json; charset=utf-8');
+  }
+  return files;
+}
+
+function serveStatic(req, res, file) {
+  res.setHeader('Content-Type', file.type);
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('ETag', file.etag);
+  res.setHeader('Vary', 'Accept-Encoding');
+  if (req.headers['if-none-match'] === file.etag) { res.statusCode = 304; res.end(); return; }
+  const gzip = /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''));
+  const body = gzip ? file.gz : file.body;
+  if (gzip) res.setHeader('Content-Encoding', 'gzip');
+  res.setHeader('Content-Length', body.length);
+  res.statusCode = 200;
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+// ---------- app ----------
+export function createApp({ pool, content, publicDir, publicUrl, production = false, trustProxy = production, superAdminEmail, limiter }) {
+  const statics = loadStatic(publicDir);
+  const rateLimiter = limiter || new RateLimiter();
+  // New accounts per network, whatever the email: stops one source filling the approval queue.
+  const signupLimiter = new RateLimiter({ max: 20, windowMs: 60 * 60 * 1000 });
+  const siteOrigin = publicUrl ? new URL(publicUrl).origin : null;
+  const bootstrapEmail = superAdminEmail ? superAdminEmail.trim().toLowerCase() : null;
+  const q = async (sql, params, db = pool) => (await db.query(sql, params)).rows;
+  const audit = (db, actorId, action, targetId, detail = {}) =>
+    db.query('INSERT INTO audit (actor_id, action, target_user_id, detail) VALUES ($1, $2, $3, $4)', [actorId, action, targetId, JSON.stringify(detail)]);
+
+  function clientIp(req) {
+    if (trustProxy) {
+      const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
+      if (xff.length) return xff[xff.length - 1];
+    }
+    return req.socket.remoteAddress || 'unknown';
+  }
+
+  function originAllowed(req) {
+    const origin = req.headers.origin;
+    if (origin === undefined) return true;
+    if (siteOrigin) return origin === siteOrigin;
+    try { return new URL(origin).host === req.headers.host; } catch { return false; }
+  }
+
+  function setSessionCookie(res, token) {
+    res.setHeader('Set-Cookie', sessionCookie(COOKIE, token, { maxAge: SESSION_DAYS * 86400, secure: production }));
+  }
+  function clearSessionCookie(res) {
+    res.setHeader('Set-Cookie', sessionCookie(COOKIE, '', { maxAge: 0, secure: production }));
+  }
+
+  async function loadSession(ctx) {
+    if (ctx.session !== undefined) return ctx.session;
+    ctx.session = null;
+    const token = parseCookies(ctx.req.headers.cookie)[COOKIE];
+    if (!token || token.length > 100) return null;
+    const hash = hashToken(token);
+    const rows = await q(
+      `SELECT s.id AS session_id, s.last_seen_at, u.* FROM sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = $1 AND s.expires_at > now()`, [hash]);
+    if (!rows.length) return null;
+    const row = rows[0];
+    if (row.status !== 'approved') {
+      await q('DELETE FROM sessions WHERE id = $1', [row.session_id]);
+      return null;
+    }
+    if (Date.now() - new Date(row.last_seen_at).getTime() > TOUCH_MS) {
+      await q(`UPDATE sessions SET last_seen_at = now(), expires_at = now() + interval '${SESSION_DAYS} days' WHERE id = $1`, [row.session_id]);
+      await q('UPDATE users SET last_active_at = now() WHERE id = $1', [row.id]);
+      setSessionCookie(ctx.res, token);
+    }
+    ctx.session = { id: row.session_id, user: row };
+    return ctx.session;
+  }
+
+  async function requireUser(ctx, { allowMustChange = false } = {}) {
+    const s = await loadSession(ctx);
+    if (!s) throw new HttpError(401, 'unauthorized', 'Please sign in.');
+    if (s.user.must_change_password && !allowMustChange) {
+      throw new HttpError(403, 'password_change_required', 'Choose a new password first.');
+    }
+    return s.user;
+  }
+  async function requireAdmin(ctx) {
+    const u = await requireUser(ctx);
+    if (u.role !== 'admin') throw new HttpError(403, 'forbidden', 'Only admins can do this.');
+    return u;
+  }
+
+  function knownTest(testId) {
+    const t = content.tests.get(testId);
+    if (!t) throw bad('Unknown test id.', 'unknown_test');
+    return t;
+  }
+
+  async function shotsFor(userId, testId) {
+    const where = testId ? 'user_id = $1 AND test_id = $2' : 'user_id = $1';
+    return q(`SELECT id, test_id, name, size, width, height FROM screenshots WHERE ${where} ORDER BY created_at`, testId ? [userId, testId] : [userId]);
+  }
+
+  function resultShape(r, userName, shots) {
+    return {
+      status: r ? r.status : 'notrun',
+      notes: r ? r.notes : '',
+      ticket: r ? r.ticket : '',
+      updatedAt: r ? iso(r.updated_at) : null,
+      stamp: r && r.stamp_at ? { status: r.status, at: iso(r.stamp_at), tester: userName } : null,
+      shots: shots.map(shotMeta),
+    };
+  }
+
+  async function userResults(user) {
+    const rows = await q('SELECT test_id, status, notes, ticket, updated_at, stamp_at FROM results WHERE user_id = $1', [user.id]);
+    const shots = await shotsFor(user.id);
+    const byTest = new Map();
+    for (const s of shots) {
+      if (!byTest.has(s.test_id)) byTest.set(s.test_id, []);
+      byTest.get(s.test_id).push(s);
+    }
+    const results = {};
+    for (const r of rows) results[r.test_id] = resultShape(r, user.name, byTest.get(r.test_id) || []);
+    for (const [testId, list] of byTest) if (!results[testId]) results[testId] = resultShape(null, user.name, list);
+    return results;
+  }
+
+  async function userStats() {
+    const rows = await q(`
+      SELECT u.id, u.name, u.email, u.status, u.role, u.must_change_password, u.created_at, u.approved_at,
+             u.last_login_at, u.last_active_at,
+             coalesce(r.pass, 0) AS pass, coalesce(r.fail, 0) AS fail, coalesce(r.blocked, 0) AS blocked,
+             coalesce(r.done, 0) AS done, coalesce(a.mods, '{}') AS assignments
+      FROM users u
+      LEFT JOIN (
+        SELECT user_id,
+               count(*) FILTER (WHERE status = 'pass')::int AS pass,
+               count(*) FILTER (WHERE status = 'fail')::int AS fail,
+               count(*) FILTER (WHERE status = 'blocked')::int AS blocked,
+               count(*) FILTER (WHERE status <> 'notrun')::int AS done
+        FROM results WHERE test_id = ANY($1) GROUP BY user_id
+      ) r ON r.user_id = u.id
+      LEFT JOIN (SELECT user_id, array_agg(module_id ORDER BY module_id) AS mods FROM assignments GROUP BY user_id) a ON a.user_id = u.id
+      ORDER BY u.created_at`, [content.testIds]);
+    return rows.map((u) => ({
+      ...adminUser(u), pass: u.pass, fail: u.fail, blocked: u.blocked, done: u.done, assignments: u.assignments,
+    }));
+  }
+
+  async function loadTarget(db, id, lock = true) {
+    if (!UUID_RE.test(id)) throw new HttpError(404, 'not_found', 'No such user.');
+    const rows = await q(`SELECT * FROM users WHERE id = $1${lock ? ' FOR UPDATE' : ''}`, [id], db);
+    if (!rows.length) throw new HttpError(404, 'not_found', 'No such user.');
+    return rows[0];
+  }
+
+  // Refuses when removing `target` from the approved admins would leave none.
+  async function guardLastAdmin(db, target) {
+    if (target.role !== 'admin' || target.status !== 'approved') return;
+    const rows = await q(`SELECT id FROM users WHERE role = 'admin' AND status = 'approved' AND id <> $1 FOR UPDATE`, [target.id], db);
+    if (!rows.length) throw new HttpError(409, 'last_admin', 'There must always be at least one admin.');
+  }
+  function guardSelf(actor, target, what) {
+    if (actor.id === target.id) throw new HttpError(409, 'self', `You cannot ${what} your own account.`);
+  }
+
+  // ---------- handlers ----------
+  async function register(ctx) {
+    const body = await ctx.body();
+    const name = text(body.name, 'Name', { min: 1, max: 100 });
+    const mail = email(body.email);
+    const pw = password(body.password);
+    const wait = rateLimiter.hit(`register|${clientIp(ctx.req)}|${mail}`) || signupLimiter.hit(`signup|${clientIp(ctx.req)}`);
+    if (wait) throw new HttpError(429, 'rate_limited', 'Too many attempts. Try again later.', { retryAfter: wait });
+    const hash = await hashPassword(pw);
+    const bootstrap = bootstrapEmail !== null && mail === bootstrapEmail;
+    let user;
+    try {
+      [user] = await q(
+        `INSERT INTO users (name, email, password_hash, role, status, approved_at)
+         VALUES ($1, $2, $3, $4, $5, CASE WHEN $5 = 'approved' THEN now() END) RETURNING *`,
+        [name, mail, hash, bootstrap ? 'admin' : 'tester', bootstrap ? 'approved' : 'pending']);
+    } catch (err) {
+      if (err.code === '23505') throw new HttpError(409, 'email_taken', 'An account with this email already exists.');
+      throw err;
+    }
+    await audit(pool, user.id, bootstrap ? 'bootstrap_admin' : 'register', user.id, { via: 'register' });
+    sendJson(ctx.res, 201, { status: user.status });
+  }
+
+  async function login(ctx) {
+    const body = await ctx.body();
+    const mail = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const pw = body.password;
+    if (!mail || typeof pw !== 'string' || !pw || pw.length > 1024 || mail.length > 254) throw bad('Enter your email and password.');
+    const key = `login|${clientIp(ctx.req)}|${mail}`;
+    const wait = rateLimiter.hit(key);
+    if (wait) throw new HttpError(429, 'rate_limited', 'Too many sign-in attempts. Try again later.', { retryAfter: wait });
+    const [user] = await q('SELECT * FROM users WHERE email = $1', [mail]);
+    const ok = await verifyPassword(pw, user?.password_hash);
+    if (!ok) {
+      await audit(pool, null, 'login_failed', user?.id ?? null, user ? {} : { email: mail });
+      throw new HttpError(401, 'invalid_credentials', 'The email or password is not right.');
+    }
+    if (user.status !== 'approved') {
+      await audit(pool, user.id, 'login_refused', user.id, { status: user.status });
+      const messages = {
+        pending: 'An admin must approve your account before you can test.',
+        rejected: 'Your account request was not approved. Ask an admin if you think this is a mistake.',
+        disabled: 'Your account is turned off. Ask an admin to turn it back on.',
+      };
+      throw new HttpError(403, user.status, messages[user.status]);
+    }
+    rateLimiter.reset(key);
+    const token = newToken();
+    await q(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '${SESSION_DAYS} days')`, [hashToken(token), user.id]);
+    await q('UPDATE users SET last_login_at = now(), last_active_at = now() WHERE id = $1', [user.id]);
+    await audit(pool, user.id, 'login', user.id);
+    setSessionCookie(ctx.res, token);
+    sendJson(ctx.res, 200, { user: publicUser(user) });
+  }
+
+  async function logout(ctx) {
+    const token = parseCookies(ctx.req.headers.cookie)[COOKIE];
+    if (token) await q('DELETE FROM sessions WHERE token_hash = $1', [hashToken(token)]);
+    clearSessionCookie(ctx.res);
+    sendEmpty(ctx.res);
+  }
+
+  async function me(ctx) {
+    const user = await requireUser(ctx, { allowMustChange: true });
+    sendJson(ctx.res, 200, { user: publicUser(user) });
+  }
+
+  async function changePassword(ctx) {
+    const user = await requireUser(ctx, { allowMustChange: true });
+    const body = await ctx.body();
+    if (typeof body.current !== 'string' || !body.current) throw bad('Enter your current password.');
+    const next = password(body.next, 'New password');
+    if (!(await verifyPassword(body.current, user.password_hash))) {
+      throw new HttpError(400, 'wrong_password', 'Your current password is not right.');
+    }
+    if (next === body.current) throw bad('Choose a password different from the current one.');
+    const hash = await hashPassword(next);
+    await withTx(pool, async (db) => {
+      await db.query('UPDATE users SET password_hash = $1, must_change_password = false WHERE id = $2', [hash, user.id]);
+      await db.query('DELETE FROM sessions WHERE user_id = $1 AND id <> $2', [user.id, ctx.session.id]);
+      await audit(db, user.id, 'password_changed', user.id);
+    });
+    sendEmpty(ctx.res);
+  }
+
+  async function myResults(ctx) {
+    const user = await requireUser(ctx);
+    const results = await userResults(user);
+    const assignments = (await q('SELECT module_id FROM assignments WHERE user_id = $1 ORDER BY module_id', [user.id])).map((r) => r.module_id);
+    sendJson(ctx.res, 200, { results, assignments });
+  }
+
+  async function putResult(ctx, testId) {
+    const user = await requireUser(ctx);
+    const test = knownTest(testId);
+    const body = await ctx.body();
+    if (!STATUSES.includes(body.status)) throw bad('Status must be notrun, pass, fail or blocked.');
+    const notes = text(body.notes, 'Notes', { max: 8000, trim: false, optional: true });
+    const ticket = text(body.ticket, 'Ticket', { max: 300, optional: true });
+    let at = new Date();
+    if (body.updatedAt !== undefined && body.updatedAt !== null) {
+      const parsed = typeof body.updatedAt === 'string' ? new Date(body.updatedAt) : new Date(NaN);
+      if (Number.isNaN(parsed.getTime())) throw bad('updatedAt must be a date and time.');
+      // A client clock far in the future must not lock the row; never store a time after now.
+      if (parsed < at) at = parsed;
+    }
+    const outcome = await withTx(pool, async (db) => {
+      const [old] = await q('SELECT * FROM results WHERE user_id = $1 AND test_id = $2 FOR UPDATE', [user.id, testId], db);
+      if (old && new Date(old.updated_at) >= at) return { row: old, applied: false };
+      const changed = (old ? old.status : 'notrun') !== body.status;
+      const stampAt = changed ? (body.status === 'notrun' ? null : at) : (old ? old.stamp_at : null);
+      const [row] = await q(
+        `INSERT INTO results (user_id, test_id, module_id, status, notes, ticket, updated_at, stamp_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (user_id, test_id) DO UPDATE SET module_id = EXCLUDED.module_id, status = EXCLUDED.status,
+           notes = EXCLUDED.notes, ticket = EXCLUDED.ticket, updated_at = EXCLUDED.updated_at, stamp_at = EXCLUDED.stamp_at
+         RETURNING *`, [user.id, testId, test.moduleId, body.status, notes, ticket, at, stampAt], db);
+      if (changed) {
+        await db.query('INSERT INTO result_history (user_id, test_id, module_id, status, at) VALUES ($1, $2, $3, $4, $5)',
+          [user.id, testId, test.moduleId, body.status, at]);
+      }
+      await db.query('UPDATE users SET last_active_at = now() WHERE id = $1', [user.id]);
+      return { row, applied: true };
+    });
+    const shots = await shotsFor(user.id, testId);
+    sendJson(ctx.res, 200, { result: resultShape(outcome.row, user.name, shots), applied: outcome.applied });
+  }
+
+  async function uploadShot(ctx, testId) {
+    const user = await requireUser(ctx);
+    knownTest(testId);
+    const body = await ctx.body();
+    if (!SHOT_MIMES.includes(body.mime)) throw new HttpError(415, 'unsupported_type', 'Screenshots must be JPEG, PNG or WebP.');
+    const name = text(body.name ?? 'screenshot', 'Name', { min: 1, max: 200 });
+    const width = int(body.width, 'Width', 1, 30000);
+    const height = int(body.height, 'Height', 1, 30000);
+    if (typeof body.dataBase64 !== 'string') throw bad('dataBase64 is required.');
+    const b64 = body.dataBase64.replace(/^data:[^,]*;base64,/, '');
+    if (!b64 || b64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) throw bad('dataBase64 is not valid base64.');
+    const data = Buffer.from(b64, 'base64');
+    if (data.length > SHOT_MAX_BYTES) throw new HttpError(413, 'too_large', 'A screenshot can be at most 2 MB.');
+    if (!looksLike(body.mime, data)) throw new HttpError(415, 'unsupported_type', 'The file is not a valid image of the stated type.');
+    const shot = await withTx(pool, async (db) => {
+      await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`${user.id}|${testId}`]);
+      const [{ n }] = await q('SELECT count(*)::int AS n FROM screenshots WHERE user_id = $1 AND test_id = $2', [user.id, testId], db);
+      if (n >= SHOTS_PER_TEST) throw new HttpError(409, 'too_many', `A test can have at most ${SHOTS_PER_TEST} screenshots.`);
+      const [row] = await q(
+        `INSERT INTO screenshots (user_id, test_id, name, mime, width, height, size, data)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, name, size, width, height`,
+        [user.id, testId, name, body.mime, width, height, data.length, data], db);
+      await db.query('UPDATE users SET last_active_at = now() WHERE id = $1', [user.id]);
+      return row;
+    });
+    sendJson(ctx.res, 201, { shot: shotMeta(shot) });
+  }
+
+  async function deleteShot(ctx, id) {
+    const user = await requireUser(ctx);
+    if (!UUID_RE.test(id)) throw new HttpError(404, 'not_found', 'No such screenshot.');
+    const rows = await q('DELETE FROM screenshots WHERE id = $1 AND user_id = $2 RETURNING id', [id, user.id]);
+    if (!rows.length) throw new HttpError(404, 'not_found', 'No such screenshot.');
+    sendEmpty(ctx.res);
+  }
+
+  async function getShot(ctx, id) {
+    const user = await requireUser(ctx);
+    if (!UUID_RE.test(id)) throw new HttpError(404, 'not_found', 'No such screenshot.');
+    const [shot] = await q('SELECT user_id, mime, data FROM screenshots WHERE id = $1', [id]);
+    if (!shot || (shot.user_id !== user.id && user.role !== 'admin')) throw new HttpError(404, 'not_found', 'No such screenshot.');
+    const res = ctx.res;
+    res.statusCode = 200;
+    res.setHeader('Content-Type', shot.mime);
+    res.setHeader('Content-Length', shot.data.length);
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('Content-Disposition', 'inline');
+    res.end(ctx.req.method === 'HEAD' ? undefined : shot.data);
+  }
+
+  async function team(ctx, testId) {
+    const user = await requireUser(ctx);
+    knownTest(testId);
+    const rows = await q(
+      `SELECT u.name, r.status, coalesce(r.stamp_at, r.updated_at) AS at FROM results r JOIN users u ON u.id = r.user_id
+       WHERE r.test_id = $1 AND r.user_id <> $2 AND u.status = 'approved' AND r.status <> 'notrun' ORDER BY at DESC`, [testId, user.id]);
+    sendJson(ctx.res, 200, rows.map((r) => ({ name: r.name, status: r.status, at: iso(r.at) })));
+  }
+
+  // ---------- admin ----------
+  async function overview(ctx) {
+    await requireAdmin(ctx);
+    const tz = ctx.url.searchParams.get('tz') || 'UTC';
+    try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch { throw bad('Unknown time zone.'); }
+    const ids = content.testIds;
+    const users = { pending: 0, approved: 0, rejected: 0, disabled: 0 };
+    for (const r of await q('SELECT status, count(*)::int AS n FROM users GROUP BY status')) users[r.status] = r.n;
+
+    const [cov] = await q(`
+      SELECT count(DISTINCT test_id) FILTER (WHERE status <> 'notrun')::int AS run,
+             count(DISTINCT test_id) FILTER (WHERE status = 'pass')::int AS passed,
+             count(*) FILTER (WHERE status = 'pass')::int AS pass,
+             count(*) FILTER (WHERE status = 'fail')::int AS fail,
+             count(*) FILTER (WHERE status = 'blocked')::int AS blocked
+      FROM results WHERE test_id = ANY($1)`, [ids]);
+    const testsTotal = ids.length;
+
+    const modRows = await q(`
+      SELECT module_id,
+             count(*) FILTER (WHERE status = 'pass')::int AS pass,
+             count(*) FILTER (WHERE status = 'fail')::int AS fail,
+             count(*) FILTER (WHERE status = 'blocked')::int AS blocked,
+             count(DISTINCT user_id) FILTER (WHERE status <> 'notrun')::int AS testers
+      FROM results WHERE test_id = ANY($1) GROUP BY module_id`, [ids]);
+    const modMap = new Map(modRows.map((r) => [r.module_id, r]));
+    const byModule = content.modules.filter((m) => m.tests > 0).map((m) => {
+      const r = modMap.get(m.id) || { pass: 0, fail: 0, blocked: 0, testers: 0 };
+      return { moduleId: m.id, title: m.title, tests: m.tests, pass: r.pass, fail: r.fail, blocked: r.blocked, testers: r.testers };
+    });
+
+    const byUser = (await userStats()).map(({ id, name, email: mail, status, role, pass, fail, blocked, done, lastActiveAt, assignments }) =>
+      ({ id, name, email: mail, status, role, pass, fail, blocked, done, lastActiveAt, assignments }));
+
+    const activity = (await q(`
+      SELECT h.at, h.user_id, u.name, h.test_id, h.status FROM result_history h JOIN users u ON u.id = h.user_id
+      ORDER BY h.at DESC, h.id DESC LIMIT 50`)).map((r) => ({ at: iso(r.at), userId: r.user_id, userName: r.name, testId: r.test_id, status: r.status }));
+
+    const dailyRows = await q(`
+      SELECT to_char(at AT TIME ZONE $1, 'YYYY-MM-DD') AS d, count(*)::int AS n FROM result_history
+      WHERE at >= (date_trunc('day', now() AT TIME ZONE $1) - interval '13 days') AT TIME ZONE $1
+      GROUP BY d`, [tz]);
+    const dayMap = new Map(dailyRows.map((r) => [r.d, r.n]));
+    const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+    const daily = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = fmt.format(new Date(Date.now() - i * 86400000));
+      daily.push({ date: d, results: dayMap.get(d) || 0 });
+    }
+
+    sendJson(ctx.res, 200, {
+      users,
+      totals: { pass: cov.pass, fail: cov.fail, blocked: cov.blocked, notrun: testsTotal - cov.run, testsTotal },
+      coverage: { testsRunByAnyone: cov.run, testsPassedByAnyone: cov.passed },
+      byModule, byUser, activity, daily,
+    });
+  }
+
+  async function listUsers(ctx) {
+    await requireAdmin(ctx);
+    sendJson(ctx.res, 200, { users: await userStats() });
+  }
+
+  async function userAction(ctx, id, action) {
+    const actor = await requireAdmin(ctx);
+    const body = action === 'role' || action === 'temp-password' ? await ctx.body() : null;
+    let hash;
+    if (action === 'temp-password') hash = await hashPassword(password(body.password, 'Temporary password'));
+    const user = await withTx(pool, async (db) => {
+      const t = await loadTarget(db, id);
+      const set = async (sql, params = []) => (await q(`UPDATE users SET ${sql} WHERE id = $1 RETURNING *`, [t.id, ...params], db))[0];
+      let out;
+      if (action === 'approve') {
+        out = t.status === 'approved' ? t : await set(`status = 'approved', approved_at = now(), approved_by = $2`, [actor.id]);
+        if (t.status !== 'approved') await audit(db, actor.id, 'approve', t.id, { from: t.status });
+      } else if (action === 'reject') {
+        if (t.status !== 'pending') throw new HttpError(409, 'invalid_state', 'Only pending accounts can be rejected.');
+        out = await set(`status = 'rejected'`);
+        await audit(db, actor.id, 'reject', t.id);
+      } else if (action === 'disable') {
+        guardSelf(actor, t, 'turn off');
+        await guardLastAdmin(db, t);
+        out = t.status === 'disabled' ? t : await set(`status = 'disabled'`);
+        await db.query('DELETE FROM sessions WHERE user_id = $1', [t.id]);
+        if (t.status !== 'disabled') await audit(db, actor.id, 'disable', t.id, { from: t.status });
+      } else if (action === 'enable') {
+        if (t.status !== 'disabled') throw new HttpError(409, 'invalid_state', 'Only turned-off accounts can be turned on.');
+        out = await set(`status = 'approved', approved_at = coalesce(approved_at, now()), approved_by = coalesce(approved_by, $2)`, [actor.id]);
+        await audit(db, actor.id, 'enable', t.id);
+      } else if (action === 'role') {
+        if (body.role !== 'admin' && body.role !== 'tester') throw bad('Role must be admin or tester.');
+        if (body.role !== t.role) {
+          guardSelf(actor, t, 'change the role of');
+          if (body.role === 'tester') await guardLastAdmin(db, t);
+          out = await set('role = $2', [body.role]);
+          await audit(db, actor.id, 'role_change', t.id, { from: t.role, to: body.role });
+        } else out = t;
+      } else if (action === 'temp-password') {
+        guardSelf(actor, t, 'set a temporary password for');
+        out = await set('password_hash = $2, must_change_password = true', [hash]);
+        await db.query('DELETE FROM sessions WHERE user_id = $1', [t.id]);
+        await audit(db, actor.id, 'temp_password', t.id);
+      }
+      return out;
+    });
+    sendJson(ctx.res, 200, { user: adminUser(user) });
+  }
+
+  async function deleteUser(ctx, id) {
+    const actor = await requireAdmin(ctx);
+    await withTx(pool, async (db) => {
+      const t = await loadTarget(db, id);
+      guardSelf(actor, t, 'delete');
+      await guardLastAdmin(db, t);
+      await db.query('DELETE FROM users WHERE id = $1', [t.id]);
+      await audit(db, actor.id, 'delete_user', t.id, { name: t.name, email: t.email });
+    });
+    sendEmpty(ctx.res);
+  }
+
+  async function setAssignments(ctx, id) {
+    const actor = await requireAdmin(ctx);
+    const body = await ctx.body();
+    if (!Array.isArray(body.modules) || body.modules.length > 200) throw bad('modules must be a list of module ids.');
+    const modules = [...new Set(body.modules)];
+    for (const m of modules) {
+      if (typeof m !== 'string' || !content.moduleById.has(m)) throw bad('Unknown module id.', 'unknown_module');
+    }
+    await withTx(pool, async (db) => {
+      const t = await loadTarget(db, id);
+      await db.query('DELETE FROM assignments WHERE user_id = $1 AND NOT (module_id = ANY($2))', [t.id, modules]);
+      if (modules.length) {
+        await db.query(
+          `INSERT INTO assignments (user_id, module_id, assigned_by) SELECT $1, unnest($2::text[]), $3
+           ON CONFLICT (user_id, module_id) DO NOTHING`, [t.id, modules, actor.id]);
+      }
+      await audit(db, actor.id, 'assignments', t.id, { modules });
+    });
+    sendJson(ctx.res, 200, { assignments: modules.sort() });
+  }
+
+  async function adminUserResults(ctx, id) {
+    await requireAdmin(ctx);
+    const t = await loadTarget(pool, id, false);
+    const results = await userResults(t);
+    const history = (await q('SELECT test_id, module_id, status, at FROM result_history WHERE user_id = $1 ORDER BY at DESC, id DESC LIMIT 2000', [t.id]))
+      .map((r) => ({ testId: r.test_id, moduleId: r.module_id, status: r.status, at: iso(r.at) }));
+    const assignments = (await q('SELECT module_id FROM assignments WHERE user_id = $1 ORDER BY module_id', [t.id])).map((r) => r.module_id);
+    sendJson(ctx.res, 200, { user: adminUser(t), results, history, assignments });
+  }
+
+  async function adminTests(ctx) {
+    await requireAdmin(ctx);
+    const sp = ctx.url.searchParams;
+    const module = sp.get('module') || '';
+    const status = sp.get('status') || '';
+    const term = (sp.get('q') || '').trim().toLowerCase();
+    const cursor = Number(sp.get('cursor') || 0);
+    if (status && !STATUSES.includes(status)) throw bad('Unknown status.');
+    if (!Number.isInteger(cursor) || cursor < 0) throw bad('Bad cursor.');
+    const counts = new Map();
+    for (const r of await q('SELECT test_id, status, count(*)::int AS n FROM results WHERE test_id = ANY($1) GROUP BY test_id, status', [content.testIds])) {
+      if (!counts.has(r.test_id)) counts.set(r.test_id, { pass: 0, fail: 0, blocked: 0, notrun: 0 });
+      counts.get(r.test_id)[r.status] = r.n;
+    }
+    const zero = { pass: 0, fail: 0, blocked: 0, notrun: 0 };
+    const matching = content.list.filter((t) => {
+      if (module && t.moduleId !== module) return false;
+      if (term && !t.testId.toLowerCase().includes(term) && !t.title.toLowerCase().includes(term)) return false;
+      if (status) {
+        const c = counts.get(t.testId) || zero;
+        if (status === 'notrun') return c.pass + c.fail + c.blocked === 0;
+        return c[status] > 0;
+      }
+      return true;
+    });
+    const page = matching.slice(cursor, cursor + TEST_PAGE);
+    const ids = page.map((t) => t.testId);
+    const rows = ids.length ? await q(`
+      SELECT r.test_id, r.user_id, u.name, r.status, coalesce(r.stamp_at, r.updated_at) AS at, r.notes <> '' AS has_notes,
+             coalesce(s.n, 0) AS shots
+      FROM results r JOIN users u ON u.id = r.user_id
+      LEFT JOIN (SELECT user_id, test_id, count(*)::int AS n FROM screenshots WHERE test_id = ANY($1) GROUP BY user_id, test_id) s
+        ON s.user_id = r.user_id AND s.test_id = r.test_id
+      WHERE r.test_id = ANY($1) ORDER BY u.name`, [ids]) : [];
+    const byTest = new Map();
+    for (const r of rows) {
+      if (!byTest.has(r.test_id)) byTest.set(r.test_id, []);
+      byTest.get(r.test_id).push({ userId: r.user_id, name: r.name, status: r.status, at: iso(r.at), hasNotes: r.has_notes, shots: r.shots });
+    }
+    const next = cursor + TEST_PAGE < matching.length ? String(cursor + TEST_PAGE) : null;
+    sendJson(ctx.res, 200, {
+      tests: page.map((t) => ({
+        testId: t.testId, moduleId: t.moduleId, areaId: t.areaId, areaTitle: t.areaTitle, title: t.title,
+        statusCounts: { ...zero, ...(counts.get(t.testId) || {}) }, byUser: byTest.get(t.testId) || [],
+      })),
+      total: matching.length,
+      nextCursor: next,
+    });
+  }
+
+  async function failureRows({ module, user, scope = 'failures' }) {
+    const where = [scope === 'failures' ? `r.status IN ('fail', 'blocked')` : 'true', 'r.test_id = ANY($1)'];
+    const params = [content.testIds];
+    if (module) { params.push(module); where.push(`r.module_id = $${params.length}`); }
+    if (user) { params.push(user); where.push(`r.user_id = $${params.length}`); }
+    return q(`
+      SELECT r.user_id, u.name, u.email, r.test_id, r.module_id, r.status, r.notes, r.ticket,
+             coalesce(r.stamp_at, r.updated_at) AS at, r.updated_at,
+             coalesce((SELECT json_agg(json_build_object('id', s.id, 'name', s.name, 'size', s.size, 'width', s.width, 'height', s.height) ORDER BY s.created_at)
+                       FROM screenshots s WHERE s.user_id = r.user_id AND s.test_id = r.test_id), '[]'::json) AS shots
+      FROM results r JOIN users u ON u.id = r.user_id
+      WHERE ${where.join(' AND ')}
+      ORDER BY at DESC`, params);
+  }
+
+  async function failures(ctx) {
+    await requireAdmin(ctx);
+    const module = ctx.url.searchParams.get('module') || '';
+    const user = ctx.url.searchParams.get('user') || '';
+    if (user && !UUID_RE.test(user)) throw bad('Unknown user.');
+    const rows = await failureRows({ module, user });
+    sendJson(ctx.res, 200, {
+      failures: rows.map((r) => {
+        const t = content.tests.get(r.test_id);
+        return {
+          userId: r.user_id, name: r.name, email: r.email, testId: r.test_id, moduleId: r.module_id,
+          areaTitle: t.areaTitle, title: t.title, status: r.status, notes: r.notes, ticket: r.ticket, at: iso(r.at), shots: r.shots,
+        };
+      }),
+    });
+  }
+
+  async function exportCsv(ctx) {
+    await requireAdmin(ctx);
+    const scope = ctx.url.searchParams.get('scope') || 'all';
+    if (scope !== 'all' && scope !== 'failures') throw bad('scope must be all or failures.');
+    const rows = await failureRows({ scope });
+    rows.sort((a, b) => (content.tests.get(a.test_id).order - content.tests.get(b.test_id).order) || a.name.localeCompare(b.name));
+    const csv = toCsv(
+      ['Module', 'Area', 'Test id', 'Title', 'Tester', 'Email', 'Status', 'Updated', 'Ticket', 'Notes', 'Screenshots'],
+      rows.map((r) => {
+        const t = content.tests.get(r.test_id);
+        return [t.moduleTitle, t.areaTitle, r.test_id, t.title, r.name, r.email, r.status, iso(r.updated_at), r.ticket, r.notes, r.shots.length];
+      }));
+    const res = ctx.res;
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="bodhinox-test-results-${scope}-${new Date().toISOString().slice(0, 10)}.csv"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(csv);
+  }
+
+  async function activityFeed(ctx) {
+    await requireAdmin(ctx);
+    const sp = ctx.url.searchParams;
+    const limit = Math.min(Math.max(Number(sp.get('limit')) || 200, 1), 1000);
+    const where = ['true'];
+    const params = [limit];
+    const user = sp.get('user'), module = sp.get('module'), status = sp.get('status');
+    if (user) { if (!UUID_RE.test(user)) throw bad('Unknown user.'); params.push(user); where.push(`h.user_id = $${params.length}`); }
+    if (module) { params.push(module); where.push(`h.module_id = $${params.length}`); }
+    if (status) { if (!STATUSES.includes(status)) throw bad('Unknown status.'); params.push(status); where.push(`h.status = $${params.length}`); }
+    const rows = await q(`
+      SELECT h.at, h.user_id, u.name, h.test_id, h.module_id, h.status FROM result_history h JOIN users u ON u.id = h.user_id
+      WHERE ${where.join(' AND ')} ORDER BY h.at DESC, h.id DESC LIMIT $1`, params);
+    sendJson(ctx.res, 200, {
+      activity: rows.map((r) => ({
+        at: iso(r.at), userId: r.user_id, userName: r.name, testId: r.test_id, moduleId: r.module_id,
+        title: content.tests.get(r.test_id)?.title ?? null, status: r.status,
+      })),
+    });
+  }
+
+  async function healthz(ctx) {
+    try {
+      await pool.query('SELECT 1');
+      ctx.res.statusCode = 200;
+      ctx.res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      ctx.res.setHeader('Cache-Control', 'no-store');
+      ctx.res.end('ok');
+    } catch {
+      ctx.res.statusCode = 503;
+      ctx.res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      ctx.res.end('database unavailable');
+    }
+  }
+
+  // ---------- routing ----------
+  const routes = [
+    ['POST', /^\/api\/auth\/register$/, register],
+    ['POST', /^\/api\/auth\/login$/, login],
+    ['POST', /^\/api\/auth\/logout$/, logout],
+    ['GET', /^\/api\/me$/, me],
+    ['POST', /^\/api\/me\/password$/, changePassword],
+    ['GET', /^\/api\/my\/results$/, myResults],
+    ['PUT', /^\/api\/my\/results\/([^/]+)$/, putResult],
+    ['POST', /^\/api\/my\/results\/([^/]+)\/shots$/, uploadShot],
+    ['DELETE', /^\/api\/my\/shots\/([^/]+)$/, deleteShot],
+    ['GET', /^\/api\/shots\/([^/]+)$/, getShot],
+    ['GET', /^\/api\/tests\/([^/]+)\/team$/, team],
+    ['GET', /^\/api\/admin\/overview$/, overview],
+    ['GET', /^\/api\/admin\/users$/, listUsers],
+    ['POST', /^\/api\/admin\/users\/([^/]+)\/(approve|reject|disable|enable|role|temp-password)$/, userAction],
+    ['DELETE', /^\/api\/admin\/users\/([^/]+)$/, deleteUser],
+    ['PUT', /^\/api\/admin\/users\/([^/]+)\/assignments$/, setAssignments],
+    ['GET', /^\/api\/admin\/users\/([^/]+)\/results$/, adminUserResults],
+    ['GET', /^\/api\/admin\/tests$/, adminTests],
+    ['GET', /^\/api\/admin\/failures$/, failures],
+    ['GET', /^\/api\/admin\/export\.csv$/, exportCsv],
+    ['GET', /^\/api\/admin\/activity$/, activityFeed],
+  ];
+
+  return async function handler(req, res) {
+    securityHeaders(res, production);
+    let url;
+    try { url = new URL(req.url, 'http://localhost'); } catch { res.statusCode = 400; res.end(); return; }
+    const path = url.pathname;
+    const method = req.method === 'HEAD' ? 'GET' : req.method;
+    const ctx = { req, res, url, session: undefined, body: () => readJson(req) };
+    try {
+      if (path === '/healthz' && method === 'GET') return await healthz(ctx);
+      if (path.startsWith('/api/')) {
+        if (method !== 'GET') {
+          if (req.headers['x-requested-with'] !== 'sop' || !originAllowed(req)) {
+            throw new HttpError(403, 'forbidden_origin', 'This request was blocked. Reload the page and try again.');
+          }
+        }
+        for (const [m, re, fn] of routes) {
+          const match = re.exec(path);
+          if (!match) continue;
+          if (m !== method) continue;
+          let params;
+          try { params = match.slice(1).map(decodeURIComponent); } catch { throw new HttpError(404, 'not_found', 'Not found.'); }
+          return await fn(ctx, ...params);
+        }
+        throw new HttpError(404, 'not_found', 'Not found.');
+      }
+      const file = method === 'GET' ? statics.get(path) : undefined;
+      if (file) return serveStatic(req, res, file);
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end('Not found');
+    } catch (err) {
+      if (res.headersSent) { res.destroy(); return; }
+      if (err instanceof HttpError) return sendError(res, err);
+      console.error(`error ${req.method} ${path}: ${err.code || ''} ${err.message}`);
+      sendError(res, new HttpError(500, 'server_error', 'Something went wrong. Try again.'));
+    }
+  };
+}
+
