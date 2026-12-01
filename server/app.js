@@ -1,5 +1,5 @@
 // The HTTP application: auth, tester and admin API, static pages.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
@@ -176,6 +176,29 @@ function loadStatic(publicDir) {
   return files;
 }
 
+// Guide screenshots: public/shots/<moduleId>/<file>, read once at startup (the build rewrites the
+// folder, and a deploy restarts the server). Only names matching SHOT_PATH_RE are ever loaded or
+// served, so a request path never reaches the file system.
+const SHOT_PATH_RE = /^\/shots\/([a-z0-9][a-z0-9-]*)\/([a-z0-9-]+\.(webp|png|jpg))$/;
+const SHOT_TYPES = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg' };
+function loadGuideShots(publicDir) {
+  const files = new Map();
+  const root = publicDir ? join(publicDir, 'shots') : null;
+  if (!root || !existsSync(root)) return files;
+  for (const dir of readdirSync(root)) {
+    const dirPath = join(root, dir);
+    if (!statSync(dirPath).isDirectory()) continue;
+    for (const name of readdirSync(dirPath)) {
+      const m = SHOT_PATH_RE.exec(`/shots/${dir}/${name}`);
+      const path = join(dirPath, name);
+      if (!m || !statSync(path).isFile()) continue;
+      const body = readFileSync(path);
+      files.set(`/shots/${dir}/${name}`, { body, type: SHOT_TYPES[m[3]], etag: `"${createHash('sha256').update(body).digest('base64url').slice(0, 27)}"` });
+    }
+  }
+  return files;
+}
+
 function serveStatic(req, res, file) {
   res.setHeader('Content-Type', file.type);
   res.setHeader('Cache-Control', 'no-cache');
@@ -193,6 +216,7 @@ function serveStatic(req, res, file) {
 // ---------- app ----------
 export function createApp({ pool, content, publicDir, publicUrl, production = false, trustProxy = production, superAdminEmail, limiter, ticketLimiter: ticketLimiterOption }) {
   const statics = loadStatic(publicDir);
+  const guideShots = loadGuideShots(publicDir);
   const rateLimiter = limiter || new RateLimiter();
   // New accounts per network, whatever the email: stops one source filling the approval queue.
   const signupLimiter = new RateLimiter({ max: 20, windowMs: 60 * 60 * 1000 });
@@ -511,6 +535,21 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     const rows = await q('DELETE FROM screenshots WHERE id = $1 AND user_id = $2 AND ticket_id IS NULL RETURNING id', [id, user.id]);
     if (!rows.length) throw new HttpError(404, 'not_found', 'No such screenshot.');
     sendEmpty(ctx.res);
+  }
+
+  // GET /shots/<moduleId>/<file>: a guide screenshot, for signed-in approved users only.
+  async function guideShot(ctx, path) {
+    await requireUser(ctx, { allowMustChange: true });
+    const file = SHOT_PATH_RE.test(path) ? guideShots.get(path) : undefined;
+    if (!file) throw new HttpError(404, 'not_found', 'No such picture.');
+    const { req, res } = ctx;
+    res.setHeader('Content-Type', file.type);
+    res.setHeader('Cache-Control', 'private, max-age=604800');
+    res.setHeader('ETag', file.etag);
+    if (req.headers['if-none-match'] === file.etag) { res.statusCode = 304; res.end(); return; }
+    res.setHeader('Content-Length', file.body.length);
+    res.statusCode = 200;
+    res.end(req.method === 'HEAD' ? undefined : file.body);
   }
 
   async function getShot(ctx, id) {
@@ -1365,6 +1404,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
         }
         throw new HttpError(404, 'not_found', 'Not found.');
       }
+      if (path.startsWith('/shots/') && method === 'GET') return await guideShot(ctx, path);
       const file = method === 'GET' ? statics.get(path) : undefined;
       if (file) return serveStatic(req, res, file);
       res.statusCode = 404;

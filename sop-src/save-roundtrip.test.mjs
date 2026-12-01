@@ -151,6 +151,37 @@ test('inline markup tokenizer keeps text as text and only allows in-page links',
   assert.ok(t[6].v.includes('[bad](javascript:x) <img onerror=x>'), 'non-anchor link and HTML stay plain text');
 });
 
+test('product links open only for https://app.bodhinoxconnect.in/; other URLs stay text', () => {
+  const t = Pure.tokenizeInline('Open [Inbox](https://app.bodhinoxconnect.in/inbox?filter=unread) or [x](https://evil.example/) or [y](https://app.bodhinoxconnect.in.evil.com/) or [z](http://app.bodhinoxconnect.in/a)');
+  const links = t.filter((x) => x.t === 'link');
+  assert.equal(links.length, 1);
+  assert.deepEqual(links[0], { t: 'link', v: 'Inbox', href: 'https://app.bodhinoxconnect.in/inbox?filter=unread', ext: true });
+  assert.ok(t[t.length - 1].v.includes('[x](https://evil.example/)') && t[t.length - 1].v.includes('[z](http://app.bodhinoxconnect.in/a)'));
+  assert.equal(Pure.tokenizeInline('[q](https://app.bodhinoxconnect.in/a"onmouseover=x)').filter((x) => x.t === 'link').length, 0, 'quotes never reach an href');
+  assert.equal(Pure.tokenizeInline('[here](#inbox/list)')[0].ext, undefined, 'in-page links are not external');
+});
+
+test('both step shapes: do text, pre text, search text, pictures used and marker numbers', () => {
+  const rich = {
+    id: 'INB-X-01', title: 'Unread', goal: 'Checks the **Unread** view.', ifNot: 'Report it.',
+    terms: [{ term: 'Badge', meaning: 'The small number.' }],
+    pre: ['Signed in.', { text: 'A test phone.', how: 'Ask the lead.' }],
+    steps: ['Open Inbox.', { do: 'Open **More views**.', see: 'A menu.', shot: 'list', marks: [1, 2], tip: 'Top left.' }, { do: 'Pick one.', shot: 'menu' }, { do: 'Again.', shot: 'list' }],
+    expected: ['Done.'], data: 'Any chat.',
+  };
+  assert.equal(Pure.stepDo('Plain step.'), 'Plain step.');
+  assert.equal(Pure.stepDo(rich.steps[1]), 'Open **More views**.');
+  assert.equal(Pure.stepDo(null), '');
+  assert.equal(Pure.preText(rich.pre[1]), 'A test phone.');
+  assert.deepEqual(Pure.testShotIds(rich), ['list', 'menu']);
+  assert.equal(Pure.isRichTest(rich), true);
+  assert.equal(Pure.isRichTest({ pre: ['a'], steps: ['b'], expected: ['c'] }), false);
+  const hay = Pure.testText(rich);
+  for (const w of ['Checks the Unread view.', 'Open More views.', 'A menu.', 'Top left.', 'Ask the lead.', 'Report it.', 'The small number.', 'Any chat.']) assert.ok(hay.includes(w), w);
+  assert.ok(!hay.includes('[object Object]'));
+  assert.equal(Pure.circled(1) + Pure.circled(20) + Pure.circled(21), '①⑳(21)');
+});
+
 test('file name uses tester slug and local date', () => {
   assert.equal(Pure.fileName('Asha Rao', new Date(2026, 10, 30)), 'bodhinox-support-sop-asha-rao-2026-11-30.html');
   assert.equal(Pure.fileName('', new Date(2026, 0, 2)), 'bodhinox-support-sop-tester-2026-01-02.html');

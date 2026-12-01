@@ -17,8 +17,13 @@
 // - Fails with every problem listed as "<file>: <path>: <message>".
 // - Gives every test a `severity` (critical | high | medium | low): an explicit "severity" in the
 //   module JSON wins, otherwise testSeverity() below decides. Prints the distribution.
+// - Screens: a module may list `shots` ({ id, file, title, caption?, legend: [{ n, name, what? }] }),
+//   images kept in shots/<moduleId>/. Areas name them in `shots`, object steps in `shot` + `marks`.
+//   The build checks every reference and file, copies shots/** to ../public/shots/** and embeds
+//   each shot with src "shots/<moduleId>/<file>?v=<content hash>".
 
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync, copyFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,11 +33,21 @@ const CRITICAL_MODULES = new Set(['payments', 'whatsapp-setup', 'campaigns', 'in
 const HIGH_WORDS = /\b(cannot|can't|refused|refuse|not allowed|forbidden|permission|masked|read-only|only admins?|only the owner|viewer)\b/i;
 const LOW_TITLE_WORDS = /\b(layout|narrow|phone|tablet|width|dark mode|light mode|tooltip|empty state|copy|chip|chips|icon|colou?r|label|keyboard|shortcut|scroll|appearance|theme|hover|badge|sort|order)\b/i;
 
+// A step is a string or { do, see?, shot?, marks?, tip? }; a precondition a string or { text, how? }.
+// These give the words a rule or a search reads: the action and what you should see.
+export function stepText(s) {
+  if (typeof s === 'string') return s;
+  if (!isObj(s)) return '';
+  return [s.do, s.see].filter((x) => typeof x === 'string' && x).join(' ');
+}
+
 // The default severity of a test; first matching rule wins. An explicit test.severity wins over all.
 export function testSeverity(test, moduleId) {
   if (SEVERITIES.includes(test.severity)) return test.severity;
-  const list = (v) => (Array.isArray(v) ? v.join(' ') : '');
-  const text = [test.title || '', list(test.steps), list(test.expected)].join(' ');
+  const list = (v) => (Array.isArray(v) ? v.map(stepText).join(' ') : '');
+  const parts = [test.title || '', list(test.steps), list(test.expected)];
+  if (typeof test.goal === 'string' && test.goal) parts.push(test.goal);
+  const text = parts.join(' ');
   const complex = test.level === 'complex';
   if (complex && CRITICAL_WORDS.test(text) && (test.sends === true || CRITICAL_MODULES.has(moduleId))) return 'critical';
   if (complex || test.sends === true || HIGH_WORDS.test(text)) return 'high';
@@ -42,10 +57,13 @@ export function testSeverity(test, moduleId) {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = join(HERE, 'template.html');
-const MODULES_DIR = join(HERE, 'modules');
+// SOP_MODULES_DIR, SOP_SHOTS_DIR, SOP_OUT and SOP_PUBLIC_DIR point the build at other folders
+// (used by the build tests and for previewing draft content); by default it uses the repository.
+const MODULES_DIR = process.env.SOP_MODULES_DIR ? resolve(process.env.SOP_MODULES_DIR) : join(HERE, 'modules');
+const SHOTS_DIR = process.env.SOP_SHOTS_DIR ? resolve(process.env.SOP_SHOTS_DIR) : join(HERE, 'shots');
 const PLANNED_FILE = '_planned.json';
-const OUT = resolve(HERE, '..', 'bodhinox-support-sop.html');
-const PUBLIC_DIR = resolve(HERE, '..', 'public');
+const OUT = process.env.SOP_OUT ? resolve(process.env.SOP_OUT) : resolve(HERE, '..', 'bodhinox-support-sop.html');
+const PUBLIC_DIR = process.env.SOP_PUBLIC_DIR ? resolve(process.env.SOP_PUBLIC_DIR) : resolve(HERE, '..', 'public');
 const ADMIN_SRC = join(HERE, 'admin.html');
 const PLACEHOLDER = '/*__SOP_CONTENT__*/';
 const PRODUCT = 'Bodhinox Chat';
@@ -82,6 +100,8 @@ const AREA_ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const ITEM_ID_RE = /^[A-Z0-9]+(?:-[A-Z0-9]+)+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const RESERVED_SECTIONS = new Set(['overview', 'roles', 'troubleshooting', 'faq']);
+const SHOT_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SHOT_FILE_RE = /^[a-z0-9-]+\.(webp|png|jpg)$/;
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v.trim() !== '';
@@ -116,6 +136,88 @@ function objArray(file, path, value, shape) {
   });
 }
 
+// Module screens. Returns Map shotId -> Set of legend numbers; adds `src` to each valid shot.
+function validateShots(file, m) {
+  const shots = new Map();
+  if (m.shots === undefined) return shots;
+  if (!Array.isArray(m.shots)) { fail(file, 'shots', 'must be an array'); return shots; }
+  const moduleOk = isStr(m.id) && MODULE_ID_RE.test(m.id);
+  m.shots.forEach((s, i) => {
+    const p = `shots[${i}]${s && isStr(s.id) ? ` (${s.id})` : ''}`;
+    if (!isObj(s)) { fail(file, p, 'must be an object'); return; }
+    knownKeys(file, p, s, ['id', 'file', 'title', 'caption', 'legend']);
+    let idOk = false;
+    if (!isStr(s.id)) fail(file, `${p}.id`, 'is missing');
+    else if (!SHOT_ID_RE.test(s.id)) fail(file, `${p}.id`, `"${s.id}" must be lowercase letters, digits and single dashes`);
+    else if (shots.has(s.id)) fail(file, `${p}.id`, `duplicate shot id "${s.id}" in this module`);
+    else idOk = true;
+    reqStr(file, p, s, 'title');
+    optStr(file, p, s, 'caption');
+    if (!isStr(s.file)) fail(file, `${p}.file`, 'is missing');
+    else if (!SHOT_FILE_RE.test(s.file)) fail(file, `${p}.file`, `"${s.file}" must be a file name like inbox-list.webp (lowercase letters, digits, dashes; .webp, .png or .jpg)`);
+    else if (moduleOk) {
+      const path = join(SHOTS_DIR, m.id, s.file);
+      if (!existsSync(path) || !statSync(path).isFile()) fail(file, `${p}.file`, `image not found: shots/${m.id}/${s.file}`);
+      else s.src = `shots/${m.id}/${s.file}?v=${createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 10)}`;
+    }
+    const numbers = new Set();
+    if (!Array.isArray(s.legend)) fail(file, `${p}.legend`, 'must be an array of { n, name, what? }');
+    else s.legend.forEach((l, li) => {
+      const lp = `${p}.legend[${li}]`;
+      if (!isObj(l)) { fail(file, lp, 'must be an object'); return; }
+      knownKeys(file, lp, l, ['n', 'name', 'what']);
+      if (!Number.isInteger(l.n) || l.n < 1) fail(file, `${lp}.n`, 'must be a whole number from 1 up');
+      else if (numbers.has(l.n)) fail(file, `${lp}.n`, `marker ${l.n} is listed twice in this shot`);
+      else numbers.add(l.n);
+      reqStr(file, lp, l, 'name');
+      optStr(file, lp, l, 'what');
+    });
+    if (idOk) shots.set(s.id, numbers);
+  });
+  return shots;
+}
+
+// A shot reference (area.shots item or step.shot) must name a shot of this module.
+function shotRef(file, path, shots, id) {
+  if (!isStr(id)) { fail(file, path, 'must be a shot id'); return false; }
+  if (!shots.has(id)) { fail(file, path, `unknown shot "${id}"; add it to this module's "shots"`); return false; }
+  return true;
+}
+
+// Test steps: strings, or { do, see?, shot?, marks?, tip? }.
+function validateSteps(file, path, steps, shots) {
+  if (!Array.isArray(steps) || steps.length === 0) { fail(file, path, 'must be an array with at least one item'); return; }
+  steps.forEach((s, i) => {
+    const p = `${path}[${i}]`;
+    if (typeof s === 'string') { if (!isStr(s)) fail(file, p, 'must be a non-empty string'); return; }
+    if (!isObj(s)) { fail(file, p, 'must be a string or an object { do, see?, shot?, marks?, tip? }'); return; }
+    knownKeys(file, p, s, ['do', 'see', 'shot', 'marks', 'tip']);
+    reqStr(file, p, s, 'do');
+    optStr(file, p, s, 'see');
+    optStr(file, p, s, 'tip');
+    const hasShot = s.shot !== undefined && shotRef(file, `${p}.shot`, shots, s.shot);
+    if (s.marks === undefined) return;
+    if (s.shot === undefined) { fail(file, `${p}.marks`, 'needs a "shot" to point at'); return; }
+    if (!Array.isArray(s.marks) || !s.marks.every((n) => Number.isInteger(n) && n >= 1)) { fail(file, `${p}.marks`, 'must be an array of marker numbers'); return; }
+    if (!hasShot) return;
+    const legend = shots.get(s.shot);
+    s.marks.forEach((n) => { if (!legend.has(n)) fail(file, `${p}.marks`, `marker ${n} is not in the legend of shot "${s.shot}"`); });
+  });
+}
+
+// Preconditions: strings, or { text, how? }.
+function validatePre(file, path, pre) {
+  if (!Array.isArray(pre)) { fail(file, path, 'must be an array'); return; }
+  pre.forEach((x, i) => {
+    const p = `${path}[${i}]`;
+    if (typeof x === 'string') { if (!isStr(x)) fail(file, p, 'must be a non-empty string'); return; }
+    if (!isObj(x)) { fail(file, p, 'must be a string or an object { text, how? }'); return; }
+    knownKeys(file, p, x, ['text', 'how']);
+    reqStr(file, p, x, 'text');
+    optStr(file, p, x, 'how');
+  });
+}
+
 const globalItemIds = new Map(); // id -> "file path"
 const moduleIds = new Map();
 
@@ -128,7 +230,7 @@ function claimItemId(file, path, id) {
 
 function validateModule(file, m) {
   if (!isObj(m)) { fail(file, '(root)', 'must be a JSON object'); return null; }
-  knownKeys(file, '(root)', m, ['id', 'order', 'title', 'route', 'status', 'verified', 'summary', 'overview', 'roles', 'areas', 'troubleshooting', 'faq']);
+  knownKeys(file, '(root)', m, ['id', 'order', 'title', 'route', 'status', 'verified', 'summary', 'overview', 'roles', 'shots', 'areas', 'troubleshooting', 'faq']);
   if (!isStr(m.id)) fail(file, 'id', 'is missing');
   else if (!MODULE_ID_RE.test(m.id)) fail(file, 'id', `"${m.id}" must be lowercase letters, digits and dashes`);
   else if (moduleIds.has(m.id)) fail(file, 'id', `duplicate module id "${m.id}" (also in ${moduleIds.get(m.id)})`);
@@ -175,13 +277,18 @@ function validateModule(file, m) {
     }
   }
 
-  const stats = { areas: 0, controls: 0, tests: 0, simple: 0, complex: 0, sends: 0, troubleshooting: 0, faq: 0, severity: { critical: 0, high: 0, medium: 0, low: 0 } };
+  const shots = validateShots(file, m);
+  const stats = { areas: 0, controls: 0, tests: 0, simple: 0, complex: 0, sends: 0, troubleshooting: 0, faq: 0, shots: Array.isArray(m.shots) ? m.shots.length : 0, severity: { critical: 0, high: 0, medium: 0, low: 0 } };
   const areaIds = new Set();
   if (!Array.isArray(m.areas)) fail(file, 'areas', 'must be an array');
   else m.areas.forEach((a, ai) => {
     const ap = `areas[${ai}]`;
     if (!isObj(a)) { fail(file, ap, 'must be an object'); return; }
-    knownKeys(file, ap, a, ['id', 'title', 'intro', 'controls', 'tests']);
+    knownKeys(file, ap, a, ['id', 'title', 'intro', 'shots', 'controls', 'tests']);
+    if (a.shots !== undefined) {
+      if (!Array.isArray(a.shots)) fail(file, `${ap}.shots`, 'must be an array of shot ids');
+      else a.shots.forEach((id, si) => shotRef(file, `${ap}.shots[${si}]`, shots, id));
+    }
     if (!isStr(a.id)) fail(file, `${ap}.id`, 'is missing');
     else if (!AREA_ID_RE.test(a.id)) fail(file, `${ap}.id`, `"${a.id}" must be lowercase letters, digits and dashes`);
     else if (RESERVED_SECTIONS.has(a.id)) fail(file, `${ap}.id`, `"${a.id}" is reserved for a built-in section`);
@@ -205,16 +312,19 @@ function validateModule(file, m) {
     (Array.isArray(a.tests) ? a.tests : []).forEach((t, ti) => {
       const tp = `${ap}.tests[${ti}]${t && isStr(t.id) ? ` (${t.id})` : ''}`;
       if (!isObj(t)) { fail(file, tp, 'must be an object'); return; }
-      knownKeys(file, tp, t, ['id', 'title', 'level', 'roles', 'sends', 'severity', 'pre', 'steps', 'data', 'expected']);
+      knownKeys(file, tp, t, ['id', 'title', 'level', 'roles', 'sends', 'severity', 'goal', 'terms', 'pre', 'steps', 'data', 'expected', 'ifNot']);
       claimItemId(file, tp, t.id);
       reqStr(file, tp, t, 'title');
       if (t.level !== 'simple' && t.level !== 'complex') fail(file, `${tp}.level`, `unknown level ${JSON.stringify(t.level)}; use "simple" or "complex"`);
       strArray(file, `${tp}.roles`, t.roles, { required: false });
       if (t.sends !== undefined && typeof t.sends !== 'boolean') fail(file, `${tp}.sends`, 'must be true or false');
-      strArray(file, `${tp}.pre`, t.pre);
-      strArray(file, `${tp}.steps`, t.steps, { nonEmpty: true });
+      if (t.goal !== undefined && !isStr(t.goal)) fail(file, `${tp}.goal`, 'must be a non-empty string when present');
+      objArray(file, `${tp}.terms`, t.terms, { required: ['term', 'meaning'] });
+      validatePre(file, `${tp}.pre`, t.pre);
+      validateSteps(file, `${tp}.steps`, t.steps, shots);
       optStr(file, tp, t, 'data');
       strArray(file, `${tp}.expected`, t.expected, { nonEmpty: true });
+      if (t.ifNot !== undefined && !isStr(t.ifNot)) fail(file, `${tp}.ifNot`, 'must be a non-empty string when present');
       stats.tests++;
       if (t.level === 'complex') stats.complex++; else stats.simple++;
       if (t.sends === true) stats.sends++;
@@ -264,6 +374,29 @@ function countOf(text, needle) {
 }
 
 const severityLine = (c) => SEVERITIES.map((k) => `${k} ${c[k]}`).join(', ');
+
+// Replaces ../public/shots with a copy of shots/<moduleId>/<file>. Only names the server will serve
+// are copied; anything else, and images no module lists, gets a warning. Returns the number copied.
+function copyShots(declared) {
+  const target = join(PUBLIC_DIR, 'shots');
+  rmSync(target, { recursive: true, force: true });
+  if (!existsSync(SHOTS_DIR)) return 0;
+  let n = 0;
+  for (const dir of readdirSync(SHOTS_DIR).sort()) {
+    const from = join(SHOTS_DIR, dir);
+    if (!statSync(from).isDirectory()) { console.warn(`warning  shots/${dir}: not a module folder; skipped`); continue; }
+    if (!MODULE_ID_RE.test(dir)) { console.warn(`warning  shots/${dir}: folder name is not a module id; skipped`); continue; }
+    for (const f of readdirSync(from).sort()) {
+      const src = join(from, f);
+      if (!SHOT_FILE_RE.test(f) || !statSync(src).isFile()) { console.warn(`warning  shots/${dir}/${f}: not a .webp, .png or .jpg with a lowercase name; skipped`); continue; }
+      if (!declared.has(`${dir}/${f}`)) console.warn(`warning  shots/${dir}/${f}: no module lists this image (copied anyway)`);
+      mkdirSync(join(target, dir), { recursive: true });
+      copyFileSync(src, join(target, dir, f));
+      n++;
+    }
+  }
+  return n;
+}
 
 // ---------- main ----------
 // Runs only as a script, so tests can import testSeverity().
@@ -335,9 +468,10 @@ writeFileSync(join(PUBLIC_DIR, 'index.html'), html, 'utf8');
 writeFileSync(join(PUBLIC_DIR, 'content.json'), JSON.stringify(content), 'utf8');
 if (existsSync(ADMIN_SRC)) writeFileSync(join(PUBLIC_DIR, 'admin.html'), brandPage('admin.html', readFileSync(ADMIN_SRC, 'utf8')), 'utf8');
 else console.warn(`warning  ${ADMIN_SRC} does not exist yet; public/admin.html not written`);
+const copied = copyShots(new Set(summaries.flatMap(({ m }) => (Array.isArray(m.shots) ? m.shots.map((s) => `${m.id}/${s.file}`) : []))));
 
 for (const { file, m, stats: s } of summaries.sort((a, b) => (a.m.order - b.m.order) || a.file.localeCompare(b.file))) {
-  console.log(`ok   ${file.padEnd(28)} ${m.id.padEnd(18)} areas ${s.areas}, controls ${s.controls}, tests ${s.tests} (simple ${s.simple}, complex ${s.complex}, sends ${s.sends}), troubleshooting ${s.troubleshooting}, faq ${s.faq}`);
+  console.log(`ok   ${file.padEnd(28)} ${m.id.padEnd(18)} areas ${s.areas}, controls ${s.controls}, tests ${s.tests} (simple ${s.simple}, complex ${s.complex}, sends ${s.sends}), troubleshooting ${s.troubleshooting}, faq ${s.faq}, shots ${s.shots}`);
   console.log(`     ${''.padEnd(28)} ${''.padEnd(18)} severity: ${severityLine(s.severity)}`);
 }
 const totalSeverity = { critical: 0, high: 0, medium: 0, low: 0 };
@@ -345,6 +479,6 @@ for (const { stats } of summaries) for (const k of SEVERITIES) totalSeverity[k] 
 console.log(`severity: ${severityLine(totalSeverity)}`);
 if (planned.length) console.log(`planned ${planned.length}: ${planned.map((p) => p.id).join(', ')}`);
 const totalTests = summaries.reduce((n, x) => n + x.stats.tests, 0);
-console.log(`wrote ${join(PUBLIC_DIR, 'index.html')}, content.json${existsSync(ADMIN_SRC) ? ', admin.html' : ''}`);
+console.log(`wrote ${join(PUBLIC_DIR, 'index.html')}, content.json${existsSync(ADMIN_SRC) ? ', admin.html' : ''}${copied ? `, shots/ (${copied} image${copied === 1 ? '' : 's'})` : ''}`);
 console.log(`wrote ${OUT} (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB, ${summaries.length} ready module${summaries.length === 1 ? '' : 's'}, ${totalTests} tests)`);
 }
