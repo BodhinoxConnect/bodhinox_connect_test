@@ -14,107 +14,816 @@
       "How to use this guide: run every test with Razorpay connected in **test mode** (`rzp_test_` keys), or with an amount of 1 on a link you pay yourself and then refund. Never create links for, send links to, or refund real customers while testing. Only enter card details on Razorpay's own payment page, and only Razorpay's **published test cards** in test mode; never a real card. Tests marked **Sends a real message** send a WhatsApp message from the live number: use only your own phone as the customer."
     ],
     "users": [
-      { "role": "Owner / Admin", "uses": "Connects Razorpay and its webhook, records offline payments, refunds, resolves exceptions, reads the reconciliation report and checks Needs review." },
-      { "role": "Agent", "uses": "Creates and sends payment links from chats and orders, sends reminders, checks a link's status, expires a link, sends a closed link again, and reads payments and refunds." },
-      { "role": "Viewer", "uses": "Can see whether Razorpay is connected. The Payments lists are refused by the server for this role." },
-      { "role": "Customer", "uses": "Opens the link on WhatsApp and pays on Razorpay's page." },
-      { "role": "Support engineer", "uses": "Works out why a payment did not mark an order paid, why a link was not delivered, or why a refund is stuck, using link statuses, Check status, the exceptions queue and the reconciliation report." }
+      {
+        "role": "Owner / Admin",
+        "uses": "Connects Razorpay and its webhook, records offline payments, refunds, resolves exceptions, reads the reconciliation report and checks Needs review."
+      },
+      {
+        "role": "Agent",
+        "uses": "Creates and sends payment links from chats and orders, sends reminders, checks a link's status, expires a link, sends a closed link again, and reads payments and refunds."
+      },
+      {
+        "role": "Viewer",
+        "uses": "Can see whether Razorpay is connected. The Payments lists are refused by the server for this role."
+      },
+      {
+        "role": "Customer",
+        "uses": "Opens the link on WhatsApp and pays on Razorpay's page."
+      },
+      {
+        "role": "Support engineer",
+        "uses": "Works out why a payment did not mark an order paid, why a link was not delivered, or why a refund is stuck, using link statuses, Check status, the exceptions queue and the reconciliation report."
+      }
     ],
     "layout": [
-      { "name": "Settings → Integrations → Razorpay", "text": "The connection card: status and mode badge, webhook URL with copy, key id, key secret, webhook secret, `Connect Razorpay` / `Replace keys`, `Disconnect` in the more menu." },
-      { "name": "Payments page header and tabs", "text": "Title `Payments`, then tabs `Links`, `Customer payments`, and for admins `Exceptions` and `Reconciliation`." },
-      { "name": "Links tab", "text": "Four summary cards, status filter, `More statuses`, search, `New link`, then the links table with a menu per link and `Load more`." },
-      { "name": "Inbox and orders", "text": "Composer **+** → `Send payment link`; order → `Send payment link`, `Record payment`, Payment section with payments and refunds." }
+      {
+        "name": "Settings → Integrations → Razorpay",
+        "text": "The connection card: status and mode badge, webhook URL with copy, key id, key secret, webhook secret, `Connect Razorpay` / `Replace keys`, `Disconnect` in the more menu."
+      },
+      {
+        "name": "Payments page header and tabs",
+        "text": "Title `Payments`, then tabs `Links`, `Customer payments`, and for admins `Exceptions` and `Reconciliation`."
+      },
+      {
+        "name": "Links tab",
+        "text": "Four summary cards, status filter, `More statuses`, search, `New link`, then the links table with a menu per link and `Load more`."
+      },
+      {
+        "name": "Inbox and orders",
+        "text": "Composer **+** → `Send payment link`; order → `Send payment link`, `Record payment`, Payment section with payments and refunds."
+      }
     ],
     "glossary": [
-      { "term": "Payment link", "meaning": "A Razorpay page for one amount. Statuses: `Creating`, `Awaiting payment` (created), `Paid`, `Partly paid`, `Expired`, `Cancelled`, `Failed`, `Needs check` (unknown)." },
-      { "term": "Needs check (unknown)", "meaning": "Razorpay did not confirm whether the link was created (for example a timeout). It is looked up by its reference, never created twice. Use Check status." },
-      { "term": "Customer payment", "meaning": "One payment Razorpay reports (or one a member records offline). Statuses: `Authorised, not captured`, `Captured`, `Failed`." },
-      { "term": "Settlement", "meaning": "What a captured payment did: `Awaiting check`, `Credited` (to its order or appointment), `Needs review` (an exception), `Received (no order)` (a plain link)." },
-      { "term": "Authorised, not captured", "meaning": "The customer's bank approved the payment but Razorpay has not captured it. It is recorded but never credits an order." },
-      { "term": "Offline payment", "meaning": "Cash, UPI, bank transfer, card, cheque or other money a member records on an order. Must equal exactly what is still due. Shown as `Recorded by staff (<method>)`." },
-      { "term": "Exception", "meaning": "A payment or refund that could not be handled automatically and waits for an admin." },
-      { "term": "Webhook", "meaning": "Razorpay calling Bodhinox when a link is paid, expires or is cancelled, or a refund changes. Signature-checked with the webhook secret." },
-      { "term": "Reconciliation", "meaning": "Comparing money captured and refunded per day with Razorpay's settlement report. Also the background check that settles unclear links and refunds every 10 minutes." },
-      { "term": "Test mode / Live mode", "meaning": "Decided by the key id: `rzp_test_…` is test (no real money), `rzp_live_…` is live." }
+      {
+        "term": "Payment link",
+        "meaning": "A Razorpay page for one amount. Statuses: `Creating`, `Awaiting payment` (created), `Paid`, `Partly paid`, `Expired`, `Cancelled`, `Failed`, `Needs check` (unknown)."
+      },
+      {
+        "term": "Needs check (unknown)",
+        "meaning": "Razorpay did not confirm whether the link was created (for example a timeout). It is looked up by its reference, never created twice. Use Check status."
+      },
+      {
+        "term": "Customer payment",
+        "meaning": "One payment Razorpay reports (or one a member records offline). Statuses: `Authorised, not captured`, `Captured`, `Failed`."
+      },
+      {
+        "term": "Settlement",
+        "meaning": "What a captured payment did: `Awaiting check`, `Credited` (to its order or appointment), `Needs review` (an exception), `Received (no order)` (a plain link)."
+      },
+      {
+        "term": "Authorised, not captured",
+        "meaning": "The customer's bank approved the payment but Razorpay has not captured it. It is recorded but never credits an order."
+      },
+      {
+        "term": "Offline payment",
+        "meaning": "Cash, UPI, bank transfer, card, cheque or other money a member records on an order. Must equal exactly what is still due. Shown as `Recorded by staff (<method>)`."
+      },
+      {
+        "term": "Exception",
+        "meaning": "A payment or refund that could not be handled automatically and waits for an admin."
+      },
+      {
+        "term": "Webhook",
+        "meaning": "Razorpay calling Bodhinox when a link is paid, expires or is cancelled, or a refund changes. Signature-checked with the webhook secret."
+      },
+      {
+        "term": "Reconciliation",
+        "meaning": "Comparing money captured and refunded per day with Razorpay's settlement report. Also the background check that settles unclear links and refunds every 10 minutes."
+      },
+      {
+        "term": "Test mode / Live mode",
+        "meaning": "Decided by the key id: `rzp_test_…` is test (no real money), `rzp_live_…` is live."
+      }
     ],
     "connections": [
-      { "module": "Products, store and orders", "how": "An order is credited only by a verified payment or a recorded offline payment; refunds cancel or reduce orders; late payments put orders in Payment review. See [Orders](#store/order-detail)." },
-      { "module": "Inbox", "how": "Agents send payment links into the chat; the link message appears in the thread; the contact panel lists the contact's payments." },
-      { "module": "Automation (flows)", "how": "A flow's Payment link step sends a link and waits for paid, expired or failed; links from flows show `Flow` in the From column." },
-      { "module": "Appointments", "how": "Paid appointments use the same links and settlement; their payments show `Appointment` in the For column." },
-      { "module": "Settings", "how": "Razorpay is connected under Integrations. `Refund customer payments` and `Record offline payments` are feature permissions. Settings → Needs review lists sends whose delivery is uncertain." },
-      { "module": "Analytics", "how": "Commerce analytics use the same captured and refunded definitions as the reconciliation report." }
+      {
+        "module": "Products, store and orders",
+        "how": "An order is credited only by a verified payment or a recorded offline payment; refunds cancel or reduce orders; late payments put orders in Payment review. See [Orders](#store/order-detail)."
+      },
+      {
+        "module": "Inbox",
+        "how": "Agents send payment links into the chat; the link message appears in the thread; the contact panel lists the contact's payments."
+      },
+      {
+        "module": "Automation (flows)",
+        "how": "A flow's Payment link step sends a link and waits for paid, expired or failed; links from flows show `Flow` in the From column."
+      },
+      {
+        "module": "Appointments",
+        "how": "Paid appointments use the same links and settlement; their payments show `Appointment` in the For column."
+      },
+      {
+        "module": "Settings",
+        "how": "Razorpay is connected under Integrations. `Refund customer payments` and `Record offline payments` are feature permissions. Settings → Needs review lists sends whose delivery is uncertain."
+      },
+      {
+        "module": "Analytics",
+        "how": "Commerce analytics use the same captured and refunded definitions as the reconciliation report."
+      }
     ],
     "settings": [
-      { "setting": "Razorpay keys and webhook secret", "where": "Settings → Integrations → Razorpay", "effect": "Without keys no link can be made (`Connect Razorpay in Settings → Payments first.`). Without a webhook secret payments are not confirmed automatically." },
-      { "setting": "Online checkout and cash on delivery", "where": "Store settings → Checkout and payments", "effect": "Without Razorpay only cash on delivery orders can be placed in the shop." },
-      { "setting": "Stock hold (minutes)", "where": "Store settings → Advanced", "effect": "How long a placed order holds stock while the customer pays; a payment after that may become an exception." },
-      { "setting": "Feature permissions `Refund customer payments` and `Record offline payments`", "where": "Settings → Feature permissions", "effect": "Admin ceiling; an owner can turn them off for admins." }
+      {
+        "setting": "Razorpay keys and webhook secret",
+        "where": "Settings → Integrations → Razorpay",
+        "effect": "Without keys no link can be made (`Connect Razorpay in Settings → Payments first.`). Without a webhook secret payments are not confirmed automatically."
+      },
+      {
+        "setting": "Online checkout and cash on delivery",
+        "where": "Store settings → Checkout and payments",
+        "effect": "Without Razorpay only cash on delivery orders can be placed in the shop."
+      },
+      {
+        "setting": "Stock hold (minutes)",
+        "where": "Store settings → Advanced",
+        "effect": "How long a placed order holds stock while the customer pays; a payment after that may become an exception."
+      },
+      {
+        "setting": "Feature permissions `Refund customer payments` and `Record offline payments`",
+        "where": "Settings → Feature permissions",
+        "effect": "Admin ceiling; an owner can turn them off for admins."
+      }
     ]
   },
   "roles": {
-    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "columns": [
+      "Owner",
+      "Admin",
+      "Agent",
+      "Viewer"
+    ],
     "rows": [
-      { "action": "See whether Razorpay is connected (status, mode, webhook URL)", "values": ["Yes", "Yes", "Yes", "Yes"] },
-      { "action": "Connect, replace or disconnect Razorpay", "values": ["Yes", "Yes", "No", "No"], "note": "Others see `Only admins can change payment settings.`" },
-      { "action": "Links and Customer payments tabs (read)", "values": ["Yes", "Yes", "Yes", "No"], "note": "The server refuses these lists for viewers." },
-      { "action": "Create, send, remind, check status, expire, send again", "values": ["Yes", "Yes", "Yes", "No"] },
-      { "action": "Record an offline payment", "values": ["Yes", "Yes", "No", "No"], "note": "Needs `Record offline payments`." },
-      { "action": "Refund a payment, check or resend a refund", "values": ["Yes", "Yes", "No", "No"], "note": "Needs `Refund customer payments` to request or resend." },
-      { "action": "Exceptions and Reconciliation tabs", "values": ["Yes", "Yes", "No", "No"], "note": "The tabs are not shown to agents and viewers." },
-      { "action": "Settings → Needs review (uncertain sends)", "values": ["Yes", "Yes", "No", "No"] }
+      {
+        "action": "See whether Razorpay is connected (status, mode, webhook URL)",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      },
+      {
+        "action": "Connect, replace or disconnect Razorpay",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Others see `Only admins can change payment settings.`"
+      },
+      {
+        "action": "Links and Customer payments tabs (read)",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ],
+        "note": "The server refuses these lists for viewers."
+      },
+      {
+        "action": "Create, send, remind, check status, expire, send again",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Record an offline payment",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Needs `Record offline payments`."
+      },
+      {
+        "action": "Refund a payment, check or resend a refund",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Needs `Refund customer payments` to request or resend."
+      },
+      {
+        "action": "Exceptions and Reconciliation tabs",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "The tabs are not shown to agents and viewers."
+      },
+      {
+        "action": "Settings → Needs review (uncertain sends)",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ]
+      }
     ]
   },
+  "shots": [
+    {
+      "id": "payments-links-overview",
+      "file": "payments-links-overview.webp",
+      "title": "Payments page: Links tab",
+      "caption": "Sales → Payments with no links yet. With links, four summary cards and a table appear.",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Links"
+        },
+        {
+          "n": 2,
+          "name": "Customer payments"
+        },
+        {
+          "n": 3,
+          "name": "Exceptions",
+          "what": "Admins only."
+        },
+        {
+          "n": 4,
+          "name": "Reconciliation",
+          "what": "Admins only."
+        },
+        {
+          "n": 5,
+          "name": "Status filter (All, Paid, Awaiting payment, Expired)"
+        },
+        {
+          "n": 6,
+          "name": "More statuses"
+        },
+        {
+          "n": 7,
+          "name": "Search payment links"
+        },
+        {
+          "n": 8,
+          "name": "New link"
+        }
+      ]
+    },
+    {
+      "id": "payments-more-statuses-menu",
+      "file": "payments-more-statuses-menu.webp",
+      "title": "More statuses menu",
+      "caption": "Creating, Partly paid, Cancelled, Failed and Needs check, with counts.",
+      "legend": []
+    },
+    {
+      "id": "payments-links-no-match",
+      "file": "payments-links-no-match.webp",
+      "title": "Search with no match",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Search payment links"
+        },
+        {
+          "n": 2,
+          "name": "Clear filters"
+        }
+      ]
+    },
+    {
+      "id": "payments-new-link-empty",
+      "file": "payments-new-link-empty.webp",
+      "title": "New payment link, empty",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Amount"
+        },
+        {
+          "n": 2,
+          "name": "Currency"
+        },
+        {
+          "n": 3,
+          "name": "Description (shown on the payment page)"
+        },
+        {
+          "n": 4,
+          "name": "Create link",
+          "what": "Greyed out until the amount and a three-letter currency are filled."
+        }
+      ]
+    },
+    {
+      "id": "payments-new-link-filled",
+      "file": "payments-new-link-filled.webp",
+      "title": "New payment link, filled in",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Amount"
+        },
+        {
+          "n": 2,
+          "name": "Currency"
+        },
+        {
+          "n": 3,
+          "name": "Description"
+        },
+        {
+          "n": 4,
+          "name": "Create link"
+        }
+      ]
+    },
+    {
+      "id": "payments-customer-payments",
+      "file": "payments-customer-payments.webp",
+      "title": "Customer payments tab (empty)",
+      "caption": "With payments, a table and a Refunds table appear.",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Customer payments"
+        }
+      ]
+    },
+    {
+      "id": "payments-exceptions",
+      "file": "payments-exceptions.webp",
+      "title": "Exceptions tab",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Open"
+        },
+        {
+          "n": 2,
+          "name": "Resolved"
+        }
+      ]
+    },
+    {
+      "id": "payments-reconciliation",
+      "file": "payments-reconciliation.webp",
+      "title": "Reconciliation tab",
+      "legend": [
+        {
+          "n": 1,
+          "name": "From"
+        },
+        {
+          "n": 2,
+          "name": "To"
+        },
+        {
+          "n": 3,
+          "name": "Show"
+        },
+        {
+          "n": 4,
+          "name": "Time zone note"
+        }
+      ]
+    },
+    {
+      "id": "payments-razorpay-card",
+      "file": "payments-razorpay-card.webp",
+      "title": "Settings → Integrations: Razorpay card",
+      "caption": "Seen by an admin before Razorpay is connected. Agents and viewers see only the status.",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Connect Razorpay / Replace keys"
+        },
+        {
+          "n": 2,
+          "name": "Status line"
+        },
+        {
+          "n": 3,
+          "name": "Webhook URL",
+          "what": "Blurred in this picture. Keep it inside the team."
+        },
+        {
+          "n": 4,
+          "name": "Copy"
+        },
+        {
+          "n": 5,
+          "name": "Key id"
+        },
+        {
+          "n": 6,
+          "name": "Key secret"
+        },
+        {
+          "n": 7,
+          "name": "Webhook secret"
+        }
+      ]
+    }
+  ],
   "areas": [
     {
       "id": "connect-razorpay",
       "title": "Connecting Razorpay",
       "intro": "Each workspace connects its own Razorpay account. The keys are checked with Razorpay before they are saved, stored encrypted and never shown again. Old links to Settings → Payments land on this card under Settings → Integrations.",
+      "shots": [
+        "payments-razorpay-card"
+      ],
       "controls": [
-        { "name": "`Razorpay` title with `Test` / `Live` badge", "where": "Card header", "what": "The badge shows the mode of the connected key." },
-        { "name": "Status line", "where": "First row", "what": "`Connected with key <key id>.`, `Not connected.`, `Loading…` or `Could not load the payment settings.`" },
-        { "name": "`Webhook URL` with copy button", "where": "Second row", "what": "The address Razorpay must call for this workspace (it ends with the workspace id). Copy it into the Razorpay dashboard.", "notes": ["Help: `In the Razorpay dashboard, open Settings → Webhooks, add this URL with the same webhook secret, and select the payment_link events (paid, partially paid, expired, cancelled).`", "Warning when connected without a secret: `No webhook secret is saved, so payments cannot be confirmed automatically. Add one below.`", "The webhook also handles refund events; without them, refunds made in the Razorpay dashboard are still picked up by reconciliation."] },
-        { "name": "`Key id`, `Key secret`, `Webhook secret`", "where": "Below, admins only", "what": "Paste the workspace's Razorpay API key id (starts `rzp_test_` or `rzp_live_`), its secret and the webhook secret. A saved webhook secret shows `Saved; leave empty to keep it`." },
-        { "name": "`Connect Razorpay` / `Replace keys`", "where": "Card header action, admins", "what": "Checks the keys with Razorpay and saves them. Toast `Razorpay connected.`", "notes": ["Errors: `Enter a Razorpay key id that starts with rzp_test_ or rzp_live_, and its key secret.`, `Razorpay did not accept these keys.`, `Razorpay could not be reached to check the keys. Try again shortly.`, `This Razorpay key belongs to the platform's own billing account. Connect your business's Razorpay account instead.`", "Replacing keys with another Razorpay account means links made under the old keys can no longer be checked (they become `Razorpay keys changed` exceptions)."] },
-        { "name": "`Disconnect`", "where": "Card more menu, admins, when connected", "what": "Asks `Disconnect Razorpay? New payment links cannot be created until you connect it again.` Toast `Razorpay disconnected.`" },
-        { "name": "Footer", "where": "Card footer", "what": "Admins: `Keys are checked with Razorpay before they are saved, and stored encrypted. They are never shown again.` Others: `Only admins can change payment settings.`" }
+        {
+          "name": "`Razorpay` title with `Test` / `Live` badge",
+          "where": "Card header",
+          "what": "The badge shows the mode of the connected key."
+        },
+        {
+          "name": "Status line",
+          "where": "First row",
+          "what": "`Connected with key <key id>.`, `Not connected.`, `Loading…` or `Could not load the payment settings.`"
+        },
+        {
+          "name": "`Webhook URL` with copy button",
+          "where": "Second row",
+          "what": "The address Razorpay must call for this workspace (it ends with the workspace id). Copy it into the Razorpay dashboard.",
+          "notes": [
+            "Help: `In the Razorpay dashboard, open Settings → Webhooks, add this URL with the same webhook secret, and select the payment_link events (paid, partially paid, expired, cancelled).`",
+            "Warning when connected without a secret: `No webhook secret is saved, so payments cannot be confirmed automatically. Add one below.`",
+            "The webhook also handles refund events; without them, refunds made in the Razorpay dashboard are still picked up by reconciliation."
+          ]
+        },
+        {
+          "name": "`Key id`, `Key secret`, `Webhook secret`",
+          "where": "Below, admins only",
+          "what": "Paste the workspace's Razorpay API key id (starts `rzp_test_` or `rzp_live_`), its secret and the webhook secret. A saved webhook secret shows `Saved; leave empty to keep it`."
+        },
+        {
+          "name": "`Connect Razorpay` / `Replace keys`",
+          "where": "Card header action, admins",
+          "what": "Checks the keys with Razorpay and saves them. Toast `Razorpay connected.`",
+          "notes": [
+            "Errors: `Enter a Razorpay key id that starts with rzp_test_ or rzp_live_, and its key secret.`, `Razorpay did not accept these keys.`, `Razorpay could not be reached to check the keys. Try again shortly.`, `This Razorpay key belongs to the platform's own billing account. Connect your business's Razorpay account instead.`",
+            "Replacing keys with another Razorpay account means links made under the old keys can no longer be checked (they become `Razorpay keys changed` exceptions)."
+          ]
+        },
+        {
+          "name": "`Disconnect`",
+          "where": "Card more menu, admins, when connected",
+          "what": "Asks `Disconnect Razorpay? New payment links cannot be created until you connect it again.` Toast `Razorpay disconnected.`"
+        },
+        {
+          "name": "Footer",
+          "where": "Card footer",
+          "what": "Admins: `Keys are checked with Razorpay before they are saved, and stored encrypted. They are never shown again.` Others: `Only admins can change payment settings.`"
+        }
       ],
       "tests": [
         {
-          "id": "PAY-CON-01", "title": "Connect with test keys", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["A test workspace, or the owner's agreement if Razorpay is already connected (replacing live keys stops live payments being checked).", "Razorpay test-mode key id, key secret and a webhook secret you created in the Razorpay test dashboard."],
-          "steps": ["Open **Settings → Integrations → Razorpay**.", "Paste the key id, key secret and webhook secret.", "Press **Connect Razorpay**.", "Copy the **Webhook URL** and add it in the Razorpay test dashboard with the same secret and the payment_link events."],
+          "id": "PAY-CON-01",
+          "title": "Connect with test keys",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that an admin can connect Razorpay with test keys and that the secrets are never shown again.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "You run this only in a test workspace (or with the owner's agreement).",
+              "how": "Changing Razorpay keys in the real workspace can stop live payments being checked."
+            },
+            {
+              "text": "You have Razorpay test-mode keys and a webhook secret.",
+              "how": "In the Razorpay test dashboard copy the key id (`rzp_test_…`) and key secret, and create a webhook secret."
+            }
+          ],
           "data": "Test keys only (`rzp_test_…`).",
-          "expected": ["Toast `Razorpay connected.`; the status reads `Connected with key rzp_test_…` and the badge `Test`.", "The secret fields are empty again; no secret is shown back."]
+          "terms": [
+            {
+              "term": "Test mode",
+              "meaning": "Razorpay keys starting `rzp_test_`. Payments are pretend; no real money moves."
+            },
+            {
+              "term": "Webhook",
+              "meaning": "Razorpay calling the app automatically when a link is paid, expires or is cancelled."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=integrations](https://app.bodhinoxconnect.in/settings?tab=integrations) in your browser. Sign in if it asks. Scroll down to the `Payments` section.",
+              "see": "The `Razorpay` card shows its status, `Webhook URL` and, for admins, the key fields.",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Paste the key id in **Key id**.",
+              "see": "The box shows the key id.",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Paste the key secret in **Key secret** and the webhook secret in **Webhook secret**.",
+              "see": "Both boxes are filled (the text is hidden).",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                6,
+                7
+              ]
+            },
+            {
+              "do": "Click **Connect Razorpay** at the top right of the card.",
+              "see": "A toast says `Razorpay connected.`",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                1
+              ],
+              "tip": "A toast is a small message that pops up for a few seconds."
+            },
+            {
+              "do": "Read the status line and the badge.",
+              "see": "`Connected with key rzp_test_…` and the badge `Test`."
+            },
+            {
+              "do": "Look at the secret boxes.",
+              "see": "They are empty again; no secret is shown back."
+            },
+            {
+              "do": "Click the copy button beside **Webhook URL**, and add that address in the Razorpay test dashboard (Settings → Webhooks) with the same secret and the payment_link events.",
+              "see": "Razorpay saves the webhook.",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                4
+              ],
+              "tip": "The webhook address belongs to this workspace. Do not share it outside the team."
+            }
+          ],
+          "expected": [
+            "Toast `Razorpay connected.`; the status reads `Connected with key rzp_test_…` and the badge `Test`.",
+            "The secret fields are empty again; no secret is shown back."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no test keys or no test workspace), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-CON-02", "title": "Wrong key format and rejected keys", "level": "simple", "roles": ["Admin"], "sends": false,
-          "pre": ["Razorpay card open."],
-          "steps": ["Type key id `abc123` and any secret, press **Connect Razorpay**.", "Type a `rzp_test_` key id with a wrong secret and press again."],
+          "id": "PAY-CON-02",
+          "title": "Wrong key format and rejected keys",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that a wrong key format and keys Razorpay refuses are both rejected with clear messages.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "The Razorpay card is open.",
+              "how": "Open Settings → Integrations and scroll to `Payments`."
+            }
+          ],
           "data": "Invalid values.",
-          "expected": ["First: `Enter a Razorpay key id that starts with rzp_test_ or rzp_live_, and its key secret.`", "Second: `Razorpay did not accept these keys.` Nothing changes."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=integrations](https://app.bodhinoxconnect.in/settings?tab=integrations) in your browser. Sign in if it asks. Scroll down to the `Payments` section.",
+              "see": "The `Razorpay` card shows its status, `Webhook URL` and, for admins, the key fields.",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Type `abc123` in **Key id** and any text in **Key secret**.",
+              "see": "Both are filled.",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                5,
+                6
+              ]
+            },
+            {
+              "do": "Click **Connect Razorpay** (or **Replace keys**).",
+              "see": "A message says `Enter a Razorpay key id that starts with rzp_test_ or rzp_live_, and its key secret.`",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Type a key id that starts with `rzp_test_` and a wrong secret, and click the button again.",
+              "see": "A message says `Razorpay did not accept these keys.`"
+            },
+            {
+              "do": "Read the status line.",
+              "see": "Nothing changed."
+            }
+          ],
+          "expected": [
+            "First: `Enter a Razorpay key id that starts with rzp_test_ or rzp_live_, and its key secret.`",
+            "Second: `Razorpay did not accept these keys.` Nothing changes."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
         },
         {
-          "id": "PAY-CON-03", "title": "Missing webhook secret warning", "level": "simple", "roles": ["Admin"], "sends": false,
-          "pre": ["Test workspace; connect test keys without a webhook secret."],
-          "steps": ["Read the Webhook URL hint."],
+          "id": "PAY-CON-03",
+          "title": "Missing webhook secret warning",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that the card warns when no webhook secret is saved, because payments then cannot be confirmed automatically.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "You run this only in a test workspace (or with the owner's agreement).",
+              "how": "Changing Razorpay keys in the real workspace can stop live payments being checked."
+            },
+            {
+              "text": "Test keys are connected without a webhook secret.",
+              "how": "Connect test keys as in PAY-CON-01 but leave **Webhook secret** empty."
+            }
+          ],
           "data": "None.",
-          "expected": ["The amber line `No webhook secret is saved, so payments cannot be confirmed automatically. Add one below.` shows."]
+          "terms": [
+            {
+              "term": "Webhook",
+              "meaning": "Razorpay calling the app automatically when a link is paid, expires or is cancelled."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=integrations](https://app.bodhinoxconnect.in/settings?tab=integrations) in your browser. Sign in if it asks. Scroll down to the `Payments` section.",
+              "see": "The `Razorpay` card shows its status, `Webhook URL` and, for admins, the key fields.",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Read the text under **Webhook URL**.",
+              "see": "An amber line says `No webhook secret is saved, so payments cannot be confirmed automatically. Add one below.`",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                3
+              ]
+            }
+          ],
+          "expected": [
+            "The amber line `No webhook secret is saved, so payments cannot be confirmed automatically. Add one below.` shows."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no test workspace), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-CON-04", "title": "Agent and viewer see status only", "level": "simple", "roles": ["Agent", "Viewer"], "sends": false,
-          "pre": ["Razorpay connected."],
-          "steps": ["Open **Settings → Integrations → Razorpay** as an agent, then as a viewer."],
+          "id": "PAY-CON-04",
+          "title": "Agent and viewer see status only",
+          "level": "simple",
+          "roles": [
+            "Agent",
+            "Viewer"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that agents and viewers can see the Razorpay status but cannot change it.",
+          "pre": [
+            {
+              "text": "Razorpay is connected.",
+              "how": "Ask your admin."
+            },
+            {
+              "text": "You have an agent and a viewer account.",
+              "how": "Ask your admin for both."
+            }
+          ],
           "data": "None.",
-          "expected": ["The status and webhook URL are visible; no key fields, no Connect/Replace button, no Disconnect; footer `Only admins can change payment settings.`"]
+          "steps": [
+            {
+              "do": "Signed in as the agent, open [https://app.bodhinoxconnect.in/settings?tab=integrations](https://app.bodhinoxconnect.in/settings?tab=integrations) and scroll to `Payments`.",
+              "see": "The Razorpay card shows the status and the Webhook URL.",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                2,
+                3
+              ]
+            },
+            {
+              "do": "Look for the key boxes and the buttons.",
+              "see": "There are no Key id, Key secret or Webhook secret boxes, no Connect/Replace button and no Disconnect.",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                1,
+                5
+              ]
+            },
+            {
+              "do": "Read the card footer.",
+              "see": "`Only admins can change payment settings.`"
+            },
+            {
+              "do": "Sign in as the viewer and repeat the three steps above.",
+              "see": "The same: status only."
+            }
+          ],
+          "expected": [
+            "The status and webhook URL are visible; no key fields, no Connect/Replace button, no Disconnect; footer `Only admins can change payment settings.`"
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no agent or viewer account), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-CON-05", "title": "Disconnect and reconnect", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["Test workspace only (this stops all new links)."],
-          "steps": ["Open the card's more menu, choose **Disconnect**, confirm.", "Try **New link** on the Payments page.", "Reconnect with the same test keys."],
+          "id": "PAY-CON-05",
+          "title": "Disconnect and reconnect",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that disconnecting Razorpay stops new links and that reconnecting brings them back.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "Run this only in a test workspace: it stops all new links.",
+              "how": "Ask your admin which workspace is the test one."
+            },
+            {
+              "text": "Razorpay is connected in test mode.",
+              "how": "On the Razorpay card (Settings → Integrations) the badge must say `Test` and the key starts with `rzp_test_`. If it says `Live`, stop and ask your admin: never test with real money."
+            }
+          ],
           "data": "Test keys.",
-          "expected": ["`Razorpay disconnected.`; status `Not connected.`", "Creating a link fails with `Connect Razorpay in Settings → Payments first.`", "After reconnecting, links can be created again."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=integrations](https://app.bodhinoxconnect.in/settings?tab=integrations) in your browser. Sign in if it asks. Scroll down to the `Payments` section.",
+              "see": "The `Razorpay` card shows its status, `Webhook URL` and, for admins, the key fields.",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Open the card's more menu (three dots) and click **Disconnect**.",
+              "see": "A dialog asks `Disconnect Razorpay? New payment links cannot be created until you connect it again.`"
+            },
+            {
+              "do": "Confirm.",
+              "see": "A toast says `Razorpay disconnected.` and the status reads `Not connected.`",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments), click **New link**, enter amount `1` and click **Create link**.",
+              "see": "It fails with `Connect Razorpay in Settings → Payments first.`",
+              "shot": "payments-new-link-filled",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Go back to the Razorpay card and connect the same test keys again (see PAY-CON-01).",
+              "see": "`Razorpay connected.`",
+              "shot": "payments-razorpay-card",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Try **New link** again.",
+              "see": "Links can be created again."
+            }
+          ],
+          "expected": [
+            "`Razorpay disconnected.`; status `Not connected.`",
+            "Creating a link fails with `Connect Razorpay in Settings → Payments first.`",
+            "After reconnecting, links can be created again."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no test workspace), mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -122,67 +831,540 @@
       "id": "links",
       "title": "Payments page: Links tab",
       "intro": "The Links tab lists every payment link, newest first, from the Inbox, flows, orders and the New link button. It is where an agent checks a link, reminds the customer, or replaces a closed link.",
+      "shots": [
+        "payments-links-overview",
+        "payments-more-statuses-menu",
+        "payments-links-no-match",
+        "payments-new-link-empty",
+        "payments-new-link-filled"
+      ],
       "controls": [
-        { "name": "Summary cards `Collected`, `Waiting to be paid`, `Expired`, `Paid rate`", "where": "Top of Links", "what": "Totals over every link in one currency (the workspace's, else the most used): amount and count paid, pending, expired, and the share paid of links that closed (`of links that closed`).", "notes": ["`Also in <list>; the cards show one currency.` when other currencies exist."] },
-        { "name": "Status segments `All`, `Paid`, `Awaiting payment`, `Expired` (with counts)", "where": "Filter row", "what": "Filter the table." },
-        { "name": "`More statuses`", "where": "Filter row", "what": "`Creating`, `Partly paid`, `Cancelled`, `Failed`, `Needs check`, with counts." },
-        { "name": "`Search payment links`", "where": "Filter row", "what": "Searches as you type (short delay)." },
-        { "name": "`New link`", "where": "Filter row, agents and above", "what": "Opens `New payment link`: `Amount`, `Currency` (three letters, defaults to the workspace's), `Description (shown on the payment page)`, `Create link`. Then shows the link with `Copy link` and `Done`.", "notes": ["A link made here is not tied to an order or sent anywhere; share it yourself.", "If Razorpay has not confirmed it yet: `Razorpay did not confirm the link yet. Use “Check status” on the Payments page before creating another.`"] },
-        { "name": "Table columns `Created` (with `Expires <date>` for live links), `Amount`, `Description`, `Status`, `From`", "where": "Table", "what": "From is `Flow` or `Conversation` (opens the chat), `Order` (opens the order) or `Manual`." },
-        { "name": "Copy (icon)", "where": "Row, links that are not closed unpaid", "what": "Copies the short link. `Link copied.`" },
-        { "name": "Link actions (⋯)", "where": "Row", "what": "`Copy link` (live), `Send reminder` (live, has a chat), `Record payment` (admins, live link of an order), `Check status with Razorpay` (Creating, Needs check, Awaiting payment, Partly paid), `Send again` (Expired, Cancelled, Failed), `Open order`, `Open chat`, `Open contact`, then red `Expire now` (live).", "notes": ["Check status toast `Status: <status>.`", "Expire now asks `Cancel this payment link? The customer will no longer be able to pay with it.`; toast `Link cancelled.`", "Send again makes a new link for the same amount, customer and order and sends it into the chat if there is one (`A new link was made and sent`, or `A new link was made`).", "Send reminder sends the same live link again (`Reminder sent to the customer`)."] },
-        { "name": "`Load more`", "where": "Below the table", "what": "Loads the next 50." },
-        { "name": "Empty state", "where": "Table", "what": "`No payment links yet.` with `Send one from a conversation, or add a Payment link step to a flow.`; with filters `No payment links match.` and `Clear filters`." }
+        {
+          "name": "Summary cards `Collected`, `Waiting to be paid`, `Expired`, `Paid rate`",
+          "where": "Top of Links",
+          "what": "Totals over every link in one currency (the workspace's, else the most used): amount and count paid, pending, expired, and the share paid of links that closed (`of links that closed`).",
+          "notes": [
+            "`Also in <list>; the cards show one currency.` when other currencies exist."
+          ]
+        },
+        {
+          "name": "Status segments `All`, `Paid`, `Awaiting payment`, `Expired` (with counts)",
+          "where": "Filter row",
+          "what": "Filter the table."
+        },
+        {
+          "name": "`More statuses`",
+          "where": "Filter row",
+          "what": "`Creating`, `Partly paid`, `Cancelled`, `Failed`, `Needs check`, with counts."
+        },
+        {
+          "name": "`Search payment links`",
+          "where": "Filter row",
+          "what": "Searches as you type (short delay)."
+        },
+        {
+          "name": "`New link`",
+          "where": "Filter row, agents and above",
+          "what": "Opens `New payment link`: `Amount`, `Currency` (three letters, defaults to the workspace's), `Description (shown on the payment page)`, `Create link`. Then shows the link with `Copy link` and `Done`.",
+          "notes": [
+            "A link made here is not tied to an order or sent anywhere; share it yourself.",
+            "If Razorpay has not confirmed it yet: `Razorpay did not confirm the link yet. Use “Check status” on the Payments page before creating another.`"
+          ]
+        },
+        {
+          "name": "Table columns `Created` (with `Expires <date>` for live links), `Amount`, `Description`, `Status`, `From`",
+          "where": "Table",
+          "what": "From is `Flow` or `Conversation` (opens the chat), `Order` (opens the order) or `Manual`."
+        },
+        {
+          "name": "Copy (icon)",
+          "where": "Row, links that are not closed unpaid",
+          "what": "Copies the short link. `Link copied.`"
+        },
+        {
+          "name": "Link actions (⋯)",
+          "where": "Row",
+          "what": "`Copy link` (live), `Send reminder` (live, has a chat), `Record payment` (admins, live link of an order), `Check status with Razorpay` (Creating, Needs check, Awaiting payment, Partly paid), `Send again` (Expired, Cancelled, Failed), `Open order`, `Open chat`, `Open contact`, then red `Expire now` (live).",
+          "notes": [
+            "Check status toast `Status: <status>.`",
+            "Expire now asks `Cancel this payment link? The customer will no longer be able to pay with it.`; toast `Link cancelled.`",
+            "Send again makes a new link for the same amount, customer and order and sends it into the chat if there is one (`A new link was made and sent`, or `A new link was made`).",
+            "Send reminder sends the same live link again (`Reminder sent to the customer`)."
+          ]
+        },
+        {
+          "name": "`Load more`",
+          "where": "Below the table",
+          "what": "Loads the next 50."
+        },
+        {
+          "name": "Empty state",
+          "where": "Table",
+          "what": "`No payment links yet.` with `Send one from a conversation, or add a Payment link step to a flow.`; with filters `No payment links match.` and `Clear filters`."
+        }
       ],
       "tests": [
         {
-          "id": "PAY-LNK-01", "title": "Create a link and pay it in test mode", "level": "complex", "roles": ["Agent"], "sends": false,
-          "pre": ["Razorpay connected in **test mode**."],
-          "steps": ["Press **New link**, amount `1`, currency `INR`, description `TEST link`, press **Create link**.", "Press **Copy link**, open it in a browser and pay with a Razorpay **published test card** on Razorpay's page.", "Back on Links, wait a minute, open the link's ⋯ and press **Check status with Razorpay** if it still shows Awaiting payment."],
-          "data": "Amount 1 INR, test card from Razorpay's test documentation.",
-          "expected": ["The link appears as `Awaiting payment` with `Manual` in From.", "After payment the status becomes `Paid` (by webhook or Check status); `Collected` grows by 1.", "Customer payments lists the payment as `Received (no order)`."]
+          "id": "PAY-LNK-01",
+          "title": "Create a link and pay it in test mode",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that a link made with New link can be paid in test mode and is then shown as paid everywhere.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent, admin or owner.",
+              "how": "Your name is at the bottom-left. Viewers cannot load the payment lists."
+            },
+            {
+              "text": "Razorpay is connected in test mode.",
+              "how": "On the Razorpay card (Settings → Integrations) the badge must say `Test` and the key starts with `rzp_test_`. If it says `Live`, stop and ask your admin: never test with real money."
+            },
+            {
+              "text": "You use only Razorpay's published test cards.",
+              "how": "Find them in Razorpay's test documentation. Enter card details only on Razorpay's own payment page, never a real card."
+            }
+          ],
+          "data": "Amount 1 INR; a test card from Razorpay's test documentation.",
+          "terms": [
+            {
+              "term": "Payment link",
+              "meaning": "A Razorpay web page where the customer pays one amount."
+            },
+            {
+              "term": "Test mode",
+              "meaning": "Razorpay keys starting `rzp_test_`. Payments are pretend; no real money moves."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On the right of the filter row, click **New link**.",
+              "see": "A panel `New payment link` opens with **Amount**, **Currency**, **Description (shown on the payment page)** and **Create link**.",
+              "shot": "payments-new-link-empty",
+              "marks": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "do": "Type `1` in **Amount**, keep `INR` in **Currency** and type `TEST link` in **Description**.",
+              "see": "The fields are filled.",
+              "shot": "payments-new-link-filled",
+              "marks": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "do": "Click **Create link**.",
+              "see": "The panel shows the link with **Copy link** and **Done**.",
+              "shot": "payments-new-link-filled",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Click **Copy link**, then **Done**.",
+              "see": "The link is in the table as `Awaiting payment` with `Manual` under From."
+            },
+            {
+              "do": "Paste the link in a new browser tab and pay with a Razorpay test card on Razorpay's page.",
+              "see": "Razorpay shows the payment as successful."
+            },
+            {
+              "do": "Back on Links, wait a minute. If the row still shows `Awaiting payment`, open its three-dots menu and click **Check status with Razorpay**.",
+              "see": "The status becomes `Paid` and the `Collected` card grows by 1."
+            },
+            {
+              "do": "Near the top of the page, click the **Customer payments** tab.",
+              "see": "The Customer payments tab opens.",
+              "shot": "payments-customer-payments",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Find the payment.",
+              "see": "Its status is `Received (no order)`."
+            }
+          ],
+          "expected": [
+            "The link appears as `Awaiting payment` with `Manual` in From.",
+            "After payment the status becomes `Paid` (by webhook or Check status); `Collected` grows by 1.",
+            "Customer payments lists the payment as `Received (no order)`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (Razorpay not in test mode), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-LNK-02", "title": "Create link validation", "level": "simple", "roles": ["Agent"], "sends": false,
-          "pre": ["New link sheet open."],
-          "steps": ["Leave Amount empty.", "Type currency `IN`.", "Type amount `0`, currency `INR`, press **Create link**."],
+          "id": "PAY-LNK-02",
+          "title": "Create link validation",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that New link refuses an empty or zero amount and a currency that is not three letters.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent, admin or owner.",
+              "how": "Your name is at the bottom-left. Viewers cannot load the payment lists."
+            },
+            {
+              "text": "Razorpay is connected.",
+              "how": "Ask your admin."
+            }
+          ],
           "data": "Invalid values.",
-          "expected": ["`Create link` stays disabled while the amount is empty or the currency is not three letters.", "Zero is refused: `Enter an amount above zero with no more decimals than the currency allows.`"]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On the right of the filter row, click **New link**.",
+              "see": "A panel `New payment link` opens with **Amount**, **Currency**, **Description (shown on the payment page)** and **Create link**.",
+              "shot": "payments-new-link-empty",
+              "marks": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "do": "Leave **Amount** empty and look at **Create link**.",
+              "see": "**Create link** is greyed out.",
+              "shot": "payments-new-link-empty",
+              "marks": [
+                1,
+                4
+              ]
+            },
+            {
+              "do": "Type `1` in Amount and change **Currency** to `IN`.",
+              "see": "**Create link** is still greyed out.",
+              "shot": "payments-new-link-empty",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Change Amount to `0` and Currency to `INR`, then click **Create link**.",
+              "see": "A message says `Enter an amount above zero with no more decimals than the currency allows.` No link is made.",
+              "shot": "payments-new-link-filled",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Close the panel with the X at the top right.",
+              "see": "The panel closes."
+            }
+          ],
+          "expected": [
+            "**Create link** stays disabled while the amount is empty or the currency is not three letters.",
+            "Zero is refused: `Enter an amount above zero with no more decimals than the currency allows.`"
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
         },
         {
-          "id": "PAY-LNK-03", "title": "Expire a live link", "level": "simple", "roles": ["Agent"], "sends": false,
-          "pre": ["A live test link from PAY-LNK-01 (unpaid)."],
-          "steps": ["Open ⋯ → **Expire now**, confirm **Cancel link**.", "Open the link in a browser."],
+          "id": "PAY-LNK-03",
+          "title": "Expire a live link",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that a live link can be cancelled and then no longer accepts payment.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent, admin or owner.",
+              "how": "Your name is at the bottom-left. Viewers cannot load the payment lists."
+            },
+            {
+              "text": "An unpaid test link from PAY-LNK-01 exists.",
+              "how": "Make a new `TEST link` of 1 INR and do not pay it."
+            }
+          ],
           "data": "None.",
-          "expected": ["`Link cancelled.`; status `Cancelled`.", "Razorpay's page no longer accepts payment."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "At the right end of the link's row, click the three-dots button (**Link actions**), then **Expire now**.",
+              "see": "The action starts."
+            },
+            {
+              "do": "Read the dialog.",
+              "see": "`Cancel this payment link? The customer will no longer be able to pay with it.`"
+            },
+            {
+              "do": "Click **Cancel link**.",
+              "see": "A toast says `Link cancelled.` and the status is `Cancelled`."
+            },
+            {
+              "do": "Open the link in a browser.",
+              "see": "Razorpay's page no longer accepts payment."
+            }
+          ],
+          "expected": [
+            "`Link cancelled.`; status `Cancelled`.",
+            "Razorpay's page no longer accepts payment."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no unpaid test link), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-LNK-04", "title": "Send a closed link again", "level": "simple", "roles": ["Agent"], "sends": false,
-          "pre": ["A cancelled or expired test link with no chat."],
-          "steps": ["Open ⋯ → **Send again**."],
+          "id": "PAY-LNK-04",
+          "title": "Send a closed link again",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that Send again makes a fresh link for a closed one.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent, admin or owner.",
+              "how": "Your name is at the bottom-left. Viewers cannot load the payment lists."
+            },
+            {
+              "text": "A cancelled or expired test link with no chat exists.",
+              "how": "Use the one from PAY-LNK-03."
+            }
+          ],
           "data": "None.",
-          "expected": ["Toast `A new link was made`; a new `Awaiting payment` row appears at the top for the same amount."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "At the right end of the link's row, click the three-dots button (**Link actions**), then **Send again**.",
+              "see": "The action starts."
+            },
+            {
+              "do": "Read the toast.",
+              "see": "`A new link was made`."
+            },
+            {
+              "do": "Look at the top of the table.",
+              "see": "A new `Awaiting payment` row for the same amount."
+            }
+          ],
+          "expected": [
+            "Toast `A new link was made`; a new `Awaiting payment` row appears at the top for the same amount."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no closed test link), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-LNK-05", "title": "Filters and search", "level": "simple", "roles": ["Agent"], "sends": false,
-          "pre": ["Links in several statuses."],
-          "steps": ["Press **Paid**, then **Expired**.", "Open **More statuses** and choose **Cancelled**.", "Search `TEST`."],
+          "id": "PAY-LNK-05",
+          "title": "Filters and search",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that the status filters, More statuses and search show only matching links.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent, admin or owner.",
+              "how": "Your name is at the bottom-left. Viewers cannot load the payment lists."
+            },
+            {
+              "text": "Links in several statuses exist.",
+              "how": "Do PAY-LNK-01, PAY-LNK-03 and PAY-LNK-04 first."
+            }
+          ],
+          "data": "`TEST`.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "In the filter row, click **Paid**, then **Expired**.",
+              "see": "Each time only links in that status are listed, and the count on the button matches the rows.",
+              "shot": "payments-links-overview",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Open **More statuses** and click **Cancelled**.",
+              "see": "Only cancelled links are listed.",
+              "shot": "payments-more-statuses-menu"
+            },
+            {
+              "do": "Click **All**, then type `TEST` in **Search payment links**.",
+              "see": "Only links whose text contains TEST are listed.",
+              "shot": "payments-links-overview",
+              "marks": [
+                7
+              ]
+            },
+            {
+              "do": "Type something that matches nothing.",
+              "see": "`No payment links match.` with **Clear filters**.",
+              "shot": "payments-links-no-match",
+              "marks": [
+                1,
+                2
+              ]
+            },
+            {
+              "do": "Click **Clear filters**.",
+              "see": "All links are back."
+            }
+          ],
+          "expected": [
+            "Each filter shows only matching links; counts on the segments match the rows.",
+            "No match shows `No payment links match.` with **Clear filters**."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no links in several statuses), mark **Blocked** and say what was missing."
+        },
+        {
+          "id": "PAY-LNK-06",
+          "title": "Viewer cannot load payment links",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that a viewer cannot load the payment lists.",
+          "pre": [
+            {
+              "text": "You are signed in as a viewer.",
+              "how": "Ask your admin for a viewer test account."
+            }
+          ],
           "data": "None.",
-          "expected": ["Each filter shows only matching links; counts on the segments match the rows.", "No match shows `No payment links match.` with **Clear filters**."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Look at the tabs.",
+              "see": "Only `Links` and `Customer payments` show.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1,
+                2
+              ]
+            },
+            {
+              "do": "Watch the list area.",
+              "see": "The list fails to load and an error toast appears. This is expected: payments are for agents and above."
+            }
+          ],
+          "expected": [
+            "Only `Links` and `Customer payments` tabs show; the lists fail to load with an error toast. Expected: payments are for agents and above."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no viewer account), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-LNK-06", "title": "Viewer cannot load payment links", "level": "simple", "roles": ["Viewer"], "sends": false,
-          "pre": ["Signed in as a viewer."],
-          "steps": ["Open **Sales → Payments**."],
-          "data": "None.",
-          "expected": ["Only `Links` and `Customer payments` tabs show; the lists fail to load with an error toast. Expected: payments are for agents and above."]
-        },
-        {
-          "id": "PAY-LNK-07", "title": "Admin records a payment from a link row", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["A live test link for a test order (manual order with Send a payment link)."],
-          "steps": ["Open ⋯ → **Record payment**.", "Enter exactly the amount due, choose **Cash**, press **Record payment**."],
-          "data": "Exact amount due.",
-          "expected": ["`Payment recorded. The order is paid.`", "The open link is cancelled first; the order turns Paid with `Recorded by staff (Cash)`."]
+          "id": "PAY-LNK-07",
+          "title": "Admin records a payment from a link row",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that an admin can record an offline payment from a link row, which cancels the link and marks the order paid.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "A live test link for a test order exists.",
+              "how": "Make a manual test order for your own contact with **Send a payment link to the customer** ticked. Use test mode only."
+            }
+          ],
+          "data": "The exact amount due.",
+          "terms": [
+            {
+              "term": "Offline payment",
+              "meaning": "Money received outside Razorpay, such as cash or UPI, recorded by staff."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "At the right end of the link's row, click the three-dots button (**Link actions**), then **Record payment**.",
+              "see": "The action starts."
+            },
+            {
+              "do": "Type exactly the amount due in **Amount received**.",
+              "see": "The amount is filled."
+            },
+            {
+              "do": "Choose **Cash** in **Paid by**, then click **Record payment** in the dialog.",
+              "see": "A toast says `Payment recorded. The order is paid.`"
+            },
+            {
+              "do": "Look at the link row.",
+              "see": "The link is now `Cancelled` (it is cancelled first)."
+            },
+            {
+              "do": "Open the order (row menu → **Open order**).",
+              "see": "The order is Paid with `Recorded by staff (Cash)`."
+            }
+          ],
+          "expected": [
+            "`Payment recorded. The order is paid.`",
+            "The open link is cancelled first; the order turns Paid with `Recorded by staff (Cash)`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no test order with a live link), mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -190,48 +1372,304 @@
       "id": "sending-links",
       "title": "Sending payment links from the Inbox and orders",
       "intro": "Most links are sent straight into a WhatsApp (or Instagram) chat. Sending follows the 24-hour window rule and is protected against double sends: a send whose outcome is unclear is reported and never repeated by itself.",
+      "shots": [
+        "payments-links-overview"
+      ],
       "controls": [
-        { "name": "`Send a payment link` dialog", "where": "Inbox composer **+** → `Send payment link` (disabled when the window is closed)", "what": "`Amount`, `Currency`, `Description (optional, shown on the payment page)`, `Link expires` (`Never`, `In 1 hour`, `In 24 hours` (default), `In 7 days`), `Message (up to 900 characters; the link goes below it)` (default `Here is your payment link:`), `Create and send`.", "notes": ["`Links can only be sent within 24 hours of the customer’s last message.`", "After creating: `The payment link is created.`; if the send failed the button becomes `Send again`.", "Uncertain delivery: `We could not confirm the message was delivered. Check the conversation before sending it again.`"] },
-        { "name": "`Send payment link` on an order", "where": "Order next step / ⋯ / row menu (priced, unpaid, not COD orders)", "what": "Reuses an open link for the order (sends it again and copies it) or makes a new link for what is still due and sends it into the order's chat.", "notes": ["Toasts: `Payment link sent to the customer and copied`, `This order already had an open payment link. It was sent again and copied.`, `Payment link copied. There is no chat to send it to.`, `The payment link was copied but not sent: <reason>`.", "One live link per order: `This order or appointment already has an open payment link. Cancel or check that link first.`", "COD orders: `This is a cash-on-delivery order: record the cash on the order instead of sending a payment link.`"] },
-        { "name": "`Send a payment link to the customer` tick", "where": "New order sheet", "what": "Creates and sends the new order's link after the order is made (ticked by default)." },
-        { "name": "Checkout payment links", "where": "Automatic", "what": "When a customer checks out in the shop or from a WhatsApp cart's checkout link, a job creates the order's link after the order is saved; if Razorpay cannot create it the order is closed and its stock and coupon released." },
-        { "name": "Settings → Needs review", "where": "Settings, admins", "what": "Lists sends whose outcome is unknown (`No answer from the provider`, `Sending did not finish`), including payment link messages (shown as `Message`) and order messages (`Order message`). `Open chat`, `Was sent`, `Send again` (asks first: the customer may get it twice), `Mark not sent`." }
+        {
+          "name": "`Send a payment link` dialog",
+          "where": "Inbox composer **+** → `Send payment link` (disabled when the window is closed)",
+          "what": "`Amount`, `Currency`, `Description (optional, shown on the payment page)`, `Link expires` (`Never`, `In 1 hour`, `In 24 hours` (default), `In 7 days`), `Message (up to 900 characters; the link goes below it)` (default `Here is your payment link:`), `Create and send`.",
+          "notes": [
+            "`Links can only be sent within 24 hours of the customer’s last message.`",
+            "After creating: `The payment link is created.`; if the send failed the button becomes `Send again`.",
+            "Uncertain delivery: `We could not confirm the message was delivered. Check the conversation before sending it again.`"
+          ]
+        },
+        {
+          "name": "`Send payment link` on an order",
+          "where": "Order next step / ⋯ / row menu (priced, unpaid, not COD orders)",
+          "what": "Reuses an open link for the order (sends it again and copies it) or makes a new link for what is still due and sends it into the order's chat.",
+          "notes": [
+            "Toasts: `Payment link sent to the customer and copied`, `This order already had an open payment link. It was sent again and copied.`, `Payment link copied. There is no chat to send it to.`, `The payment link was copied but not sent: <reason>`.",
+            "One live link per order: `This order or appointment already has an open payment link. Cancel or check that link first.`",
+            "COD orders: `This is a cash-on-delivery order: record the cash on the order instead of sending a payment link.`"
+          ]
+        },
+        {
+          "name": "`Send a payment link to the customer` tick",
+          "where": "New order sheet",
+          "what": "Creates and sends the new order's link after the order is made (ticked by default)."
+        },
+        {
+          "name": "Checkout payment links",
+          "where": "Automatic",
+          "what": "When a customer checks out in the shop or from a WhatsApp cart's checkout link, a job creates the order's link after the order is saved; if Razorpay cannot create it the order is closed and its stock and coupon released."
+        },
+        {
+          "name": "Settings → Needs review",
+          "where": "Settings, admins",
+          "what": "Lists sends whose outcome is unknown (`No answer from the provider`, `Sending did not finish`), including payment link messages (shown as `Message`) and order messages (`Order message`). `Open chat`, `Was sent`, `Send again` (asks first: the customer may get it twice), `Mark not sent`."
+        }
       ],
       "tests": [
         {
-          "id": "PAY-SND-01", "title": "Send a link from the Inbox", "level": "complex", "roles": ["Agent"], "sends": true,
-          "pre": ["Razorpay in test mode; your own phone wrote to the business within 24 hours."],
-          "steps": ["Open your test chat, **+ → Send payment link**.", "Amount `1`, expiry **In 1 hour**, keep the message, press **Create and send**.", "On your phone open the link (do not pay)."],
-          "data": "Amount 1, own phone.",
-          "expected": ["Toast `Payment link sent.`; the message with the link appears in the thread and on your phone.", "Payments → Links shows it with From `Conversation` and `Expires <date>`."]
+          "id": "PAY-SND-01",
+          "title": "Send a link from the Inbox",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": true,
+          "severity": "critical",
+          "goal": "Check that an agent can send a payment link into a chat and see it on the Links tab.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent, admin or owner.",
+              "how": "Your name is at the bottom-left. Viewers cannot load the payment lists."
+            },
+            {
+              "text": "Razorpay is connected in test mode.",
+              "how": "On the Razorpay card (Settings → Integrations) the badge must say `Test` and the key starts with `rzp_test_`. If it says `Live`, stop and ask your admin: never test with real money."
+            },
+            {
+              "text": "This test sends a real WhatsApp message to your own phone only.",
+              "how": "Use only your own test phone as the customer, never a real customer. It must have written to the business in the last 24 hours."
+            }
+          ],
+          "data": "Amount 1, your own phone.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/inbox](https://app.bodhinoxconnect.in/inbox) and click your own test chat.",
+              "see": "The chat opens."
+            },
+            {
+              "do": "In the message box, click **+**, then **Send payment link**.",
+              "see": "A dialog `Send a payment link` opens."
+            },
+            {
+              "do": "Type `1` in **Amount**, choose **In 1 hour** in **Link expires**, keep the message, and click **Create and send**.",
+              "see": "A toast says `Payment link sent.`"
+            },
+            {
+              "do": "Look at the chat and at your phone.",
+              "see": "The message with the link is in the thread and on your phone."
+            },
+            {
+              "do": "On your phone open the link. Do not pay.",
+              "see": "Razorpay's page opens."
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments).",
+              "see": "The link is listed with From `Conversation` and `Expires <date>`.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            }
+          ],
+          "expected": [
+            "Toast `Payment link sent.`; the message with the link appears in the thread and on your phone.",
+            "Payments → Links shows it with From `Conversation` and `Expires <date>`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no test phone or Razorpay not in test mode), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-SND-02", "title": "Window closed blocks sending", "level": "simple", "roles": ["Agent"], "sends": false,
-          "pre": ["A test chat whose customer has not written for over 24 hours."],
-          "steps": ["Open **+** in the composer."],
+          "id": "PAY-SND-02",
+          "title": "Window closed blocks sending",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that a link cannot be sent when the 24-hour window is closed.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent, admin or owner.",
+              "how": "Your name is at the bottom-left. Viewers cannot load the payment lists."
+            },
+            {
+              "text": "A test chat whose customer has not written for over 24 hours exists.",
+              "how": "Use your own test chat after a day of silence."
+            }
+          ],
           "data": "None.",
-          "expected": ["`Send payment link` is disabled. (Through the API the refusal reads `A link can only be sent within 24 hours of the customer’s last message.`)"]
+          "terms": [
+            {
+              "term": "24-hour window",
+              "meaning": "WhatsApp lets a business send free messages only within 24 hours of the customer's last message."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/inbox](https://app.bodhinoxconnect.in/inbox) and click that test chat.",
+              "see": "The chat opens."
+            },
+            {
+              "do": "In the message box, click **+**.",
+              "see": "A menu opens."
+            },
+            {
+              "do": "Look at **Send payment link**.",
+              "see": "It is greyed out."
+            }
+          ],
+          "expected": [
+            "`Send payment link` is disabled. (Through the API the refusal reads `A link can only be sent within 24 hours of the customer’s last message.`)"
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no test chat older than 24 hours), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-SND-03", "title": "Reminder and reuse of an open order link", "level": "complex", "roles": ["Agent"], "sends": true,
-          "pre": ["A test order for your own contact with an open test link; you wrote within 24 hours."],
-          "steps": ["On the order press **Send payment link**.", "On Payments → Links open that link's ⋯ → **Send reminder**."],
-          "data": "Own phone.",
-          "expected": ["Toast `This order already had an open payment link. It was sent again and copied.`; no second link is made.", "`Reminder sent to the customer`; your phone gets the same link again."]
+          "id": "PAY-SND-03",
+          "title": "Reminder and reuse of an open order link",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": true,
+          "severity": "critical",
+          "goal": "Check that an order reuses its open link instead of making a second one, and that Send reminder resends the same link.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent, admin or owner.",
+              "how": "Your name is at the bottom-left. Viewers cannot load the payment lists."
+            },
+            {
+              "text": "This test sends a real WhatsApp message to your own phone only.",
+              "how": "Use only your own test phone as the customer, never a real customer. It must have written to the business in the last 24 hours."
+            },
+            {
+              "text": "A test order for your own contact has an open test link.",
+              "how": "Make a manual test order for your own contact with a payment link, in test mode."
+            }
+          ],
+          "data": "Your own phone.",
+          "steps": [
+            {
+              "do": "Open the test order and click **Send payment link**.",
+              "see": "A toast says `This order already had an open payment link. It was sent again and copied.`"
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments).",
+              "see": "There is still only one link for this order.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "At the right end of the link's row, click the three-dots button (**Link actions**), then **Send reminder**.",
+              "see": "The action starts."
+            },
+            {
+              "do": "Read the toast and check your phone.",
+              "see": "`Reminder sent to the customer`; your phone gets the same link again."
+            }
+          ],
+          "expected": [
+            "Toast `This order already had an open payment link. It was sent again and copied.`; no second link is made.",
+            "`Reminder sent to the customer`; your phone gets the same link again."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no test order with an open link), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-SND-04", "title": "Pay an order link and see the order turn paid", "level": "complex", "roles": ["Agent"], "sends": true,
-          "pre": ["Razorpay **test mode** with the webhook set; a manual test order for your own contact with its link sent to your phone."],
-          "steps": ["On your phone pay the link with a Razorpay published **test card**.", "Reload the order."],
-          "data": "Test card.",
-          "expected": ["The order becomes `Paid`; Payment shows `Paid <amount>`; the payment shows `Captured` / `Credited`.", "History shows a Receipt document; your phone receives the receipt notice if set up."]
+          "id": "PAY-SND-04",
+          "title": "Pay an order link and see the order turn paid",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": true,
+          "severity": "critical",
+          "goal": "Check that paying an order's link marks the order paid and credits the payment.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent, admin or owner.",
+              "how": "Your name is at the bottom-left. Viewers cannot load the payment lists."
+            },
+            {
+              "text": "Razorpay is connected in test mode.",
+              "how": "On the Razorpay card (Settings → Integrations) the badge must say `Test` and the key starts with `rzp_test_`. If it says `Live`, stop and ask your admin: never test with real money."
+            },
+            {
+              "text": "You use only Razorpay's published test cards.",
+              "how": "Find them in Razorpay's test documentation. Enter card details only on Razorpay's own payment page, never a real card."
+            },
+            {
+              "text": "A manual test order for your own contact has its link sent to your phone, and the webhook is set.",
+              "how": "Make the order with **Send a payment link to the customer** ticked."
+            }
+          ],
+          "data": "A Razorpay test card.",
+          "steps": [
+            {
+              "do": "On your phone, open the link and pay with a Razorpay test card.",
+              "see": "Razorpay shows the payment as successful."
+            },
+            {
+              "do": "Reload the order page.",
+              "see": "The order is `Paid`; the Payment section shows `Paid <amount>`."
+            },
+            {
+              "do": "Look at the payment in the Payment section.",
+              "see": "It shows `Captured` / `Credited`.",
+              "tip": "If it still says Awaiting payment, use **Check status with Razorpay** on the Links tab."
+            },
+            {
+              "do": "Open the order's History.",
+              "see": "A Receipt document is listed; your phone gets the receipt notice if set up."
+            }
+          ],
+          "expected": [
+            "The order becomes `Paid`; Payment shows `Paid <amount>`; the payment shows `Captured` / `Credited`.",
+            "History shows a Receipt document; your phone receives the receipt notice if set up."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no test order or Razorpay not in test mode), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-SND-05", "title": "Uncertain send goes to Needs review", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["A payment link send whose delivery could not be confirmed exists in Settings → Needs review (occurs naturally on provider timeouts; do not force it on live)."],
-          "steps": ["Open **Settings → Needs review**, find the item, press **Open chat** and check the thread.", "If the link is in the thread press **Was sent**; otherwise **Mark not sent** and send it again from the chat."],
+          "id": "PAY-SND-05",
+          "title": "Uncertain send goes to Needs review",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that a payment link send whose delivery is unclear can be resolved in Needs review without sending twice.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "A payment link send with unclear delivery is listed in Settings → Needs review.",
+              "how": "These happen on provider timeouts. Never force one on the live workspace."
+            }
+          ],
           "data": "None.",
-          "expected": ["The item leaves the list with `Marked as sent` or `Marked not sent`; nothing is sent twice automatically."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=needs-review](https://app.bodhinoxconnect.in/settings?tab=needs-review).",
+              "see": "The `Needs review` list opens."
+            },
+            {
+              "do": "Find the item and click **Open chat**.",
+              "see": "The chat opens."
+            },
+            {
+              "do": "Look for the link message in the thread.",
+              "see": "You know whether it arrived."
+            },
+            {
+              "do": "If the link is there, go back and click **Was sent**. Otherwise click **Mark not sent** and send the link again from the chat.",
+              "see": "The item leaves the list with `Marked as sent` or `Marked not sent`."
+            }
+          ],
+          "expected": [
+            "The item leaves the list with `Marked as sent` or `Marked not sent`; nothing is sent twice automatically."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no such item in Needs review), mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -239,54 +1677,383 @@
       "id": "customer-payments",
       "title": "Customer payments, refunds and offline payments",
       "intro": "The Customer payments tab lists every payment Razorpay confirmed and every payment staff recorded, with its settlement and refunds. The same table, filtered to one order, is in the order's Payment section. Admins refund from here and record offline payments on orders.",
+      "shots": [
+        "payments-customer-payments"
+      ],
       "controls": [
-        { "name": "Columns `Date`, `Amount` (with `<amount> refunded`), `Paid by`, `Status`, `For`, `Actions`", "where": "Customer payments table", "what": "Paid by is the Razorpay payment id, or `Recorded by staff (<method>)` with its reference. Status for captured payments is the settlement (`Awaiting check`, `Credited`, `Needs review`, `Received (no order)`); otherwise `Authorised, not captured` or `Failed`. For links to the `Order`, `Appointment` or shows `Payment link`." },
-        { "name": "Refund (icon)", "where": "Actions, admins, only on captured Razorpay payments with something left to refund", "what":"Opens `Refund payment`: `Up to <amount> can still be refunded.`, `Amount (<currency>)`, `Reason` (Customer request, Out of stock, Return, Duplicate payment, Order cancelled, Other), `Internal note (optional)`, and for order payments `Refund to store credit` and `Put the items back in stock`; red `Refund`.", "notes": ["`Refund requested. It shows as processed once Razorpay confirms it.`", "Restock only when the order was not dispatched; stock returns once Razorpay confirms the refund. The box is pre-ticked for a full refund of an undispatched order.", "Store credit sends no money back; the amount is added to the customer's store credit at once.", "Errors: `That is more than can still be refunded on this payment (refunds already requested count too).`, `A payment recorded by staff cannot be refunded through Razorpay. Refund it the way it was paid.`, `This order has a courier shipment. Cancel the shipment before restocking…`"] },
-        { "name": "`Refunds` table: `Date`, `Amount`, `Reason`, `Status`, `Actions`", "where": "Below the payments", "what": "Status `Requested`, `Sending`, `Pending at Razorpay`, `Processed`, `Failed`, `Needs check`. Reason shows `Made in the Razorpay dashboard` for external refunds and `Restocks items`.", "notes": ["`Check with Razorpay` (admins) on Needs check, Pending and Sending refunds.", "`Send again` (admins) only on a failed Bodhinox refund that Razorpay has no record of (`Razorpay has no record of it, so it can be sent again.`); it asks first."] },
-        { "name": "`Record offline payment`", "where": "Order → Record payment (or link row ⋯), admins", "what": "`The amount must be exactly what is still due: <amount>.`, `Amount received (<currency>)`, `Paid by` (Cash, UPI, Bank transfer, Card, Cheque, Other), `Reference (optional)`, `Record payment`.", "notes": ["`Any open payment link for this order is cancelled first.`", "Errors: `The amount must be exactly what the order still owes.`, `A payment link for this order is still being created or checked…`, `The customer has just paid online, so nothing was recorded.`, `A cash-on-delivery courier shipment will collect this order…`"] }
+        {
+          "name": "Columns `Date`, `Amount` (with `<amount> refunded`), `Paid by`, `Status`, `For`, `Actions`",
+          "where": "Customer payments table",
+          "what": "Paid by is the Razorpay payment id, or `Recorded by staff (<method>)` with its reference. Status for captured payments is the settlement (`Awaiting check`, `Credited`, `Needs review`, `Received (no order)`); otherwise `Authorised, not captured` or `Failed`. For links to the `Order`, `Appointment` or shows `Payment link`."
+        },
+        {
+          "name": "Refund (icon)",
+          "where": "Actions, admins, only on captured Razorpay payments with something left to refund",
+          "what": "Opens `Refund payment`: `Up to <amount> can still be refunded.`, `Amount (<currency>)`, `Reason` (Customer request, Out of stock, Return, Duplicate payment, Order cancelled, Other), `Internal note (optional)`, and for order payments `Refund to store credit` and `Put the items back in stock`; red `Refund`.",
+          "notes": [
+            "`Refund requested. It shows as processed once Razorpay confirms it.`",
+            "Restock only when the order was not dispatched; stock returns once Razorpay confirms the refund. The box is pre-ticked for a full refund of an undispatched order.",
+            "Store credit sends no money back; the amount is added to the customer's store credit at once.",
+            "Errors: `That is more than can still be refunded on this payment (refunds already requested count too).`, `A payment recorded by staff cannot be refunded through Razorpay. Refund it the way it was paid.`, `This order has a courier shipment. Cancel the shipment before restocking…`"
+          ]
+        },
+        {
+          "name": "`Refunds` table: `Date`, `Amount`, `Reason`, `Status`, `Actions`",
+          "where": "Below the payments",
+          "what": "Status `Requested`, `Sending`, `Pending at Razorpay`, `Processed`, `Failed`, `Needs check`. Reason shows `Made in the Razorpay dashboard` for external refunds and `Restocks items`.",
+          "notes": [
+            "`Check with Razorpay` (admins) on Needs check, Pending and Sending refunds.",
+            "`Send again` (admins) only on a failed Bodhinox refund that Razorpay has no record of (`Razorpay has no record of it, so it can be sent again.`); it asks first."
+          ]
+        },
+        {
+          "name": "`Record offline payment`",
+          "where": "Order → Record payment (or link row ⋯), admins",
+          "what": "`The amount must be exactly what is still due: <amount>.`, `Amount received (<currency>)`, `Paid by` (Cash, UPI, Bank transfer, Card, Cheque, Other), `Reference (optional)`, `Record payment`.",
+          "notes": [
+            "`Any open payment link for this order is cancelled first.`",
+            "Errors: `The amount must be exactly what the order still owes.`, `A payment link for this order is still being created or checked…`, `The customer has just paid online, so nothing was recorded.`, `A cash-on-delivery courier shipment will collect this order…`"
+          ]
+        }
       ],
       "tests": [
         {
-          "id": "PAY-CUS-01", "title": "Partial refund of a test payment", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["A captured **test-mode** payment of a paid test order (not dispatched)."],
-          "steps": ["Open **Customer payments**, press the refund icon on the payment.", "Enter half the amount, reason **Customer request**, leave restock unticked, press **Refund**.", "Wait, then reload."],
+          "id": "PAY-CUS-01",
+          "title": "Partial refund of a test payment",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that a partial refund goes through Razorpay and is shown on the payment and the order.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "Razorpay is connected in test mode.",
+              "how": "On the Razorpay card (Settings → Integrations) the badge must say `Test` and the key starts with `rzp_test_`. If it says `Live`, stop and ask your admin: never test with real money."
+            },
+            {
+              "text": "A captured test-mode payment of a paid test order (not dispatched) exists.",
+              "how": "Do PAY-SND-04 first."
+            }
+          ],
           "data": "Half the amount.",
-          "expected": ["`Refund requested. It shows as processed once Razorpay confirms it.`", "The Refunds table shows Requested → Pending at Razorpay → Processed; the payment shows `<amount> refunded`; the order shows `Partly refunded`."]
+          "terms": [
+            {
+              "term": "Refund",
+              "meaning": "Money sent back to the customer for a payment."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Near the top of the page, click the **Customer payments** tab.",
+              "see": "The Customer payments tab opens.",
+              "shot": "payments-customer-payments",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "In the payment's row, click the refund icon in the Actions column.",
+              "see": "A dialog `Refund payment` opens with `Up to <amount> can still be refunded.`"
+            },
+            {
+              "do": "Type half the amount, choose **Customer request** as the reason, leave restock unticked and click the red **Refund**.",
+              "see": "A toast says `Refund requested. It shows as processed once Razorpay confirms it.`"
+            },
+            {
+              "do": "Wait a few minutes, then reload.",
+              "see": "In the Refunds table the status moves Requested → Pending at Razorpay → Processed."
+            },
+            {
+              "do": "Look at the payment row and the order.",
+              "see": "The payment shows `<amount> refunded`; the order shows `Partly refunded`."
+            }
+          ],
+          "expected": [
+            "`Refund requested. It shows as processed once Razorpay confirms it.`",
+            "The Refunds table shows Requested → Pending at Razorpay → Processed; the payment shows `<amount> refunded`; the order shows `Partly refunded`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no captured test-mode payment), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-CUS-02", "title": "Refund more than refundable is refused", "level": "simple", "roles": ["Admin"], "sends": false,
-          "pre": ["The payment from PAY-CUS-01."],
-          "steps": ["Open Refund again and enter the full original amount."],
-          "data": "Full amount.",
-          "expected": ["`That is more than can still be refunded on this payment (refunds already requested count too).`"]
+          "id": "PAY-CUS-02",
+          "title": "Refund more than refundable is refused",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that a refund above what is left is refused.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "The payment from PAY-CUS-01 exists.",
+              "how": "Do PAY-CUS-01 first."
+            }
+          ],
+          "data": "The full original amount.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Near the top of the page, click the **Customer payments** tab.",
+              "see": "The Customer payments tab opens.",
+              "shot": "payments-customer-payments",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click the refund icon on the same payment.",
+              "see": "The `Refund payment` dialog opens."
+            },
+            {
+              "do": "Type the full original amount and click **Refund**.",
+              "see": "A message says `That is more than can still be refunded on this payment (refunds already requested count too).`"
+            }
+          ],
+          "expected": [
+            "`That is more than can still be refunded on this payment (refunds already requested count too).`"
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (PAY-CUS-01 not done), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-CUS-03", "title": "Offline payment must match the amount due", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["An unpaid confirmed test order (manual order) with no open link, test workspace."],
-          "steps": ["Press **Record payment**, enter 1 less than due, press **Record payment**.", "Enter the exact amount, method **UPI**, reference `TEST`, press **Record payment**."],
-          "data": "Amount due and due − 1.",
-          "expected": ["First: `The amount must be exactly what the order still owes.`", "Then `Payment recorded. The order is paid.`; Customer payments shows `Recorded by staff (UPI) · TEST`."]
+          "id": "PAY-CUS-03",
+          "title": "Offline payment must match the amount due",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that an offline payment must equal exactly what the order still owes.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "An unpaid confirmed test order (manual order) with no open link exists, in a test workspace.",
+              "how": "Make one in the test workspace without sending a payment link."
+            }
+          ],
+          "data": "The amount due, and the amount due minus 1.",
+          "steps": [
+            {
+              "do": "Open the test order and click **Record payment**.",
+              "see": "The dialog says `The amount must be exactly what is still due: <amount>.`"
+            },
+            {
+              "do": "Type 1 less than the amount due and click **Record payment**.",
+              "see": "`The amount must be exactly what the order still owes.`"
+            },
+            {
+              "do": "Type the exact amount, choose **UPI** in **Paid by**, type `TEST` in **Reference** and click **Record payment**.",
+              "see": "`Payment recorded. The order is paid.`"
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) and click the **Customer payments** tab.",
+              "see": "The payment shows `Recorded by staff (UPI) · TEST`.",
+              "shot": "payments-customer-payments",
+              "marks": [
+                1
+              ]
+            }
+          ],
+          "expected": [
+            "First: `The amount must be exactly what the order still owes.`",
+            "Then `Payment recorded. The order is paid.`; Customer payments shows `Recorded by staff (UPI) · TEST`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no unpaid test order), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-CUS-04", "title": "Staff-recorded payment cannot be refunded through Razorpay", "level": "simple", "roles": ["Admin"], "sends": false,
-          "pre": ["The UPI payment from PAY-CUS-03."],
-          "steps": ["Find the payment in **Customer payments** and look at its Actions cell."],
+          "id": "PAY-CUS-04",
+          "title": "Staff-recorded payment cannot be refunded through Razorpay",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that a payment recorded by staff has no Razorpay refund button.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "The UPI payment from PAY-CUS-03 exists.",
+              "how": "Do PAY-CUS-03 first."
+            }
+          ],
           "data": "None.",
-          "expected": ["There is no refund icon: only captured Razorpay payments can be refunded here. Money recorded by staff is returned with the order's Cancel and refund or a return, using the outside-refund tick."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Near the top of the page, click the **Customer payments** tab.",
+              "see": "The Customer payments tab opens.",
+              "shot": "payments-customer-payments",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Find the `Recorded by staff (UPI)` payment and look at its Actions cell.",
+              "see": "There is no refund icon."
+            }
+          ],
+          "expected": [
+            "There is no refund icon: only captured Razorpay payments can be refunded here. Money recorded by staff is returned with the order's Cancel and refund or a return, using the outside-refund tick."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (PAY-CUS-03 not done), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-CUS-05", "title": "Agent cannot refund or record", "level": "simple", "roles": ["Agent"], "sends": false,
-          "pre": ["Signed in as an agent; captured test payments exist."],
-          "steps": ["Open **Customer payments** and an order with a payment."],
+          "id": "PAY-CUS-05",
+          "title": "Agent cannot refund or record",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that an agent can read payments and refunds but cannot refund or record payments.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent.",
+              "how": "Ask your admin for an agent test account."
+            },
+            {
+              "text": "Captured test payments exist.",
+              "how": "Do PAY-LNK-01 first."
+            }
+          ],
           "data": "None.",
-          "expected": ["Payments and refunds are listed; there is no refund icon, no Check with Razorpay or Send again on refunds, and no Record payment."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Near the top of the page, click the **Customer payments** tab.",
+              "see": "The Customer payments tab opens.",
+              "shot": "payments-customer-payments",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Look at the payments and the Refunds table.",
+              "see": "They are listed, but there is no refund icon and no **Check with Razorpay** or **Send again** on refunds."
+            },
+            {
+              "do": "Open an order that has a payment.",
+              "see": "There is no **Record payment** button."
+            }
+          ],
+          "expected": [
+            "Payments and refunds are listed; there is no refund icon, no Check with Razorpay or Send again on refunds, and no Record payment."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no agent account), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-CUS-06", "title": "Refund to store credit", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["A captured test-mode payment of a test order."],
-          "steps": ["Open Refund, enter a small amount, tick **Refund to store credit**, press **Refund**."],
-          "data": "Small amount.",
-          "expected": ["`Refunded to store credit.`; no money goes back through Razorpay; the customer's store credit (Store settings → Discounts and pricing → Store credit and points) grows by that amount."]
+          "id": "PAY-CUS-06",
+          "title": "Refund to store credit",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that a refund to store credit adds to the customer's credit and sends no money through Razorpay.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "Razorpay is connected in test mode.",
+              "how": "On the Razorpay card (Settings → Integrations) the badge must say `Test` and the key starts with `rzp_test_`. If it says `Live`, stop and ask your admin: never test with real money."
+            },
+            {
+              "text": "A captured test-mode payment of a test order exists.",
+              "how": "Do PAY-SND-04 first."
+            }
+          ],
+          "data": "A small amount.",
+          "terms": [
+            {
+              "term": "Store credit",
+              "meaning": "Money the customer can spend in the shop later. It is not paid back to their card."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Near the top of the page, click the **Customer payments** tab.",
+              "see": "The Customer payments tab opens.",
+              "shot": "payments-customer-payments",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click the refund icon on the payment.",
+              "see": "The `Refund payment` dialog opens."
+            },
+            {
+              "do": "Type a small amount, tick **Refund to store credit** and click **Refund**.",
+              "see": "A toast says `Refunded to store credit.`"
+            },
+            {
+              "do": "Open Store settings → Discounts and pricing → Store credit and points for that customer.",
+              "see": "Their store credit grew by that amount. Razorpay shows no refund."
+            }
+          ],
+          "expected": [
+            "`Refunded to store credit.`; no money goes back through Razorpay; the customer's store credit (Store settings → Discounts and pricing → Store credit and points) grows by that amount."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no captured test-mode payment), mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -294,39 +2061,275 @@
       "id": "exceptions",
       "title": "Exceptions (admins)",
       "intro": "Exceptions are payments that were not credited automatically and refunds that need a decision. Owners and admins are notified once (`A payment needs review`). Nothing here moves money by itself except where the button says so.",
+      "shots": [
+        "payments-exceptions"
+      ],
       "controls": [
-        { "name": "`Open` / `Resolved` filter", "where": "Top of Exceptions", "what": "Open shows what waits; Resolved shows the history with the `Resolution` column. Empty: `Nothing needs review.` / `No resolved exceptions yet.`" },
-        { "name": "Columns `Date`, `What happened`, `Amount`, `For`, `Resolve`", "where": "Table", "what": "What happened, with a help line: `Paid after the hold ended, no stock`, `Paid after the slot was taken`, `Paid for a cancelled order`, `Paid twice`, `Amount does not match`, `Currency does not match`, `Razorpay keys changed`, `Payment for an unknown link`, `Refund outcome unknown`, `Refund failed`." },
-        { "name": "Resolution buttons `Mark refunded`, `Restock and accept`, `Accept`, `Dismiss`", "where": "Resolve column (only those allowed for the row)", "what": "Each asks first. Mark refunded needs the payment refunded in full first. Restock and accept takes the items back into stock and credits the payment to the order. Dismiss closes a row that was handled elsewhere.", "notes": ["Errors: `Refund the payment in full first.`, `The items are still out of stock. Add stock first.`, `That exception is already resolved.`", "Refused while a refund on that payment is in flight."] }
+        {
+          "name": "`Open` / `Resolved` filter",
+          "where": "Top of Exceptions",
+          "what": "Open shows what waits; Resolved shows the history with the `Resolution` column. Empty: `Nothing needs review.` / `No resolved exceptions yet.`"
+        },
+        {
+          "name": "Columns `Date`, `What happened`, `Amount`, `For`, `Resolve`",
+          "where": "Table",
+          "what": "What happened, with a help line: `Paid after the hold ended, no stock`, `Paid after the slot was taken`, `Paid for a cancelled order`, `Paid twice`, `Amount does not match`, `Currency does not match`, `Razorpay keys changed`, `Payment for an unknown link`, `Refund outcome unknown`, `Refund failed`."
+        },
+        {
+          "name": "Resolution buttons `Mark refunded`, `Restock and accept`, `Accept`, `Dismiss`",
+          "where": "Resolve column (only those allowed for the row)",
+          "what": "Each asks first. Mark refunded needs the payment refunded in full first. Restock and accept takes the items back into stock and credits the payment to the order. Dismiss closes a row that was handled elsewhere.",
+          "notes": [
+            "Errors: `Refund the payment in full first.`, `The items are still out of stock. Add stock first.`, `That exception is already resolved.`",
+            "Refused while a refund on that payment is in flight."
+          ]
+        }
       ],
       "tests": [
         {
-          "id": "PAY-EXC-01", "title": "Paid twice: refund and resolve", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["Test mode only. A test order already paid, plus a second link for it paid with a test card, giving a `Paid twice` exception (create it only in test mode)."],
-          "steps": ["Open **Exceptions**, read the row.", "In Customer payments refund the duplicate payment in full.", "Back on Exceptions press **Mark refunded** and confirm."],
-          "data": "Test-mode duplicate payment.",
-          "expected": ["The row reads `Paid twice` with `The order was already paid. Refund this payment.`", "Mark refunded before the refund is processed shows `Refund the payment in full first.`", "After the refund is processed the exception resolves (it may resolve itself when fully refunded) and appears under Resolved."]
+          "id": "PAY-EXC-01",
+          "title": "Paid twice: refund and resolve",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that a duplicate payment shows as Paid twice and can be closed only after a full refund.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "Razorpay is connected in test mode.",
+              "how": "On the Razorpay card (Settings → Integrations) the badge must say `Test` and the key starts with `rzp_test_`. If it says `Live`, stop and ask your admin: never test with real money."
+            },
+            {
+              "text": "A `Paid twice` exception exists in test mode.",
+              "how": "Pay a test order, then pay a second link for the same order with a test card. Do this only in test mode."
+            }
+          ],
+          "data": "The test-mode duplicate payment.",
+          "terms": [
+            {
+              "term": "Exception",
+              "meaning": "A payment or refund the app could not handle by itself. An admin must decide what to do."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Near the top of the page, click the **Exceptions** tab.",
+              "see": "The Exceptions tab opens.",
+              "shot": "payments-exceptions",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Read the row.",
+              "see": "`Paid twice` with `The order was already paid. Refund this payment.`"
+            },
+            {
+              "do": "Click **Mark refunded** before refunding.",
+              "see": "`Refund the payment in full first.`"
+            },
+            {
+              "do": "On **Customer payments**, refund the duplicate payment in full (refund icon).",
+              "see": "The refund is requested."
+            },
+            {
+              "do": "When the refund is processed, go back to **Exceptions** and click **Mark refunded**, then confirm.",
+              "see": "The exception resolves (it may resolve itself once fully refunded)."
+            },
+            {
+              "do": "Click **Resolved**.",
+              "see": "The row is listed there.",
+              "shot": "payments-exceptions",
+              "marks": [
+                2
+              ]
+            }
+          ],
+          "expected": [
+            "The row reads `Paid twice` with `The order was already paid. Refund this payment.`",
+            "Mark refunded before the refund is processed shows `Refund the payment in full first.`",
+            "After the refund is processed the exception resolves (it may resolve itself when fully refunded) and appears under Resolved."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no Paid twice exception in test mode), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-EXC-02", "title": "Late payment with stock: restock and accept", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["Test mode. A test order that expired and was then paid with a test card after its stock was sold (Payment review)."],
-          "steps": ["Add stock for the item.", "On Exceptions press **Restock and accept**, confirm."],
-          "data": "Test-mode late payment.",
-          "expected": ["`Exception resolved.`; the order is credited (Paid) and the stock is taken."]
+          "id": "PAY-EXC-02",
+          "title": "Late payment with stock: restock and accept",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that a late payment can be accepted once stock is added back.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "Razorpay is connected in test mode.",
+              "how": "On the Razorpay card (Settings → Integrations) the badge must say `Test` and the key starts with `rzp_test_`. If it says `Live`, stop and ask your admin: never test with real money."
+            },
+            {
+              "text": "A test order expired and was then paid with a test card after its stock was sold (Payment review).",
+              "how": "Set this up only in test mode."
+            }
+          ],
+          "data": "The test-mode late payment.",
+          "terms": [
+            {
+              "term": "Exception",
+              "meaning": "A payment or refund the app could not handle by itself. An admin must decide what to do."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Add stock for the item in Products.",
+              "see": "The item has stock."
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) and click the **Exceptions** tab.",
+              "see": "The late payment is listed.",
+              "shot": "payments-exceptions",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click **Restock and accept** and confirm.",
+              "see": "`Exception resolved.`"
+            },
+            {
+              "do": "Open the order.",
+              "see": "It is Paid and the stock is taken."
+            }
+          ],
+          "expected": [
+            "`Exception resolved.`; the order is credited (Paid) and the stock is taken."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no late test payment), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-EXC-03", "title": "Agents do not see Exceptions", "level": "simple", "roles": ["Agent"], "sends": false,
-          "pre": ["Signed in as an agent."],
-          "steps": ["Open **Sales → Payments**."],
+          "id": "PAY-EXC-03",
+          "title": "Agents do not see Exceptions",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that agents do not see the Exceptions and Reconciliation tabs.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent.",
+              "how": "Ask your admin for an agent test account."
+            }
+          ],
           "data": "None.",
-          "expected": ["Only `Links` and `Customer payments` tabs are shown."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Look at the tabs near the top.",
+              "see": "Only `Links` and `Customer payments` show.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1,
+                2
+              ]
+            }
+          ],
+          "expected": [
+            "Only `Links` and `Customer payments` tabs are shown."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no agent account), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-EXC-04", "title": "Dismiss a handled exception", "level": "simple", "roles": ["Admin"], "sends": false,
-          "pre": ["An open `Razorpay keys changed` or `Refund failed` exception on a test workspace that you have handled in Razorpay."],
-          "steps": ["Press **Dismiss**, confirm `Dismiss this exception?`."],
+          "id": "PAY-EXC-04",
+          "title": "Dismiss a handled exception",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that a handled exception can be dismissed and moves to Resolved.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "An open `Razorpay keys changed` or `Refund failed` exception exists on a test workspace, and you handled it in Razorpay.",
+              "how": "Ask engineering for one if needed."
+            }
+          ],
           "data": "None.",
-          "expected": ["`Exception resolved.`; the row moves to Resolved with the resolution shown."]
+          "terms": [
+            {
+              "term": "Exception",
+              "meaning": "A payment or refund the app could not handle by itself. An admin must decide what to do."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Near the top of the page, click the **Exceptions** tab.",
+              "see": "The Exceptions tab opens.",
+              "shot": "payments-exceptions",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "In the row, click **Dismiss**.",
+              "see": "A dialog asks `Dismiss this exception?`"
+            },
+            {
+              "do": "Confirm.",
+              "see": "`Exception resolved.`"
+            },
+            {
+              "do": "Click **Resolved**.",
+              "see": "The row is there with its resolution.",
+              "shot": "payments-exceptions",
+              "marks": [
+                2
+              ]
+            }
+          ],
+          "expected": [
+            "`Exception resolved.`; the row moves to Resolved with the resolution shown."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no such exception), mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -334,72 +2337,549 @@
       "id": "reconciliation",
       "title": "Reconciliation, webhooks and background checks",
       "intro": "The Reconciliation tab (admins) totals money captured and refunded per day to compare with Razorpay's settlement report. Behind it, webhooks and a check every 10 minutes keep links and refunds honest without ever creating a link twice or sending a refund twice.",
+      "shots": [
+        "payments-reconciliation",
+        "payments-razorpay-card"
+      ],
       "controls": [
-        { "name": "`From`, `To`, `Show`", "where": "Top of Reconciliation", "what": "Pick a date range and load the report." },
-        { "name": "Attention line", "where": "Under the dates", "what": "`Open exceptions: N. Refunds with an unknown outcome: M.`" },
-        { "name": "Net cards `Net (<currency>)`", "where": "Report", "what": "Per currency: `<captured> captured − <refunds> refunded`." },
-        { "name": "Daily table `Day`, `Captured`, `Refunded`, `Of which in Razorpay dashboard`, `Net`", "where": "Report", "what": "Captured counts every captured payment, gateway and offline, whatever its settlement. Refunds include those made in the Razorpay dashboard." },
-        { "name": "Time zone note", "where": "Below", "what": "`Days are in the workspace timezone (<timezone>).`" },
-        { "name": "Webhook processing", "where": "Background", "what": "Razorpay's payment_link and refund events are signature-checked, recorded once and processed by the worker. Other payment events are acknowledged and ignored." },
-        { "name": "Background reconcile (every 10 minutes)", "where": "Background", "what": "Re-checks unknown or stuck links, links expired more than 5 minutes ago, paid links not yet settled, and unclear refunds. Never re-sends a refund and never creates a link Razorpay may already hold." }
+        {
+          "name": "`From`, `To`, `Show`",
+          "where": "Top of Reconciliation",
+          "what": "Pick a date range and load the report."
+        },
+        {
+          "name": "Attention line",
+          "where": "Under the dates",
+          "what": "`Open exceptions: N. Refunds with an unknown outcome: M.`"
+        },
+        {
+          "name": "Net cards `Net (<currency>)`",
+          "where": "Report",
+          "what": "Per currency: `<captured> captured − <refunds> refunded`."
+        },
+        {
+          "name": "Daily table `Day`, `Captured`, `Refunded`, `Of which in Razorpay dashboard`, `Net`",
+          "where": "Report",
+          "what": "Captured counts every captured payment, gateway and offline, whatever its settlement. Refunds include those made in the Razorpay dashboard."
+        },
+        {
+          "name": "Time zone note",
+          "where": "Below",
+          "what": "`Days are in the workspace timezone (<timezone>).`"
+        },
+        {
+          "name": "Webhook processing",
+          "where": "Background",
+          "what": "Razorpay's payment_link and refund events are signature-checked, recorded once and processed by the worker. Other payment events are acknowledged and ignored."
+        },
+        {
+          "name": "Background reconcile (every 10 minutes)",
+          "where": "Background",
+          "what": "Re-checks unknown or stuck links, links expired more than 5 minutes ago, paid links not yet settled, and unclear refunds. Never re-sends a refund and never creates a link Razorpay may already hold."
+        }
       ],
       "tests": [
         {
-          "id": "PAY-REC-01", "title": "Daily totals match test activity", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["Test mode: today you paid a 1 INR link and refunded it (PAY-LNK-01, PAY-CUS-01)."],
-          "steps": ["Open **Reconciliation**, set From and To to today, press **Show**.", "Compare with the Razorpay test dashboard's payments and refunds for today."],
+          "id": "PAY-REC-01",
+          "title": "Daily totals match test activity",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that the daily totals match today's test payments and refunds in Razorpay.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "Razorpay is connected in test mode.",
+              "how": "On the Razorpay card (Settings → Integrations) the badge must say `Test` and the key starts with `rzp_test_`. If it says `Live`, stop and ask your admin: never test with real money."
+            },
+            {
+              "text": "Today you paid a 1 INR link and refunded a payment.",
+              "how": "Do PAY-LNK-01 and PAY-CUS-01 first."
+            }
+          ],
           "data": "Today's test payments.",
-          "expected": ["Today's row shows the captured and refunded amounts and `Net` = captured − refunded; totals match Razorpay."]
+          "terms": [
+            {
+              "term": "Reconciliation",
+              "meaning": "Comparing the money recorded here with Razorpay's own report."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Near the top of the page, click the **Reconciliation** tab.",
+              "see": "The Reconciliation tab opens.",
+              "shot": "payments-reconciliation",
+              "marks": [
+                1,
+                2
+              ]
+            },
+            {
+              "do": "Set **From** and **To** to today and click **Show**.",
+              "see": "Today's row shows captured and refunded amounts and `Net`.",
+              "shot": "payments-reconciliation",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "Check that Net = captured − refunded.",
+              "see": "It is."
+            },
+            {
+              "do": "Compare with today's payments and refunds in the Razorpay test dashboard.",
+              "see": "The totals match."
+            }
+          ],
+          "expected": [
+            "Today's row shows the captured and refunded amounts and `Net` = captured − refunded; totals match Razorpay."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no test payment today), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-REC-02", "title": "Empty period", "level": "simple", "roles": ["Admin"], "sends": false,
-          "pre": ["A date range with no payments."],
-          "steps": ["Pick the range and press **Show**."],
+          "id": "PAY-REC-02",
+          "title": "Empty period",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check the message for a period with no money in or out.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "You know a date range with no payments.",
+              "how": "Old dates before the workspace took payments work."
+            }
+          ],
           "data": "Old dates.",
-          "expected": ["`Nothing captured or refunded in this period.`"]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Near the top of the page, click the **Reconciliation** tab.",
+              "see": "The Reconciliation tab opens.",
+              "shot": "payments-reconciliation",
+              "marks": [
+                1,
+                2
+              ]
+            },
+            {
+              "do": "Set **From** and **To** to the empty range and click **Show**.",
+              "see": "`Nothing captured or refunded in this period.`",
+              "shot": "payments-reconciliation",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "Read the line under it.",
+              "see": "`Days are in the workspace timezone (<timezone>).`",
+              "shot": "payments-reconciliation",
+              "marks": [
+                4
+              ]
+            }
+          ],
+          "expected": [
+            "`Nothing captured or refunded in this period.`"
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
         },
         {
-          "id": "PAY-REC-03", "title": "Webhook missing: Check status settles the link", "level": "complex", "roles": ["Agent"], "sends": false,
-          "pre": ["Test workspace whose Razorpay test webhook is not configured (or disabled in the Razorpay test dashboard)."],
-          "steps": ["Create a 1 INR link and pay it with a test card.", "Watch the Links tab; then press **Check status with Razorpay**."],
-          "data": "Test card.",
-          "expected": ["Without the webhook the link stays `Awaiting payment` until checked (or until the background check).", "After Check status: `Status: Paid.`"]
+          "id": "PAY-REC-03",
+          "title": "Webhook missing: Check status settles the link",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that Check status settles a paid link when the webhook is missing.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent, admin or owner.",
+              "how": "Your name is at the bottom-left. Viewers cannot load the payment lists."
+            },
+            {
+              "text": "A test workspace whose Razorpay test webhook is not set (or is disabled in the Razorpay test dashboard).",
+              "how": "Ask your admin."
+            },
+            {
+              "text": "You use only Razorpay's published test cards.",
+              "how": "Find them in Razorpay's test documentation. Enter card details only on Razorpay's own payment page, never a real card."
+            }
+          ],
+          "data": "A Razorpay test card.",
+          "terms": [
+            {
+              "term": "Webhook",
+              "meaning": "Razorpay calling the app automatically when a link is paid, expires or is cancelled."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) in your browser. Sign in if it asks.",
+              "see": "The `Payments` page opens on the **Links** tab.",
+              "shot": "payments-links-overview",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On the right of the filter row, click **New link**.",
+              "see": "A panel `New payment link` opens with **Amount**, **Currency**, **Description (shown on the payment page)** and **Create link**.",
+              "shot": "payments-new-link-empty",
+              "marks": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "do": "Make a 1 INR link and pay it with a test card on Razorpay's page.",
+              "see": "Razorpay shows success.",
+              "shot": "payments-new-link-filled",
+              "marks": [
+                1,
+                4
+              ]
+            },
+            {
+              "do": "Watch the Links tab for a minute.",
+              "see": "The link stays `Awaiting payment` (no webhook)."
+            },
+            {
+              "do": "At the right end of the link's row, click the three-dots button (**Link actions**), then **Check status with Razorpay**.",
+              "see": "The action starts."
+            },
+            {
+              "do": "Read the toast and the row.",
+              "see": "`Status: Paid.`"
+            }
+          ],
+          "expected": [
+            "Without the webhook the link stays `Awaiting payment` until checked (or until the background check).",
+            "After Check status: `Status: Paid.`"
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no test workspace without a webhook), mark **Blocked** and say what was missing."
         },
         {
-          "id": "PAY-REC-04", "title": "Refund made in the Razorpay dashboard is recorded", "level": "complex", "roles": ["Admin"], "sends": false,
-          "pre": ["Test mode: a captured test payment of a test order."],
-          "steps": ["Refund it in the Razorpay **test** dashboard.", "After a few minutes open Customer payments and Reconciliation."],
-          "data": "Test payment.",
-          "expected": ["The Refunds table shows it with `Made in the Razorpay dashboard`; Reconciliation counts it under `Of which in Razorpay dashboard`."]
+          "id": "PAY-REC-04",
+          "title": "Refund made in the Razorpay dashboard is recorded",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "critical",
+          "goal": "Check that a refund made in the Razorpay dashboard is picked up and counted.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Your name is at the bottom-left. Only admins see the **Exceptions** and **Reconciliation** tabs."
+            },
+            {
+              "text": "Razorpay is connected in test mode.",
+              "how": "On the Razorpay card (Settings → Integrations) the badge must say `Test` and the key starts with `rzp_test_`. If it says `Live`, stop and ask your admin: never test with real money."
+            },
+            {
+              "text": "A captured test payment of a test order exists.",
+              "how": "Do PAY-SND-04 first."
+            }
+          ],
+          "data": "The test payment.",
+          "steps": [
+            {
+              "do": "In the Razorpay **test** dashboard, refund the payment.",
+              "see": "Razorpay shows the refund."
+            },
+            {
+              "do": "After a few minutes, open [https://app.bodhinoxconnect.in/commerce/payments](https://app.bodhinoxconnect.in/commerce/payments) and click **Customer payments**.",
+              "see": "The Refunds table lists it with `Made in the Razorpay dashboard`.",
+              "shot": "payments-customer-payments",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Near the top of the page, click the **Reconciliation** tab.",
+              "see": "The Reconciliation tab opens.",
+              "shot": "payments-reconciliation",
+              "marks": [
+                1,
+                2
+              ]
+            },
+            {
+              "do": "Show today.",
+              "see": "The refund is counted under `Of which in Razorpay dashboard`.",
+              "shot": "payments-reconciliation",
+              "marks": [
+                3
+              ]
+            }
+          ],
+          "expected": [
+            "The Refunds table shows it with `Made in the Razorpay dashboard`; Reconciliation counts it under `Of which in Razorpay dashboard`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing (no captured test payment), mark **Blocked** and say what was missing."
         }
       ]
     }
   ],
   "troubleshooting": [
-    { "id": "PAY-TS-01", "area": "connect-razorpay", "symptom": "“Connect Razorpay in Settings → Payments first.” when sending a link", "cause": "Razorpay is not connected, or was disconnected.", "check": ["Settings → Integrations → Razorpay: status line."], "fix": ["An admin connects the workspace's Razorpay keys."] },
-    { "id": "PAY-TS-02", "area": "connect-razorpay", "symptom": "“Razorpay refused the saved keys. Update them in Settings → Payments.”", "cause": "The keys were regenerated or revoked in Razorpay.", "check": ["Razorpay dashboard: API keys.", "Settings → Integrations → Razorpay: which key id is connected."], "fix": ["Generate keys in the same Razorpay account and use **Replace keys**. Using another account makes older links uncheckable (`Razorpay keys changed` exceptions)."] },
-    { "id": "PAY-TS-03", "area": "connect-razorpay", "symptom": "Customer paid but the link and order still show unpaid", "cause": "The webhook is not configured, uses a different secret, misses the payment_link events, or points to another workspace's URL.", "check": ["Razorpay card: is `No webhook secret is saved…` shown?", "Razorpay dashboard → Webhooks: the URL equals the card's Webhook URL, the secret matches and payment_link events are ticked.", "Press **Check status with Razorpay** on the link."], "fix": ["Fix the webhook; Check status settles the link at once; the background check also catches it within about 10 minutes."], "escalate": "If Check status says Paid on Razorpay but the order is not credited, look in Exceptions; if nothing is there, escalate with the link and order reference." },
-    { "id": "PAY-TS-04", "area": "connect-razorpay", "symptom": "Test payments are “real” or real payments land in test", "cause": "The connected key's mode is not the one expected.", "check": ["The `Test` / `Live` badge and the key id prefix on the Razorpay card."], "fix": ["Replace the keys with the right mode's keys (admin). Links made under the other mode stay with that mode."] },
-    { "id": "PAY-TS-05", "area": "links", "symptom": "A link shows “Needs check” or “Creating”", "cause": "Razorpay did not confirm the create in time. The app looks it up by its reference and never creates it twice.", "check": ["Links: the row's status and Created time."], "fix": ["Press **Check status with Razorpay**. Do not make a new link for the same order until it settles (`This link is being created right now. Check again in a minute.`)."], "escalate": "Escalate if it stays Needs check for more than an hour after Check status." },
-    { "id": "PAY-TS-06", "area": "links", "symptom": "Cannot make a new link for an order: “already has an open payment link”", "cause": "One live link per order or appointment.", "check": ["Links: filter by the order (Open order from the row) for an `Awaiting payment` link."], "fix": ["Send that link again (order → Send payment link or Send reminder), or Expire now and make a new one."] },
-    { "id": "PAY-TS-07", "area": "sending-links", "symptom": "Link was created but not sent", "cause": "Outside the 24-hour window, contact blocked, no WhatsApp number, number disconnected, or WhatsApp refused the message.", "check": ["The toast text (`The link was created but the message was not sent.`, `The payment link was copied but not sent: <reason>`).", "When did the customer last write?"], "fix": ["Ask the customer to message first, then use **Send reminder** or **Send again**; or share the copied link another way."] },
-    { "id": "PAY-TS-08", "area": "sending-links", "symptom": "“We could not confirm the message was delivered”", "cause": "WhatsApp gave no clear answer; the send is never repeated automatically to avoid a double message.", "check": ["Open the chat and look for the link message.", "Settings → Needs review for the item."], "fix": ["If it arrived, mark it `Was sent`; if not, `Mark not sent` and send the link again from the chat."] },
-    { "id": "PAY-TS-09", "area": "sending-links", "symptom": "Payment link offered for a COD order is refused", "cause": "COD orders are paid in cash on delivery.", "check": ["The error `This is a cash-on-delivery order: record the cash on the order instead of sending a payment link.`"], "fix": ["An admin uses **Record payment** (`Record cash received`) once the cash is collected."] },
-    { "id": "PAY-TS-10", "area": "customer-payments", "symptom": "Payment shows “Authorised, not captured”", "cause": "Razorpay authorised the payment but did not capture it (capture settings in the Razorpay account).", "check": ["Razorpay dashboard: the payment's state and the account's auto-capture setting."], "fix": ["Capture it in Razorpay or let Razorpay auto-capture; Bodhinox credits the order only once it is captured and verified."] },
-    { "id": "PAY-TS-11", "area": "customer-payments", "symptom": "Refund stuck at “Sending”, “Pending at Razorpay” or “Needs check”", "cause": "Razorpay has not confirmed the refund; an unclear refund is never re-sent automatically.", "check": ["Refunds table status.", "Razorpay dashboard: refunds on that payment."], "fix": ["Admin presses **Check with Razorpay**. Only if it then shows Failed with `Razorpay has no record of it…` use **Send again**."], "escalate": "Escalate if Razorpay shows the refund processed but Bodhinox still shows Needs check after a check." },
-    { "id": "PAY-TS-12", "area": "customer-payments", "symptom": "Record payment is refused", "cause": "Amount not exactly what is due; a link still being created or checked; the customer just paid online; or a COD courier shipment will collect the cash.", "check": ["The error text in the dialog."], "fix": ["Enter the exact amount due; settle or expire the pending link on Payments; for COD with a live shipment, record the cash once dispatched."] },
-    { "id": "PAY-TS-13", "area": "exceptions", "symptom": "Owner got “A payment needs review”", "cause": "A payment or refund could not be handled automatically.", "check": ["Payments → Exceptions → Open: the row and its help line."], "fix": ["Follow the help line: refund the customer, restock and accept, or dismiss after handling it in Razorpay."] },
-    { "id": "PAY-TS-14", "area": "exceptions", "symptom": "“Razorpay keys changed” exceptions appear", "cause": "Links were made under keys that are no longer connected, so the app will not check them with the new keys.", "check": ["Razorpay card: current key id; the old link's account in Razorpay."], "fix": ["Review those payments in the old Razorpay account, refund or reconcile there, then Dismiss."] },
-    { "id": "PAY-TS-15", "area": "reconciliation", "symptom": "Reconciliation does not match the Razorpay settlement report", "cause": "Different day boundaries (workspace time zone), offline payments counted in Captured, Razorpay fees not shown here, or open exceptions and unknown refunds.", "check": ["The time zone note under the report.", "The attention line counts.", "Subtract offline payments (Customer payments, `Recorded by staff`)."], "fix": ["Compare the same time zone; resolve open exceptions and unknown refunds; remember settlements are after Razorpay's fees."], "escalate": "Escalate a difference that remains after these checks, with the day and both totals." }
+    {
+      "id": "PAY-TS-01",
+      "area": "connect-razorpay",
+      "symptom": "“Connect Razorpay in Settings → Payments first.” when sending a link",
+      "cause": "Razorpay is not connected, or was disconnected.",
+      "check": [
+        "Settings → Integrations → Razorpay: status line."
+      ],
+      "fix": [
+        "An admin connects the workspace's Razorpay keys."
+      ]
+    },
+    {
+      "id": "PAY-TS-02",
+      "area": "connect-razorpay",
+      "symptom": "“Razorpay refused the saved keys. Update them in Settings → Payments.”",
+      "cause": "The keys were regenerated or revoked in Razorpay.",
+      "check": [
+        "Razorpay dashboard: API keys.",
+        "Settings → Integrations → Razorpay: which key id is connected."
+      ],
+      "fix": [
+        "Generate keys in the same Razorpay account and use **Replace keys**. Using another account makes older links uncheckable (`Razorpay keys changed` exceptions)."
+      ]
+    },
+    {
+      "id": "PAY-TS-03",
+      "area": "connect-razorpay",
+      "symptom": "Customer paid but the link and order still show unpaid",
+      "cause": "The webhook is not configured, uses a different secret, misses the payment_link events, or points to another workspace's URL.",
+      "check": [
+        "Razorpay card: is `No webhook secret is saved…` shown?",
+        "Razorpay dashboard → Webhooks: the URL equals the card's Webhook URL, the secret matches and payment_link events are ticked.",
+        "Press **Check status with Razorpay** on the link."
+      ],
+      "fix": [
+        "Fix the webhook; Check status settles the link at once; the background check also catches it within about 10 minutes."
+      ],
+      "escalate": "If Check status says Paid on Razorpay but the order is not credited, look in Exceptions; if nothing is there, escalate with the link and order reference."
+    },
+    {
+      "id": "PAY-TS-04",
+      "area": "connect-razorpay",
+      "symptom": "Test payments are “real” or real payments land in test",
+      "cause": "The connected key's mode is not the one expected.",
+      "check": [
+        "The `Test` / `Live` badge and the key id prefix on the Razorpay card."
+      ],
+      "fix": [
+        "Replace the keys with the right mode's keys (admin). Links made under the other mode stay with that mode."
+      ]
+    },
+    {
+      "id": "PAY-TS-05",
+      "area": "links",
+      "symptom": "A link shows “Needs check” or “Creating”",
+      "cause": "Razorpay did not confirm the create in time. The app looks it up by its reference and never creates it twice.",
+      "check": [
+        "Links: the row's status and Created time."
+      ],
+      "fix": [
+        "Press **Check status with Razorpay**. Do not make a new link for the same order until it settles (`This link is being created right now. Check again in a minute.`)."
+      ],
+      "escalate": "Escalate if it stays Needs check for more than an hour after Check status."
+    },
+    {
+      "id": "PAY-TS-06",
+      "area": "links",
+      "symptom": "Cannot make a new link for an order: “already has an open payment link”",
+      "cause": "One live link per order or appointment.",
+      "check": [
+        "Links: filter by the order (Open order from the row) for an `Awaiting payment` link."
+      ],
+      "fix": [
+        "Send that link again (order → Send payment link or Send reminder), or Expire now and make a new one."
+      ]
+    },
+    {
+      "id": "PAY-TS-07",
+      "area": "sending-links",
+      "symptom": "Link was created but not sent",
+      "cause": "Outside the 24-hour window, contact blocked, no WhatsApp number, number disconnected, or WhatsApp refused the message.",
+      "check": [
+        "The toast text (`The link was created but the message was not sent.`, `The payment link was copied but not sent: <reason>`).",
+        "When did the customer last write?"
+      ],
+      "fix": [
+        "Ask the customer to message first, then use **Send reminder** or **Send again**; or share the copied link another way."
+      ]
+    },
+    {
+      "id": "PAY-TS-08",
+      "area": "sending-links",
+      "symptom": "“We could not confirm the message was delivered”",
+      "cause": "WhatsApp gave no clear answer; the send is never repeated automatically to avoid a double message.",
+      "check": [
+        "Open the chat and look for the link message.",
+        "Settings → Needs review for the item."
+      ],
+      "fix": [
+        "If it arrived, mark it `Was sent`; if not, `Mark not sent` and send the link again from the chat."
+      ]
+    },
+    {
+      "id": "PAY-TS-09",
+      "area": "sending-links",
+      "symptom": "Payment link offered for a COD order is refused",
+      "cause": "COD orders are paid in cash on delivery.",
+      "check": [
+        "The error `This is a cash-on-delivery order: record the cash on the order instead of sending a payment link.`"
+      ],
+      "fix": [
+        "An admin uses **Record payment** (`Record cash received`) once the cash is collected."
+      ]
+    },
+    {
+      "id": "PAY-TS-10",
+      "area": "customer-payments",
+      "symptom": "Payment shows “Authorised, not captured”",
+      "cause": "Razorpay authorised the payment but did not capture it (capture settings in the Razorpay account).",
+      "check": [
+        "Razorpay dashboard: the payment's state and the account's auto-capture setting."
+      ],
+      "fix": [
+        "Capture it in Razorpay or let Razorpay auto-capture; Bodhinox credits the order only once it is captured and verified."
+      ]
+    },
+    {
+      "id": "PAY-TS-11",
+      "area": "customer-payments",
+      "symptom": "Refund stuck at “Sending”, “Pending at Razorpay” or “Needs check”",
+      "cause": "Razorpay has not confirmed the refund; an unclear refund is never re-sent automatically.",
+      "check": [
+        "Refunds table status.",
+        "Razorpay dashboard: refunds on that payment."
+      ],
+      "fix": [
+        "Admin presses **Check with Razorpay**. Only if it then shows Failed with `Razorpay has no record of it…` use **Send again**."
+      ],
+      "escalate": "Escalate if Razorpay shows the refund processed but Bodhinox still shows Needs check after a check."
+    },
+    {
+      "id": "PAY-TS-12",
+      "area": "customer-payments",
+      "symptom": "Record payment is refused",
+      "cause": "Amount not exactly what is due; a link still being created or checked; the customer just paid online; or a COD courier shipment will collect the cash.",
+      "check": [
+        "The error text in the dialog."
+      ],
+      "fix": [
+        "Enter the exact amount due; settle or expire the pending link on Payments; for COD with a live shipment, record the cash once dispatched."
+      ]
+    },
+    {
+      "id": "PAY-TS-13",
+      "area": "exceptions",
+      "symptom": "Owner got “A payment needs review”",
+      "cause": "A payment or refund could not be handled automatically.",
+      "check": [
+        "Payments → Exceptions → Open: the row and its help line."
+      ],
+      "fix": [
+        "Follow the help line: refund the customer, restock and accept, or dismiss after handling it in Razorpay."
+      ]
+    },
+    {
+      "id": "PAY-TS-14",
+      "area": "exceptions",
+      "symptom": "“Razorpay keys changed” exceptions appear",
+      "cause": "Links were made under keys that are no longer connected, so the app will not check them with the new keys.",
+      "check": [
+        "Razorpay card: current key id; the old link's account in Razorpay."
+      ],
+      "fix": [
+        "Review those payments in the old Razorpay account, refund or reconcile there, then Dismiss."
+      ]
+    },
+    {
+      "id": "PAY-TS-15",
+      "area": "reconciliation",
+      "symptom": "Reconciliation does not match the Razorpay settlement report",
+      "cause": "Different day boundaries (workspace time zone), offline payments counted in Captured, Razorpay fees not shown here, or open exceptions and unknown refunds.",
+      "check": [
+        "The time zone note under the report.",
+        "The attention line counts.",
+        "Subtract offline payments (Customer payments, `Recorded by staff`)."
+      ],
+      "fix": [
+        "Compare the same time zone; resolve open exceptions and unknown refunds; remember settlements are after Razorpay's fees."
+      ],
+      "escalate": "Escalate a difference that remains after these checks, with the day and both totals."
+    }
   ],
   "faq": [
-    { "q": "Whose Razorpay account receives the money?", "a": "The workspace's own account, connected with its own keys. The platform's billing account can never be used for this." },
-    { "q": "Can an agent mark an order paid?", "a": "No. Online payments are credited only after Razorpay's verified answer. Admins can record an offline payment for exactly the amount due." },
-    { "q": "What happens if the customer pays after the order expired?", "a": "If the stock is still there the order is restocked and credited automatically. If it was sold, the order goes to Payment review and an exception asks an admin to refund or restock and accept." },
-    { "q": "Can a link be paid twice?", "a": "A second payment for an already paid order is recorded as `Paid twice` and never credited again; refund it." },
-    { "q": "Does disconnecting Razorpay cancel open links?", "a": "No change is made in Razorpay, but new links cannot be created until it is connected again." },
-    { "q": "How long does a link from the Inbox stay open?", "a": "In 24 hours by default; you can choose Never, In 1 hour or In 7 days. Links made through the API must stay open between 16 minutes and 180 days." },
-    { "q": "Can I test without real money?", "a": "Yes. Connect `rzp_test_` keys and pay with Razorpay's published test cards on Razorpay's page." },
-    { "q": "Why can't a cash payment be refunded through Razorpay?", "a": "Razorpay never held that money. Return it the way it was paid and record it with the outside-refund tick on the order or return." }
+    {
+      "q": "Whose Razorpay account receives the money?",
+      "a": "The workspace's own account, connected with its own keys. The platform's billing account can never be used for this."
+    },
+    {
+      "q": "Can an agent mark an order paid?",
+      "a": "No. Online payments are credited only after Razorpay's verified answer. Admins can record an offline payment for exactly the amount due."
+    },
+    {
+      "q": "What happens if the customer pays after the order expired?",
+      "a": "If the stock is still there the order is restocked and credited automatically. If it was sold, the order goes to Payment review and an exception asks an admin to refund or restock and accept."
+    },
+    {
+      "q": "Can a link be paid twice?",
+      "a": "A second payment for an already paid order is recorded as `Paid twice` and never credited again; refund it."
+    },
+    {
+      "q": "Does disconnecting Razorpay cancel open links?",
+      "a": "No change is made in Razorpay, but new links cannot be created until it is connected again."
+    },
+    {
+      "q": "How long does a link from the Inbox stay open?",
+      "a": "In 24 hours by default; you can choose Never, In 1 hour or In 7 days. Links made through the API must stay open between 16 minutes and 180 days."
+    },
+    {
+      "q": "Can I test without real money?",
+      "a": "Yes. Connect `rzp_test_` keys and pay with Razorpay's published test cards on Razorpay's page."
+    },
+    {
+      "q": "Why can't a cash payment be refunded through Razorpay?",
+      "a": "Razorpay never held that money. Return it the way it was paid and record it with the outside-refund tick on the order or return."
+    }
   ]
 }

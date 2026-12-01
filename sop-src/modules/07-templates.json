@@ -14,491 +14,519 @@
       "How to use this guide: **Submit for Approval**, **Save & Resubmit** and **Delete** on a submitted template act on Meta and cannot be taken back from Bodhinox. Run those tests only with clearly named test templates (for example `sop_test_…`), never on templates used by live campaigns, flows or automations."
     ],
     "users": [
-      { "role": "Owner / Admin", "uses": "Creates, edits, resubmits, duplicates, deletes and syncs templates; uses the library and AI writer. Receives the alert when Meta rejects a template." },
-      { "role": "Agent", "uses": "Reads templates, their status, quality, history and analytics; presses **Use** on an approved template to start a campaign; sends approved templates from the Inbox." },
-      { "role": "Viewer", "uses": "Reads templates, history and analytics only." },
-      { "role": "Support engineer", "uses": "Uses the status, the red problem line, the Status history and the Analytics dialog to explain why a template was rejected, paused or failed to send." }
+      {
+        "role": "Owner / Admin",
+        "uses": "Creates, edits, resubmits, duplicates, deletes and syncs templates; uses the library and AI writer. Receives the alert when Meta rejects a template."
+      },
+      {
+        "role": "Agent",
+        "uses": "Reads templates, their status, quality, history and analytics; presses **Use** on an approved template to start a campaign; sends approved templates from the Inbox."
+      },
+      {
+        "role": "Viewer",
+        "uses": "Reads templates, history and analytics only."
+      },
+      {
+        "role": "Support engineer",
+        "uses": "Uses the status, the red problem line, the Status history and the Analytics dialog to explain why a template was rejected, paused or failed to send."
+      }
     ],
     "layout": [
-      { "name": "Header", "text": "Title `Campaigns` with `Messages WhatsApp has approved, so you can write to people first.`; admins see **Sync from Meta**, **Start from library**, **Write with AI** and **New Template**." },
-      { "name": "Filter bar", "text": "Status chips with counts, category chips, and **Search by name**." },
-      { "name": "Template cards", "text": "One card per template and language: name, chips, a chat-bubble preview, any problem from Meta, variable and button counts, and actions." },
-      { "name": "Dialogs", "text": "Template editor (form on the left, live **Preview** on the right), Template library, Write a template with AI, Status history, Analytics, Delete template?" }
+      {
+        "name": "Header",
+        "text": "Title `Campaigns` with `Messages WhatsApp has approved, so you can write to people first.`; admins see **Sync from Meta**, **Start from library**, **Write with AI** and **New Template**."
+      },
+      {
+        "name": "Filter bar",
+        "text": "Status chips with counts, category chips, and **Search by name**."
+      },
+      {
+        "name": "Template cards",
+        "text": "One card per template and language: name, chips, a chat-bubble preview, any problem from Meta, variable and button counts, and actions."
+      },
+      {
+        "name": "Dialogs",
+        "text": "Template editor (form on the left, live **Preview** on the right), Template library, Write a template with AI, Status history, Analytics, Delete template?"
+      }
     ],
     "glossary": [
-      { "term": "Template", "meaning": "A message Meta has reviewed in advance, identified by name + language. Each language of the same name is a separate card." },
-      { "term": "Variable", "meaning": "A placeholder `{{1}}`, `{{2}}` … filled in at send time (for example the customer's name). Numbers must start at `{{1}}` and be contiguous." },
-      { "term": "Sample value", "meaning": "An example for each variable that Meta's reviewers read. Required for review." },
-      { "term": "Category", "meaning": "Meta's purpose class: **Marketing** (promotions), **Utility** (updates about an existing order or account), **Authentication** (one-time codes). Meta prices and reviews them differently." },
-      { "term": "Template type", "meaning": "Standard, Carousel, Authentication or Limited-time offer. Fixed once submitted." },
-      { "term": "Status", "meaning": "`Draft` (never sent to Meta), `In review` (PENDING), `Approved`, `Rejected`, `Paused`, `Disabled`, `In Appeal`, `Being deleted`." },
-      { "term": "Quality", "meaning": "Meta's rating of an approved template from customer feedback: High, Medium, Low, or `Not rated yet`." },
-      { "term": "Local draft", "meaning": "A template saved in Bodhinox only (no Meta id). Deleting it touches nothing at Meta." },
-      { "term": "WABA", "meaning": "WhatsApp Business Account that owns the template and the numbers allowed to send it." }
+      {
+        "term": "Template",
+        "meaning": "A message Meta has reviewed in advance, identified by name + language. Each language of the same name is a separate card."
+      },
+      {
+        "term": "Variable",
+        "meaning": "A placeholder `{{1}}`, `{{2}}` … filled in at send time (for example the customer's name). Numbers must start at `{{1}}` and be contiguous."
+      },
+      {
+        "term": "Sample value",
+        "meaning": "An example for each variable that Meta's reviewers read. Required for review."
+      },
+      {
+        "term": "Category",
+        "meaning": "Meta's purpose class: **Marketing** (promotions), **Utility** (updates about an existing order or account), **Authentication** (one-time codes). Meta prices and reviews them differently."
+      },
+      {
+        "term": "Template type",
+        "meaning": "Standard, Carousel, Authentication or Limited-time offer. Fixed once submitted."
+      },
+      {
+        "term": "Status",
+        "meaning": "`Draft` (never sent to Meta), `In review` (PENDING), `Approved`, `Rejected`, `Paused`, `Disabled`, `In Appeal`, `Being deleted`."
+      },
+      {
+        "term": "Quality",
+        "meaning": "Meta's rating of an approved template from customer feedback: High, Medium, Low, or `Not rated yet`."
+      },
+      {
+        "term": "Local draft",
+        "meaning": "A template saved in Bodhinox only (no Meta id). Deleting it touches nothing at Meta."
+      },
+      {
+        "term": "WABA",
+        "meaning": "WhatsApp Business Account that owns the template and the numbers allowed to send it."
+      }
     ],
     "connections": [
-      { "module": "WhatsApp setup", "how": "Submitting and syncing need a connected number with a WABA ID. See [WhatsApp setup](#whatsapp-setup/credentials)." },
-      { "module": "Inbox", "how": "Approved templates are sent from the composer's template picker, for example to reopen a closed 24-hour window. See [Inbox](#inbox/rich)." },
-      { "module": "Campaigns", "how": "**Use** on an approved template starts a new broadcast with it. The campaign's `Send from` list shows only numbers in the template's WABA." },
-      { "module": "Automation (flows and automations)", "how": "Automations and flow steps can send approved templates." },
-      { "module": "WhatsApp Forms", "how": "A template button of type **Form** opens a published WhatsApp form." },
-      { "module": "Analytics", "how": "Each template's sends, deliveries, reads, replies, clicks and failures are in its Analytics dialog." },
-      { "module": "Notifications", "how": "Owners and admins get `Template \"<name>\" was rejected` with Meta's reason; it links to `/templates`." }
+      {
+        "module": "WhatsApp setup",
+        "how": "Submitting and syncing need a connected number with a WABA ID. See [WhatsApp setup](#whatsapp-setup/credentials)."
+      },
+      {
+        "module": "Inbox",
+        "how": "Approved templates are sent from the composer's template picker, for example to reopen a closed 24-hour window. See [Inbox](#inbox/rich)."
+      },
+      {
+        "module": "Campaigns",
+        "how": "**Use** on an approved template starts a new broadcast with it. The campaign's `Send from` list shows only numbers in the template's WABA."
+      },
+      {
+        "module": "Automation (flows and automations)",
+        "how": "Automations and flow steps can send approved templates."
+      },
+      {
+        "module": "WhatsApp Forms",
+        "how": "A template button of type **Form** opens a published WhatsApp form."
+      },
+      {
+        "module": "Analytics",
+        "how": "Each template's sends, deliveries, reads, replies, clicks and failures are in its Analytics dialog."
+      },
+      {
+        "module": "Notifications",
+        "how": "Owners and admins get `Template \"<name>\" was rejected` with Meta's reason; it links to `/templates`."
+      }
     ],
     "settings": [
-      { "setting": "WhatsApp channel on/off", "where": "Settings → Channels", "effect": "While WhatsApp is off the Templates screen and its Campaigns tab are hidden." },
-      { "setting": "Default WhatsApp number", "where": "Settings → Channels → WhatsApp", "effect": "New templates are submitted to the default number's WABA." },
-      { "setting": "Template webhook fields", "where": "Meta App Dashboard → WhatsApp → Configuration → Webhooks", "effect": "With `message_template_status_update`, `message_template_quality_update` and `message_template_components_update` subscribed, statuses and quality update by themselves; otherwise only **Sync from Meta** updates them." },
-      { "setting": "AI provider", "where": "Agents → Agent setup", "effect": "**Write with AI** works only when an AI provider is set up." },
-      { "setting": "Dry-run mode (engineering)", "where": "Server environment WHATSAPP_TEMPLATES_DRY_RUN", "effect": "When on, submit, edit and delete skip Meta and toasts say `(dry-run — no Meta call)`. Normally off." }
+      {
+        "setting": "WhatsApp channel on/off",
+        "where": "Settings → Channels",
+        "effect": "While WhatsApp is off the Templates screen and its Campaigns tab are hidden."
+      },
+      {
+        "setting": "Default WhatsApp number",
+        "where": "Settings → Channels → WhatsApp",
+        "effect": "New templates are submitted to the default number's WABA."
+      },
+      {
+        "setting": "Template webhook fields",
+        "where": "Meta App Dashboard → WhatsApp → Configuration → Webhooks",
+        "effect": "With `message_template_status_update`, `message_template_quality_update` and `message_template_components_update` subscribed, statuses and quality update by themselves; otherwise only **Sync from Meta** updates them."
+      },
+      {
+        "setting": "AI provider",
+        "where": "Agents → Agent setup",
+        "effect": "**Write with AI** works only when an AI provider is set up."
+      },
+      {
+        "setting": "Dry-run mode (engineering)",
+        "where": "Server environment WHATSAPP_TEMPLATES_DRY_RUN",
+        "effect": "When on, submit, edit and delete skip Meta and toasts say `(dry-run — no Meta call)`. Normally off."
+      }
     ]
   },
   "roles": {
-    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "columns": [
+      "Owner",
+      "Admin",
+      "Agent",
+      "Viewer"
+    ],
     "rows": [
-      { "action": "See templates, filters, preview, quality", "values": ["Yes", "Yes", "Yes", "Yes"] },
-      { "action": "Open Status history and Analytics", "values": ["Yes", "Yes", "Yes", "Yes"] },
-      { "action": "Sync from Meta, Start from library, Write with AI, New Template", "values": ["Yes", "Yes", "No", "No"], "note": "The header buttons are hidden for agents and viewers." },
-      { "action": "Save draft, Submit, Edit, Resubmit, Duplicate, Delete", "values": ["Yes", "Yes", "No", "No"], "note": "The card buttons are hidden; the server also refuses non-admins." },
-      { "action": "Use (start a campaign from an approved template)", "values": ["Yes", "Yes", "Yes", "No"] },
-      { "action": "Receive the template rejected alert", "values": ["Yes", "Yes", "No", "No"] }
+      {
+        "action": "See templates, filters, preview, quality",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      },
+      {
+        "action": "Open Status history and Analytics",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      },
+      {
+        "action": "Sync from Meta, Start from library, Write with AI, New Template",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "The header buttons are hidden for agents and viewers."
+      },
+      {
+        "action": "Save draft, Submit, Edit, Resubmit, Duplicate, Delete",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "The card buttons are hidden; the server also refuses non-admins."
+      },
+      {
+        "action": "Use (start a campaign from an approved template)",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Receive the template rejected alert",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ]
+      }
     ]
   },
-  "areas": [
+  "shots": [
     {
-      "id": "list",
-      "title": "Template list, filters and search",
-      "intro": "The list shows every template of the workspace, newest first, from all WABAs. Filters work together: status chip AND category chip AND name search.",
-      "controls": [
-        { "name": "Campaigns tabs", "where": "Top of the Campaigns section", "what": "Broadcasts · Templates · Ads · Forms. Templates is this screen." },
-        { "name": "Status chips: All · Approved · In review · Rejected · Drafts · Paused or disabled", "where": "Filter bar, left", "what": "Each chip shows how many templates it holds. `In review` holds PENDING, In Appeal and Being deleted; `Paused or disabled` holds PAUSED and DISABLED; `Drafts` holds templates never submitted." },
-        { "name": "Category chips: All categories · Marketing · Utility · Authentication", "where": "Filter bar, right", "what": "Narrows the list to one category." },
-        { "name": "Search by name", "where": "Filter bar, right", "what": "Keeps templates whose name contains the text (any case). It searches names only, not the message text." },
-        { "name": "No templates match this filter. / Clear filters", "where": "In place of the cards", "what": "Shown when filters hide everything. **Clear filters** resets the chips and search." },
-        { "name": "Empty state", "where": "In place of the filter bar and cards", "what": "`No templates yet.` and `Create your first message template to get started.` when the workspace has none." },
-        { "name": "Failed to load templates / Retry", "where": "In place of the list", "what": "The list could not be read. **Retry** loads it again." }
-      ],
-      "tests": [
+      "id": "templates-overview",
+      "file": "templates-overview.webp",
+      "title": "The Templates screen",
+      "caption": "The whole Templates list. Names of people in these pictures are sample or made-up values.",
+      "legend": [
         {
-          "id": "TPL-LIST-01",
-          "title": "Status chip counts add up",
-          "level": "simple",
-          "roles": ["Viewer"],
-          "sends": false,
-          "pre": ["The workspace has templates in several statuses."],
-          "steps": ["Open **Campaigns → Templates**.", "Note the count on each status chip.", "Click **Approved**, then **Drafts**."],
-          "data": "None.",
-          "expected": ["The counts of Approved, In review, Rejected, Drafts and Paused or disabled add up to the `All` count.", "Each chip shows only cards whose status chip matches (`Approved`; `Draft`)."]
+          "n": 1,
+          "name": "Templates tab"
         },
         {
-          "id": "TPL-LIST-02",
-          "title": "Search, category and Clear filters",
-          "level": "simple",
-          "roles": ["Agent"],
-          "sends": false,
-          "pre": ["At least one Utility template exists."],
-          "steps": ["Click **Utility**.", "Type part of a Utility template's name into **Search by name**.", "Type `zzzz_nothing`.", "Press **Clear filters**."],
-          "data": "`zzzz_nothing`",
-          "expected": ["Only Utility cards matching the text remain.", "`No templates match this filter.` appears for `zzzz_nothing`.", "**Clear filters** brings back All, All categories and an empty search."]
+          "n": 2,
+          "name": "Sync from Meta"
         },
         {
-          "id": "TPL-LIST-03",
-          "title": "Agent and viewer see no editing controls",
-          "level": "simple",
-          "roles": ["Agent", "Viewer"],
-          "sends": false,
-          "pre": ["Sign in as an agent, then as a viewer."],
-          "steps": ["Open **Campaigns → Templates** and look at the header and an approved card."],
-          "data": "None.",
-          "expected": ["No Sync from Meta, Start from library, Write with AI or New Template.", "Cards have only History and Analytics buttons; the agent also has **Use** on approved templates, the viewer does not."]
+          "n": 3,
+          "name": "Start from library"
+        },
+        {
+          "n": 4,
+          "name": "Write with AI"
+        },
+        {
+          "n": 5,
+          "name": "New Template"
+        },
+        {
+          "n": 6,
+          "name": "Status chips with counts"
+        },
+        {
+          "n": 7,
+          "name": "Category chips"
+        },
+        {
+          "n": 8,
+          "name": "Search by name"
         }
       ]
     },
     {
-      "id": "cards",
-      "title": "Template cards and their actions",
-      "intro": "Each card is one template in one language. The buttons shown depend on the status and on the member's role.",
-      "controls": [
-        { "name": "Name", "where": "Top of the card", "what": "The template name in monospace, as stored at Meta." },
-        { "name": "Category chip", "where": "Chip row", "what": "Marketing (purple), Utility (blue) or Authentication (amber)." },
-        { "name": "Status chip", "where": "Chip row", "what": "`Draft`, `In review`, `Approved`, `Rejected`, `Paused`, `Disabled`, `In Appeal` or `Being deleted`." },
-        { "name": "Type chip", "where": "Chip row, not for Standard", "what": "`Carousel`, `Authentication` or `Limited-time offer`." },
-        { "name": "Language code", "where": "Chip row", "what": "For example `EN_US`. `en_US` and `en` are different templates." },
-        { "name": "Quality chip", "where": "Chip row, not on drafts", "what": "`Quality: High / Medium / Low / Not rated yet` (hover: `Meta quality score`)." },
-        { "name": "Preview", "where": "Middle of the card", "what": "The template as the customer sees it: header, body (cut after six lines), footer and buttons in a chat bubble." },
-        { "name": "Problem line (red)", "where": "Under the preview", "what": "Meta's rejection reason, or the error from the last failed submit. Cut to two lines; hover for the full text." },
-        { "name": "Counts", "where": "Card footer, left", "what": "`n variables · n buttons`." },
-        { "name": "Edit (Edit template)", "where": "Card footer, admins, approved submitted templates", "what": "Opens the editor to change the template. Hover: `Editing triggers Meta re-review — status flips to PENDING.`" },
-        { "name": "Resubmit (Edit and resubmit template)", "where": "Card footer, admins, Rejected or Paused templates", "what": "Opens the editor to fix and resubmit to Meta." },
-        { "name": "History (Status history of <name>)", "where": "Card footer, everyone", "what": "Opens `Status history`: every status change, newest first, with its source (`Saved as draft`, `Submitted`, `Update from Meta`, `Synced from Meta`, `Edited`), the reason and quality where known. Empty: `No status changes recorded yet.`" },
-        { "name": "Analytics (Analytics for <name>)", "where": "Card footer, everyone", "what": "Opens `Analytics: <name>`: Sent, Delivered, Read, Replied, Clicked, Failed for a date range (`7 days`, `30 days`, `90 days`, `Custom`), as `Counts` or `Rates`, plus status, quality and history.", "notes": ["`Counts include every language of this template name.`", "`A reply is a customer message within 72 hours. Clicks are tracked for campaigns only.`"] },
-        { "name": "Duplicate (Duplicate <name>)", "where": "Card footer, admins", "what": "Copies the template into a new local draft named `<name>_copy` (then `_copy_2` …), same language and type, and opens it. Toast `Draft <name>_copy created`. Nothing goes to Meta." },
-        { "name": "Delete (bin)", "where": "Card footer, admins", "what": "Hover text `Delete from Meta and locally` for submitted templates, `Delete locally` for drafts. Opens `Delete template?`." },
-        { "name": "Delete template? dialog", "where": "After Delete", "what": "Submitted: `\"<name>\" will be deleted from Meta and from Bodhinox Chat. Active broadcasts using this template will start failing on their next send. This can't be undone.` Draft: `… It was never submitted to Meta, so no remote cleanup is needed.` Buttons **Cancel** and **Delete** (red).", "notes": ["Only this language is deleted at Meta; other languages of the same name stay.", "Toast `Template deleted`."] },
-        { "name": "Use", "where": "Card footer, approved templates, agents and above", "what": "Opens a new broadcast with this template selected (`/broadcasts/new?templateId=…`)." },
-        { "name": "Edit (draft)", "where": "Card footer, admins, local drafts", "what": "Opens the draft in the editor (`Edit draft`)." }
-      ],
-      "tests": [
+      "id": "templates-card",
+      "file": "templates-card.webp",
+      "title": "An approved template card",
+      "legend": [
         {
-          "id": "TPL-CARD-01",
-          "title": "Status history shows the review trail",
-          "level": "simple",
-          "roles": ["Viewer"],
-          "sends": false,
-          "pre": ["A template that was submitted and approved or rejected."],
-          "steps": ["Press the **History** button on its card."],
-          "data": "None.",
-          "expected": ["`Status history` lists changes newest first, for example `Approved` from `Update from Meta` above `In review` from `Submitted`.", "A rejection shows Meta's reason under it."]
+          "n": 1,
+          "name": "Template name"
         },
         {
-          "id": "TPL-CARD-02",
-          "title": "Analytics dialog opens with a date range",
-          "level": "simple",
-          "roles": ["Agent"],
-          "sends": false,
-          "pre": ["An approved template that has been sent at least once."],
-          "steps": ["Press **Analytics** on its card.", "Choose **90 days**, then switch **Rates**."],
-          "data": "None.",
-          "expected": ["Title `Analytics: <name>` with Sent, Delivered, Read, Replied, Clicked, Failed.", "Rates show as percentages of messages sent.", "With no sends in range: `No sends of this template in this range.`"]
+          "n": 2,
+          "name": "Category chip"
         },
         {
-          "id": "TPL-CARD-03",
-          "title": "Duplicate creates a local draft only",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["Any template, for example `sop_test_hello`."],
-          "steps": ["Press **Duplicate** on its card.", "Close the editor that opens (choose **Discard** if asked).", "Click the **Drafts** chip."],
-          "data": "`sop_test_hello`",
-          "expected": ["Toast `Draft sop_test_hello_copy created`.", "The copy is in Drafts with status `Draft` and no quality chip.", "Nothing new appears in Meta WhatsApp Manager."]
+          "n": 3,
+          "name": "Status chip"
         },
         {
-          "id": "TPL-CARD-04",
-          "title": "Delete a local draft",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["The `_copy` draft from TPL-CARD-03."],
-          "steps": ["Press the bin on the draft.", "Read the dialog and press **Delete**."],
-          "data": "`sop_test_hello_copy`",
-          "expected": ["The dialog says it was never submitted to Meta, so no remote cleanup is needed.", "Toast `Template deleted` and the card disappears."]
+          "n": 4,
+          "name": "Quality chip"
         },
         {
-          "id": "TPL-CARD-05",
-          "title": "Delete a submitted test template from Meta",
-          "level": "complex",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["A test template submitted to Meta (for example `sop_test_delete`) that no campaign, flow or automation uses.", "This cannot be undone; Meta may not allow the same name again for a while."],
-          "steps": ["Press the bin on `sop_test_delete`.", "Read the dialog, press **Delete**.", "Check WhatsApp Manager → Message templates."],
-          "data": "`sop_test_delete`",
-          "expected": ["The dialog warns that it will be deleted from Meta and that active broadcasts using it will start failing.", "Toast `Template deleted`; the card disappears.", "Meta shows it deleted (or being deleted). Other languages of the same name are untouched."]
+          "n": 5,
+          "name": "Edit"
         },
         {
-          "id": "TPL-CARD-06",
-          "title": "Use starts a campaign with the template",
-          "level": "simple",
-          "roles": ["Agent"],
-          "sends": false,
-          "pre": ["An approved template."],
-          "steps": ["Press **Use** on it.", "Leave the campaign wizard without sending."],
-          "data": "None.",
-          "expected": ["The new broadcast opens with the template already chosen.", "Nothing is sent."]
+          "n": 6,
+          "name": "History",
+          "what": "Clock icon."
+        },
+        {
+          "n": 7,
+          "name": "Analytics",
+          "what": "Bar-chart icon."
+        },
+        {
+          "n": 8,
+          "name": "Duplicate",
+          "what": "Two squares."
+        },
+        {
+          "n": 9,
+          "name": "Delete",
+          "what": "Bin icon."
+        },
+        {
+          "n": 10,
+          "name": "Use"
         }
       ]
     },
     {
-      "id": "sync",
-      "title": "Sync from Meta, statuses and review",
-      "intro": "After submission Meta reviews the template (often within 24 hours). Results arrive by webhook if the template fields are subscribed, or when an admin presses Sync from Meta.",
-      "controls": [
-        { "name": "Sync from Meta", "where": "Header, admins", "what": "Pulls every template from each WABA that has a connected number, then adds new ones and updates the status, category, content, quality and rejection reason of existing ones. Shows `Syncing…` while busy. Hover: `Pull approved templates from your Meta WhatsApp Business Account`.", "notes": ["Toast `Synced <n> templates from Meta ( <new> new, <updated> updated)`.", "Templates that fail to import: `Failed to sync: name (language), … , +n more`.", "Very large accounts: `Synced the first 2000 templates only — your account has more. …` (2000 per WABA).", "Local drafts are never deleted by a sync. A template deleted directly at Meta is not removed here.", "Every WABA is read before anything is written, so a Meta error leaves the list as it was."] },
-        { "name": "Status lifecycle", "where": "Status chip", "what": "Draft → (Submit) → In review → Approved or Rejected. Approved can become Paused (quality problems, usually temporary) or Disabled (Meta stopped it). Rejected and Paused can be edited and resubmitted; Approved can be edited (goes back to In review).", "notes": ["Only Approved, Rejected and Paused templates can be edited at Meta: `Templates in status … cannot be edited. Allowed: APPROVED, REJECTED, PAUSED.`"] },
-        { "name": "Rejection reason", "where": "Red problem line on the card; Status history; notification", "what": "Meta's reason (for example `INVALID_FORMAT`, promotional content in a Utility template). Owners and admins get `Template \"<name>\" was rejected` with `Meta's reason: …` or `Review the template and resubmit it.`" },
-        { "name": "Quality", "where": "Quality chip and Analytics", "what": "Updated by Meta's quality webhook or by sync. Low quality can lead Meta to pause the template." }
-      ],
-      "tests": [
+      "id": "templates-draft-card",
+      "file": "templates-draft-card.webp",
+      "title": "A draft card with a problem line",
+      "legend": [
         {
-          "id": "TPL-SYNC-01",
-          "title": "Sync from Meta reports counts",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["A connected number with a WABA ID."],
-          "steps": ["Press **Sync from Meta**.", "Wait for the toast.", "Compare a few templates with WhatsApp Manager."],
-          "data": "None.",
-          "expected": ["The button shows `Syncing…`, then a toast `Synced <n> templates from Meta`.", "Statuses and quality match WhatsApp Manager."]
+          "n": 1,
+          "name": "Status chip Draft"
         },
         {
-          "id": "TPL-SYNC-02",
-          "title": "Template created in WhatsApp Manager appears after sync",
-          "level": "complex",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["Access to WhatsApp Manager for the default number's WABA.", "Create a test template there named `sop_test_external` (it goes to Meta review)."],
-          "steps": ["In Bodhinox press **Sync from Meta**.", "Search `sop_test_external`.", "Open its **History**."],
-          "data": "`sop_test_external`",
-          "expected": ["The toast reports at least `1 new`.", "The card shows Meta's status and content.", "History has an entry from `Synced from Meta`."]
+          "n": 2,
+          "name": "Problem line (red)"
         },
         {
-          "id": "TPL-SYNC-03",
-          "title": "Sync without a connected number",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["A test workspace with WhatsApp on but no connected number (or no WABA ID)."],
-          "steps": ["Press **Sync from Meta**."],
-          "data": "None.",
-          "expected": ["An error toast: `WhatsApp not configured. Connect your WhatsApp Business account in Settings first.` or `WABA (WhatsApp Business Account) ID missing. Re-connect your account in Settings.`", "The list is unchanged."]
+          "n": 3,
+          "name": "Edit (draft)"
         },
         {
-          "id": "TPL-SYNC-04",
-          "title": "Rejected template shows reason and alert",
-          "level": "complex",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["A test template that Meta rejected (for example a Utility template with promotional wording, submitted as `sop_test_reject`)."],
-          "steps": ["Click **Rejected**.", "Read the red problem line, hovering for the full text.", "Open the notifications bell.", "Press **Resubmit** on the card."],
-          "data": "`sop_test_reject`",
-          "expected": ["The card has `Rejected` and Meta's reason in red.", "The bell has `Template \"sop_test_reject\" was rejected`.", "**Resubmit** opens `Edit Message Template` with name, type and language locked."]
+          "n": 4,
+          "name": "Delete locally (bin)"
         }
       ]
     },
     {
-      "id": "editor",
-      "title": "Creating and editing a template",
-      "intro": "**New Template** opens the editor: a form on the left and a live **Preview** on the right. Nothing reaches Meta until **Submit for Approval** (or **Save & Resubmit**) is pressed.",
-      "controls": [
-        { "name": "Dialog title", "where": "Top", "what": "`New Message Template`, `Edit draft` (a saved local draft) or `Edit Message Template` (a submitted template: `Save your changes to re-submit to Meta. Status will flip back to PENDING during review.`)." },
-        { "name": "Template type", "where": "Top of the form", "what": "Standard · Carousel · Authentication · Limited-time offer, with a hint for each. Locked when editing a submitted template: `The type of a submitted template cannot be changed.`", "notes": ["Switching type forces the category and header into what that type allows; typed text is kept so switching back loses nothing."] },
-        { "name": "Template Name", "where": "Form", "what": "`Lowercase letters, digits, and underscores only.` (placeholder `e.g. order_confirmation`). Locked after submission: `Name is fixed once a template exists on Meta — create a new template to change it.`", "notes": ["Name + language must be unique: `Another template already uses this name and language.`"] },
-        { "name": "Category", "where": "Form", "what": "Standard: Marketing or Utility. Carousel and Limited-time offer: Marketing only. Authentication: Authentication only (the box is disabled when only one choice exists)." },
-        { "name": "Language", "where": "Form", "what": "Searchable list (`Search languages`), shown as `English (US) · en_US` style. Starts on the language matching the app. Locked after submission: `Language is fixed once a template exists on Meta.`" },
-        { "name": "Header", "where": "Form (Standard and Limited-time offer)", "what": "Standard: `None`, `Text`, `Image`, `Video`, `Document`, `Location`. Limited-time offer: `None`, `Image`, `Video`.", "notes": ["Text: up to 60 characters, may contain `{{1}}`; then a sample box `Sample value for {{1}} (required for Meta review)` appears.", "Location: `The customer sees a map pin. You choose the place each time you send.`", "Image, Video, Document: an upload button (`Upload image` JPEG or PNG ≤5 MB; `Upload video` MP4 or 3GPP ≤16 MB; `Upload document` PDF, Word, PowerPoint, Excel or text ≤16 MB) or a public HTTPS link. Bodhinox uploads the sample to Meta on submit.", "Wrong file: `Header image must be a JPEG or PNG.` (and video/document versions). Too large: `File is <n> MB — the upload limit is <max> MB.`"] },
-        { "name": "Body Text", "where": "Form", "what": "The message (up to 1024 characters; 600 for Limited-time offer). `Use {{1}}, {{2}} for variables (must be contiguous starting at {{1}}).`" },
-        { "name": "Sample values", "where": "Under the body, one box per variable", "what": "`Sample values (Meta uses these to review your template)`, boxes `Sample for {{1}}` … They follow the variables typed; removing a variable removes its box." },
-        { "name": "Footer (optional)", "where": "Form, Standard only", "what": "Up to 60 characters, no variables." },
-        { "name": "Buttons (optional) / Add Button", "where": "Form, Standard and Limited-time offer", "what": "Standard: up to 10 buttons of type `Quick Reply`, `URL`, `Phone`, `Copy Code` or `Form`. Limited-time offer: up to 2, `URL` or `Copy Code`. Each has a type, a `Button label` (25 characters) and a remove (×) button.", "notes": ["`Up to 10 buttons. QUICK_REPLY buttons must come before URL / phone / copy-code buttons.`", "Limits per template: 2 URL, 1 Phone, 1 Copy Code, 1 Form.", "URL: `https://example.com/path or with {{1}} suffix`; with a variable an example value box appears (required).", "Phone: international format, for example `+15551234567`.", "Copy Code: an example code (for example `SUMMER20`).", "Form: `Pick a published form`; `No published forms yet. Create and publish one under Forms.`; an unpublished form gives `This form isn't published on WhatsApp yet.`", "A library button still holding the sample link or number shows an amber warning to replace it before submitting."] },
-        { "name": "Preview", "where": "Right side (below the form on small screens)", "what": "Live chat-bubble preview, updating as you type. `Your message text appears here.` while the body is empty." },
-        { "name": "Cancel", "where": "Footer", "what": "Closes. With unsaved changes it asks `Discard changes?` — **Keep editing** (default) or **Discard** (red). Reloading the browser tab with unsaved changes asks the browser's own question." },
-        { "name": "Save draft", "where": "Footer, new templates and drafts only", "what": "Saves locally without contacting Meta. Toast `Draft saved`. The card appears under Drafts." },
-        { "name": "Submit for Approval / Save & Resubmit", "where": "Footer", "what": "Sends the template to Meta (new or draft) or the changed template (submitted). Toasts `Submitted to Meta — typical review time is 24 hours. Status updates automatically.` / `Edit submitted — Meta typically reviews within 24 hours.`", "notes": ["A failed Meta submit keeps the template as a draft with the error on its card, so it can be fixed and resubmitted.", "`Meta rate limit hit (100 template creates per hour). Try again later.`", "Disabled while a file uploads."] }
-      ],
-      "tests": [
+      "id": "templates-no-match",
+      "file": "templates-no-match.webp",
+      "title": "No templates match this filter",
+      "legend": [
         {
-          "id": "TPL-ED-01",
-          "title": "Variables create sample boxes and preview",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["You are an admin."],
-          "steps": ["Press **New Template**.", "Type body `Hello {{1}}, your order {{2}} is ready.`", "Fill the two sample boxes with `Asha` and `A123`.", "Delete `{{2}}` from the body."],
-          "data": "Body and samples above.",
-          "expected": ["Two boxes `Sample for {{1}}` and `Sample for {{2}}` appear.", "The Preview shows the body in a chat bubble.", "After deleting `{{2}}` only one sample box remains."]
-        },
-        {
-          "id": "TPL-ED-02",
-          "title": "Invalid name is refused",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["New Template open."],
-          "steps": ["Type name `Order Update!` and a body `Hi`.", "Press **Save draft**."],
-          "data": "`Order Update!`",
-          "expected": ["Error toast `Template name must use only lowercase letters, digits, and underscores (1-512 chars).`", "No card is created."]
-        },
-        {
-          "id": "TPL-ED-03",
-          "title": "Unsaved changes ask before closing",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["New Template open."],
-          "steps": ["Type a name.", "Press **Cancel**.", "Press **Keep editing**, then **Cancel** again and **Discard**."],
-          "data": "`sop_test_discard`",
-          "expected": ["`Discard changes?` with `This template has changes you haven't saved. Closing it loses them.`", "Keep editing returns to the form with the name kept; Discard closes without saving."]
-        },
-        {
-          "id": "TPL-ED-04",
-          "title": "Save a draft, then submit it for approval",
-          "level": "complex",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["A connected default number with a WABA ID.", "Submitting creates a real template at Meta: use the test name below."],
-          "steps": ["Press **New Template**: type Standard, name `sop_test_order_update`, category **Utility**, language English (US).", "Header **Text** `Order update`; body `Hi {{1}}, your order {{2}} has shipped.` with samples `Asha`, `A123`; footer `Thank you`.", "**Add Button**: Quick Reply `Track order`.", "Press **Save draft**, then close.", "Open the draft from **Drafts** (Edit), press **Submit for Approval**."],
-          "data": "`sop_test_order_update`",
-          "expected": ["`Draft saved`, card under Drafts with `Draft`.", "On submit: `Submitted to Meta — typical review time is 24 hours. Status updates automatically.`", "The card moves to In review (or Approved/Rejected once Meta answers). History shows `Saved as draft` then `Submitted`."]
-        },
-        {
-          "id": "TPL-ED-05",
-          "title": "Image header upload and validation",
-          "level": "complex",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["New Template open; a PNG under 5 MB and a GIF file."],
-          "steps": ["Choose header **Image**.", "Press **Upload image** and pick the GIF.", "Pick the PNG.", "Close with **Discard**."],
-          "data": "GIF file; PNG under 5 MB.",
-          "expected": ["GIF: `Header image must be a JPEG or PNG.`", "PNG: `File uploaded.`, the link fills in and a thumbnail shows; the Preview has an image header.", "Nothing is submitted."]
-        },
-        {
-          "id": "TPL-ED-06",
-          "title": "Edit an approved test template goes back to review",
-          "level": "complex",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["An approved test template (for example `sop_test_order_update`) not used by live campaigns or automations: during review it cannot be sent."],
-          "steps": ["Press **Edit** on it.", "Check which fields are locked.", "Change the body slightly and press **Save & Resubmit**."],
-          "data": "`sop_test_order_update`",
-          "expected": ["Type, name and language are locked with their hints.", "Toast `Edit submitted — Meta typically reviews within 24 hours.`", "Status becomes `In review`; History shows `Edited`."]
-        },
-        {
-          "id": "TPL-ED-07",
-          "title": "Button limits and order",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["New Template open, Standard, name `sop_test_buttons`, body `Hi`.", "The check below runs before anything is sent to Meta; still use only the test name."],
-          "steps": ["Add a **URL** button labelled `Track` with `https://example.com/{{1}}` and example value `123`.", "Add two **Phone** buttons with labels and `+15551234567`.", "Press **Submit for Approval**.", "Close with **Discard**."],
-          "data": "As above.",
-          "expected": ["A URL with `{{1}}` shows the example value box and the amber sample-link warning.", "Submit is refused with `At most 1 PHONE_NUMBER button allowed (got 2).` and nothing reaches Meta.", "**Save draft** would accept it: drafts check only name, language, category and type."]
+          "n": 1,
+          "name": "Clear filters"
         }
       ]
     },
     {
-      "id": "kinds",
-      "title": "Carousel, Authentication and Limited-time offer",
-      "intro": "Three special template types have their own fields in the editor.",
-      "controls": [
-        { "name": "Carousel: Cards (n of 10)", "where": "Editor, Carousel type", "what": "`A short message followed by 2 to 10 swipeable cards, each with media and buttons.` Card media type `Image` or `Video` (same for all cards), **Add card** (up to 10).", "notes": ["`Every card uses the same media type and the same buttons, in the same order.`"] },
-        { "name": "Carousel: Buttons on every card", "where": "Editor, Carousel", "what": "1 or 2 button slots shared by all cards; each slot's type is `Quick Reply`, `URL` or `Phone`. **Add Button** adds a slot to every card; × removes it (at least one stays)." },
-        { "name": "Carousel: Card n", "where": "Editor, one box per card", "what": "**Upload image/video** or a media link, card text (up to 160 characters) with sample boxes, and the label and value for each button slot. × removes the card (at least 2 stay; disabled while a file uploads)." },
-        { "name": "Authentication fields", "where": "Editor, Authentication type", "what": "`WhatsApp writes and translates the message for you. Choose how the code is shown.` Switch `Add a warning not to share the code`, `Code expires after (minutes)` (optional, 1 to 90, shown as a footer), `Copy button text` (placeholder `Copy code`).", "notes": ["The code is delivered with a copy-code (OTP) button. No header, body text, footer or other buttons.", "The Authentication category is used only by this type."] },
-        { "name": "Limited-time offer fields", "where": "Editor, Limited-time offer type", "what": "`Offer headline` (up to 16 characters, for example `Weekend deal`) and switch `Show a countdown to when the offer ends`. `With a countdown, add a copy-code button. You set the end time when you send.`", "notes": ["Starts with one URL button. Up to 2 buttons (URL, Copy Code). No footer."] }
-      ],
-      "tests": [
+      "id": "templates-history",
+      "file": "templates-history.webp",
+      "title": "Status history dialog",
+      "legend": []
+    },
+    {
+      "id": "templates-analytics",
+      "file": "templates-analytics.webp",
+      "title": "Analytics dialog",
+      "legend": [
         {
-          "id": "TPL-KIND-01",
-          "title": "Carousel keeps buttons in line across cards",
-          "level": "complex",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["New Template open."],
-          "steps": ["Choose **Carousel**.", "Press **Add card**.", "In `Buttons on every card` press **Add Button** and set slot 2 to **URL**.", "Try to remove a card when there are only 2.", "Close with **Discard**."],
-          "data": "None.",
-          "expected": ["Category is fixed to Marketing; there are 2 cards to start, then 3.", "Every card shows two button rows, the second a URL row.", "With 2 cards the remove (×) is disabled."]
+          "n": 1,
+          "name": "90 days"
         },
         {
-          "id": "TPL-KIND-02",
-          "title": "Authentication template fields and preview",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["New Template open."],
-          "steps": ["Choose **Authentication**.", "Set **Code expires after (minutes)** to `10`, button text `Copy code`.", "Look at the Preview.", "Close with **Discard**."],
-          "data": "Expiry `10`.",
-          "expected": ["Category shows Authentication and cannot be changed; there is no header, body or buttons section.", "The Preview shows a code message, the security line (switch on), `This code expires in 10 minutes.` and a `Copy code` button."]
-        },
-        {
-          "id": "TPL-KIND-03",
-          "title": "Limited-time offer limits",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["New Template open."],
-          "steps": ["Choose **Limited-time offer**.", "Type a 20-character headline.", "Look at the Header and Buttons options.", "Close with **Discard**."],
-          "data": "`Huge weekend sale!!!`",
-          "expected": ["The headline stops at 16 characters.", "Header offers only None, Image, Video; a URL button is already there and **Add Button** stops at 2.", "No Footer field."]
+          "n": 2,
+          "name": "Rates"
         }
       ]
     },
     {
-      "id": "library-ai",
-      "title": "Start from library and Write with AI",
-      "intro": "Two ways to get a first draft. Both only fill the editor; nothing is saved or submitted until you press Save draft or Submit.",
-      "controls": [
-        { "name": "Start from library", "where": "Header, admins", "what": "Opens `Template library`: ready-written templates with `Search templates`, industry chips (`All industries` …), category chips (`All categories`, Marketing, Utility), a preview of each, and **Use this**, which opens the editor prefilled.", "notes": ["Library buttons use sample links (`example.com`) and numbers (`+10000000000`); the editor warns until you replace them.", "`Could not load the template library.` with **Retry** on failure."] },
-        { "name": "Write with AI", "where": "Header, admins", "what": "Opens `Write a template with AI`: `What should this message do?` (required, up to 500 characters), `Tone` (Friendly, Professional, Urgent, Playful), `Category` (Marketing or Utility), `Language`, `Business name or context (optional)` (up to 200 characters), switch `Suggest buttons`.", "notes": ["**Write draft** (then **Write another draft**) shows `Template name: …` and a preview with `Check the wording and sample values before you submit.`", "**Use this draft** opens the editor prefilled; **Cancel** closes.", "Without an AI provider: `AI is not set up yet` with **Open Agent setup**.", "Uses the workspace's AI allowance and is rate limited per member and per workspace."] }
-      ],
-      "tests": [
+      "id": "templates-editor",
+      "file": "templates-editor.webp",
+      "title": "New Message Template editor",
+      "legend": [
         {
-          "id": "TPL-LIB-01",
-          "title": "Library template fills the editor and warns about sample links",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["You are an admin."],
-          "steps": ["Press **Start from library**.", "Pick a template with a URL button, press **Use this**.", "Look at the URL button.", "Close with **Discard**."],
-          "data": "Any library entry with a link button.",
-          "expected": ["The editor opens with name, body, samples and buttons filled.", "The URL button shows `This is still the sample link (example.com). Replace it with your own URL before submitting.`", "Nothing was saved."]
+          "n": 1,
+          "name": "Template type"
         },
         {
-          "id": "TPL-LIB-02",
-          "title": "Write with AI produces a draft to review",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["An AI provider is set up."],
-          "steps": ["Press **Write with AI**.", "Goal `remind customers their appointment is tomorrow and let them confirm`, Tone Friendly, Category Utility, Suggest buttons on.", "Press **Write draft**, then **Use this draft**.", "Close with **Discard**."],
-          "data": "Goal above.",
-          "expected": ["`Writing...` then a draft name and preview.", "The editor opens prefilled; nothing is saved or submitted."]
+          "n": 2,
+          "name": "Template Name"
         },
         {
-          "id": "TPL-LIB-03",
-          "title": "Write with AI needs a goal",
-          "level": "simple",
-          "roles": ["Admin"],
-          "sends": false,
-          "pre": ["Write with AI open."],
-          "steps": ["Leave the goal empty.", "Type only spaces."],
-          "data": "Spaces.",
-          "expected": ["**Write draft** stays disabled.", "`Your draft will appear here.` is shown."]
+          "n": 3,
+          "name": "Category"
+        },
+        {
+          "n": 4,
+          "name": "Language"
+        },
+        {
+          "n": 5,
+          "name": "Header"
+        },
+        {
+          "n": 6,
+          "name": "Body Text"
+        },
+        {
+          "n": 7,
+          "name": "Preview"
         }
       ]
     },
     {
-      "id": "usage",
-      "title": "Using templates: Inbox, Campaigns, Flows, Automations and the WABA rule",
-      "intro": "Only **Approved** templates can be sent. Every send checks that the template belongs to the same WABA as the sending number.",
-      "controls": [
-        { "name": "Inbox template picker", "where": "[Inbox composer](#inbox/rich)", "what": "Lists approved templates to send in a conversation, for example when the 24-hour window is closed. The agent fills the variables before sending." },
-        { "name": "Campaigns", "where": "Campaigns → Broadcasts (new broadcast, step 1) and API campaigns", "what": "Choose an approved template. The `Send from` list shows only numbers in the template's WABA: `Only numbers in the template's WhatsApp Business Account are listed.`" },
-        { "name": "Flows and automations", "where": "Automation builder and flow steps", "what": "A send-template action lists approved templates. A paused, disabled or deleted template makes those sends fail until it is replaced." },
-        { "name": "WABA match rule", "where": "Every template send", "what": "A template stamped with another WABA than the sending number is refused: `This template belongs to a different WhatsApp Business account than the sending number. Choose a template from that number’s account.`", "notes": ["The template list shows templates of all WABAs together, and the Inbox picker does not filter by number, so this error is the usual sign of a multi-WABA mix-up."] },
-        { "name": "Opted-out contacts", "where": "Sends to contacts", "what": "Marketing templates must not go to contacts who opted out of WhatsApp marketing (red crossed bell in the Inbox)." }
-      ],
-      "tests": [
+      "id": "templates-editor-variables",
+      "file": "templates-editor-variables.webp",
+      "title": "Body with variables and sample boxes",
+      "legend": [
         {
-          "id": "TPL-USE-01",
-          "title": "Send an approved template from the Inbox to yourself",
-          "level": "complex",
-          "roles": ["Agent"],
-          "sends": true,
-          "pre": ["An approved Utility test template.", "Use your own phone as the customer (a conversation with your own test contact)."],
-          "steps": ["Open your test conversation in the Inbox.", "Open the template picker from the composer, choose the template, fill the variables.", "Send."],
-          "data": "Your own test contact.",
-          "expected": ["Only approved templates are listed.", "The message arrives on your phone with the variables filled.", "The template's Analytics `Sent` count goes up (after a refresh)."]
+          "n": 1,
+          "name": "Body Text"
         },
         {
-          "id": "TPL-USE-02",
-          "title": "Pending and draft templates cannot be picked",
-          "level": "simple",
-          "roles": ["Agent"],
-          "sends": false,
-          "pre": ["A template In review and a draft exist."],
-          "steps": ["Open the Inbox template picker.", "Open a new broadcast's template step."],
-          "data": "None.",
-          "expected": ["Neither list contains the In review or Draft template."]
+          "n": 2,
+          "name": "Sample boxes"
         },
         {
-          "id": "TPL-USE-03",
-          "title": "Template from another WABA is refused (multi-WABA test workspace)",
-          "level": "complex",
-          "roles": ["Agent"],
-          "sends": true,
-          "pre": ["Test workspace with numbers A and B in two different WABAs, each with approved templates.", "A test conversation with your own phone on number A."],
-          "steps": ["In the conversation on number A, pick an approved template that belongs to number B's WABA.", "Send.", "Then pick a template from A's WABA and send."],
-          "data": "Your own test contact.",
-          "expected": ["The first send is refused with `This template belongs to a different WhatsApp Business account than the sending number. …`", "The second arrives on your phone."]
+          "n": 3,
+          "name": "Footer (optional)"
+        },
+        {
+          "n": 4,
+          "name": "Add Button"
+        },
+        {
+          "n": 5,
+          "name": "Preview with the samples filled in"
+        }
+      ]
+    },
+    {
+      "id": "templates-editor-footer",
+      "file": "templates-editor-footer.webp",
+      "title": "Editor buttons",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Cancel"
+        },
+        {
+          "n": 2,
+          "name": "Save draft"
+        },
+        {
+          "n": 3,
+          "name": "Submit for Approval"
+        }
+      ]
+    },
+    {
+      "id": "templates-header-options",
+      "file": "templates-header-options.webp",
+      "title": "Header choices (Standard)",
+      "legend": []
+    },
+    {
+      "id": "templates-discard",
+      "file": "templates-discard.webp",
+      "title": "Discard changes? question",
+      "legend": []
+    },
+    {
+      "id": "templates-type-carousel",
+      "file": "templates-type-carousel.webp",
+      "title": "Carousel type",
+      "legend": []
+    },
+    {
+      "id": "templates-type-authentication",
+      "file": "templates-type-authentication.webp",
+      "title": "Authentication type",
+      "legend": []
+    },
+    {
+      "id": "templates-type-offer",
+      "file": "templates-type-offer.webp",
+      "title": "Limited-time offer type",
+      "legend": []
+    },
+    {
+      "id": "templates-edit-approved",
+      "file": "templates-edit-approved.webp",
+      "title": "Editing a submitted template",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Type locked"
+        },
+        {
+          "n": 2,
+          "name": "Name fixed"
+        },
+        {
+          "n": 3,
+          "name": "Language fixed"
+        }
+      ]
+    },
+    {
+      "id": "templates-library",
+      "file": "templates-library.webp",
+      "title": "Template library",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Search templates"
+        },
+        {
+          "n": 2,
+          "name": "Industry chips"
+        },
+        {
+          "n": 3,
+          "name": "Use this"
+        }
+      ]
+    },
+    {
+      "id": "templates-write-ai",
+      "file": "templates-write-ai.webp",
+      "title": "Write a template with AI",
+      "legend": [
+        {
+          "n": 1,
+          "name": "What should this message do?"
+        },
+        {
+          "n": 2,
+          "name": "Tone"
+        },
+        {
+          "n": 3,
+          "name": "Suggest buttons"
+        },
+        {
+          "n": 4,
+          "name": "Write draft"
         }
       ]
     }
@@ -509,8 +537,13 @@
       "area": "sync",
       "symptom": "Template stays In review for days",
       "cause": "Meta has not finished review, or the result never reached Bodhinox because the template webhook fields are not subscribed.",
-      "check": ["Compare with WhatsApp Manager → Message templates.", "Press **Sync from Meta**."],
-      "fix": ["If Meta shows a final status, Sync updates it. Ask engineering to subscribe the three `message_template_…` webhook fields so it updates by itself."],
+      "check": [
+        "Compare with WhatsApp Manager → Message templates.",
+        "Press **Sync from Meta**."
+      ],
+      "fix": [
+        "If Meta shows a final status, Sync updates it. Ask engineering to subscribe the three `message_template_…` webhook fields so it updates by itself."
+      ],
       "escalate": "If Meta itself shows it pending for more than a few days, the customer contacts Meta support."
     },
     {
@@ -518,48 +551,73 @@
       "area": "sync",
       "symptom": "Template was rejected, what now?",
       "cause": "Meta's review found a problem: wrong category (promotion in a Utility template), missing or unclear samples, variables at the very start or end, bad formatting, policy breach.",
-      "check": ["Read the red problem line on the card (hover for the full text) and **History**.", "Check the category against the content."],
-      "fix": ["Press **Resubmit**, fix the content or samples, and **Save & Resubmit**. If the category is wrong, create a new template (or Duplicate and change it)."]
+      "check": [
+        "Read the red problem line on the card (hover for the full text) and **History**.",
+        "Check the category against the content."
+      ],
+      "fix": [
+        "Press **Resubmit**, fix the content or samples, and **Save & Resubmit**. If the category is wrong, create a new template (or Duplicate and change it)."
+      ]
     },
     {
       "id": "TPL-TS-03",
       "area": "editor",
       "symptom": "Submit fails with WhatsApp not configured or WABA ID missing",
       "cause": "The default number is not connected, is disconnected, or was saved without a WABA ID.",
-      "check": ["Settings → Channels → WhatsApp: is the default number `Connected` and does its row show `WABA …`?"],
-      "fix": ["Connect the number, or save it again with the WhatsApp Business Account ID. See [WhatsApp setup](#whatsapp-setup/credentials)."]
+      "check": [
+        "Settings → Channels → WhatsApp: is the default number `Connected` and does its row show `WABA …`?"
+      ],
+      "fix": [
+        "Connect the number, or save it again with the WhatsApp Business Account ID. See [WhatsApp setup](#whatsapp-setup/credentials)."
+      ]
     },
     {
       "id": "TPL-TS-04",
       "area": "editor",
       "symptom": "Another template already uses this name and language",
       "cause": "Name + language is the template's identity; a draft or submitted template already has it.",
-      "check": ["Search the name in the list with the All chip."],
-      "fix": ["Open that template instead, or choose a new name. To change a submitted template's name, create a new template."]
+      "check": [
+        "Search the name in the list with the All chip."
+      ],
+      "fix": [
+        "Open that template instead, or choose a new name. To change a submitted template's name, create a new template."
+      ]
     },
     {
       "id": "TPL-TS-05",
       "area": "editor",
       "symptom": "Submit failed and the template is now a Draft with a red error",
       "cause": "Meta refused the submission; Bodhinox kept the content as a draft with Meta's message.",
-      "check": ["Read the red line on the draft's card."],
-      "fix": ["Open the draft (Edit), correct it and press **Submit for Approval** again."]
+      "check": [
+        "Read the red line on the draft's card."
+      ],
+      "fix": [
+        "Open the draft (Edit), correct it and press **Submit for Approval** again."
+      ]
     },
     {
       "id": "TPL-TS-06",
       "area": "editor",
       "symptom": "Meta rate limit hit (100 template creates per hour)",
       "cause": "Too many template submissions in an hour for the WABA.",
-      "check": ["Toast `Meta rate limit hit (100 template creates per hour). Try again later.`"],
-      "fix": ["Wait and submit later. The content is kept as a draft."]
+      "check": [
+        "Toast `Meta rate limit hit (100 template creates per hour). Try again later.`"
+      ],
+      "fix": [
+        "Wait and submit later. The content is kept as a draft."
+      ]
     },
     {
       "id": "TPL-TS-07",
       "area": "editor",
       "symptom": "Header image or video upload fails",
       "cause": "Wrong file type, file too large, or the link is not a public HTTPS file Meta can fetch.",
-      "check": ["Toast text: type error, `File is … MB — the upload limit is … MB.` or `Header media upload failed.`"],
-      "fix": ["Use JPEG/PNG up to 5 MB, MP4/3GPP up to 16 MB, or a document up to 16 MB uploaded (up to 100 MB by public link)."],
+      "check": [
+        "Toast text: type error, `File is … MB — the upload limit is … MB.` or `Header media upload failed.`"
+      ],
+      "fix": [
+        "Use JPEG/PNG up to 5 MB, MP4/3GPP up to 16 MB, or a document up to 16 MB uploaded (up to 100 MB by public link)."
+      ],
       "escalate": "If a valid file keeps failing on submit for every template, escalate: the server's Meta app setting may be missing."
     },
     {
@@ -567,40 +625,61 @@
       "area": "usage",
       "symptom": "Send refused: template belongs to a different WhatsApp Business account",
       "cause": "The workspace has numbers in more than one WABA and the template chosen is from another WABA than the conversation's or campaign's number.",
-      "check": ["Settings → WhatsApp: compare the `WABA …` id of the sending number with where the template was created (WhatsApp Manager)."],
-      "fix": ["Choose the same template from the sending number's WABA (create or sync it there), or send from a number in the template's WABA."]
+      "check": [
+        "Settings → WhatsApp: compare the `WABA …` id of the sending number with where the template was created (WhatsApp Manager)."
+      ],
+      "fix": [
+        "Choose the same template from the sending number's WABA (create or sync it there), or send from a number in the template's WABA."
+      ]
     },
     {
       "id": "TPL-TS-09",
       "area": "usage",
       "symptom": "A template is missing from the Inbox or campaign picker",
       "cause": "Only Approved templates are offered. Drafts, In review, Rejected, Paused and Disabled templates are not.",
-      "check": ["Find the template on the Templates screen and read its status chip."],
-      "fix": ["Submit it, wait for approval or fix and resubmit. If it is approved at Meta but not here, press **Sync from Meta**."]
+      "check": [
+        "Find the template on the Templates screen and read its status chip."
+      ],
+      "fix": [
+        "Submit it, wait for approval or fix and resubmit. If it is approved at Meta but not here, press **Sync from Meta**."
+      ]
     },
     {
       "id": "TPL-TS-10",
       "area": "sync",
       "symptom": "Campaigns or automations using a template started failing",
       "cause": "The template was paused or disabled by Meta (low quality), deleted, or is back In review after an edit.",
-      "check": ["Status chip and **History** of the template.", "Quality chip: Low?"],
-      "fix": ["Paused: improve content and audience; Meta may unpause, or edit and resubmit. Disabled or deleted: create a new template and switch the campaign or automation to it."]
+      "check": [
+        "Status chip and **History** of the template.",
+        "Quality chip: Low?"
+      ],
+      "fix": [
+        "Paused: improve content and audience; Meta may unpause, or edit and resubmit. Disabled or deleted: create a new template and switch the campaign or automation to it."
+      ]
     },
     {
       "id": "TPL-TS-11",
       "area": "list",
       "symptom": "A template deleted in WhatsApp Manager still shows in Bodhinox",
       "cause": "Sync adds and updates templates but does not remove them.",
-      "check": ["Confirm in WhatsApp Manager that it is deleted."],
-      "fix": ["Delete it here with the bin. If Meta already deleted it, ask engineering if the delete returns an error."]
+      "check": [
+        "Confirm in WhatsApp Manager that it is deleted."
+      ],
+      "fix": [
+        "Delete it here with the bin. If Meta already deleted it, ask engineering if the delete returns an error."
+      ]
     },
     {
       "id": "TPL-TS-12",
       "area": "sync",
       "symptom": "Sync says it synced only the first 2000 templates",
       "cause": "The WABA has more templates than one sync reads.",
-      "check": ["The long red toast `Synced the first 2000 templates only …`."],
-      "fix": ["Sync again; clean up unused templates in WhatsApp Manager."],
+      "check": [
+        "The long red toast `Synced the first 2000 templates only …`."
+      ],
+      "fix": [
+        "Sync again; clean up unused templates in WhatsApp Manager."
+      ],
       "escalate": "If it persists, escalate with the workspace name."
     },
     {
@@ -608,34 +687,2459 @@
       "area": "list",
       "symptom": "Agent cannot see New Template or Edit buttons",
       "cause": "Template changes are for owners and admins only.",
-      "check": ["The member's role in Settings → Team members."],
-      "fix": ["Ask an owner or admin, or change the member's role."]
+      "check": [
+        "The member's role in Settings → Team members."
+      ],
+      "fix": [
+        "Ask an owner or admin, or change the member's role."
+      ]
     },
     {
       "id": "TPL-TS-14",
       "area": "library-ai",
       "symptom": "Write with AI says AI is not set up yet",
       "cause": "No AI provider is configured for the workspace.",
-      "check": ["Agents → Agent setup."],
-      "fix": ["An admin sets up a provider; or use Start from library or New Template."]
+      "check": [
+        "Agents → Agent setup."
+      ],
+      "fix": [
+        "An admin sets up a provider; or use Start from library or New Template."
+      ]
     },
     {
       "id": "TPL-TS-15",
       "area": "editor",
       "symptom": "Edit is refused: Templates in status … cannot be edited",
       "cause": "Meta only allows edits to Approved, Rejected and Paused templates.",
-      "check": ["The template's status chip."],
-      "fix": ["Wait for review to finish, or Duplicate it and submit the copy as a new template."]
+      "check": [
+        "The template's status chip."
+      ],
+      "fix": [
+        "Wait for review to finish, or Duplicate it and submit the copy as a new template."
+      ]
     }
   ],
   "faq": [
-    { "q": "Why do we need templates at all?", "a": "WhatsApp only allows free-form replies within 24 hours of the customer's last message. To start a conversation or write later, the business must use a Meta-approved template." },
-    { "q": "How long does Meta's review take?", "a": "Usually within 24 hours. The status updates by itself when the webhook fields are subscribed; otherwise press Sync from Meta." },
-    { "q": "Can we change a template's name, language or type?", "a": "Not after submission. Duplicate it, change the copy and submit it as a new template." },
-    { "q": "Does deleting a template remove other languages?", "a": "No. Only the language you deleted is removed at Meta; other languages of the same name stay." },
-    { "q": "Which WABA does a new template go to?", "a": "The WABA of the workspace's default WhatsApp number." },
-    { "q": "Marketing or Utility?", "a": "Utility is for updates about something the customer already did (order, booking, account). Anything promotional is Marketing; Meta rejects or re-categorises promotional Utility templates." },
-    { "q": "Do drafts go to Meta?", "a": "No. Save draft keeps the template in Bodhinox only. Nothing reaches Meta until Submit for Approval." },
-    { "q": "Can agents send templates?", "a": "Yes, approved ones, from the Inbox and by starting campaigns with Use. Only owners and admins create or change them." }
+    {
+      "q": "Why do we need templates at all?",
+      "a": "WhatsApp only allows free-form replies within 24 hours of the customer's last message. To start a conversation or write later, the business must use a Meta-approved template."
+    },
+    {
+      "q": "How long does Meta's review take?",
+      "a": "Usually within 24 hours. The status updates by itself when the webhook fields are subscribed; otherwise press Sync from Meta."
+    },
+    {
+      "q": "Can we change a template's name, language or type?",
+      "a": "Not after submission. Duplicate it, change the copy and submit it as a new template."
+    },
+    {
+      "q": "Does deleting a template remove other languages?",
+      "a": "No. Only the language you deleted is removed at Meta; other languages of the same name stay."
+    },
+    {
+      "q": "Which WABA does a new template go to?",
+      "a": "The WABA of the workspace's default WhatsApp number."
+    },
+    {
+      "q": "Marketing or Utility?",
+      "a": "Utility is for updates about something the customer already did (order, booking, account). Anything promotional is Marketing; Meta rejects or re-categorises promotional Utility templates."
+    },
+    {
+      "q": "Do drafts go to Meta?",
+      "a": "No. Save draft keeps the template in Bodhinox only. Nothing reaches Meta until Submit for Approval."
+    },
+    {
+      "q": "Can agents send templates?",
+      "a": "Yes, approved ones, from the Inbox and by starting campaigns with Use. Only owners and admins create or change them."
+    }
+  ],
+  "areas": [
+    {
+      "id": "list",
+      "title": "Template list, filters and search",
+      "intro": "The list shows every template of the workspace, newest first, from all WABAs. Filters work together: status chip AND category chip AND name search.",
+      "controls": [
+        {
+          "name": "Campaigns tabs",
+          "where": "Top of the Campaigns section",
+          "what": "Broadcasts · Templates · Ads · Forms. Templates is this screen."
+        },
+        {
+          "name": "Status chips: All · Approved · In review · Rejected · Drafts · Paused or disabled",
+          "where": "Filter bar, left",
+          "what": "Each chip shows how many templates it holds. `In review` holds PENDING, In Appeal and Being deleted; `Paused or disabled` holds PAUSED and DISABLED; `Drafts` holds templates never submitted."
+        },
+        {
+          "name": "Category chips: All categories · Marketing · Utility · Authentication",
+          "where": "Filter bar, right",
+          "what": "Narrows the list to one category."
+        },
+        {
+          "name": "Search by name",
+          "where": "Filter bar, right",
+          "what": "Keeps templates whose name contains the text (any case). It searches names only, not the message text."
+        },
+        {
+          "name": "No templates match this filter. / Clear filters",
+          "where": "In place of the cards",
+          "what": "Shown when filters hide everything. **Clear filters** resets the chips and search."
+        },
+        {
+          "name": "Empty state",
+          "where": "In place of the filter bar and cards",
+          "what": "`No templates yet.` and `Create your first message template to get started.` when the workspace has none."
+        },
+        {
+          "name": "Failed to load templates / Retry",
+          "where": "In place of the list",
+          "what": "The list could not be read. **Retry** loads it again."
+        }
+      ],
+      "tests": [
+        {
+          "id": "TPL-LIST-01",
+          "title": "Status chip counts add up",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "severity": "low",
+          "goal": "Check that the status chips count the templates correctly and filter the cards, so people can trust what they see.",
+          "pre": [
+            {
+              "text": "You are signed in (any role, viewers too).",
+              "how": "Your name is at the bottom-left."
+            },
+            {
+              "text": "The workspace has templates in several statuses.",
+              "how": "At least two status chips show a number above 0."
+            }
+          ],
+          "data": "None.",
+          "terms": [
+            {
+              "term": "Chip",
+              "meaning": "A small rounded label or button, such as `Approved` or `Utility`."
+            },
+            {
+              "term": "Message template",
+              "meaning": "A message Meta (WhatsApp) approved in advance. It is the only way to write first, or after the 24-hour window has closed."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "Under the title, find the status chips `All`, `Approved`, `In review`, `Rejected`, `Drafts` and `Paused or disabled`. Write down the number on each.",
+              "see": "Each chip shows a count.",
+              "shot": "templates-overview",
+              "marks": [
+                6
+              ]
+            },
+            {
+              "do": "Add up the numbers of Approved, In review, Rejected, Drafts and Paused or disabled.",
+              "see": "The total is the same as the number on `All`."
+            },
+            {
+              "do": "Click the **Approved** chip.",
+              "see": "Only cards whose status chip says `Approved` are shown.",
+              "shot": "templates-card",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "Click the **Drafts** chip.",
+              "see": "Only cards whose status chip says `Draft` are shown.",
+              "shot": "templates-draft-card",
+              "marks": [
+                1
+              ]
+            }
+          ],
+          "expected": [
+            "The counts of Approved, In review, Rejected, Drafts and Paused or disabled add up to the `All` count.",
+            "Each chip shows only cards whose status chip matches (`Approved`; `Draft`)."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-LIST-02",
+          "title": "Search, category and Clear filters",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that the category chip and name search narrow the cards together, and that **Clear filters** resets everything.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent (or above).",
+              "how": "Your name and role are at the bottom-left. Ask your admin if you are not sure."
+            },
+            {
+              "text": "At least one Utility template exists.",
+              "how": "Click **Utility** once: at least one card should show."
+            }
+          ],
+          "data": "Part of a Utility template name, then `zzzz_nothing`.",
+          "terms": [
+            {
+              "term": "Chip",
+              "meaning": "A small rounded label or button, such as `Approved` or `Utility`."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "In the second row of chips, click **Utility**.",
+              "see": "Only cards with the `Utility` chip are shown.",
+              "shot": "templates-overview",
+              "marks": [
+                7
+              ]
+            },
+            {
+              "do": "Click **Search by name** (right of the category chips) and type part of one Utility card's name.",
+              "see": "Only Utility cards whose name contains that text stay.",
+              "shot": "templates-overview",
+              "marks": [
+                8
+              ]
+            },
+            {
+              "do": "Replace the search text with `zzzz_nothing`.",
+              "see": "The cards are replaced by `No templates match this filter.` and a **Clear filters** button.",
+              "shot": "templates-no-match",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Press **Clear filters**.",
+              "see": "The `All` status chip and `All categories` are selected again and the search box is empty."
+            }
+          ],
+          "expected": [
+            "Only Utility cards matching the text remain.",
+            "`No templates match this filter.` appears for `zzzz_nothing`.",
+            "**Clear filters** brings back All, All categories and an empty search."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-LIST-03",
+          "title": "Agent and viewer see no editing controls",
+          "level": "simple",
+          "roles": [
+            "Agent",
+            "Viewer"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that agents and viewers cannot change templates; only the right buttons are shown to them.",
+          "pre": [
+            {
+              "text": "You have an agent login and a viewer login.",
+              "how": "Ask your admin for both test logins. You will sign in with each in turn."
+            }
+          ],
+          "data": "None.",
+          "steps": [
+            {
+              "do": "Sign in as the agent and open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates).",
+              "see": "The Templates page opens."
+            },
+            {
+              "do": "Look at the top-right of the page.",
+              "see": "There is no **Sync from Meta**, **Start from library**, **Write with AI** or **New Template** (the picture shows an admin, who has them).",
+              "shot": "templates-overview",
+              "marks": [
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "do": "Look at the bottom of an approved card.",
+              "see": "There are only the **History** (clock) and **Analytics** (bar chart) buttons and **Use**. No Edit, Duplicate or Delete.",
+              "shot": "templates-card",
+              "marks": [
+                6,
+                7,
+                10
+              ]
+            },
+            {
+              "do": "Sign out, sign in as the viewer and open the same page.",
+              "see": "The header buttons are missing as for the agent."
+            },
+            {
+              "do": "Look at the bottom of an approved card.",
+              "see": "Only **History** and **Analytics**. There is no **Use**."
+            }
+          ],
+          "expected": [
+            "No Sync from Meta, Start from library, Write with AI or New Template.",
+            "Cards have only History and Analytics buttons; the agent also has **Use** on approved templates, the viewer does not."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you are missing one of the logins, mark **Blocked**."
+        }
+      ],
+      "shots": [
+        "templates-overview",
+        "templates-no-match"
+      ]
+    },
+    {
+      "id": "cards",
+      "title": "Template cards and their actions",
+      "intro": "Each card is one template in one language. The buttons shown depend on the status and on the member's role.",
+      "controls": [
+        {
+          "name": "Name",
+          "where": "Top of the card",
+          "what": "The template name in monospace, as stored at Meta."
+        },
+        {
+          "name": "Category chip",
+          "where": "Chip row",
+          "what": "Marketing (purple), Utility (blue) or Authentication (amber)."
+        },
+        {
+          "name": "Status chip",
+          "where": "Chip row",
+          "what": "`Draft`, `In review`, `Approved`, `Rejected`, `Paused`, `Disabled`, `In Appeal` or `Being deleted`."
+        },
+        {
+          "name": "Type chip",
+          "where": "Chip row, not for Standard",
+          "what": "`Carousel`, `Authentication` or `Limited-time offer`."
+        },
+        {
+          "name": "Language code",
+          "where": "Chip row",
+          "what": "For example `EN_US`. `en_US` and `en` are different templates."
+        },
+        {
+          "name": "Quality chip",
+          "where": "Chip row, not on drafts",
+          "what": "`Quality: High / Medium / Low / Not rated yet` (hover: `Meta quality score`)."
+        },
+        {
+          "name": "Preview",
+          "where": "Middle of the card",
+          "what": "The template as the customer sees it: header, body (cut after six lines), footer and buttons in a chat bubble."
+        },
+        {
+          "name": "Problem line (red)",
+          "where": "Under the preview",
+          "what": "Meta's rejection reason, or the error from the last failed submit. Cut to two lines; hover for the full text."
+        },
+        {
+          "name": "Counts",
+          "where": "Card footer, left",
+          "what": "`n variables · n buttons`."
+        },
+        {
+          "name": "Edit (Edit template)",
+          "where": "Card footer, admins, approved submitted templates",
+          "what": "Opens the editor to change the template. Hover: `Editing triggers Meta re-review — status flips to PENDING.`"
+        },
+        {
+          "name": "Resubmit (Edit and resubmit template)",
+          "where": "Card footer, admins, Rejected or Paused templates",
+          "what": "Opens the editor to fix and resubmit to Meta."
+        },
+        {
+          "name": "History (Status history of <name>)",
+          "where": "Card footer, everyone",
+          "what": "Opens `Status history`: every status change, newest first, with its source (`Saved as draft`, `Submitted`, `Update from Meta`, `Synced from Meta`, `Edited`), the reason and quality where known. Empty: `No status changes recorded yet.`"
+        },
+        {
+          "name": "Analytics (Analytics for <name>)",
+          "where": "Card footer, everyone",
+          "what": "Opens `Analytics: <name>`: Sent, Delivered, Read, Replied, Clicked, Failed for a date range (`7 days`, `30 days`, `90 days`, `Custom`), as `Counts` or `Rates`, plus status, quality and history.",
+          "notes": [
+            "`Counts include every language of this template name.`",
+            "`A reply is a customer message within 72 hours. Clicks are tracked for campaigns only.`"
+          ]
+        },
+        {
+          "name": "Duplicate (Duplicate <name>)",
+          "where": "Card footer, admins",
+          "what": "Copies the template into a new local draft named `<name>_copy` (then `_copy_2` …), same language and type, and opens it. Toast `Draft <name>_copy created`. Nothing goes to Meta."
+        },
+        {
+          "name": "Delete (bin)",
+          "where": "Card footer, admins",
+          "what": "Hover text `Delete from Meta and locally` for submitted templates, `Delete locally` for drafts. Opens `Delete template?`."
+        },
+        {
+          "name": "Delete template? dialog",
+          "where": "After Delete",
+          "what": "Submitted: `\"<name>\" will be deleted from Meta and from Bodhinox Chat. Active broadcasts using this template will start failing on their next send. This can't be undone.` Draft: `… It was never submitted to Meta, so no remote cleanup is needed.` Buttons **Cancel** and **Delete** (red).",
+          "notes": [
+            "Only this language is deleted at Meta; other languages of the same name stay.",
+            "Toast `Template deleted`."
+          ]
+        },
+        {
+          "name": "Use",
+          "where": "Card footer, approved templates, agents and above",
+          "what": "Opens a new broadcast with this template selected (`/broadcasts/new?templateId=…`)."
+        },
+        {
+          "name": "Edit (draft)",
+          "where": "Card footer, admins, local drafts",
+          "what": "Opens the draft in the editor (`Edit draft`)."
+        }
+      ],
+      "tests": [
+        {
+          "id": "TPL-CARD-01",
+          "title": "Status history shows the review trail",
+          "level": "simple",
+          "roles": [
+            "Viewer"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that **History** shows every review step of a template, newest first, so support can explain its status.",
+          "pre": [
+            {
+              "text": "You are signed in (any role).",
+              "how": "Viewers can do this test."
+            },
+            {
+              "text": "A template that was submitted and then approved or rejected.",
+              "how": "Click the **Approved** or **Rejected** chip and pick any card."
+            }
+          ],
+          "data": "None.",
+          "terms": [
+            {
+              "term": "Meta",
+              "meaning": "The company behind WhatsApp. It reviews every template before it can be sent."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "On the card, press the clock button (**History**) at the bottom.",
+              "see": "A dialog `Status history` opens.",
+              "shot": "templates-card",
+              "marks": [
+                6
+              ]
+            },
+            {
+              "do": "Read the list from the top.",
+              "see": "Changes are listed newest first, for example `Approved` from `Update from Meta` above `In review` from `Submitted`.",
+              "shot": "templates-history"
+            },
+            {
+              "do": "If the template was rejected, look under the `Rejected` line.",
+              "see": "Meta's reason is shown under it."
+            }
+          ],
+          "expected": [
+            "`Status history` lists changes newest first, for example `Approved` from `Update from Meta` above `In review` from `Submitted`.",
+            "A rejection shows Meta's reason under it."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If it shows `No status changes recorded yet.` for a reviewed template, write that in Notes."
+        },
+        {
+          "id": "TPL-CARD-02",
+          "title": "Analytics dialog opens with a date range",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that **Analytics** shows how a template performed over a chosen time, as counts or rates.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent (or above).",
+              "how": "Your name and role are at the bottom-left. Ask your admin if you are not sure."
+            },
+            {
+              "text": "An approved template that has been sent at least once.",
+              "how": "Ask your admin which template was used in a recent campaign."
+            }
+          ],
+          "data": "None.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "On the card, press the bar-chart button (**Analytics**) at the bottom.",
+              "see": "A dialog `Analytics: <name>` opens with Sent, Delivered, Read, Replied, Clicked and Failed.",
+              "shot": "templates-card",
+              "marks": [
+                7
+              ]
+            },
+            {
+              "do": "Choose **90 days**.",
+              "see": "The numbers update for the last 90 days.",
+              "shot": "templates-analytics",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Switch to **Rates**.",
+              "see": "The numbers show as percentages of messages sent.",
+              "shot": "templates-analytics",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "If you chose a range with no sends, read the dialog.",
+              "see": "It says `No sends of this template in this range.`"
+            }
+          ],
+          "expected": [
+            "Title `Analytics: <name>` with Sent, Delivered, Read, Replied, Clicked, Failed.",
+            "Rates show as percentages of messages sent.",
+            "With no sends in range: `No sends of this template in this range.`"
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-CARD-03",
+          "title": "Duplicate creates a local draft only",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that **Duplicate** makes a local draft copy only and sends nothing to Meta.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "Use only test names that start with `sop_test_`.",
+              "how": "Never touch templates used by live campaigns, flows or automations."
+            },
+            {
+              "text": "A test template such as `sop_test_hello` exists.",
+              "how": "Search for `sop_test_` in **Search by name**. If none exists, make one with **New Template** and **Save draft**."
+            }
+          ],
+          "data": "`sop_test_hello`",
+          "terms": [
+            {
+              "term": "Draft",
+              "meaning": "A template saved only in Bodhinox. Meta has not seen it yet."
+            },
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "Search `sop_test_hello` and press the two-squares button (**Duplicate**) at the bottom of its card.",
+              "see": "A toast says `Draft sop_test_hello_copy created` and the editor opens on the copy.",
+              "shot": "templates-card",
+              "marks": [
+                8
+              ]
+            },
+            {
+              "do": "Press **Cancel** in the editor (choose **Discard** if asked).",
+              "see": "The editor closes.",
+              "shot": "templates-discard"
+            },
+            {
+              "do": "Clear the search and click the **Drafts** chip.",
+              "see": "The copy `sop_test_hello_copy` is listed with status `Draft` and no quality chip.",
+              "shot": "templates-draft-card",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "If you have access, check Meta WhatsApp Manager → Message templates.",
+              "see": "Nothing new appears there."
+            }
+          ],
+          "expected": [
+            "Toast `Draft sop_test_hello_copy created`.",
+            "The copy is in Drafts with status `Draft` and no quality chip.",
+            "Nothing new appears in Meta WhatsApp Manager."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-CARD-04",
+          "title": "Delete a local draft",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that a local draft can be deleted and the dialog says nothing needs cleaning at Meta.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "The `_copy` draft from TPL-CARD-03 exists.",
+              "how": "Do TPL-CARD-03 first."
+            }
+          ],
+          "data": "`sop_test_hello_copy`",
+          "terms": [
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds."
+            },
+            {
+              "term": "Hover",
+              "meaning": "Move the mouse over something without clicking."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "Click the **Drafts** chip and find `sop_test_hello_copy`.",
+              "see": "The draft card is shown."
+            },
+            {
+              "do": "Hover over the bin button at the bottom of the card.",
+              "see": "It says `Delete locally`.",
+              "shot": "templates-draft-card",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Click the bin button and read the dialog `Delete template?`.",
+              "see": "It says the template was never submitted to Meta, so no remote cleanup is needed."
+            },
+            {
+              "do": "Press **Delete** (red).",
+              "see": "A toast says `Template deleted` and the card disappears."
+            }
+          ],
+          "expected": [
+            "The dialog says it was never submitted to Meta, so no remote cleanup is needed.",
+            "Toast `Template deleted` and the card disappears."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. Make sure you delete only the `_copy` test draft."
+        },
+        {
+          "id": "TPL-CARD-05",
+          "title": "Delete a submitted test template from Meta",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that deleting a submitted test template removes it from Meta too, with a clear warning first.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "A test template submitted to Meta, for example `sop_test_delete`, that no campaign, flow or automation uses.",
+              "how": "Ask your admin to confirm nothing uses it."
+            },
+            {
+              "text": "Warning: this cannot be undone. Meta may not allow the same name again for a while.",
+              "how": "Double-check the name before you press Delete."
+            }
+          ],
+          "data": "`sop_test_delete`",
+          "terms": [
+            {
+              "term": "Meta",
+              "meaning": "The company behind WhatsApp. It reviews every template before it can be sent."
+            },
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "Search `sop_test_delete`. Hover over the bin button at the bottom of its card.",
+              "see": "It says `Delete from Meta and locally`.",
+              "shot": "templates-card",
+              "marks": [
+                9
+              ]
+            },
+            {
+              "do": "Click the bin button and read the dialog.",
+              "see": "It warns that the template will be deleted from Meta and from Bodhinox Chat, that active broadcasts using it will start failing, and that it cannot be undone."
+            },
+            {
+              "do": "Press **Delete** (red).",
+              "see": "A toast says `Template deleted` and the card disappears."
+            },
+            {
+              "do": "In Meta WhatsApp Manager open Message templates.",
+              "see": "The template shows as deleted (or being deleted). Other languages of the same name are untouched."
+            }
+          ],
+          "expected": [
+            "The dialog warns that it will be deleted from Meta and that active broadcasts using it will start failing.",
+            "Toast `Template deleted`; the card disappears.",
+            "Meta shows it deleted (or being deleted). Other languages of the same name are untouched."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you have no WhatsApp Manager access, check only the Bodhinox part and say so in Notes."
+        },
+        {
+          "id": "TPL-CARD-06",
+          "title": "Use starts a campaign with the template",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that **Use** starts a new campaign with the template already chosen, without sending anything.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent (or above).",
+              "how": "Your name and role are at the bottom-left. Ask your admin if you are not sure."
+            },
+            {
+              "text": "An approved template exists.",
+              "how": "Click the **Approved** chip."
+            }
+          ],
+          "data": "None.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "On an approved card, press **Use** (bottom-right of the card).",
+              "see": "A new broadcast opens with the template already chosen.",
+              "shot": "templates-card",
+              "marks": [
+                10
+              ]
+            },
+            {
+              "do": "Leave the campaign page without pressing any send or launch button (use the browser's back button).",
+              "see": "You are back on Templates. Nothing was sent."
+            }
+          ],
+          "expected": [
+            "The new broadcast opens with the template already chosen.",
+            "Nothing is sent."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        }
+      ],
+      "shots": [
+        "templates-card",
+        "templates-draft-card",
+        "templates-history",
+        "templates-analytics"
+      ]
+    },
+    {
+      "id": "sync",
+      "title": "Sync from Meta, statuses and review",
+      "intro": "After submission Meta reviews the template (often within 24 hours). Results arrive by webhook if the template fields are subscribed, or when an admin presses Sync from Meta.",
+      "controls": [
+        {
+          "name": "Sync from Meta",
+          "where": "Header, admins",
+          "what": "Pulls every template from each WABA that has a connected number, then adds new ones and updates the status, category, content, quality and rejection reason of existing ones. Shows `Syncing…` while busy. Hover: `Pull approved templates from your Meta WhatsApp Business Account`.",
+          "notes": [
+            "Toast `Synced <n> templates from Meta ( <new> new, <updated> updated)`.",
+            "Templates that fail to import: `Failed to sync: name (language), … , +n more`.",
+            "Very large accounts: `Synced the first 2000 templates only — your account has more. …` (2000 per WABA).",
+            "Local drafts are never deleted by a sync. A template deleted directly at Meta is not removed here.",
+            "Every WABA is read before anything is written, so a Meta error leaves the list as it was."
+          ]
+        },
+        {
+          "name": "Status lifecycle",
+          "where": "Status chip",
+          "what": "Draft → (Submit) → In review → Approved or Rejected. Approved can become Paused (quality problems, usually temporary) or Disabled (Meta stopped it). Rejected and Paused can be edited and resubmitted; Approved can be edited (goes back to In review).",
+          "notes": [
+            "Only Approved, Rejected and Paused templates can be edited at Meta: `Templates in status … cannot be edited. Allowed: APPROVED, REJECTED, PAUSED.`"
+          ]
+        },
+        {
+          "name": "Rejection reason",
+          "where": "Red problem line on the card; Status history; notification",
+          "what": "Meta's reason (for example `INVALID_FORMAT`, promotional content in a Utility template). Owners and admins get `Template \"<name>\" was rejected` with `Meta's reason: …` or `Review the template and resubmit it.`"
+        },
+        {
+          "name": "Quality",
+          "where": "Quality chip and Analytics",
+          "what": "Updated by Meta's quality webhook or by sync. Low quality can lead Meta to pause the template."
+        }
+      ],
+      "tests": [
+        {
+          "id": "TPL-SYNC-01",
+          "title": "Sync from Meta reports counts",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that **Sync from Meta** pulls templates and reports how many, so the list matches Meta.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "A WhatsApp number with a WABA ID is connected.",
+              "how": "Ask your admin. Settings shows the connected number."
+            }
+          ],
+          "data": "None.",
+          "terms": [
+            {
+              "term": "Meta",
+              "meaning": "The company behind WhatsApp. It reviews every template before it can be sent."
+            },
+            {
+              "term": "WABA",
+              "meaning": "WhatsApp Business Account. Templates belong to one WABA and can only be sent from numbers in that same WABA."
+            },
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "At the top-right, press **Sync from Meta**.",
+              "see": "The button shows `Syncing…`.",
+              "shot": "templates-overview",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Wait for the toast.",
+              "see": "It says `Synced <n> templates from Meta` with how many were new and updated."
+            },
+            {
+              "do": "Compare the status and quality of a few cards with WhatsApp Manager (ask your admin if you have no access).",
+              "see": "They match.",
+              "shot": "templates-card",
+              "marks": [
+                3,
+                4
+              ]
+            }
+          ],
+          "expected": [
+            "The button shows `Syncing…`, then a toast `Synced <n> templates from Meta`.",
+            "Statuses and quality match WhatsApp Manager."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-SYNC-02",
+          "title": "Template created in WhatsApp Manager appears after sync",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that a template made directly in WhatsApp Manager shows up in Bodhinox after a sync.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "You can use WhatsApp Manager for the default number's WABA.",
+              "how": "Ask the owner for access."
+            },
+            {
+              "text": "A test template `sop_test_external` was created in WhatsApp Manager (it goes to Meta review).",
+              "how": "In WhatsApp Manager → Message templates, create it with any short text."
+            }
+          ],
+          "data": "`sop_test_external`",
+          "terms": [
+            {
+              "term": "WABA",
+              "meaning": "WhatsApp Business Account. Templates belong to one WABA and can only be sent from numbers in that same WABA."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "Press **Sync from Meta** at the top-right.",
+              "see": "The toast reports at least `1 new`.",
+              "shot": "templates-overview",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Type `sop_test_external` in **Search by name**.",
+              "see": "The card shows Meta's status and content.",
+              "shot": "templates-overview",
+              "marks": [
+                8
+              ]
+            },
+            {
+              "do": "Press the clock button (**History**) on the card.",
+              "see": "History has an entry from `Synced from Meta`.",
+              "shot": "templates-history"
+            }
+          ],
+          "expected": [
+            "The toast reports at least `1 new`.",
+            "The card shows Meta's status and content.",
+            "History has an entry from `Synced from Meta`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you have no WhatsApp Manager access, mark **Blocked**."
+        },
+        {
+          "id": "TPL-SYNC-03",
+          "title": "Sync without a connected number",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that sync gives a clear error when no WhatsApp number is connected, and changes nothing.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "A test workspace with WhatsApp on but no connected number (or no WABA ID).",
+              "how": "Use a separate test workspace. Never disconnect the company number."
+            }
+          ],
+          "data": "None.",
+          "terms": [
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "Press **Sync from Meta** at the top-right.",
+              "see": "An error toast appears: `WhatsApp not configured. Connect your WhatsApp Business account in Settings first.` or `WABA (WhatsApp Business Account) ID missing. Re-connect your account in Settings.`",
+              "shot": "templates-overview",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Look at the list.",
+              "see": "It is unchanged."
+            }
+          ],
+          "expected": [
+            "An error toast: `WhatsApp not configured. Connect your WhatsApp Business account in Settings first.` or `WABA (WhatsApp Business Account) ID missing. Re-connect your account in Settings.`",
+            "The list is unchanged."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you have no such test workspace, mark **Blocked**."
+        },
+        {
+          "id": "TPL-SYNC-04",
+          "title": "Rejected template shows reason and alert",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that a rejected template shows Meta's reason, alerts admins, and can be fixed and resubmitted.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "A test template that Meta rejected, for example `sop_test_reject` (a Utility template with sales wording).",
+              "how": "Submit such a test template and wait for Meta to reject it (usually within 24 hours)."
+            }
+          ],
+          "data": "`sop_test_reject`",
+          "terms": [
+            {
+              "term": "Hover",
+              "meaning": "Move the mouse over something without clicking."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "Click the **Rejected** status chip.",
+              "see": "`sop_test_reject` is listed with the status `Rejected`.",
+              "shot": "templates-overview",
+              "marks": [
+                6
+              ]
+            },
+            {
+              "do": "Read the red problem line under the preview. Hover over it to see all of it.",
+              "see": "Meta's reason is shown in red.",
+              "shot": "templates-draft-card",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Click the bell (notifications) at the top-right of the app.",
+              "see": "There is a notice `Template \"sop_test_reject\" was rejected`."
+            },
+            {
+              "do": "On the card press **Resubmit**.",
+              "see": "The editor `Edit Message Template` opens with name, type and language locked.",
+              "shot": "templates-edit-approved",
+              "marks": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "do": "Press **Cancel** and **Discard**.",
+              "see": "The editor closes. Nothing was resubmitted."
+            }
+          ],
+          "expected": [
+            "The card has `Rejected` and Meta's reason in red.",
+            "The bell has `Template \"sop_test_reject\" was rejected`.",
+            "**Resubmit** opens `Edit Message Template` with name, type and language locked."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If no rejected test template exists, mark **Blocked**."
+        }
+      ],
+      "shots": [
+        "templates-overview",
+        "templates-draft-card",
+        "templates-history"
+      ]
+    },
+    {
+      "id": "editor",
+      "title": "Creating and editing a template",
+      "intro": "**New Template** opens the editor: a form on the left and a live **Preview** on the right. Nothing reaches Meta until **Submit for Approval** (or **Save & Resubmit**) is pressed.",
+      "controls": [
+        {
+          "name": "Dialog title",
+          "where": "Top",
+          "what": "`New Message Template`, `Edit draft` (a saved local draft) or `Edit Message Template` (a submitted template: `Save your changes to re-submit to Meta. Status will flip back to PENDING during review.`)."
+        },
+        {
+          "name": "Template type",
+          "where": "Top of the form",
+          "what": "Standard · Carousel · Authentication · Limited-time offer, with a hint for each. Locked when editing a submitted template: `The type of a submitted template cannot be changed.`",
+          "notes": [
+            "Switching type forces the category and header into what that type allows; typed text is kept so switching back loses nothing."
+          ]
+        },
+        {
+          "name": "Template Name",
+          "where": "Form",
+          "what": "`Lowercase letters, digits, and underscores only.` (placeholder `e.g. order_confirmation`). Locked after submission: `Name is fixed once a template exists on Meta — create a new template to change it.`",
+          "notes": [
+            "Name + language must be unique: `Another template already uses this name and language.`"
+          ]
+        },
+        {
+          "name": "Category",
+          "where": "Form",
+          "what": "Standard: Marketing or Utility. Carousel and Limited-time offer: Marketing only. Authentication: Authentication only (the box is disabled when only one choice exists)."
+        },
+        {
+          "name": "Language",
+          "where": "Form",
+          "what": "Searchable list (`Search languages`), shown as `English (US) · en_US` style. Starts on the language matching the app. Locked after submission: `Language is fixed once a template exists on Meta.`"
+        },
+        {
+          "name": "Header",
+          "where": "Form (Standard and Limited-time offer)",
+          "what": "Standard: `None`, `Text`, `Image`, `Video`, `Document`, `Location`. Limited-time offer: `None`, `Image`, `Video`.",
+          "notes": [
+            "Text: up to 60 characters, may contain `{{1}}`; then a sample box `Sample value for {{1}} (required for Meta review)` appears.",
+            "Location: `The customer sees a map pin. You choose the place each time you send.`",
+            "Image, Video, Document: an upload button (`Upload image` JPEG or PNG ≤5 MB; `Upload video` MP4 or 3GPP ≤16 MB; `Upload document` PDF, Word, PowerPoint, Excel or text ≤16 MB) or a public HTTPS link. Bodhinox uploads the sample to Meta on submit.",
+            "Wrong file: `Header image must be a JPEG or PNG.` (and video/document versions). Too large: `File is <n> MB — the upload limit is <max> MB.`"
+          ]
+        },
+        {
+          "name": "Body Text",
+          "where": "Form",
+          "what": "The message (up to 1024 characters; 600 for Limited-time offer). `Use {{1}}, {{2}} for variables (must be contiguous starting at {{1}}).`"
+        },
+        {
+          "name": "Sample values",
+          "where": "Under the body, one box per variable",
+          "what": "`Sample values (Meta uses these to review your template)`, boxes `Sample for {{1}}` … They follow the variables typed; removing a variable removes its box."
+        },
+        {
+          "name": "Footer (optional)",
+          "where": "Form, Standard only",
+          "what": "Up to 60 characters, no variables."
+        },
+        {
+          "name": "Buttons (optional) / Add Button",
+          "where": "Form, Standard and Limited-time offer",
+          "what": "Standard: up to 10 buttons of type `Quick Reply`, `URL`, `Phone`, `Copy Code` or `Form`. Limited-time offer: up to 2, `URL` or `Copy Code`. Each has a type, a `Button label` (25 characters) and a remove (×) button.",
+          "notes": [
+            "`Up to 10 buttons. QUICK_REPLY buttons must come before URL / phone / copy-code buttons.`",
+            "Limits per template: 2 URL, 1 Phone, 1 Copy Code, 1 Form.",
+            "URL: `https://example.com/path or with {{1}} suffix`; with a variable an example value box appears (required).",
+            "Phone: international format, for example `+15551234567`.",
+            "Copy Code: an example code (for example `SUMMER20`).",
+            "Form: `Pick a published form`; `No published forms yet. Create and publish one under Forms.`; an unpublished form gives `This form isn't published on WhatsApp yet.`",
+            "A library button still holding the sample link or number shows an amber warning to replace it before submitting."
+          ]
+        },
+        {
+          "name": "Preview",
+          "where": "Right side (below the form on small screens)",
+          "what": "Live chat-bubble preview, updating as you type. `Your message text appears here.` while the body is empty."
+        },
+        {
+          "name": "Cancel",
+          "where": "Footer",
+          "what": "Closes. With unsaved changes it asks `Discard changes?` — **Keep editing** (default) or **Discard** (red). Reloading the browser tab with unsaved changes asks the browser's own question."
+        },
+        {
+          "name": "Save draft",
+          "where": "Footer, new templates and drafts only",
+          "what": "Saves locally without contacting Meta. Toast `Draft saved`. The card appears under Drafts."
+        },
+        {
+          "name": "Submit for Approval / Save & Resubmit",
+          "where": "Footer",
+          "what": "Sends the template to Meta (new or draft) or the changed template (submitted). Toasts `Submitted to Meta — typical review time is 24 hours. Status updates automatically.` / `Edit submitted — Meta typically reviews within 24 hours.`",
+          "notes": [
+            "A failed Meta submit keeps the template as a draft with the error on its card, so it can be fixed and resubmitted.",
+            "`Meta rate limit hit (100 template creates per hour). Try again later.`",
+            "Disabled while a file uploads."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "TPL-ED-01",
+          "title": "Variables create sample boxes and preview",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that typing variables in the body adds sample boxes and updates the preview, and that removing a variable removes its box.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            }
+          ],
+          "data": "Body `Hello {{1}}, your order {{2}} is ready.`, samples `Asha` and `A123`.",
+          "terms": [
+            {
+              "term": "Variable",
+              "meaning": "A placeholder like `{{1}}` that is replaced with real text (for example a name) when the message is sent."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "At the top-right, press **New Template**.",
+              "see": "The editor `New Message Template` opens: a form on the left and a live **Preview** on the right.",
+              "shot": "templates-overview",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Click in **Body Text** and type `Hello {{1}}, your order {{2}} is ready.`",
+              "see": "Two boxes appear under the body: `Sample for {{1}}` and `Sample for {{2}}`.",
+              "shot": "templates-editor-variables",
+              "marks": [
+                1,
+                2
+              ]
+            },
+            {
+              "do": "Type `Asha` in the first sample box and `A123` in the second.",
+              "see": "The **Preview** on the right shows the body in a chat bubble.",
+              "shot": "templates-editor-variables",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "In the body, delete `{{2}}`.",
+              "see": "Only one sample box is left."
+            },
+            {
+              "do": "Press **Cancel** at the bottom of the editor, then **Discard** in the question that appears.",
+              "see": "The editor closes. Nothing was saved or sent to Meta.",
+              "shot": "templates-discard"
+            }
+          ],
+          "expected": [
+            "Two boxes `Sample for {{1}}` and `Sample for {{2}}` appear.",
+            "The Preview shows the body in a chat bubble.",
+            "After deleting `{{2}}` only one sample box remains."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-ED-02",
+          "title": "Invalid name is refused",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that a template name with capitals, spaces or symbols is refused.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "The **New Template** editor is open.",
+              "how": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) and press **New Template** at the top-right."
+            }
+          ],
+          "data": "Name `Order Update!`, body `Hi`.",
+          "terms": [
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "At the top-right, press **New Template**.",
+              "see": "The editor `New Message Template` opens: a form on the left and a live **Preview** on the right.",
+              "shot": "templates-overview",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "In **Template Name** type `Order Update!`. In **Body Text** type `Hi`.",
+              "see": "The fields show your text.",
+              "shot": "templates-editor",
+              "marks": [
+                2,
+                6
+              ]
+            },
+            {
+              "do": "At the bottom of the editor press **Save draft**.",
+              "see": "An error toast says `Template name must use only lowercase letters, digits, and underscores (1-512 chars).`",
+              "shot": "templates-editor-footer",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Press **Cancel** at the bottom of the editor, then **Discard** in the question that appears.",
+              "see": "The editor closes. Nothing was saved or sent to Meta.",
+              "shot": "templates-discard"
+            },
+            {
+              "do": "Look at the list.",
+              "see": "No new card was created."
+            }
+          ],
+          "expected": [
+            "Error toast `Template name must use only lowercase letters, digits, and underscores (1-512 chars).`",
+            "No card is created."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-ED-03",
+          "title": "Unsaved changes ask before closing",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that closing the editor with unsaved changes asks first, so work is not lost by accident.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "The **New Template** editor is open.",
+              "how": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) and press **New Template** at the top-right."
+            }
+          ],
+          "data": "`sop_test_discard`",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "At the top-right, press **New Template**.",
+              "see": "The editor `New Message Template` opens: a form on the left and a live **Preview** on the right.",
+              "shot": "templates-overview",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "In **Template Name** type `sop_test_discard`.",
+              "see": "The name is in the box.",
+              "shot": "templates-editor",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Press **Cancel** at the bottom of the editor.",
+              "see": "A question `Discard changes?` says `This template has changes you haven't saved. Closing it loses them.`",
+              "shot": "templates-editor-footer",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Press **Keep editing**.",
+              "see": "You are back in the form and the name is still there.",
+              "shot": "templates-discard"
+            },
+            {
+              "do": "Press **Cancel** again and then **Discard** (red).",
+              "see": "The editor closes without saving."
+            }
+          ],
+          "expected": [
+            "`Discard changes?` with `This template has changes you haven't saved. Closing it loses them.`",
+            "Keep editing returns to the form with the name kept; Discard closes without saving."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-ED-04",
+          "title": "Save a draft, then submit it for approval",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that a template can be saved as a draft and later submitted to Meta for review.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "A connected default number with a WABA ID.",
+              "how": "Ask your admin."
+            },
+            {
+              "text": "Submitting creates a real template at Meta. Use the test name below only.",
+              "how": "Name: `sop_test_order_update`."
+            }
+          ],
+          "data": "Name `sop_test_order_update`; header `Order update`; body `Hi {{1}}, your order {{2}} has shipped.` with samples `Asha`, `A123`; footer `Thank you`; Quick Reply button `Track order`.",
+          "terms": [
+            {
+              "term": "Draft",
+              "meaning": "A template saved only in Bodhinox. Meta has not seen it yet."
+            },
+            {
+              "term": "Meta",
+              "meaning": "The company behind WhatsApp. It reviews every template before it can be sent."
+            },
+            {
+              "term": "Variable",
+              "meaning": "A placeholder like `{{1}}` that is replaced with real text (for example a name) when the message is sent."
+            },
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template."
+            },
+            {
+              "do": "At the top-right, press **New Template**.",
+              "see": "The editor `New Message Template` opens: a form on the left and a live **Preview** on the right.",
+              "shot": "templates-overview",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Keep type **Standard**. Type the name `sop_test_order_update`, choose category **Utility** and language **English (US)**.",
+              "see": "The fields show your choices.",
+              "shot": "templates-editor",
+              "marks": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "do": "Set **Header** to **Text** and type `Order update`.",
+              "see": "The Preview shows the header."
+            },
+            {
+              "do": "Type the body `Hi {{1}}, your order {{2}} has shipped.` and fill the samples `Asha` and `A123`. In **Footer (optional)** type `Thank you`.",
+              "see": "Two sample boxes are filled and the Preview updates.",
+              "shot": "templates-editor-variables",
+              "marks": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "do": "Press **Add Button**, keep the type **Quick Reply** and type the label `Track order`.",
+              "see": "The button shows in the Preview."
+            },
+            {
+              "do": "Press **Save draft**, then close the editor.",
+              "see": "A toast says `Draft saved`. The card is under **Drafts** with `Draft`.",
+              "shot": "templates-editor-footer",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Click **Drafts**, then **Edit** on the card. In the editor press **Submit for Approval**.",
+              "see": "A toast says `Submitted to Meta — typical review time is 24 hours. Status updates automatically.`",
+              "shot": "templates-editor-footer",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "Look at the card, then press its clock button (**History**).",
+              "see": "The card is In review (or Approved/Rejected once Meta answers). History shows `Saved as draft` then `Submitted`."
+            }
+          ],
+          "expected": [
+            "`Draft saved`, card under Drafts with `Draft`.",
+            "On submit: `Submitted to Meta — typical review time is 24 hours. Status updates automatically.`",
+            "The card moves to In review (or Approved/Rejected once Meta answers). History shows `Saved as draft` then `Submitted`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If the submit fails, the template stays a draft with the error on its card: copy that error into Notes."
+        },
+        {
+          "id": "TPL-ED-05",
+          "title": "Image header upload and validation",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that an image header accepts only JPEG or PNG and shows the picture once uploaded.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "The **New Template** editor is open.",
+              "how": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) and press **New Template** at the top-right."
+            },
+            {
+              "text": "You have a PNG file under 5 MB and a GIF file on your computer.",
+              "how": "Any small pictures will do."
+            }
+          ],
+          "data": "A GIF file; a PNG under 5 MB.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "At the top-right, press **New Template**.",
+              "see": "The editor `New Message Template` opens: a form on the left and a live **Preview** on the right.",
+              "shot": "templates-overview",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Open **Header** and choose **Image**.",
+              "see": "An **Upload image** button and a link box appear.",
+              "shot": "templates-header-options"
+            },
+            {
+              "do": "Press **Upload image** and pick the GIF file.",
+              "see": "An error says `Header image must be a JPEG or PNG.`"
+            },
+            {
+              "do": "Press **Upload image** again and pick the PNG file.",
+              "see": "`File uploaded.` appears, the link fills in, a small picture shows and the Preview has an image header."
+            },
+            {
+              "do": "Press **Cancel** at the bottom of the editor, then **Discard** in the question that appears.",
+              "see": "The editor closes. Nothing was saved or sent to Meta.",
+              "shot": "templates-discard"
+            }
+          ],
+          "expected": [
+            "GIF: `Header image must be a JPEG or PNG.`",
+            "PNG: `File uploaded.`, the link fills in and a thumbnail shows; the Preview has an image header.",
+            "Nothing is submitted."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-ED-06",
+          "title": "Edit an approved test template goes back to review",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that editing an approved template locks its type, name and language and sends it back to Meta review.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "An approved test template such as `sop_test_order_update` that no live campaign or automation uses.",
+              "how": "While in review it cannot be sent, so never use a real template."
+            }
+          ],
+          "data": "`sop_test_order_update`",
+          "terms": [
+            {
+              "term": "Hover",
+              "meaning": "Move the mouse over something without clicking."
+            },
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "Search `sop_test_order_update`. Hover over **Edit** at the bottom of the card.",
+              "see": "It says `Editing triggers Meta re-review — status flips to PENDING.`",
+              "shot": "templates-card",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Click **Edit**.",
+              "see": "The editor `Edit Message Template` opens."
+            },
+            {
+              "do": "Look at the type, name and language.",
+              "see": "They are locked with hints: `The type of a submitted template cannot be changed.`, `Name is fixed once a template exists on Meta…`, `Language is fixed once a template exists on Meta.`",
+              "shot": "templates-edit-approved",
+              "marks": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "do": "Change one word in the body and press **Save & Resubmit**.",
+              "see": "A toast says `Edit submitted — Meta typically reviews within 24 hours.`"
+            },
+            {
+              "do": "Look at the card and its **History**.",
+              "see": "The status is `In review`; History shows `Edited`."
+            }
+          ],
+          "expected": [
+            "Type, name and language are locked with their hints.",
+            "Toast `Edit submitted — Meta typically reviews within 24 hours.`",
+            "Status becomes `In review`; History shows `Edited`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-ED-07",
+          "title": "Button limits and order",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that button limits are enforced before anything goes to Meta (at most one phone button).",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "The **New Template** editor is open.",
+              "how": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) and press **New Template** at the top-right."
+            },
+            {
+              "text": "Use only test names that start with `sop_test_`.",
+              "how": "Never touch templates used by live campaigns, flows or automations."
+            }
+          ],
+          "data": "Name `sop_test_buttons`, body `Hi`; URL button `Track` with `https://example.com/{{1}}` and example `123`; two Phone buttons with `+15551234567`.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template."
+            },
+            {
+              "do": "At the top-right, press **New Template**.",
+              "see": "The editor `New Message Template` opens: a form on the left and a live **Preview** on the right.",
+              "shot": "templates-overview",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Keep **Standard**. Type the name `sop_test_buttons` and the body `Hi`.",
+              "see": "The fields are filled.",
+              "shot": "templates-editor",
+              "marks": [
+                1,
+                2,
+                6
+              ]
+            },
+            {
+              "do": "Press **Add Button**, set its type to **URL**, label `Track`, link `https://example.com/{{1}}`.",
+              "see": "An example value box appears. Type `123` in it. An amber note warns that this is still a sample link.",
+              "shot": "templates-editor-variables",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Add two more buttons of type **Phone**, each with a label and `+15551234567`.",
+              "see": "Three buttons are listed."
+            },
+            {
+              "do": "Press **Submit for Approval**.",
+              "see": "It is refused with `At most 1 PHONE_NUMBER button allowed (got 2).` Nothing reaches Meta.",
+              "shot": "templates-editor-footer",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "Press **Cancel** at the bottom of the editor, then **Discard** in the question that appears.",
+              "see": "The editor closes. Nothing was saved or sent to Meta.",
+              "shot": "templates-discard"
+            }
+          ],
+          "expected": [
+            "A URL with `{{1}}` shows the example value box and the amber sample-link warning.",
+            "Submit is refused with `At most 1 PHONE_NUMBER button allowed (got 2).` and nothing reaches Meta.",
+            "**Save draft** would accept it: drafts check only name, language, category and type."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. Do not press Submit again after changing the buttons; this test must never create a template at Meta."
+        }
+      ],
+      "shots": [
+        "templates-editor",
+        "templates-editor-variables",
+        "templates-editor-footer",
+        "templates-header-options",
+        "templates-discard",
+        "templates-edit-approved"
+      ]
+    },
+    {
+      "id": "kinds",
+      "title": "Carousel, Authentication and Limited-time offer",
+      "intro": "Three special template types have their own fields in the editor.",
+      "controls": [
+        {
+          "name": "Carousel: Cards (n of 10)",
+          "where": "Editor, Carousel type",
+          "what": "`A short message followed by 2 to 10 swipeable cards, each with media and buttons.` Card media type `Image` or `Video` (same for all cards), **Add card** (up to 10).",
+          "notes": [
+            "`Every card uses the same media type and the same buttons, in the same order.`"
+          ]
+        },
+        {
+          "name": "Carousel: Buttons on every card",
+          "where": "Editor, Carousel",
+          "what": "1 or 2 button slots shared by all cards; each slot's type is `Quick Reply`, `URL` or `Phone`. **Add Button** adds a slot to every card; × removes it (at least one stays)."
+        },
+        {
+          "name": "Carousel: Card n",
+          "where": "Editor, one box per card",
+          "what": "**Upload image/video** or a media link, card text (up to 160 characters) with sample boxes, and the label and value for each button slot. × removes the card (at least 2 stay; disabled while a file uploads)."
+        },
+        {
+          "name": "Authentication fields",
+          "where": "Editor, Authentication type",
+          "what": "`WhatsApp writes and translates the message for you. Choose how the code is shown.` Switch `Add a warning not to share the code`, `Code expires after (minutes)` (optional, 1 to 90, shown as a footer), `Copy button text` (placeholder `Copy code`).",
+          "notes": [
+            "The code is delivered with a copy-code (OTP) button. No header, body text, footer or other buttons.",
+            "The Authentication category is used only by this type."
+          ]
+        },
+        {
+          "name": "Limited-time offer fields",
+          "where": "Editor, Limited-time offer type",
+          "what": "`Offer headline` (up to 16 characters, for example `Weekend deal`) and switch `Show a countdown to when the offer ends`. `With a countdown, add a copy-code button. You set the end time when you send.`",
+          "notes": [
+            "Starts with one URL button. Up to 2 buttons (URL, Copy Code). No footer."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "TPL-KIND-01",
+          "title": "Carousel keeps buttons in line across cards",
+          "level": "complex",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that a carousel keeps the same buttons on every card and keeps at least 2 cards.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "The **New Template** editor is open.",
+              "how": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) and press **New Template** at the top-right."
+            }
+          ],
+          "data": "None.",
+          "terms": [
+            {
+              "term": "Carousel",
+              "meaning": "A template with a short message followed by 2 to 10 swipeable cards, each with a picture or video and buttons."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "At the top-right, press **New Template**.",
+              "see": "The editor `New Message Template` opens: a form on the left and a live **Preview** on the right.",
+              "shot": "templates-overview",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "At the top of the form, under template type, choose **Carousel**.",
+              "see": "Category is fixed to Marketing and there are 2 cards to start.",
+              "shot": "templates-type-carousel"
+            },
+            {
+              "do": "Press **Add card**.",
+              "see": "There are now 3 cards."
+            },
+            {
+              "do": "In `Buttons on every card` press **Add Button** and set slot 2 to **URL**.",
+              "see": "Every card shows two button rows; the second is a URL row."
+            },
+            {
+              "do": "Remove a card with its × until there are 2, then try to remove another.",
+              "see": "With 2 cards the × is disabled."
+            },
+            {
+              "do": "Press **Cancel** at the bottom of the editor, then **Discard** in the question that appears.",
+              "see": "The editor closes. Nothing was saved or sent to Meta.",
+              "shot": "templates-discard"
+            }
+          ],
+          "expected": [
+            "Category is fixed to Marketing; there are 2 cards to start, then 3.",
+            "Every card shows two button rows, the second a URL row.",
+            "With 2 cards the remove (×) is disabled."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-KIND-02",
+          "title": "Authentication template fields and preview",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check the Authentication template fields and its preview with the copy-code button.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "The **New Template** editor is open.",
+              "how": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) and press **New Template** at the top-right."
+            }
+          ],
+          "data": "Expiry `10`, button text `Copy code`.",
+          "terms": [
+            {
+              "term": "Authentication template",
+              "meaning": "A template that sends a one-time code (for logins). WhatsApp writes the text itself."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "At the top-right, press **New Template**.",
+              "see": "The editor `New Message Template` opens: a form on the left and a live **Preview** on the right.",
+              "shot": "templates-overview",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Under template type, choose **Authentication**.",
+              "see": "Category shows Authentication and cannot be changed. There is no header, body or buttons section.",
+              "shot": "templates-type-authentication"
+            },
+            {
+              "do": "Set **Code expires after (minutes)** to `10` and **Copy button text** to `Copy code`.",
+              "see": "The fields show your values."
+            },
+            {
+              "do": "Look at the **Preview** on the right.",
+              "see": "It shows a code message, the security line (while the switch is on), `This code expires in 10 minutes.` and a `Copy code` button."
+            },
+            {
+              "do": "Press **Cancel** at the bottom of the editor, then **Discard** in the question that appears.",
+              "see": "The editor closes. Nothing was saved or sent to Meta.",
+              "shot": "templates-discard"
+            }
+          ],
+          "expected": [
+            "Category shows Authentication and cannot be changed; there is no header, body or buttons section.",
+            "The Preview shows a code message, the security line (switch on), `This code expires in 10 minutes.` and a `Copy code` button."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-KIND-03",
+          "title": "Limited-time offer limits",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check the limits of the Limited-time offer type: short headline, few header options, at most 2 buttons, no footer.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "The **New Template** editor is open.",
+              "how": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) and press **New Template** at the top-right."
+            }
+          ],
+          "data": "Headline `Huge weekend sale!!!` (20 characters).",
+          "terms": [
+            {
+              "term": "Limited-time offer",
+              "meaning": "A marketing template with a short offer headline and optionally a countdown."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "At the top-right, press **New Template**.",
+              "see": "The editor `New Message Template` opens: a form on the left and a live **Preview** on the right.",
+              "shot": "templates-overview",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Under template type, choose **Limited-time offer**.",
+              "see": "The `Offer headline` field and a countdown switch appear.",
+              "shot": "templates-type-offer"
+            },
+            {
+              "do": "Type `Huge weekend sale!!!` in **Offer headline**.",
+              "see": "The text stops at 16 characters."
+            },
+            {
+              "do": "Open **Header** and look at the choices.",
+              "see": "Only None, Image and Video are offered."
+            },
+            {
+              "do": "Look at **Buttons** and press **Add Button**.",
+              "see": "A URL button is already there; after one more, **Add Button** stops (2 at most)."
+            },
+            {
+              "do": "Look for a Footer field.",
+              "see": "There is none."
+            },
+            {
+              "do": "Press **Cancel** at the bottom of the editor, then **Discard** in the question that appears.",
+              "see": "The editor closes. Nothing was saved or sent to Meta.",
+              "shot": "templates-discard"
+            }
+          ],
+          "expected": [
+            "The headline stops at 16 characters.",
+            "Header offers only None, Image, Video; a URL button is already there and **Add Button** stops at 2.",
+            "No Footer field."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        }
+      ],
+      "shots": [
+        "templates-type-carousel",
+        "templates-type-authentication",
+        "templates-type-offer"
+      ]
+    },
+    {
+      "id": "library-ai",
+      "title": "Start from library and Write with AI",
+      "intro": "Two ways to get a first draft. Both only fill the editor; nothing is saved or submitted until you press Save draft or Submit.",
+      "controls": [
+        {
+          "name": "Start from library",
+          "where": "Header, admins",
+          "what": "Opens `Template library`: ready-written templates with `Search templates`, industry chips (`All industries` …), category chips (`All categories`, Marketing, Utility), a preview of each, and **Use this**, which opens the editor prefilled.",
+          "notes": [
+            "Library buttons use sample links (`example.com`) and numbers (`+10000000000`); the editor warns until you replace them.",
+            "`Could not load the template library.` with **Retry** on failure."
+          ]
+        },
+        {
+          "name": "Write with AI",
+          "where": "Header, admins",
+          "what": "Opens `Write a template with AI`: `What should this message do?` (required, up to 500 characters), `Tone` (Friendly, Professional, Urgent, Playful), `Category` (Marketing or Utility), `Language`, `Business name or context (optional)` (up to 200 characters), switch `Suggest buttons`.",
+          "notes": [
+            "**Write draft** (then **Write another draft**) shows `Template name: …` and a preview with `Check the wording and sample values before you submit.`",
+            "**Use this draft** opens the editor prefilled; **Cancel** closes.",
+            "Without an AI provider: `AI is not set up yet` with **Open Agent setup**.",
+            "Uses the workspace's AI allowance and is rate limited per member and per workspace."
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "id": "TPL-LIB-01",
+          "title": "Library template fills the editor and warns about sample links",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that a library template fills the editor and warns about its sample link before you submit.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            }
+          ],
+          "data": "Any library entry with a link button.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "At the top-right, press **Start from library**.",
+              "see": "The `Template library` opens with a search box, industry chips and a preview of each template.",
+              "shot": "templates-overview",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "Find a template with a link button and press its **Use this**.",
+              "see": "The editor opens with name, body, samples and buttons filled in.",
+              "shot": "templates-library",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "Look at the URL button in the form.",
+              "see": "An amber note says `This is still the sample link (example.com). Replace it with your own URL before submitting.`"
+            },
+            {
+              "do": "Press **Cancel** at the bottom of the editor, then **Discard** in the question that appears.",
+              "see": "The editor closes. Nothing was saved or sent to Meta.",
+              "shot": "templates-discard"
+            }
+          ],
+          "expected": [
+            "The editor opens with name, body, samples and buttons filled.",
+            "The URL button shows `This is still the sample link (example.com). Replace it with your own URL before submitting.`",
+            "Nothing was saved."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-LIB-02",
+          "title": "Write with AI produces a draft to review",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that **Write with AI** writes a draft for you to review, without saving or submitting it.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "An AI provider is set up.",
+              "how": "Ask your admin. Without it the dialog says `AI is not set up yet`."
+            }
+          ],
+          "data": "Goal `remind customers their appointment is tomorrow and let them confirm`, Tone Friendly, Category Utility, Suggest buttons on.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "At the top-right, press **Write with AI**.",
+              "see": "The dialog `Write a template with AI` opens.",
+              "shot": "templates-overview",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Type the goal from **Data** in `What should this message do?`. Choose Tone **Friendly**, Category **Utility** and turn **Suggest buttons** on.",
+              "see": "The fields show your choices.",
+              "shot": "templates-write-ai",
+              "marks": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "do": "Press **Write draft**.",
+              "see": "It shows `Writing...`, then `Template name: …` and a preview.",
+              "shot": "templates-write-ai",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Press **Use this draft**.",
+              "see": "The editor opens filled in. Nothing is saved or submitted."
+            },
+            {
+              "do": "Press **Cancel** at the bottom of the editor, then **Discard** in the question that appears.",
+              "see": "The editor closes. Nothing was saved or sent to Meta.",
+              "shot": "templates-discard"
+            }
+          ],
+          "expected": [
+            "`Writing...` then a draft name and preview.",
+            "The editor opens prefilled; nothing is saved or submitted."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If AI is not set up, mark **Blocked**."
+        },
+        {
+          "id": "TPL-LIB-03",
+          "title": "Write with AI needs a goal",
+          "level": "simple",
+          "roles": [
+            "Admin"
+          ],
+          "sends": false,
+          "severity": "medium",
+          "goal": "Check that **Write with AI** cannot start without a real goal.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin or owner.",
+              "how": "Only admins see **New Template**, **Sync from Meta**, **Start from library** and **Write with AI** at the top-right. If you do not, ask the owner to give your test login the Admin role."
+            },
+            {
+              "text": "**Write with AI** is open.",
+              "how": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) and press **Write with AI**."
+            }
+          ],
+          "data": "Only spaces.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "Press **Write with AI** and leave the goal empty.",
+              "see": "**Write draft** is greyed out and `Your draft will appear here.` is shown.",
+              "shot": "templates-write-ai",
+              "marks": [
+                1,
+                4
+              ]
+            },
+            {
+              "do": "Type only spaces in the goal.",
+              "see": "**Write draft** stays greyed out."
+            },
+            {
+              "do": "Press Escape to close the dialog.",
+              "see": "The dialog closes."
+            }
+          ],
+          "expected": [
+            "**Write draft** stays disabled.",
+            "`Your draft will appear here.` is shown."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        }
+      ],
+      "shots": [
+        "templates-library",
+        "templates-write-ai"
+      ]
+    },
+    {
+      "id": "usage",
+      "title": "Using templates: Inbox, Campaigns, Flows, Automations and the WABA rule",
+      "intro": "Only **Approved** templates can be sent. Every send checks that the template belongs to the same WABA as the sending number.",
+      "controls": [
+        {
+          "name": "Inbox template picker",
+          "where": "[Inbox composer](#inbox/rich)",
+          "what": "Lists approved templates to send in a conversation, for example when the 24-hour window is closed. The agent fills the variables before sending."
+        },
+        {
+          "name": "Campaigns",
+          "where": "Campaigns → Broadcasts (new broadcast, step 1) and API campaigns",
+          "what": "Choose an approved template. The `Send from` list shows only numbers in the template's WABA: `Only numbers in the template's WhatsApp Business Account are listed.`"
+        },
+        {
+          "name": "Flows and automations",
+          "where": "Automation builder and flow steps",
+          "what": "A send-template action lists approved templates. A paused, disabled or deleted template makes those sends fail until it is replaced."
+        },
+        {
+          "name": "WABA match rule",
+          "where": "Every template send",
+          "what": "A template stamped with another WABA than the sending number is refused: `This template belongs to a different WhatsApp Business account than the sending number. Choose a template from that number’s account.`",
+          "notes": [
+            "The template list shows templates of all WABAs together, and the Inbox picker does not filter by number, so this error is the usual sign of a multi-WABA mix-up."
+          ]
+        },
+        {
+          "name": "Opted-out contacts",
+          "where": "Sends to contacts",
+          "what": "Marketing templates must not go to contacts who opted out of WhatsApp marketing (red crossed bell in the Inbox)."
+        }
+      ],
+      "tests": [
+        {
+          "id": "TPL-USE-01",
+          "title": "Send an approved template from the Inbox to yourself",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": true,
+          "severity": "critical",
+          "goal": "Check that an approved template can be sent from the Inbox to your own phone with its variables filled.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent (or above).",
+              "how": "Your name and role are at the bottom-left. Ask your admin if you are not sure."
+            },
+            {
+              "text": "You have your own test phone with WhatsApp and a chat with the business in the Inbox.",
+              "how": "From your test phone send `hi` to the business WhatsApp number once. Use only your own test phone and chat, never a real customer."
+            },
+            {
+              "text": "An approved Utility test template exists.",
+              "how": "On Templates click **Approved** and **Utility**. Note one template with variables."
+            }
+          ],
+          "data": "Your own test contact.",
+          "terms": [
+            {
+              "term": "Message template",
+              "meaning": "A message Meta (WhatsApp) approved in advance. It is the only way to write first, or after the 24-hour window has closed."
+            },
+            {
+              "term": "Variable",
+              "meaning": "A placeholder like `{{1}}` that is replaced with real text (for example a name) when the message is sent."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/inbox](https://app.bodhinoxconnect.in/inbox) in your browser and click your own test chat.",
+              "see": "Your chat opens."
+            },
+            {
+              "do": "Open the template list from the message box (**Send template**). Warning: a template without placeholders is sent as soon as you click it, so click only the test template you chose.",
+              "see": "Only approved templates are listed."
+            },
+            {
+              "do": "Click your test template and fill in its variables.",
+              "see": "The values show in the preview."
+            },
+            {
+              "do": "Send it.",
+              "see": "The message arrives on your phone with the variables filled."
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates), reload, and press the bar-chart button (**Analytics**) on that template.",
+              "see": "The `Sent` count went up.",
+              "shot": "templates-analytics"
+            }
+          ],
+          "expected": [
+            "Only approved templates are listed.",
+            "The message arrives on your phone with the variables filled.",
+            "The template's Analytics `Sent` count goes up (after a refresh)."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you have no test phone or no approved template, mark **Blocked** and say what was missing."
+        },
+        {
+          "id": "TPL-USE-02",
+          "title": "Pending and draft templates cannot be picked",
+          "level": "simple",
+          "roles": [
+            "Agent"
+          ],
+          "sends": false,
+          "severity": "high",
+          "goal": "Check that templates still in review and drafts cannot be picked for sending.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent (or above).",
+              "how": "Your name and role are at the bottom-left. Ask your admin if you are not sure."
+            },
+            {
+              "text": "A template **In review** and a **Draft** exist.",
+              "how": "On Templates, the **In review** and **Drafts** chips each show at least 1. Note their names."
+            },
+            {
+              "text": "You have your own test phone with WhatsApp and a chat with the business in the Inbox.",
+              "how": "From your test phone send `hi` to the business WhatsApp number once. Use only your own test phone and chat, never a real customer."
+            }
+          ],
+          "data": "None.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/templates](https://app.bodhinoxconnect.in/templates) in your browser. Sign in if it asks.",
+              "see": "The **Templates** tab of Campaigns opens with the status chips, category chips and one card per template.",
+              "shot": "templates-overview"
+            },
+            {
+              "do": "Click **In review** and note a name, then click **Drafts** and note a name.",
+              "see": "You have two names to look for.",
+              "shot": "templates-overview",
+              "marks": [
+                6
+              ]
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/inbox](https://app.bodhinoxconnect.in/inbox), click your own test chat and open the template list (**Send template**). Do not click any template: one without placeholders is sent at once.",
+              "see": "The list opens."
+            },
+            {
+              "do": "Look for the two names.",
+              "see": "Neither is in the list."
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/broadcasts/new](https://app.bodhinoxconnect.in/broadcasts/new) and look at the template step. Do not send.",
+              "see": "Neither name is in the list."
+            }
+          ],
+          "expected": [
+            "Neither list contains the In review or Draft template."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**."
+        },
+        {
+          "id": "TPL-USE-03",
+          "title": "Template from another WABA is refused (multi-WABA test workspace)",
+          "level": "complex",
+          "roles": [
+            "Agent"
+          ],
+          "sends": true,
+          "severity": "critical",
+          "goal": "Check that a template from another WhatsApp Business Account is refused, with a clear message.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent (or above).",
+              "how": "Your name and role are at the bottom-left. Ask your admin if you are not sure."
+            },
+            {
+              "text": "You have your own test phone with WhatsApp and a chat with the business in the Inbox.",
+              "how": "From your test phone send `hi` to the business WhatsApp number once. Use only your own test phone and chat, never a real customer."
+            },
+            {
+              "text": "A test workspace with numbers A and B in two different WABAs, each with approved templates.",
+              "how": "Use a separate multi-WABA test workspace. Ask your admin."
+            },
+            {
+              "text": "A test chat between your own phone and number A.",
+              "how": "From your test phone send `hi` to number A."
+            }
+          ],
+          "data": "Your own test contact.",
+          "terms": [
+            {
+              "term": "WABA",
+              "meaning": "WhatsApp Business Account. Templates belong to one WABA and can only be sent from numbers in that same WABA."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/inbox](https://app.bodhinoxconnect.in/inbox) and click your own test chat on number A.",
+              "see": "Your chat opens."
+            },
+            {
+              "do": "Open the template list (**Send template**) and pick an approved template that belongs to number B's WABA. Warning: a template without placeholders is sent as soon as you click it.",
+              "see": "The send is refused: `This template belongs to a different WhatsApp Business account than the sending number. …`"
+            },
+            {
+              "do": "Pick a template from number A's WABA and send it.",
+              "see": "It arrives on your phone."
+            }
+          ],
+          "expected": [
+            "The first send is refused with `This template belongs to a different WhatsApp Business account than the sending number. …`",
+            "The second arrives on your phone."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you have no multi-WABA test workspace, mark **Blocked**."
+        }
+      ],
+      "shots": [
+        "templates-card",
+        "templates-analytics"
+      ]
+    }
   ]
 }

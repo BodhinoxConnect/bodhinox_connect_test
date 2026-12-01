@@ -13,131 +13,959 @@
       "How to use this guide: tests here change real access. Run them on a test workspace or with the owner's agreement, use test logins you control, and undo every change (set the role back, remove the test member, revoke test invitations, delete test teams)."
     ],
     "users": [
-      { "role": "Owner", "uses": "One per workspace. Full control, including billing, deleting the workspace and changing the Admin column of Feature permissions. Cannot be demoted, removed or leave." },
-      { "role": "Admin", "uses": "Invites people, changes roles (except the owner), removes members, edits teams, masks phone numbers, restricts features for agents and viewers, reads the audit log, and changes workspace settings." },
-      { "role": "Agent", "uses": "Does the daily work: replies, assigns, creates contacts, deals, orders and campaigns. Sees the roster read-only; cannot invite or change settings." },
-      { "role": "Viewer", "uses": "Read-only across the app. Sees the roster read-only." },
-      { "role": "Support engineer", "uses": "Explains why a person cannot see or do something (role, feature permission, phone masking, team visibility), helps re-invite people, and uses the audit log to find out who changed a role or setting and when." }
+      {
+        "role": "Owner",
+        "uses": "One per workspace. Full control, including billing, deleting the workspace and changing the Admin column of Feature permissions. Cannot be demoted, removed or leave."
+      },
+      {
+        "role": "Admin",
+        "uses": "Invites people, changes roles (except the owner), removes members, edits teams, masks phone numbers, restricts features for agents and viewers, reads the audit log, and changes workspace settings."
+      },
+      {
+        "role": "Agent",
+        "uses": "Does the daily work: replies, assigns, creates contacts, deals, orders and campaigns. Sees the roster read-only; cannot invite or change settings."
+      },
+      {
+        "role": "Viewer",
+        "uses": "Read-only across the app. Sees the roster read-only."
+      },
+      {
+        "role": "Support engineer",
+        "uses": "Explains why a person cannot see or do something (role, feature permission, phone masking, team visibility), helps re-invite people, and uses the audit log to find out who changed a role or setting and when."
+      }
     ],
     "layout": [
-      { "name": "Tabs and seats", "text": "At the top: **Members (n)**, **Groups (n)**, **Permissions** (owners and admins only), and on the right `N of M seats used on the <plan> plan`." },
-      { "name": "Members tab", "text": "Title `Team members`, **Invite member** (admins and owners), the roster with presence footer, then **Pending invitations** (admins and owners)." },
-      { "name": "Groups tab", "text": "The `Teams` list with **Add team**, each team with its members and a more menu (Edit, Delete). Owners and admins only." },
-      { "name": "Permissions tab", "text": "`Feature permissions`: a table of features against the roles Owner, Admin, Agent, Viewer with switches." },
-      { "name": "Audit log", "text": "Settings → Account → **Audit log** (`/settings?tab=audit-log`; the old `/settings/audit-log` address redirects there). Search, person filter, category chips, More filters, the list, Load more and Export." }
+      {
+        "name": "Tabs and seats",
+        "text": "At the top: **Members (n)**, **Groups (n)**, **Permissions** (owners and admins only), and on the right `N of M seats used on the <plan> plan`."
+      },
+      {
+        "name": "Members tab",
+        "text": "Title `Team members`, **Invite member** (admins and owners), the roster with presence footer, then **Pending invitations** (admins and owners)."
+      },
+      {
+        "name": "Groups tab",
+        "text": "The `Teams` list with **Add team**, each team with its members and a more menu (Edit, Delete). Owners and admins only."
+      },
+      {
+        "name": "Permissions tab",
+        "text": "`Feature permissions`: a table of features against the roles Owner, Admin, Agent, Viewer with switches."
+      },
+      {
+        "name": "Audit log",
+        "text": "Settings → Account → **Audit log** (`/settings?tab=audit-log`; the old `/settings/audit-log` address redirects there). Search, person filter, category chips, More filters, the list, Load more and Export."
+      }
     ],
     "glossary": [
-      { "term": "Role", "meaning": "Owner, Admin, Agent or Viewer, ranked in that order. A person has one role per workspace." },
-      { "term": "Invitation link", "meaning": "A one-time link (`/join/<token>`) for one person with a fixed role. Valid for 1, 7 or 30 days. Shown only once when created." },
-      { "term": "Seat", "meaning": "One member or one open (not accepted, not expired) invitation. The plan limits the number of seats." },
-      { "term": "Team (Group)", "meaning": "A named set of members. Routing rules can send chats to a team, members can use the Inbox's My team view, and restricted visibility uses teams." },
-      { "term": "Phone masking", "meaning": "A per-member switch that hides customers' phone numbers from an agent or viewer, for example `+91 98•••••210`." },
-      { "term": "Feature permission", "meaning": "A switch that takes one feature (for example Export contacts) away from a whole role. It can only remove what the role has by default." },
-      { "term": "Presence", "meaning": "Online (active now), Away (tab hidden or no input for 5 minutes) or Offline (no signal for about 75 seconds)." },
-      { "term": "Audit log", "meaning": "The list of important changes in the workspace (who, what, when), with identifiers and counts only, never message content." }
+      {
+        "term": "Role",
+        "meaning": "Owner, Admin, Agent or Viewer, ranked in that order. A person has one role per workspace."
+      },
+      {
+        "term": "Invitation link",
+        "meaning": "A one-time link (`/join/<token>`) for one person with a fixed role. Valid for 1, 7 or 30 days. Shown only once when created."
+      },
+      {
+        "term": "Seat",
+        "meaning": "One member or one open (not accepted, not expired) invitation. The plan limits the number of seats."
+      },
+      {
+        "term": "Team (Group)",
+        "meaning": "A named set of members. Routing rules can send chats to a team, members can use the Inbox's My team view, and restricted visibility uses teams."
+      },
+      {
+        "term": "Phone masking",
+        "meaning": "A per-member switch that hides customers' phone numbers from an agent or viewer, for example `+91 98•••••210`."
+      },
+      {
+        "term": "Feature permission",
+        "meaning": "A switch that takes one feature (for example Export contacts) away from a whole role. It can only remove what the role has by default."
+      },
+      {
+        "term": "Presence",
+        "meaning": "Online (active now), Away (tab hidden or no input for 5 minutes) or Offline (no signal for about 75 seconds)."
+      },
+      {
+        "term": "Audit log",
+        "meaning": "The list of important changes in the workspace (who, what, when), with identifiers and counts only, never message content."
+      }
     ],
     "connections": [
-      { "module": "Getting started", "how": "Invitation links lead to the sign-up, sign-in and join pages. See [Sign up and invitations](#getting-started/sign-up) and [Workspaces](#getting-started/workspaces)." },
-      { "module": "Inbox", "how": "Assignment lists members; teams feed routing rules, the My team view and restricted visibility; masked members see masked numbers; viewers cannot reply. See [Inbox: roles and masking](#inbox/access) and [Inbox: routing](#inbox/rules)." },
-      { "module": "Settings", "how": "Plan & usage sets the seat limit. Inbox settings use teams for routing and visibility. Privacy & access has Leave workspace and Delete workspace." },
-      { "module": "Campaigns, Automation, Templates, Store, Payments, Appointments, AI", "how": "Feature permissions can switch off sending campaigns, publishing flows and automations, submitting templates, refunds, stock changes, booking management and AI features per role." },
-      { "module": "Home", "how": "The Team replies table lists every member; `Invite a teammate` is a setup step." }
+      {
+        "module": "Getting started",
+        "how": "Invitation links lead to the sign-up, sign-in and join pages. See [Sign up and invitations](#getting-started/sign-up) and [Workspaces](#getting-started/workspaces)."
+      },
+      {
+        "module": "Inbox",
+        "how": "Assignment lists members; teams feed routing rules, the My team view and restricted visibility; masked members see masked numbers; viewers cannot reply. See [Inbox: roles and masking](#inbox/access) and [Inbox: routing](#inbox/rules)."
+      },
+      {
+        "module": "Settings",
+        "how": "Plan & usage sets the seat limit. Inbox settings use teams for routing and visibility. Privacy & access has Leave workspace and Delete workspace."
+      },
+      {
+        "module": "Campaigns, Automation, Templates, Store, Payments, Appointments, AI",
+        "how": "Feature permissions can switch off sending campaigns, publishing flows and automations, submitting templates, refunds, stock changes, booking management and AI features per role."
+      },
+      {
+        "module": "Home",
+        "how": "The Team replies table lists every member; `Invite a teammate` is a setup step."
+      }
     ],
     "settings": [
-      { "setting": "Seats (team members)", "where": "Settings → Plan & usage", "effect": "How many members plus open invitations the workspace may have. A new invitation is refused when the plan is full." },
-      { "setting": "Agent visibility", "where": "Settings → Inbox → visibility", "effect": "When restricted, agents see only chats for themselves and their teams. See [Inbox access](#inbox/access)." },
-      { "setting": "Routing rules", "where": "Settings → Inbox → routing", "effect": "Can assign new chats to a team. Deleting a team makes those rules stop matching." },
-      { "setting": "Phone masking (per member)", "where": "Team members → member's more menu", "effect": "Hides customers' numbers from that agent or viewer everywhere." },
-      { "setting": "Feature permissions (per role)", "where": "Team members → Permissions", "effect": "Removes chosen features from a role." }
+      {
+        "setting": "Seats (team members)",
+        "where": "Settings → Plan & usage",
+        "effect": "How many members plus open invitations the workspace may have. A new invitation is refused when the plan is full."
+      },
+      {
+        "setting": "Agent visibility",
+        "where": "Settings → Inbox → visibility",
+        "effect": "When restricted, agents see only chats for themselves and their teams. See [Inbox access](#inbox/access)."
+      },
+      {
+        "setting": "Routing rules",
+        "where": "Settings → Inbox → routing",
+        "effect": "Can assign new chats to a team. Deleting a team makes those rules stop matching."
+      },
+      {
+        "setting": "Phone masking (per member)",
+        "where": "Team members → member's more menu",
+        "effect": "Hides customers' numbers from that agent or viewer everywhere."
+      },
+      {
+        "setting": "Feature permissions (per role)",
+        "where": "Team members → Permissions",
+        "effect": "Removes chosen features from a role."
+      }
     ]
   },
   "roles": {
-    "columns": ["Owner", "Admin", "Agent", "Viewer"],
+    "columns": [
+      "Owner",
+      "Admin",
+      "Agent",
+      "Viewer"
+    ],
     "rows": [
-      { "action": "See the Team members roster and presence", "values": ["Yes", "Yes", "Yes", "Yes"] },
-      { "action": "Invite members, see and revoke pending invitations", "values": ["Yes", "Yes", "No", "No"], "note": "Invitations can be for Admin, Agent or Viewer, never Owner." },
-      { "action": "Change another member's role", "values": ["Yes", "Yes", "No", "No"], "note": "Never the owner's row or your own row. An admin can change another admin." },
-      { "action": "Remove a member", "values": ["Yes", "Yes", "No", "No"], "note": "Never the owner or yourself." },
-      { "action": "Transfer ownership", "values": ["Owner only (no button in the app)", "No", "No", "No"], "note": "The server supports it but there is no screen; escalate to engineering." },
-      { "action": "Mask a member's phone numbers", "values": ["Yes", "Yes", "No", "No"], "note": "Only agents and viewers can be masked." },
-      { "action": "Groups tab: create, edit, delete teams", "values": ["Yes", "Yes", "No", "No"], "note": "Agents and viewers see an empty Groups tab." },
-      { "action": "Permissions tab: restrict Agent and Viewer features", "values": ["Yes", "Yes", "No", "No"] },
-      { "action": "Permissions tab: restrict Admin features", "values": ["Yes", "No", "No", "No"] },
-      { "action": "Read and export the audit log", "values": ["Yes", "Yes", "No", "No"], "note": "Others get `Only admins and owners can view the audit log.`" },
-      { "action": "Change workspace settings (Settings sections)", "values": ["Yes", "Yes", "No", "No"] },
-      { "action": "Manage plan and billing", "values": ["Yes", "Yes (unless restricted)", "No", "No"] },
-      { "action": "Delete the workspace", "values": ["Yes", "No", "No", "No"] },
-      { "action": "Leave the workspace", "values": ["No", "Yes", "Yes", "Yes"] },
-      { "action": "Reply to customers, assign, resolve, use the composer", "values": ["Yes", "Yes", "Yes", "No"] },
-      { "action": "Create and edit contacts, deals, orders", "values": ["Yes", "Yes", "Yes", "No"] },
-      { "action": "Send and schedule campaigns; publish flows and automations", "values": ["Yes", "Yes", "Yes (unless restricted)", "No"] },
-      { "action": "Export contacts; submit templates to WhatsApp; refunds; stock changes; replay failed flows", "values": ["Yes", "Yes (unless restricted)", "No", "No"] },
-      { "action": "AI summaries, suggested replies and drafts", "values": ["Yes", "Yes", "Yes (unless restricted)", "No"] },
-      { "action": "Read Inbox, contacts, analytics and reports", "values": ["Yes", "Yes", "Yes", "Yes"], "note": "Restricted visibility can hide other teams' chats from agents." },
-      { "action": "Always see full customer phone numbers", "values": ["Yes", "Yes", "Unless masked", "Unless masked"] }
+      {
+        "action": "See the Team members roster and presence",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      },
+      {
+        "action": "Invite members, see and revoke pending invitations",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Invitations can be for Admin, Agent or Viewer, never Owner."
+      },
+      {
+        "action": "Change another member's role",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Never the owner's row or your own row. An admin can change another admin."
+      },
+      {
+        "action": "Remove a member",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Never the owner or yourself."
+      },
+      {
+        "action": "Transfer ownership",
+        "values": [
+          "Owner only (no button in the app)",
+          "No",
+          "No",
+          "No"
+        ],
+        "note": "The server supports it but there is no screen; escalate to engineering."
+      },
+      {
+        "action": "Mask a member's phone numbers",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Only agents and viewers can be masked."
+      },
+      {
+        "action": "Groups tab: create, edit, delete teams",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Agents and viewers see an empty Groups tab."
+      },
+      {
+        "action": "Permissions tab: restrict Agent and Viewer features",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "action": "Permissions tab: restrict Admin features",
+        "values": [
+          "Yes",
+          "No",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "action": "Read and export the audit log",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        "note": "Others get `Only admins and owners can view the audit log.`"
+      },
+      {
+        "action": "Change workspace settings (Settings sections)",
+        "values": [
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "action": "Manage plan and billing",
+        "values": [
+          "Yes",
+          "Yes (unless restricted)",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "action": "Delete the workspace",
+        "values": [
+          "Yes",
+          "No",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "action": "Leave the workspace",
+        "values": [
+          "No",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      },
+      {
+        "action": "Reply to customers, assign, resolve, use the composer",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Create and edit contacts, deals, orders",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No"
+        ]
+      },
+      {
+        "action": "Send and schedule campaigns; publish flows and automations",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes (unless restricted)",
+          "No"
+        ]
+      },
+      {
+        "action": "Export contacts; submit templates to WhatsApp; refunds; stock changes; replay failed flows",
+        "values": [
+          "Yes",
+          "Yes (unless restricted)",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "action": "AI summaries, suggested replies and drafts",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes (unless restricted)",
+          "No"
+        ]
+      },
+      {
+        "action": "Read Inbox, contacts, analytics and reports",
+        "values": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes"
+        ],
+        "note": "Restricted visibility can hide other teams' chats from agents."
+      },
+      {
+        "action": "Always see full customer phone numbers",
+        "values": [
+          "Yes",
+          "Yes",
+          "Unless masked",
+          "Unless masked"
+        ]
+      }
     ]
   },
+  "shots": [
+    {
+      "id": "team-roles-members",
+      "file": "team-roles-members.webp",
+      "title": "Settings → Team members (Members tab)",
+      "caption": "The roster. Member names and emails in these pictures are made up; photos are blurred.",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Team members (settings menu)"
+        },
+        {
+          "n": 2,
+          "name": "Members tab"
+        },
+        {
+          "n": 3,
+          "name": "Groups tab"
+        },
+        {
+          "n": 4,
+          "name": "Permissions tab",
+          "what": "Owners and admins only."
+        },
+        {
+          "n": 5,
+          "name": "Invite member",
+          "what": "Owners and admins only."
+        },
+        {
+          "n": 6,
+          "name": "Role menu",
+          "what": "On other members' rows, for owners and admins."
+        },
+        {
+          "n": 7,
+          "name": "More actions",
+          "what": "The three-dots button on a row."
+        }
+      ]
+    },
+    {
+      "id": "team-roles-pending",
+      "file": "team-roles-pending.webp",
+      "title": "Presence footer and Pending invitations",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Presence footer",
+          "what": "N online, N away, N offline."
+        },
+        {
+          "n": 2,
+          "name": "Pending invitations",
+          "what": "Open invitation links; empty here."
+        }
+      ]
+    },
+    {
+      "id": "team-roles-role-menu",
+      "file": "team-roles-role-menu.webp",
+      "title": "Role menu opened on a member row",
+      "caption": "Admin, Agent and Viewer. Owner is never in the list.",
+      "legend": []
+    },
+    {
+      "id": "team-roles-more-menu",
+      "file": "team-roles-more-menu.webp",
+      "title": "More actions menu on a viewer's row",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Mask phone numbers",
+          "what": "Only on agent and viewer rows."
+        },
+        {
+          "n": 2,
+          "name": "Remove member"
+        }
+      ]
+    },
+    {
+      "id": "team-roles-remove-dialog",
+      "file": "team-roles-remove-dialog.webp",
+      "title": "Remove member confirmation",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Cancel"
+        },
+        {
+          "n": 2,
+          "name": "Remove member",
+          "what": "Confirms the removal."
+        }
+      ]
+    },
+    {
+      "id": "team-roles-invite-dialog",
+      "file": "team-roles-invite-dialog.webp",
+      "title": "Invite a teammate",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Role",
+          "what": "Agent is the default."
+        },
+        {
+          "n": 2,
+          "name": "Link valid for",
+          "what": "1, 7 or 30 days."
+        },
+        {
+          "n": 3,
+          "name": "Label (optional)",
+          "what": "A note for the pending list."
+        },
+        {
+          "n": 4,
+          "name": "Cancel"
+        },
+        {
+          "n": 5,
+          "name": "Generate link"
+        }
+      ]
+    },
+    {
+      "id": "team-roles-invite-role",
+      "file": "team-roles-invite-role.webp",
+      "title": "Invite: Role choices",
+      "caption": "Admin, Agent or Viewer.",
+      "legend": []
+    },
+    {
+      "id": "team-roles-invite-validity",
+      "file": "team-roles-invite-validity.webp",
+      "title": "Invite: Link valid for choices",
+      "caption": "1 day, 7 days or 30 days.",
+      "legend": []
+    },
+    {
+      "id": "team-roles-groups",
+      "file": "team-roles-groups.webp",
+      "title": "Groups tab (teams)",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Groups tab"
+        },
+        {
+          "n": 2,
+          "name": "Add team"
+        },
+        {
+          "n": 3,
+          "name": "More (team menu)",
+          "what": "Edit or Delete the team."
+        }
+      ]
+    },
+    {
+      "id": "team-roles-team-menu",
+      "file": "team-roles-team-menu.webp",
+      "title": "A team's more menu",
+      "caption": "Edit <team> and Delete <team>.",
+      "legend": []
+    },
+    {
+      "id": "team-roles-team-dialog",
+      "file": "team-roles-team-dialog.webp",
+      "title": "New team",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Name"
+        },
+        {
+          "n": 2,
+          "name": "Members",
+          "what": "Tick the people in the team."
+        },
+        {
+          "n": 3,
+          "name": "Save"
+        }
+      ]
+    },
+    {
+      "id": "team-roles-permissions",
+      "file": "team-roles-permissions.webp",
+      "title": "Permissions tab: Feature permissions",
+      "caption": "A switch means the role has the feature; `—` means not available to that role.",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Permissions tab"
+        },
+        {
+          "n": 2,
+          "name": "Admin column"
+        },
+        {
+          "n": 3,
+          "name": "Agent column"
+        },
+        {
+          "n": 4,
+          "name": "Viewer column"
+        },
+        {
+          "n": 5,
+          "name": "Send and schedule campaigns (row)"
+        }
+      ]
+    },
+    {
+      "id": "team-roles-permissions-2",
+      "file": "team-roles-permissions-2.webp",
+      "title": "Permissions: Export contacts row",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Export contacts (row)"
+        }
+      ]
+    },
+    {
+      "id": "team-roles-audit-log",
+      "file": "team-roles-audit-log.webp",
+      "title": "Settings → Audit log",
+      "caption": "IDs in the entries are hidden.",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Export"
+        },
+        {
+          "n": 2,
+          "name": "Search events"
+        },
+        {
+          "n": 3,
+          "name": "Filter by person",
+          "what": "Everyone or one member."
+        },
+        {
+          "n": 4,
+          "name": "Team chip",
+          "what": "Category chips: All, Team, Channels, Billing, Security, Integrations, Settings."
+        },
+        {
+          "n": 5,
+          "name": "More filters"
+        },
+        {
+          "n": 6,
+          "name": "Entry",
+          "what": "Action name, details, category, who and when."
+        }
+      ]
+    },
+    {
+      "id": "team-roles-audit-more-filters",
+      "file": "team-roles-audit-more-filters.webp",
+      "title": "Audit log: More filters opened",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Action"
+        },
+        {
+          "n": 2,
+          "name": "From"
+        },
+        {
+          "n": 3,
+          "name": "To"
+        }
+      ]
+    }
+  ],
   "areas": [
     {
       "id": "members",
       "title": "Members tab: roster, presence and seats",
       "intro": "Everyone can open Settings → Team members and see who is in the workspace. Only owners and admins see the action buttons. The roster updates presence live.",
+      "shots": [
+        "team-roles-members",
+        "team-roles-pending",
+        "team-roles-more-menu"
+      ],
       "controls": [
-        { "name": "Members / Groups / Permissions (tabs)", "where": "Top of Team members", "what": "Switches the panel. Members and Groups show counts. Permissions is shown only to owners and admins.", "notes": ["The tab chosen is not kept in the address; reloading returns to Members."] },
-        { "name": "N of M seats used (on the <plan> plan)", "where": "Top right", "what": "Members counted against the plan's seat limit. Open invitations also take a seat but the number shown here counts members only.", "notes": ["Hidden when the plan has no seat limit or it did not load."] },
-        { "name": "Team members (title)", "where": "Members tab", "what": "`People with access to this account. Roles control what each teammate can do.`" },
-        { "name": "Invite member", "where": "Members tab, top right (owners and admins)", "what": "Opens the invite dialog. See [Invitations](#team-roles/invite)." },
-        { "name": "N members (roster)", "where": "Members tab", "what": "One row per member: photo or initial with a presence dot, name (`Unnamed` if none), `You` on your own row, email, `Joined <date>` (wide screens), and the role." },
-        { "name": "Presence dot and tooltip", "where": "On each member's photo", "what": "Green `Online — active now`, amber `Away — idle` (tab hidden or no input for 5 minutes), grey `Offline — last seen …`." },
-        { "name": "Presence footer", "where": "Under the roster", "what": "`N online`, `N away`, `N offline`." },
-        { "name": "Role chip", "where": "Each row (read-only view)", "what": "`Owner`, `Admin`, `Agent` or `Viewer`. Shown to agents and viewers on every row, and to admins on the owner's row and their own row." },
-        { "name": "Role menu", "where": "Each row, owners and admins only, not on the owner or your own row", "what": "Admin, Agent, Viewer. See [Roles](#team-roles/role-changes)." },
-        { "name": "More actions for <name>", "where": "Each row, owners and admins only", "what": "**Mask phone numbers** / **Show full phone numbers** (agents and viewers only) and **Remove member** (not the owner, not yourself)." }
+        {
+          "name": "Members / Groups / Permissions (tabs)",
+          "where": "Top of Team members",
+          "what": "Switches the panel. Members and Groups show counts. Permissions is shown only to owners and admins.",
+          "notes": [
+            "The tab chosen is not kept in the address; reloading returns to Members."
+          ]
+        },
+        {
+          "name": "N of M seats used (on the <plan> plan)",
+          "where": "Top right",
+          "what": "Members counted against the plan's seat limit. Open invitations also take a seat but the number shown here counts members only.",
+          "notes": [
+            "Hidden when the plan has no seat limit or it did not load."
+          ]
+        },
+        {
+          "name": "Team members (title)",
+          "where": "Members tab",
+          "what": "`People with access to this account. Roles control what each teammate can do.`"
+        },
+        {
+          "name": "Invite member",
+          "where": "Members tab, top right (owners and admins)",
+          "what": "Opens the invite dialog. See [Invitations](#team-roles/invite)."
+        },
+        {
+          "name": "N members (roster)",
+          "where": "Members tab",
+          "what": "One row per member: photo or initial with a presence dot, name (`Unnamed` if none), `You` on your own row, email, `Joined <date>` (wide screens), and the role."
+        },
+        {
+          "name": "Presence dot and tooltip",
+          "where": "On each member's photo",
+          "what": "Green `Online — active now`, amber `Away — idle` (tab hidden or no input for 5 minutes), grey `Offline — last seen …`."
+        },
+        {
+          "name": "Presence footer",
+          "where": "Under the roster",
+          "what": "`N online`, `N away`, `N offline`."
+        },
+        {
+          "name": "Role chip",
+          "where": "Each row (read-only view)",
+          "what": "`Owner`, `Admin`, `Agent` or `Viewer`. Shown to agents and viewers on every row, and to admins on the owner's row and their own row."
+        },
+        {
+          "name": "Role menu",
+          "where": "Each row, owners and admins only, not on the owner or your own row",
+          "what": "Admin, Agent, Viewer. See [Roles](#team-roles/role-changes)."
+        },
+        {
+          "name": "More actions for <name>",
+          "where": "Each row, owners and admins only",
+          "what": "**Mask phone numbers** / **Show full phone numbers** (agents and viewers only) and **Remove member** (not the owner, not yourself)."
+        }
       ],
       "tests": [
         {
           "id": "TEAM-MEMBERS-01",
           "title": "Agent sees the roster read-only",
           "level": "simple",
-          "roles": ["Agent"],
+          "roles": [
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["Signed in as an agent."],
-          "steps": ["Open Settings → **Team members**."],
+          "severity": "high",
+          "goal": "Check that an agent can see the member list but cannot invite, change roles or remove anyone.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent.",
+              "how": "Ask your admin for a test login with the Agent role."
+            }
+          ],
           "data": "None.",
-          "expected": ["Tabs show Members and Groups, no Permissions.", "No **Invite member** button, no role menus, no more menus, no Pending invitations.", "Every member shows a role chip."]
+          "terms": [
+            {
+              "term": "Role",
+              "meaning": "What a member may do in a workspace: Owner, Admin, Agent or Viewer."
+            },
+            {
+              "term": "Role chip",
+              "meaning": "The small grey label next to the workspace name in the account menu, for example `Admin`. It shows your role in this workspace."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Look at the tabs above the list.",
+              "see": "You see `Members` and `Groups`, but no `Permissions`.",
+              "shot": "team-roles-members",
+              "marks": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "do": "Look at the top-right of the list.",
+              "see": "There is no **Invite member** button.",
+              "shot": "team-roles-members",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Look at the right end of each member row.",
+              "see": "Every row shows a role chip (for example `Admin`). There are no role drop-downs and no three-dots buttons.",
+              "shot": "team-roles-members",
+              "marks": [
+                6,
+                7
+              ]
+            },
+            {
+              "do": "Scroll to the bottom of the list.",
+              "see": "There is no `Pending invitations` section.",
+              "shot": "team-roles-pending",
+              "marks": [
+                2
+              ]
+            }
+          ],
+          "expected": [
+            "Tabs show Members and Groups, no Permissions.",
+            "No **Invite member** button, no role menus, no more menus, no Pending invitations.",
+            "Every member shows a role chip."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-MEMBERS-02",
           "title": "Presence changes with activity",
           "level": "simple",
-          "roles": ["Admin", "Agent"],
+          "roles": [
+            "Admin",
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["Two test logins: an admin (browser A) and an agent (browser B)."],
-          "steps": ["In A open Team members and hover the agent's photo.", "In B switch to another browser tab for 5 minutes.", "Hover again in A.", "Close browser B, wait two minutes, hover again."],
+          "severity": "medium",
+          "goal": "Check that the presence dot and tooltip change from Online to Away to Offline as a teammate becomes idle and leaves.",
+          "pre": [
+            {
+              "text": "You have two test logins: an admin (browser A) and an agent (browser B).",
+              "how": "Use two different browsers on your computer."
+            }
+          ],
           "data": "Two browsers.",
-          "expected": ["Step 1: `Online — active now`.", "Step 3: `Away — idle`.", "Step 4: `Offline — last seen …`; the footer counts change to match."]
+          "terms": [
+            {
+              "term": "Hover",
+              "meaning": "Move the mouse over something without clicking."
+            },
+            {
+              "term": "Presence",
+              "meaning": "Online (active now), Away (tab hidden or no input for 5 minutes) or Offline (no signal for about 75 seconds)."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "In browser A, the members list opens.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Hover (move the mouse over without clicking) the agent's photo.",
+              "see": "A tooltip says `Online — active now`. The dot on the photo is green."
+            },
+            {
+              "do": "In browser B, switch to another browser tab and leave it for 5 minutes.",
+              "see": "Browser B is idle."
+            },
+            {
+              "do": "In browser A, hover the agent's photo again.",
+              "see": "The tooltip says `Away — idle`."
+            },
+            {
+              "do": "Close browser B completely and wait two minutes. Hover the photo again in A.",
+              "see": "The tooltip says `Offline — last seen …`."
+            },
+            {
+              "do": "Read the line under the list.",
+              "see": "The `N online`, `N away`, `N offline` counts changed to match.",
+              "shot": "team-roles-pending",
+              "marks": [
+                1
+              ]
+            }
+          ],
+          "expected": [
+            "At first: `Online — active now`.",
+            "After 5 idle minutes: `Away — idle`.",
+            "After closing B: `Offline — last seen …`; the footer counts change to match."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-MEMBERS-03",
           "title": "Owner row cannot be edited",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["Signed in as an admin (not the owner)."],
-          "steps": ["Find the owner's row and your own row."],
+          "severity": "high",
+          "goal": "Check that an admin cannot change or remove the owner, or change or remove themselves.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin (not the owner).",
+              "how": "The chip in your account menu says `Admin`."
+            }
+          ],
           "data": "None.",
-          "expected": ["Both show a role chip instead of a role menu.", "The owner's more menu has no Remove member; your own row has no Remove member."]
+          "terms": [
+            {
+              "term": "Role",
+              "meaning": "What a member may do in a workspace: Owner, Admin, Agent or Viewer."
+            },
+            {
+              "term": "Role chip",
+              "meaning": "The small grey label next to the workspace name in the account menu, for example `Admin`. It shows your role in this workspace."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Find the owner's row (it shows the chip `Owner`).",
+              "see": "It shows a role chip, not a role drop-down.",
+              "shot": "team-roles-members"
+            },
+            {
+              "do": "Find your own row (it shows `You` next to the name).",
+              "see": "It also shows a role chip, not a role drop-down.",
+              "shot": "team-roles-members"
+            },
+            {
+              "do": "If the owner's row has a three-dots button (**More actions**), click it.",
+              "see": "The menu has no **Remove member**."
+            },
+            {
+              "do": "Press Escape. If your own row has a three-dots button, click it.",
+              "see": "The menu has no **Remove member**. Press Escape to close it."
+            }
+          ],
+          "expected": [
+            "Both the owner's row and your own row show a role chip instead of a role menu.",
+            "The owner's more menu has no Remove member; your own row has no Remove member."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-MEMBERS-04",
           "title": "Seats line matches the plan",
           "level": "simple",
-          "roles": ["Owner"],
+          "roles": [
+            "Owner"
+          ],
           "sends": false,
-          "pre": ["The plan has a seat limit."],
-          "steps": ["Read `N of M seats used…`.", "Open Settings → Plan & usage."],
+          "severity": "medium",
+          "goal": "Check that the seats line matches the plan.",
+          "pre": [
+            {
+              "text": "You are the owner.",
+              "how": "The chip in your account menu says `Owner`."
+            },
+            {
+              "text": "The plan has a seat limit.",
+              "how": "If no `N of M seats used…` line is shown next to the tabs, the plan has no seat limit: mark **Blocked**."
+            }
+          ],
           "data": "None.",
-          "expected": ["N is the number of members in the roster; M and the plan name match Plan & usage."]
+          "terms": [
+            {
+              "term": "Seat",
+              "meaning": "One member or one open invitation. The plan limits the number of seats."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Read the line `N of M seats used…` at the right of the tabs.",
+              "see": "For example `4 of 5 seats used on the Growth plan`.",
+              "shot": "team-roles-members",
+              "marks": [
+                2,
+                3,
+                4
+              ]
+            },
+            {
+              "do": "Count the members in the list (the heading says `N MEMBERS`).",
+              "see": "N in the seats line is the same number."
+            },
+            {
+              "do": "In the Settings menu on the left, under Account, click **Plan & usage**.",
+              "see": "The plan name and seat limit are shown."
+            }
+          ],
+          "expected": [
+            "N is the number of members in the roster; M and the plan name match Plan & usage."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because no seats line was shown (the plan has no seat limit), mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -145,118 +973,679 @@
       "id": "invite",
       "title": "Inviting people and pending invitations",
       "intro": "An owner or admin creates a one-time link for one person and a fixed role, then shares it however they like. The link is shown only once. The person creates a login or signs in with the link and becomes a member with that role.",
+      "shots": [
+        "team-roles-invite-dialog",
+        "team-roles-invite-role",
+        "team-roles-invite-validity",
+        "team-roles-pending"
+      ],
       "controls": [
-        { "name": "Invite a teammate (dialog)", "where": "Opens from **Invite member**", "what": "`Generate a one-time invite link. Share it via WhatsApp, Slack, or any channel you like — no email service required.`" },
-        { "name": "Role", "where": "Invite dialog", "what": "**Admin** (`Manage members + everything`), **Agent** (`Use features; no settings`, the default) or **Viewer** (`Read-only across the app`). Owner cannot be invited." },
-        { "name": "Link valid for", "where": "Invite dialog", "what": "1 day, 7 days or 30 days." },
-        { "name": "Label (optional)", "where": "Invite dialog", "what": "A note to recognise the invite in the pending list, for example `Sara — support team`. Up to 80 characters: `Label must be 80 characters or fewer`." },
-        { "name": "Generate link", "where": "Invite dialog", "what": "Creates the invitation and shows `Invite created` with the role and validity.", "notes": ["Plan full: refused with a message such as `The <plan> plan allows up to N team members. Upgrade for more.` Open invitations count as seats.", "`Failed to create invitation` on other errors."] },
-        { "name": "Invite link, Copy", "where": "Invite created", "what": "The link and **Copy** (`Invite link copied`; `Clipboard blocked — copy the link manually` if the browser refuses).", "notes": ["`Save this link now.` The link is never shown again."] },
-        { "name": "Send via WhatsApp", "where": "Invite created", "what": "Opens WhatsApp with a ready message: `Join <workspace> on Bodhinox Chat using this link (valid for N days): <link>`. You choose the recipient in WhatsApp." },
-        { "name": "Done", "where": "Invite created", "what": "Closes the dialog. The invitation appears under Pending invitations." },
-        { "name": "Pending invitations · N", "where": "Members tab, below the roster (owners and admins)", "what": "Each open invitation: label (`Untitled invite` without one), role chip, `Created <date> · expires in N days/hours` (or `expired`). Footer: `The plaintext invite URL is only shown once…`. Empty: `No pending invitations.` with **Invite member**." },
-        { "name": "Revoke", "where": "Each pending invitation", "what": "Cancels the link at once (no confirmation). Toast `Invitation revoked`. The link then shows `Invite not found`." },
-        { "name": "What the invited person sees", "where": "`/join/<token>`", "what": "`You're invited to <workspace>`, the role and expiry, then Create account & join / I already have an account, or Accept invitation when signed in. See [Sign up and invitations](#getting-started/sign-up)." }
+        {
+          "name": "Invite a teammate (dialog)",
+          "where": "Opens from **Invite member**",
+          "what": "`Generate a one-time invite link. Share it via WhatsApp, Slack, or any channel you like — no email service required.`"
+        },
+        {
+          "name": "Role",
+          "where": "Invite dialog",
+          "what": "**Admin** (`Manage members + everything`), **Agent** (`Use features; no settings`, the default) or **Viewer** (`Read-only across the app`). Owner cannot be invited."
+        },
+        {
+          "name": "Link valid for",
+          "where": "Invite dialog",
+          "what": "1 day, 7 days or 30 days."
+        },
+        {
+          "name": "Label (optional)",
+          "where": "Invite dialog",
+          "what": "A note to recognise the invite in the pending list, for example `Sara — support team`. Up to 80 characters: `Label must be 80 characters or fewer`."
+        },
+        {
+          "name": "Generate link",
+          "where": "Invite dialog",
+          "what": "Creates the invitation and shows `Invite created` with the role and validity.",
+          "notes": [
+            "Plan full: refused with a message such as `The <plan> plan allows up to N team members. Upgrade for more.` Open invitations count as seats.",
+            "`Failed to create invitation` on other errors."
+          ]
+        },
+        {
+          "name": "Invite link, Copy",
+          "where": "Invite created",
+          "what": "The link and **Copy** (`Invite link copied`; `Clipboard blocked — copy the link manually` if the browser refuses).",
+          "notes": [
+            "`Save this link now.` The link is never shown again."
+          ]
+        },
+        {
+          "name": "Send via WhatsApp",
+          "where": "Invite created",
+          "what": "Opens WhatsApp with a ready message: `Join <workspace> on Bodhinox Chat using this link (valid for N days): <link>`. You choose the recipient in WhatsApp."
+        },
+        {
+          "name": "Done",
+          "where": "Invite created",
+          "what": "Closes the dialog. The invitation appears under Pending invitations."
+        },
+        {
+          "name": "Pending invitations · N",
+          "where": "Members tab, below the roster (owners and admins)",
+          "what": "Each open invitation: label (`Untitled invite` without one), role chip, `Created <date> · expires in N days/hours` (or `expired`). Footer: `The plaintext invite URL is only shown once…`. Empty: `No pending invitations.` with **Invite member**."
+        },
+        {
+          "name": "Revoke",
+          "where": "Each pending invitation",
+          "what": "Cancels the link at once (no confirmation). Toast `Invitation revoked`. The link then shows `Invite not found`."
+        },
+        {
+          "name": "What the invited person sees",
+          "where": "`/join/<token>`",
+          "what": "`You're invited to <workspace>`, the role and expiry, then Create account & join / I already have an account, or Accept invitation when signed in. See [Sign up and invitations](#getting-started/sign-up)."
+        }
       ],
       "tests": [
         {
           "id": "TEAM-INVITE-01",
           "title": "Invite a new person as Agent, end to end",
           "level": "complex",
-          "roles": ["Admin", "Agent"],
+          "roles": [
+            "Admin",
+            "Agent"
+          ],
           "sends": true,
-          "pre": ["Test workspace or owner's agreement. A new email address you control. Undo: remove the member afterwards."],
-          "steps": ["Team members → **Invite member**.", "Role **Agent**, Link valid for **7 days**, Label `SOP test agent`, press **Generate link**.", "Press **Copy**, then **Done**.", "Check Pending invitations.", "In a private window open the link, press **Create account & join**, sign up and verify the email.", "Sign in as the new person.", "As the admin reload Team members."],
+          "severity": "critical",
+          "goal": "Check the whole invitation path: an admin makes an Agent link, a new person joins with it, and ends in this workspace as Agent.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "You are in a test workspace, or the owner agreed to this test.",
+              "how": "This test changes settings for everyone in the workspace. Ask the owner first, and undo the change at the end."
+            },
+            {
+              "text": "You have a new email address you control.",
+              "how": "A spare address never used in Bodhinox."
+            },
+            {
+              "text": "You will undo it at the end.",
+              "how": "Remove the new member afterwards (TEAM-ROLES-03 steps)."
+            }
+          ],
           "data": "Label `SOP test agent`.",
-          "expected": ["Step 2 shows `Invite created` and the link.", "Step 4 lists `SOP test agent` with `Agent` and `expires in 7 days` (or 6).", "Step 6 opens Home in the inviting workspace with role chip `Agent` (no personal workspace created).", "Step 7: the person is in the roster as Agent; the invitation left Pending invitations."]
+          "terms": [
+            {
+              "term": "Invitation link",
+              "meaning": "A one-time link an owner or admin creates in Settings → Team members. The person who opens it joins the workspace with a fixed role."
+            },
+            {
+              "term": "Private window",
+              "meaning": "A browser window that does not keep you signed in (Incognito in Chrome). Use it to see the app as a signed-out visitor."
+            },
+            {
+              "term": "Role chip",
+              "meaning": "The small grey label next to the workspace name in the account menu, for example `Admin`. It shows your role in this workspace."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Top-right of the list, click **Invite member**.",
+              "see": "A panel `Invite a teammate` opens.",
+              "shot": "team-roles-members",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Under **Role**, make sure **Agent** is chosen.",
+              "see": "The role box shows `Agent` and `Use features; no settings`.",
+              "shot": "team-roles-invite-role"
+            },
+            {
+              "do": "Under **Link valid for**, choose **7 days**.",
+              "see": "The box shows `7`.",
+              "shot": "team-roles-invite-validity"
+            },
+            {
+              "do": "Type `SOP test agent` in **Label (optional)**.",
+              "see": "The label is filled in.",
+              "shot": "team-roles-invite-dialog",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "Click **Generate link**.",
+              "see": "The panel shows `Invite created` with the link.",
+              "shot": "team-roles-invite-dialog",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Click **Copy**, then **Done**.",
+              "see": "A toast (a small message for a few seconds) says `Invite link copied`. The panel closes."
+            },
+            {
+              "do": "Scroll to **Pending invitations**.",
+              "see": "`SOP test agent` is listed with `Agent` and `expires in 7 days` (or 6).",
+              "shot": "team-roles-pending",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Open a private window (Ctrl+Shift+N), paste the link and press Enter. Click **Create account & join**.",
+              "see": "The sign-up form says you are joining this workspace as Agent."
+            },
+            {
+              "do": "Sign up with the new email, confirm it from the email link, and sign in.",
+              "see": "Home opens in this workspace. The account menu chip says `Agent`. No personal workspace was created."
+            },
+            {
+              "do": "In your admin browser, reload Team members.",
+              "see": "The new person is in the list as Agent, and the invitation has left Pending invitations."
+            }
+          ],
+          "expected": [
+            "**Generate link** shows `Invite created` and the link.",
+            "Pending invitations lists `SOP test agent` with `Agent` and `expires in 7 days` (or 6).",
+            "The new person signs in to Home in the inviting workspace with the role chip `Agent` (no personal workspace).",
+            "The person is in the roster as Agent; the invitation left Pending invitations."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because you had no spare email address, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-INVITE-02",
           "title": "Existing login accepts an invitation",
           "level": "complex",
-          "roles": ["Admin", "Viewer"],
+          "roles": [
+            "Admin",
+            "Viewer"
+          ],
           "sends": false,
-          "pre": ["A test login that already has its own workspace. Undo: remove the member."],
-          "steps": ["Create a **Viewer** invitation and copy the link.", "Signed in as the test login, open the link.", "Press **Accept invitation**."],
+          "severity": "high",
+          "goal": "Check that a person who already has a login can accept an invitation and join as Viewer.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "You have a test login that already has its own workspace.",
+              "how": "For example the one from GS-SIGNUP-01."
+            },
+            {
+              "text": "You will undo it at the end.",
+              "how": "Remove the member afterwards."
+            }
+          ],
           "data": "Role Viewer.",
-          "expected": ["The page shows `You'll join as Viewer`.", "`Welcome to the team`, Home opens in the inviting workspace, chip `Viewer`."]
+          "terms": [
+            {
+              "term": "Invitation link",
+              "meaning": "A one-time link an owner or admin creates in Settings → Team members. The person who opens it joins the workspace with a fixed role."
+            },
+            {
+              "term": "Role chip",
+              "meaning": "The small grey label next to the workspace name in the account menu, for example `Admin`. It shows your role in this workspace."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click **Invite member**.",
+              "see": "The `Invite a teammate` panel opens.",
+              "shot": "team-roles-members",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Open **Role** and choose **Viewer**.",
+              "see": "The role box shows `Viewer` and `Read-only across the app`.",
+              "shot": "team-roles-invite-role"
+            },
+            {
+              "do": "Click **Generate link**, then **Copy** and **Done**.",
+              "see": "`Invite link copied`. The invitation is listed under Pending invitations.",
+              "shot": "team-roles-invite-dialog",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "In another browser, sign in as the test login and paste the link in the address bar.",
+              "see": "The page says `You'll join as Viewer`."
+            },
+            {
+              "do": "Click **Accept invitation**.",
+              "see": "`Welcome to the team` appears and Home opens in the inviting workspace. The account menu chip says `Viewer`."
+            }
+          ],
+          "expected": [
+            "The page shows `You'll join as Viewer`.",
+            "`Welcome to the team`, Home opens in the inviting workspace with the chip `Viewer`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-INVITE-03",
           "title": "Revoked invitation link no longer works",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["A pending test invitation whose link you copied."],
-          "steps": ["Press **Revoke** on it.", "Open the link in a private window."],
-          "data": "Test invitation.",
-          "expected": ["Toast `Invitation revoked`; the row disappears.", "The link shows `Invite not found`."]
+          "severity": "medium",
+          "goal": "Check that revoking an invitation makes its link stop working at once.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "A test invitation is pending and you copied its link.",
+              "how": "Create one with **Invite member** (label it `SOP revoke test`) and copy the link."
+            }
+          ],
+          "data": "The test invitation.",
+          "terms": [
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds, usually at the bottom of the screen."
+            },
+            {
+              "term": "Private window",
+              "meaning": "A browser window that does not keep you signed in (Incognito in Chrome). Use it to see the app as a signed-out visitor."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Scroll to **Pending invitations** and find your test invitation.",
+              "see": "It is listed with its label and role.",
+              "shot": "team-roles-pending",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "On that row, click **Revoke**.",
+              "see": "A toast says `Invitation revoked` and the row disappears. There is no confirmation."
+            },
+            {
+              "do": "Open a private window, paste the copied link and press Enter.",
+              "see": "The page shows `Invite not found`."
+            }
+          ],
+          "expected": [
+            "Toast `Invitation revoked`; the row disappears.",
+            "The link shows `Invite not found`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-INVITE-04",
           "title": "A link works only once",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["An invitation that was accepted in TEAM-INVITE-02."],
-          "steps": ["Open the same link again in a private window."],
-          "data": "Used link.",
-          "expected": ["`Invite already used`."]
+          "severity": "medium",
+          "goal": "Check that an invitation link works only once.",
+          "pre": [
+            {
+              "text": "You have an invitation link that was accepted in TEAM-INVITE-02.",
+              "how": "Keep the link you copied there."
+            }
+          ],
+          "data": "The used link.",
+          "terms": [
+            {
+              "term": "Private window",
+              "meaning": "A browser window that does not keep you signed in (Incognito in Chrome). Use it to see the app as a signed-out visitor."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open a private window (Ctrl+Shift+N) and paste the used invitation link. Press Enter.",
+              "see": "The invitation page opens.",
+              "tip": "A private window is not signed in."
+            },
+            {
+              "do": "Read the page.",
+              "see": "It says `Invite already used`."
+            }
+          ],
+          "expected": [
+            "The page shows `Invite already used`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-INVITE-05",
           "title": "Already a member cannot accept again",
           "level": "simple",
-          "roles": ["Agent"],
+          "roles": [
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["A new invitation to a workspace the test login already belongs to."],
-          "steps": ["Signed in as that member, open the link and press **Accept invitation**."],
-          "data": "New invitation.",
-          "expected": ["`Can't join <workspace> with this account` with **Stay signed in** and **Sign out & use a different email**.", "Revoke the unused invitation afterwards."]
+          "severity": "high",
+          "goal": "Check that someone who is already a member cannot accept a new invitation to the same workspace.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "You have a test login that is already a member of this workspace.",
+              "how": "For example the agent from TEAM-INVITE-01."
+            }
+          ],
+          "data": "A new invitation.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click **Invite member**, keep **Agent**, click **Generate link**, then **Copy** and **Done**.",
+              "see": "A new invitation is pending.",
+              "shot": "team-roles-invite-dialog",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "In another browser, signed in as the existing member, paste the link and click **Accept invitation**.",
+              "see": "The page says `Can't join <workspace> with this account` with **Stay signed in** and **Sign out & use a different email**."
+            },
+            {
+              "do": "Back in Team members, click **Revoke** on the unused invitation.",
+              "see": "`Invitation revoked`.",
+              "shot": "team-roles-pending",
+              "marks": [
+                2
+              ]
+            }
+          ],
+          "expected": [
+            "The page shows `Can't join <workspace> with this account` with **Stay signed in** and **Sign out & use a different email**.",
+            "Revoke the unused invitation afterwards."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-INVITE-06",
           "title": "Label longer than 80 characters",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["Invite dialog open."],
-          "steps": ["Paste a label of 90 characters and press **Generate link**."],
-          "data": "90-character text.",
-          "expected": ["`Label must be 80 characters or fewer`; no invitation is created."]
+          "severity": "low",
+          "goal": "Check that an invitation label longer than 80 characters is refused.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            }
+          ],
+          "data": "A label of 90 characters, for example `SOP label test ` repeated six times.",
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click **Invite member**.",
+              "see": "The `Invite a teammate` panel opens.",
+              "shot": "team-roles-members",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Paste the 90-character text into **Label (optional)**.",
+              "see": "The text is in the box.",
+              "shot": "team-roles-invite-dialog",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "Click **Generate link**.",
+              "see": "The panel shows `Label must be 80 characters or fewer`.",
+              "shot": "team-roles-invite-dialog",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Click **Cancel**.",
+              "see": "The panel closes. No new row appears under Pending invitations.",
+              "shot": "team-roles-invite-dialog",
+              "marks": [
+                4
+              ]
+            }
+          ],
+          "expected": [
+            "`Label must be 80 characters or fewer`; no invitation is created."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-INVITE-07",
           "title": "Invitation refused when seats are full",
           "level": "complex",
-          "roles": ["Owner"],
+          "roles": [
+            "Owner"
+          ],
           "sends": false,
-          "pre": ["A test workspace whose plan seat limit is reached (members plus open invitations). Never on a live workspace."],
-          "steps": ["Press **Invite member** and **Generate link**.", "Revoke one open test invitation and try again."],
+          "severity": "high",
+          "goal": "Check that a new invitation is refused when all seats on the plan are used, and works again once a seat is free.",
+          "pre": [
+            {
+              "text": "You are the owner of a test workspace whose plan seat limit is reached (members plus open invitations).",
+              "how": "Never do this on a live workspace. Fill the seats with test invitations."
+            }
+          ],
           "data": "Full test workspace.",
-          "expected": ["Step 1 is refused with a message that the plan allows up to N team members.", "Step 2 succeeds once a seat is free."]
+          "terms": [
+            {
+              "term": "Seat",
+              "meaning": "One member or one open invitation. The plan limits the number of seats."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click **Invite member**, then **Generate link**.",
+              "see": "The invitation is refused with a message that the plan allows up to N team members.",
+              "shot": "team-roles-invite-dialog",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Click **Cancel**. Under Pending invitations, click **Revoke** on one open test invitation.",
+              "see": "`Invitation revoked`.",
+              "shot": "team-roles-pending",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Click **Invite member** and **Generate link** again.",
+              "see": "`Invite created` is shown."
+            },
+            {
+              "do": "Revoke this new test invitation too.",
+              "see": "The test workspace is back as it was."
+            }
+          ],
+          "expected": [
+            "With full seats the invitation is refused with a message that the plan allows up to N team members.",
+            "After freeing a seat it succeeds."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because you had no test workspace with full seats, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-INVITE-08",
           "title": "Send via WhatsApp prepares the message",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": true,
-          "pre": ["WhatsApp on the tester's own computer or phone. Send only to yourself."],
-          "steps": ["Create an invitation and press **Send via WhatsApp**.", "Choose your own chat in WhatsApp and send."],
+          "severity": "high",
+          "goal": "Check that Send via WhatsApp opens WhatsApp with a ready message containing the link.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "WhatsApp is on your own computer or phone.",
+              "how": "Send the message only to yourself."
+            }
+          ],
           "data": "Your own WhatsApp.",
-          "expected": ["WhatsApp opens with `Join <workspace> on Bodhinox Chat using this link (valid for N days): …`.", "Revoke the invitation afterwards."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click **Invite member**, then **Generate link**.",
+              "see": "`Invite created` with the link and the buttons **Copy** and **Send via WhatsApp**.",
+              "shot": "team-roles-invite-dialog",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Click **Send via WhatsApp**.",
+              "see": "WhatsApp opens with the text `Join <workspace> on Bodhinox Chat using this link (valid for N days): …`."
+            },
+            {
+              "do": "In WhatsApp, choose your own chat and send.",
+              "see": "The message arrives in your own chat."
+            },
+            {
+              "do": "Back in Team members, click **Done**, then **Revoke** on that invitation.",
+              "see": "`Invitation revoked`.",
+              "shot": "team-roles-pending",
+              "marks": [
+                2
+              ]
+            }
+          ],
+          "expected": [
+            "WhatsApp opens with `Join <workspace> on Bodhinox Chat using this link (valid for N days): …`.",
+            "Revoke the invitation afterwards."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-INVITE-09",
           "title": "Expired invitation",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["A test invitation created with **1 day**, opened after more than a day."],
-          "steps": ["Open the link."],
-          "data": "Old 1-day link.",
-          "expected": ["`Invite expired`. In Pending invitations the row shows `expired` until revoked."]
+          "severity": "medium",
+          "goal": "Check that an invitation link stops working after it expires.",
+          "pre": [
+            {
+              "text": "You have a test invitation created with **1 day**, more than a day ago.",
+              "how": "Create it one day before, with **Link valid for** set to **1 day**, and copy the link."
+            }
+          ],
+          "data": "The old 1-day link.",
+          "terms": [
+            {
+              "term": "Private window",
+              "meaning": "A browser window that does not keep you signed in (Incognito in Chrome). Use it to see the app as a signed-out visitor."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open a private window, paste the old link and press Enter.",
+              "see": "The page says `Invite expired`."
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Scroll to **Pending invitations**.",
+              "see": "The row shows `expired`.",
+              "shot": "team-roles-pending",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Click **Revoke** on that row.",
+              "see": "`Invitation revoked`; the row disappears."
+            }
+          ],
+          "expected": [
+            "The link shows `Invite expired`.",
+            "In Pending invitations the row shows `expired` until revoked."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -264,67 +1653,385 @@
       "id": "role-changes",
       "title": "Changing roles, removing members and ownership",
       "intro": "Owners and admins change roles from the role menu on each row and remove members from the row's more menu. Any change to a person's role or membership signs that person out of this workspace at once; they sign in again and get their new rights. The audit log records every change.",
+      "shots": [
+        "team-roles-role-menu",
+        "team-roles-more-menu",
+        "team-roles-remove-dialog"
+      ],
       "controls": [
-        { "name": "Role menu: Admin / Agent / Viewer", "where": "Member row (owners and admins; not the owner's or your own row)", "what": "Changes the role at once. Toast `Updated <name> to <role>`. On failure the menu goes back to the old role and shows `Failed to update role`.", "notes": ["Owner is not in the menu: the owner cannot be demoted and nobody can be made owner here (`use transfer ownership`).", "The person's sessions in this workspace end; they must sign in again."] },
-        { "name": "Remove member", "where": "Member row → more menu", "what": "Asks `Remove member` / `Remove <name> from the account? They'll be signed out of this account and given a fresh personal account on their next sign-in. Their login isn't deleted.` **Remove member** confirms. Toast `Removed <name>`.", "notes": ["If the person belongs to another workspace, they land there on next sign-in instead of a new personal workspace.", "Chats that were assigned to them become unassigned and show in the Unassigned view; the team should pick them up."] },
-        { "name": "Transfer ownership", "where": "Not in the app", "what": "There is no screen to hand the workspace to another member. The owner cannot leave or delete their account while they own a workspace with other members.", "notes": ["The server can transfer ownership (the current owner becomes Admin), but only engineering can run it today."] },
-        { "name": "Leave this workspace", "where": "Settings → Privacy & access (not the owner)", "what": "A member leaves by themselves. See [Workspaces](#getting-started/workspaces)." }
+        {
+          "name": "Role menu: Admin / Agent / Viewer",
+          "where": "Member row (owners and admins; not the owner's or your own row)",
+          "what": "Changes the role at once. Toast `Updated <name> to <role>`. On failure the menu goes back to the old role and shows `Failed to update role`.",
+          "notes": [
+            "Owner is not in the menu: the owner cannot be demoted and nobody can be made owner here (`use transfer ownership`).",
+            "The person's sessions in this workspace end; they must sign in again."
+          ]
+        },
+        {
+          "name": "Remove member",
+          "where": "Member row → more menu",
+          "what": "Asks `Remove member` / `Remove <name> from the account? They'll be signed out of this account and given a fresh personal account on their next sign-in. Their login isn't deleted.` **Remove member** confirms. Toast `Removed <name>`.",
+          "notes": [
+            "If the person belongs to another workspace, they land there on next sign-in instead of a new personal workspace.",
+            "Chats that were assigned to them become unassigned and show in the Unassigned view; the team should pick them up."
+          ]
+        },
+        {
+          "name": "Transfer ownership",
+          "where": "Not in the app",
+          "what": "There is no screen to hand the workspace to another member. The owner cannot leave or delete their account while they own a workspace with other members.",
+          "notes": [
+            "The server can transfer ownership (the current owner becomes Admin), but only engineering can run it today."
+          ]
+        },
+        {
+          "name": "Leave this workspace",
+          "where": "Settings → Privacy & access (not the owner)",
+          "what": "A member leaves by themselves. See [Workspaces](#getting-started/workspaces)."
+        }
       ],
       "tests": [
         {
           "id": "TEAM-ROLES-01",
           "title": "Promote an agent to admin and back",
           "level": "complex",
-          "roles": ["Admin", "Agent"],
+          "roles": [
+            "Admin",
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["A test agent login signed in in browser B. Test workspace or owner's agreement. Undo: set back to Agent."],
-          "steps": ["As admin (browser A), set the agent's role menu to **Admin**.", "In browser B click any page and sign in again.", "Open Settings in B.", "In A set the role back to **Agent**; in B sign in again."],
-          "data": "Test agent.",
-          "expected": ["Step 1: toast `Updated <name> to Admin`.", "Step 2: B is sent to sign in (session ended).", "Step 3: B can edit settings and sees Invite member; the account menu chip says `Admin`.", "Step 4: B is Agent again."]
+          "severity": "high",
+          "goal": "Check that promoting an agent to admin signs them out, gives admin rights after they sign in again, and that it can be undone.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "You are in a test workspace, or the owner agreed to this test.",
+              "how": "This test changes settings for everyone in the workspace. Ask the owner first, and undo the change at the end."
+            },
+            {
+              "text": "You can sign in as a test agent in a second browser.",
+              "how": "Use another browser (Edge or Firefox) or a private window for the test agent."
+            },
+            {
+              "text": "You will undo it at the end.",
+              "how": "Set the test agent back to Agent in the last step."
+            }
+          ],
+          "data": "The test agent.",
+          "terms": [
+            {
+              "term": "Role",
+              "meaning": "What a member may do in a workspace: Owner, Admin, Agent or Viewer."
+            },
+            {
+              "term": "Role chip",
+              "meaning": "The small grey label next to the workspace name in the account menu, for example `Admin`. It shows your role in this workspace."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "In browser A (admin), the members list opens.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On the test agent's row, click the role drop-down (it shows `Agent`) and choose **Admin**.",
+              "see": "A toast says `Updated <name> to Admin`.",
+              "shot": "team-roles-role-menu"
+            },
+            {
+              "do": "In browser B (test agent), click any page in the left menu.",
+              "see": "Browser B is sent to the sign-in page (session ended)."
+            },
+            {
+              "do": "Sign in again in browser B and open Settings.",
+              "see": "B can edit settings and sees **Invite member** in Team members. The account menu chip says `Admin`.",
+              "shot": "team-roles-members",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "In browser A, set the role drop-down back to **Agent**.",
+              "see": "Toast `Updated <name> to Agent`.",
+              "shot": "team-roles-role-menu"
+            },
+            {
+              "do": "In browser B, sign in again.",
+              "see": "The chip says `Agent` again."
+            }
+          ],
+          "expected": [
+            "Toast `Updated <name> to Admin`.",
+            "B is sent to sign in (session ended).",
+            "After signing in, B can edit settings and sees Invite member; the chip says `Admin`.",
+            "After setting it back, B is Agent again."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-ROLES-02",
           "title": "Viewer cannot reply after demotion",
           "level": "complex",
-          "roles": ["Admin", "Agent"],
+          "roles": [
+            "Admin",
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["A test agent login. Undo: set back to Agent."],
-          "steps": ["Set the test agent to **Viewer**.", "Sign in as them and open a chat in the Inbox.", "Set them back to **Agent**."],
-          "data": "Test agent.",
-          "expected": ["As Viewer the composer is read-only and assign/resolve actions are not available.", "The account menu chip shows `Viewer`."]
+          "severity": "high",
+          "goal": "Check that a member made a viewer cannot reply or assign in the Inbox.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "You can sign in as a test agent in a second browser.",
+              "how": "Use another browser (Edge or Firefox) or a private window for the test agent."
+            },
+            {
+              "text": "You will undo it at the end.",
+              "how": "Set the test agent back to Agent."
+            }
+          ],
+          "data": "The test agent.",
+          "terms": [
+            {
+              "term": "Role",
+              "meaning": "What a member may do in a workspace: Owner, Admin, Agent or Viewer."
+            },
+            {
+              "term": "Role chip",
+              "meaning": "The small grey label next to the workspace name in the account menu, for example `Admin`. It shows your role in this workspace."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On the test agent's row, open the role drop-down and choose **Viewer**.",
+              "see": "Toast `Updated <name> to Viewer`.",
+              "shot": "team-roles-role-menu"
+            },
+            {
+              "do": "In browser B, sign in again as the test agent and open the Inbox. Open any chat.",
+              "see": "The message box is read-only and the Assign and Resolve actions are not available."
+            },
+            {
+              "do": "In browser B, click your name at the bottom of the left menu.",
+              "see": "The chip says `Viewer`."
+            },
+            {
+              "do": "In browser A, set the role back to **Agent**.",
+              "see": "Toast `Updated <name> to Agent`.",
+              "shot": "team-roles-role-menu"
+            }
+          ],
+          "expected": [
+            "As Viewer the composer is read-only and assign/resolve actions are not available.",
+            "The account menu chip shows `Viewer`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-ROLES-03",
           "title": "Remove a member",
           "level": "complex",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["A test member that exists only for this test."],
-          "steps": ["Row more menu → **Remove member**.", "Read the dialog and press **Remove member**.", "In the removed person's browser click any page, then sign in again."],
-          "data": "Test member.",
-          "expected": ["Toast `Removed <name>`; the row disappears.", "The removed person is sent to sign in, and then lands in their other workspace or a new personal workspace, not this one."]
+          "severity": "high",
+          "goal": "Check that removing a member takes them out of the workspace and signs them out.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "A test member exists only for this test.",
+              "how": "Invite one with TEAM-INVITE-01. Never remove a real teammate."
+            },
+            {
+              "text": "You can sign in as a test agent in a second browser.",
+              "how": "Use another browser (Edge or Firefox) or a private window for the test agent."
+            }
+          ],
+          "data": "The test member.",
+          "terms": [
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds, usually at the bottom of the screen."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On the test member's row, click the three-dots button (**More actions**).",
+              "see": "A menu opens with **Remove member**.",
+              "shot": "team-roles-more-menu",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Click **Remove member**.",
+              "see": "A dialog asks `Remove <name> from the account? They'll be signed out of this account and given a fresh personal account on their next sign-in. Their login isn't deleted.`",
+              "shot": "team-roles-remove-dialog"
+            },
+            {
+              "do": "Click **Remove member** in the dialog.",
+              "see": "A toast says `Removed <name>` and the row disappears.",
+              "shot": "team-roles-remove-dialog",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "In the removed person's browser, click any page.",
+              "see": "They are sent to the sign-in page."
+            },
+            {
+              "do": "Sign them in again.",
+              "see": "They land in their other workspace or a new personal workspace, not this one."
+            }
+          ],
+          "expected": [
+            "Toast `Removed <name>`; the row disappears.",
+            "The removed person is sent to sign in, and then lands in their other workspace or a new personal workspace, not this one."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-ROLES-04",
           "title": "Cancel removing keeps the member",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["Any test member."],
-          "steps": ["More menu → **Remove member**, then **Cancel**."],
+          "severity": "medium",
+          "goal": "Check that cancelling the remove dialog keeps the member unchanged.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "Any test member exists.",
+              "how": "Use a test member, never a real teammate."
+            }
+          ],
           "data": "None.",
-          "expected": ["The member stays with the same role."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On the test member's row, click the three-dots button (**More actions**) and choose **Remove member**.",
+              "see": "The `Remove member` dialog opens.",
+              "shot": "team-roles-more-menu",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Click **Cancel**.",
+              "see": "The dialog closes.",
+              "shot": "team-roles-remove-dialog",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Look at the member's row.",
+              "see": "The member is still listed with the same role."
+            }
+          ],
+          "expected": [
+            "The member stays with the same role."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-ROLES-05",
           "title": "Role change is recorded in the audit log",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["TEAM-ROLES-01 done."],
-          "steps": ["Open Settings → **Audit log**, choose the **Team** chip."],
+          "severity": "medium",
+          "goal": "Check that role changes are written to the audit log.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "TEAM-ROLES-01 is done.",
+              "how": "Run it first."
+            }
+          ],
           "data": "None.",
-          "expected": ["Entries `membership.set` with `oldRole: agent · newRole: admin` and back, with your name and the time."]
+          "terms": [
+            {
+              "term": "Audit log",
+              "meaning": "The list of important changes in the workspace: who changed what, and when."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=audit-log](https://app.bodhinoxconnect.in/settings?tab=audit-log) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Audit log`.",
+              "shot": "team-roles-audit-log"
+            },
+            {
+              "do": "Under the search box, click the **Team** chip.",
+              "see": "Only team entries are listed.",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Find the entries from TEAM-ROLES-01.",
+              "see": "Entries `membership.set` show `oldRole: agent · newRole: admin` and the change back, with your name and the time.",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                6
+              ]
+            }
+          ],
+          "expected": [
+            "Entries `membership.set` with `oldRole: agent · newRole: admin` and back, with your name and the time."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -332,57 +2039,300 @@
       "id": "teams",
       "title": "Groups tab: teams",
       "intro": "Teams group members for routing, the Inbox **My team** view and restricted visibility. Only owners and admins can see and edit them; for agents and viewers the Groups tab is empty.",
+      "shots": [
+        "team-roles-groups",
+        "team-roles-team-dialog",
+        "team-roles-team-menu"
+      ],
       "controls": [
-        { "name": "Teams (card)", "where": "Team members → Groups", "what": "`Group members into teams. Routing rules can send conversations to a team, and members can filter the inbox to their team's chats.` Lists teams by name with their members (`No members` if none; `Former member` for someone who left). `No teams yet.` when empty." },
-        { "name": "Add team", "where": "Top of the Teams card", "what": "Opens `New team`: **Name** (up to 80 characters) and **Members** (tick boxes), then **Save**. Toast `Team saved`." },
-        { "name": "Edit <team>", "where": "Click the team, or its more menu", "what": "Opens `Edit team` to rename or change members." },
-        { "name": "Delete <team>", "where": "Team's more menu", "what": "Asks `Delete the team \"<name>\"? Routing rules that send conversations to it will stop matching until you edit them.` Toast `Team deleted`." },
-        { "name": "Could not load the teams.", "where": "On error", "what": "With Retry." }
+        {
+          "name": "Teams (card)",
+          "where": "Team members → Groups",
+          "what": "`Group members into teams. Routing rules can send conversations to a team, and members can filter the inbox to their team's chats.` Lists teams by name with their members (`No members` if none; `Former member` for someone who left). `No teams yet.` when empty."
+        },
+        {
+          "name": "Add team",
+          "where": "Top of the Teams card",
+          "what": "Opens `New team`: **Name** (up to 80 characters) and **Members** (tick boxes), then **Save**. Toast `Team saved`."
+        },
+        {
+          "name": "Edit <team>",
+          "where": "Click the team, or its more menu",
+          "what": "Opens `Edit team` to rename or change members."
+        },
+        {
+          "name": "Delete <team>",
+          "where": "Team's more menu",
+          "what": "Asks `Delete the team \"<name>\"? Routing rules that send conversations to it will stop matching until you edit them.` Toast `Team deleted`."
+        },
+        {
+          "name": "Could not load the teams.",
+          "where": "On error",
+          "what": "With Retry."
+        }
       ],
       "tests": [
         {
           "id": "TEAM-TEAMS-01",
           "title": "Create a team and see the My team view",
           "level": "complex",
-          "roles": ["Admin", "Agent"],
+          "roles": [
+            "Admin",
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["A test agent login. Undo: delete the team."],
-          "steps": ["Groups → **Add team**, Name `SOP Team`, tick the test agent, **Save**.", "As the test agent open the Inbox → **More views**.", "Assign a test chat to the agent and check **My team**."],
+          "severity": "high",
+          "goal": "Check that creating a team gives its members the My team view in the Inbox.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "You can sign in as a test agent in a second browser.",
+              "how": "Use another browser (Edge or Firefox) or a private window for the test agent."
+            },
+            {
+              "text": "You will undo it at the end.",
+              "how": "Delete the team afterwards (TEAM-TEAMS-03 steps)."
+            }
+          ],
           "data": "Team `SOP Team`.",
-          "expected": ["Toast `Team saved`; the team lists the agent.", "The agent now sees **My team** in More views (it is hidden for members with no team).", "The assigned chat appears in My team. See [Inbox views](#inbox/views)."]
+          "terms": [
+            {
+              "term": "Team",
+              "meaning": "A named group of members, used for routing and the Inbox My team view."
+            },
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds, usually at the bottom of the screen."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Above the list, click the **Groups** tab.",
+              "see": "The `Teams` card opens.",
+              "shot": "team-roles-groups",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click **Add team**.",
+              "see": "A `New team` panel opens.",
+              "shot": "team-roles-groups",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Type `SOP Team` in **Name** and tick the test agent under **Members**.",
+              "see": "The name is filled in and the agent is ticked.",
+              "shot": "team-roles-team-dialog",
+              "marks": [
+                1,
+                2
+              ]
+            },
+            {
+              "do": "Click **Save**.",
+              "see": "A toast says `Team saved`. The team lists the agent.",
+              "shot": "team-roles-team-dialog",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "In browser B (test agent), open the Inbox and click **More views**.",
+              "see": "`My team` is in the list (it is hidden for members with no team)."
+            },
+            {
+              "do": "Assign a test chat to the agent, then choose **My team** in browser B.",
+              "see": "The assigned chat is listed. See [Inbox views](#inbox/views)."
+            }
+          ],
+          "expected": [
+            "Toast `Team saved`; the team lists the agent.",
+            "The agent now sees **My team** in More views.",
+            "The assigned chat appears in My team."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-TEAMS-02",
           "title": "Rename a team",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["`SOP Team` exists."],
-          "steps": ["Click the team, change Name to `SOP Team 2`, **Save**."],
+          "severity": "medium",
+          "goal": "Check that a team can be renamed.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "`SOP Team` exists.",
+              "how": "Create it with TEAM-TEAMS-01."
+            }
+          ],
           "data": "`SOP Team 2`.",
-          "expected": ["The list shows the new name, sorted by name."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click the **Groups** tab.",
+              "see": "The teams are listed.",
+              "shot": "team-roles-groups",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click `SOP Team`.",
+              "see": "The `Edit team` panel opens."
+            },
+            {
+              "do": "Change **Name** to `SOP Team 2` and click **Save**.",
+              "see": "Toast `Team saved`.",
+              "shot": "team-roles-team-dialog",
+              "marks": [
+                1,
+                3
+              ]
+            },
+            {
+              "do": "Read the list.",
+              "see": "It shows `SOP Team 2`, sorted by name."
+            }
+          ],
+          "expected": [
+            "The list shows the new name, sorted by name."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-TEAMS-03",
           "title": "Delete a team used by routing",
           "level": "complex",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["A test routing rule that sends chats to `SOP Team 2` (Settings → Inbox). Test workspace only."],
-          "steps": ["Groups → team more menu → **Delete**.", "Read the warning and confirm.", "Open Settings → Inbox routing rules."],
+          "severity": "high",
+          "goal": "Check that deleting a team warns about routing rules and that the rule must then be fixed.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "A test routing rule sends chats to `SOP Team 2` (Settings → Inbox).",
+              "how": "Test workspace only."
+            }
+          ],
           "data": "`SOP Team 2`.",
-          "expected": ["The warning names the team and says routing rules will stop matching.", "Toast `Team deleted`.", "Fix or delete the test routing rule."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click the **Groups** tab.",
+              "see": "The teams are listed.",
+              "shot": "team-roles-groups",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On `SOP Team 2`, click the three-dots button (more menu).",
+              "see": "The menu shows **Edit SOP Team 2** and **Delete SOP Team 2**.",
+              "shot": "team-roles-team-menu"
+            },
+            {
+              "do": "Click **Delete SOP Team 2**.",
+              "see": "A warning says `Delete the team \"SOP Team 2\"? Routing rules that send conversations to it will stop matching until you edit them.`"
+            },
+            {
+              "do": "Confirm the delete.",
+              "see": "Toast `Team deleted`."
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=inbox](https://app.bodhinoxconnect.in/settings?tab=inbox) and find the routing rules.",
+              "see": "The test rule still points to the deleted team. Fix it or delete it."
+            }
+          ],
+          "expected": [
+            "The warning names the team and says routing rules will stop matching.",
+            "Toast `Team deleted`.",
+            "Fix or delete the test routing rule."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-TEAMS-04",
           "title": "Agent sees an empty Groups tab",
           "level": "simple",
-          "roles": ["Agent"],
+          "roles": [
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["Teams exist in the workspace."],
-          "steps": ["As an agent open Team members → **Groups**."],
+          "severity": "medium",
+          "goal": "Check that an agent sees an empty Groups tab.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent.",
+              "how": "Use a test agent login."
+            },
+            {
+              "text": "Teams exist in the workspace.",
+              "how": "An admin sees at least one team on the Groups tab."
+            }
+          ],
           "data": "None.",
-          "expected": ["The panel is empty (no list, no Add team). This is current behaviour; teams are managed by owners and admins."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click the **Groups** tab.",
+              "see": "The panel is empty: no team list and no **Add team**.",
+              "shot": "team-roles-groups",
+              "marks": [
+                1
+              ]
+            }
+          ],
+          "expected": [
+            "The panel is empty (no list, no Add team). This is current behaviour; teams are managed by owners and admins."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -390,56 +2340,260 @@
       "id": "masking",
       "title": "Phone masking per member",
       "intro": "Owners and admins can hide customers' phone numbers from a specific agent or viewer. The server enforces it everywhere the number could appear: Inbox, contacts, search, exports and live updates. Owners and admins always see full numbers. Sending still works: messages go to the right number.",
+      "shots": [
+        "team-roles-more-menu"
+      ],
       "controls": [
-        { "name": "Mask phone numbers", "where": "Member row → more menu (agents and viewers only)", "what": "Turns masking on. Toast `Phone numbers are now masked for <name>`." },
-        { "name": "Show full phone numbers", "where": "Same menu, when masking is on", "what": "Turns masking off. Toast `<name> can now see full phone numbers`." },
-        { "name": "What a masked member sees", "where": "Across the app", "what": "Numbers like `+91 98•••••210`, no copy icon for numbers, and `Contact` in place of the number for unnamed contacts (Home's queues). Phone search works only with the last 1 to 4 digits.", "notes": ["See [Inbox: roles and masking](#inbox/access) for the Inbox details."] },
-        { "name": "Failed to update phone masking", "where": "Toast", "what": "The change was not saved (for example the member was promoted to admin meanwhile: admins cannot be masked)." }
+        {
+          "name": "Mask phone numbers",
+          "where": "Member row → more menu (agents and viewers only)",
+          "what": "Turns masking on. Toast `Phone numbers are now masked for <name>`."
+        },
+        {
+          "name": "Show full phone numbers",
+          "where": "Same menu, when masking is on",
+          "what": "Turns masking off. Toast `<name> can now see full phone numbers`."
+        },
+        {
+          "name": "What a masked member sees",
+          "where": "Across the app",
+          "what": "Numbers like `+91 98•••••210`, no copy icon for numbers, and `Contact` in place of the number for unnamed contacts (Home's queues). Phone search works only with the last 1 to 4 digits.",
+          "notes": [
+            "See [Inbox: roles and masking](#inbox/access) for the Inbox details."
+          ]
+        },
+        {
+          "name": "Failed to update phone masking",
+          "where": "Toast",
+          "what": "The change was not saved (for example the member was promoted to admin meanwhile: admins cannot be masked)."
+        }
       ],
       "tests": [
         {
           "id": "TEAM-MASK-01",
           "title": "Masked agent sees masked numbers",
           "level": "complex",
-          "roles": ["Admin", "Agent"],
+          "roles": [
+            "Admin",
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["A test agent login; a test contact with a known number and no name. Undo: Show full phone numbers."],
-          "steps": ["More menu on the test agent → **Mask phone numbers**.", "As the agent, reload and open the test contact's chat and the contact page.", "Search the full number, then the last 4 digits."],
-          "data": "Test contact.",
-          "expected": ["Toast `Phone numbers are now masked for <name>`.", "The number shows masked with dots.", "Full-number search finds nothing; last-4 search finds the contact."]
+          "severity": "high",
+          "goal": "Check that a masked agent sees phone numbers with dots and can search only by the last digits.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "You can sign in as a test agent in a second browser.",
+              "how": "Use another browser (Edge or Firefox) or a private window for the test agent."
+            },
+            {
+              "text": "A test contact with a known number and no name exists.",
+              "how": "Use your own number as the test contact."
+            },
+            {
+              "text": "You will undo it.",
+              "how": "Run TEAM-MASK-02 afterwards."
+            }
+          ],
+          "data": "The test contact.",
+          "terms": [
+            {
+              "term": "Phone masking",
+              "meaning": "Hides customers' phone numbers from one agent or viewer, for example `+91 98•••••210`."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On the test agent's row, click the three-dots button (**More actions**).",
+              "see": "The menu shows **Mask phone numbers** and **Remove member**.",
+              "shot": "team-roles-more-menu"
+            },
+            {
+              "do": "Click **Mask phone numbers**.",
+              "see": "A toast says `Phone numbers are now masked for <name>`.",
+              "shot": "team-roles-more-menu",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "In browser B (test agent), reload and open the test contact's chat and its contact page.",
+              "see": "The number shows with dots, for example `+91 98•••••210`."
+            },
+            {
+              "do": "In the agent's search, type the full number.",
+              "see": "Nothing is found."
+            },
+            {
+              "do": "Search the last 4 digits.",
+              "see": "The test contact is found."
+            }
+          ],
+          "expected": [
+            "Toast `Phone numbers are now masked for <name>`.",
+            "The number shows masked with dots.",
+            "Full-number search finds nothing; last-4 search finds the contact."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-MASK-02",
           "title": "Unmask restores full numbers",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["TEAM-MASK-01 done."],
-          "steps": ["More menu → **Show full phone numbers**.", "As the agent reload the contact."],
+          "severity": "medium",
+          "goal": "Check that switching masking off shows full numbers again.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "TEAM-MASK-01 is done.",
+              "how": "The test agent is masked."
+            }
+          ],
           "data": "None.",
-          "expected": ["Toast `<name> can now see full phone numbers`.", "The full number is visible."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On the test agent's row, click the three-dots button and choose **Show full phone numbers**.",
+              "see": "A toast says `<name> can now see full phone numbers`.",
+              "shot": "team-roles-more-menu",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "In the agent's browser, reload the test contact.",
+              "see": "The full number is visible."
+            }
+          ],
+          "expected": [
+            "Toast `<name> can now see full phone numbers`.",
+            "The full number is visible."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-MASK-03",
           "title": "Admins and owners cannot be masked",
           "level": "simple",
-          "roles": ["Owner"],
+          "roles": [
+            "Owner"
+          ],
           "sends": false,
-          "pre": ["An admin member exists."],
-          "steps": ["Open the admin's more menu."],
+          "severity": "high",
+          "goal": "Check that owners and admins cannot be masked.",
+          "pre": [
+            {
+              "text": "You are the owner, and an admin member exists.",
+              "how": "The chip in your account menu says `Owner`."
+            }
+          ],
           "data": "None.",
-          "expected": ["There is no Mask phone numbers item, only Remove member."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On an admin's row, click the three-dots button (**More actions**).",
+              "see": "The menu opens.",
+              "shot": "team-roles-members",
+              "marks": [
+                7
+              ]
+            },
+            {
+              "do": "Read the menu.",
+              "see": "There is no **Mask phone numbers**, only **Remove member**. Compare with an agent or viewer row, which also has Mask phone numbers.",
+              "shot": "team-roles-more-menu"
+            },
+            {
+              "do": "Press Escape.",
+              "see": "The menu closes."
+            }
+          ],
+          "expected": [
+            "There is no Mask phone numbers item, only Remove member."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-MASK-04",
           "title": "Masked agent can still reply",
           "level": "complex",
-          "roles": ["Agent"],
+          "roles": [
+            "Agent"
+          ],
           "sends": true,
-          "pre": ["Use your own phone as the customer. The test agent is masked."],
-          "steps": ["Send a message from your phone.", "As the masked agent reply `test`."],
-          "data": "Your test phone.",
-          "expected": ["The reply arrives on your phone although the agent never sees the full number."]
+          "severity": "critical",
+          "goal": "Check that a masked agent can still reply, and the message reaches the right number.",
+          "pre": [
+            {
+              "text": "You have a test phone that can message the business WhatsApp number.",
+              "how": "Ask your admin for the business WhatsApp number and save it on your own phone. Use only your own test phone and your own test chat, never a real customer."
+            },
+            {
+              "text": "The test agent is masked (TEAM-MASK-01).",
+              "how": "Sign in as the test agent in browser B."
+            }
+          ],
+          "data": "Message `mask test` from your test phone; reply `test`.",
+          "terms": [
+            {
+              "term": "Test phone",
+              "meaning": "Your own phone with WhatsApp, used as a pretend customer. Never use a real customer."
+            }
+          ],
+          "steps": [
+            {
+              "do": "On your test phone, send `mask test` to the business number.",
+              "see": "The message is sent."
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/inbox](https://app.bodhinoxconnect.in/inbox) in your browser. Sign in if it asks.",
+              "see": "As the masked agent, the Inbox opens; your chat is at the top with a masked number."
+            },
+            {
+              "do": "Open your test chat, type `test` and click **Send**.",
+              "see": "The reply appears in the chat."
+            },
+            {
+              "do": "Look at your test phone.",
+              "see": "The reply has arrived."
+            }
+          ],
+          "expected": [
+            "The reply arrives on your phone although the agent never sees the full number."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because you had no test phone, mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -447,67 +2601,344 @@
       "id": "permissions",
       "title": "Permissions tab: feature permissions",
       "intro": "Feature permissions take features away from a whole role. A role can never get more than its default: switches exist only where the role already has the feature (`—` means `Not available to this role`). Owners always keep everything. Admins can change the Agent and Viewer columns; only the owner can change the Admin column.",
+      "shots": [
+        "team-roles-permissions",
+        "team-roles-permissions-2"
+      ],
       "controls": [
-        { "name": "Feature permissions (table)", "where": "Team members → Permissions (owners and admins)", "what": "Rows are features, columns Owner, Admin, Agent, Viewer. Footer: `Turn features off for a role. You can only take away what a role already has; a role never gets more than its default.` and `Owners always have every feature. Only an owner can change the Admin column.`" },
-        { "name": "Feature rows (defaults)", "where": "Permissions table", "what": "Agent and above by default: `Send and schedule campaigns`, `Publish flows`, `Publish automations`, `Book and manage appointments`, `Send storefront links`, `AI summaries, suggested replies and drafts`, `Refresh AI lead assessments`, `Request AI business insights`. Admin and above by default: `Export contacts`, `Submit templates to WhatsApp`, `Manage plan and billing`, `Configure appointments and booking pages`, `Adjust stock`, `Refund customer payments`, `Record offline payments`, `Create and cancel courier shipments`, `Connect Zoom for online meetings`, `Replay failed flow runs`, `Control who can see knowledge sources`, `Manage AI assistant settings`." },
-        { "name": "Switch", "where": "Each cell where the role has the feature", "what": "On = allowed, off = taken away from everyone with that role. Saves at once: `Permissions updated`, or `Could not update the permission.`", "notes": ["Disabled (greyed) in the Owner column, and in the Admin column for admins.", "Each change is recorded in the audit log as `permissions.updated`."] },
-        { "name": "Could not load the permissions.", "where": "On error", "what": "With Retry." }
+        {
+          "name": "Feature permissions (table)",
+          "where": "Team members → Permissions (owners and admins)",
+          "what": "Rows are features, columns Owner, Admin, Agent, Viewer. Footer: `Turn features off for a role. You can only take away what a role already has; a role never gets more than its default.` and `Owners always have every feature. Only an owner can change the Admin column.`"
+        },
+        {
+          "name": "Feature rows (defaults)",
+          "where": "Permissions table",
+          "what": "Agent and above by default: `Send and schedule campaigns`, `Publish flows`, `Publish automations`, `Book and manage appointments`, `Send storefront links`, `AI summaries, suggested replies and drafts`, `Refresh AI lead assessments`, `Request AI business insights`. Admin and above by default: `Export contacts`, `Submit templates to WhatsApp`, `Manage plan and billing`, `Configure appointments and booking pages`, `Adjust stock`, `Refund customer payments`, `Record offline payments`, `Create and cancel courier shipments`, `Connect Zoom for online meetings`, `Replay failed flow runs`, `Control who can see knowledge sources`, `Manage AI assistant settings`."
+        },
+        {
+          "name": "Switch",
+          "where": "Each cell where the role has the feature",
+          "what": "On = allowed, off = taken away from everyone with that role. Saves at once: `Permissions updated`, or `Could not update the permission.`",
+          "notes": [
+            "Disabled (greyed) in the Owner column, and in the Admin column for admins.",
+            "Each change is recorded in the audit log as `permissions.updated`."
+          ]
+        },
+        {
+          "name": "Could not load the permissions.",
+          "where": "On error",
+          "what": "With Retry."
+        }
       ],
       "tests": [
         {
           "id": "TEAM-PERM-01",
           "title": "Take campaign sending away from agents",
           "level": "complex",
-          "roles": ["Admin", "Agent"],
+          "roles": [
+            "Admin",
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["Test workspace or owner's agreement: this affects every agent. Undo: switch it back on."],
-          "steps": ["Permissions → `Send and schedule campaigns` → switch **Agent** off.", "As a test agent, open a draft broadcast and try to send or schedule it.", "Switch it back on."],
+          "severity": "high",
+          "goal": "Check that switching off campaign sending for agents stops them from sending, and that it can be switched back.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "You are in a test workspace, or the owner agreed to this test.",
+              "how": "This test changes settings for everyone in the workspace. Ask the owner first, and undo the change at the end."
+            },
+            {
+              "text": "A test agent login and a draft broadcast to a test segment that holds only your own contact.",
+              "how": "Ask your admin, or make the draft yourself in Campaigns."
+            }
+          ],
           "data": "A draft broadcast to a test segment with only your own contact.",
-          "expected": ["Toast `Permissions updated`.", "The agent is refused (send or schedule not allowed).", "After step 3 the agent can send again."]
+          "terms": [
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds, usually at the bottom of the screen."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click the **Permissions** tab.",
+              "see": "The `Feature permissions` table opens.",
+              "shot": "team-roles-permissions",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "On the row `Send and schedule campaigns`, switch the **Agent** switch off.",
+              "see": "A toast says `Permissions updated`.",
+              "shot": "team-roles-permissions",
+              "marks": [
+                3,
+                5
+              ]
+            },
+            {
+              "do": "As the test agent, open the draft broadcast and try to send or schedule it.",
+              "see": "The agent is refused."
+            },
+            {
+              "do": "As the admin, switch the **Agent** switch back on.",
+              "see": "Toast `Permissions updated`.",
+              "shot": "team-roles-permissions",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "As the agent, try again (do not actually send if not needed).",
+              "see": "Sending or scheduling is allowed again."
+            }
+          ],
+          "expected": [
+            "Toast `Permissions updated`.",
+            "The agent is refused (send or schedule not allowed).",
+            "After switching back on, the agent can send again."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-PERM-02",
           "title": "Admin cannot change the Admin column",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["Signed in as an admin (not owner)."],
-          "steps": ["Open Permissions and try the switches in the Admin column."],
+          "severity": "high",
+          "goal": "Check that an admin cannot change the Admin column.",
+          "pre": [
+            {
+              "text": "You are signed in as an admin (not the owner).",
+              "how": "The chip in your account menu says `Admin`."
+            }
+          ],
           "data": "None.",
-          "expected": ["Admin-column switches are disabled; Agent and Viewer switches work."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click the **Permissions** tab.",
+              "see": "The table opens.",
+              "shot": "team-roles-permissions",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Try to click a switch in the **Admin** column.",
+              "see": "The switch is greyed out and does not move.",
+              "shot": "team-roles-permissions",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Look at a switch in the **Agent** column (do not change it).",
+              "see": "It is active (not greyed out).",
+              "shot": "team-roles-permissions",
+              "marks": [
+                3
+              ]
+            }
+          ],
+          "expected": [
+            "Admin-column switches are disabled; Agent and Viewer switches work."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-PERM-03",
           "title": "Viewer column has nothing to turn on",
           "level": "simple",
-          "roles": ["Owner"],
+          "roles": [
+            "Owner"
+          ],
           "sends": false,
-          "pre": ["Permissions tab open."],
-          "steps": ["Read the Viewer column and hover a `—`."],
+          "severity": "high",
+          "goal": "Check that the Viewer column has nothing to switch on.",
+          "pre": [
+            {
+              "text": "You are the owner or an admin.",
+              "how": "The chip in your account menu says `Owner` or `Admin`."
+            }
+          ],
           "data": "None.",
-          "expected": ["Viewer shows `—` for every feature, tooltip `Not available to this role`."]
+          "terms": [
+            {
+              "term": "Hover",
+              "meaning": "Move the mouse over something without clicking."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click the **Permissions** tab.",
+              "see": "The table opens.",
+              "shot": "team-roles-permissions",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Read the **Viewer** column from top to bottom.",
+              "see": "Every row shows `—`.",
+              "shot": "team-roles-permissions",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Hover (move the mouse over) one `—`.",
+              "see": "A tooltip says `Not available to this role`."
+            }
+          ],
+          "expected": [
+            "Viewer shows `—` for every feature, with the tooltip `Not available to this role`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-PERM-04",
           "title": "Owner restricts contact export for admins",
           "level": "complex",
-          "roles": ["Owner", "Admin"],
+          "roles": [
+            "Owner",
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["Test workspace. Undo: switch back on."],
-          "steps": ["As owner switch `Export contacts` off for **Admin**.", "As a test admin, try to export contacts.", "Switch it back on and check the audit log (Team chip)."],
+          "severity": "high",
+          "goal": "Check that the owner can take contact export away from admins, and that both changes are in the audit log.",
+          "pre": [
+            {
+              "text": "You are the owner of a test workspace.",
+              "how": "Never on a live workspace."
+            },
+            {
+              "text": "A test admin login.",
+              "how": "Use a second browser for it."
+            }
+          ],
           "data": "None.",
-          "expected": ["The admin's export is refused.", "The audit log lists two `permissions.updated` entries."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Click the **Permissions** tab and find the row `Export contacts`.",
+              "see": "The row is shown.",
+              "shot": "team-roles-permissions-2",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Switch the **Admin** switch off on that row.",
+              "see": "Toast `Permissions updated`.",
+              "shot": "team-roles-permissions",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "As the test admin, try to export contacts from Contacts.",
+              "see": "The export is refused."
+            },
+            {
+              "do": "As the owner, switch it back on.",
+              "see": "Toast `Permissions updated`."
+            },
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=audit-log](https://app.bodhinoxconnect.in/settings?tab=audit-log) and click the **Team** chip.",
+              "see": "Two `permissions.updated` entries are listed.",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                4
+              ]
+            }
+          ],
+          "expected": [
+            "The admin's export is refused.",
+            "The audit log lists two `permissions.updated` entries."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-PERM-05",
           "title": "Agent does not see the Permissions tab",
           "level": "simple",
-          "roles": ["Agent"],
+          "roles": [
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["Signed in as an agent."],
-          "steps": ["Open Team members."],
+          "severity": "medium",
+          "goal": "Check that an agent does not see the Permissions tab.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent.",
+              "how": "Use a test agent login."
+            }
+          ],
           "data": "None.",
-          "expected": ["Only Members and Groups tabs."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=members](https://app.bodhinoxconnect.in/settings?tab=members) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Team members` with the list of members.",
+              "shot": "team-roles-members",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Look at the tabs above the list.",
+              "see": "Only `Members` and `Groups` are shown.",
+              "shot": "team-roles-members",
+              "marks": [
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "expected": [
+            "Only Members and Groups tabs."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         }
       ]
     },
@@ -515,72 +2946,337 @@
       "id": "audit-log",
       "title": "Audit log",
       "intro": "Settings → **Audit log** shows who changed what in the workspace, newest first, for owners and admins. Entries carry identifiers and counts, never message content or secrets. Use it to answer \"who changed this role / setting / connection, and when\".",
+      "shots": [
+        "team-roles-audit-log",
+        "team-roles-audit-more-filters"
+      ],
       "controls": [
-        { "name": "Audit log (title) and Export", "where": "Top of the section", "what": "`Who changed what, and when.` **Export** downloads the filtered list as `audit-log-<date>.csv`.", "notes": ["`N events exported`, or `The first N events were exported. Narrow the filters to export the rest.` when too many matched.", "`There is nothing to export` / `Could not export the audit log.`"] },
-        { "name": "Search events", "where": "Under the title", "what": "Free text (up to 80 characters), applied after a short pause." },
-        { "name": "Filter by person", "where": "Beside the search", "what": "`Everyone` or one member." },
-        { "name": "Category chips", "where": "Under the search", "what": "**All**, **Team**, **Channels**, **Billing**, **Security**, **Integrations**, **Settings**. Team covers membership, invitations, roles and permissions; Security covers sign-in, two-step, sessions, API keys and support access." },
-        { "name": "More filters", "where": "Collapsed box under the chips", "what": "**Action** (`Any action` or one exact action name), **From** and **To** dates." },
-        { "name": "Entry row", "where": "The list", "what": "Action name (for example `membership.set`, `invitation.redeemed`, `permissions.updated`), details (`oldRole: agent · newRole: admin`) or the record id, a category badge, who did it (`Former member` if they left, `System` for automatic changes) and the date and time." },
-        { "name": "Load more / N events shown", "where": "Under the list", "what": "Loads the next page. The counter shows how many are listed." },
-        { "name": "No events match", "where": "Empty result", "what": "`Try another word or clear the filters.` with **Clear filters**." },
-        { "name": "Only admins and owners can view the audit log.", "where": "For agents and viewers", "what": "The section is hidden from their settings menu; an old link lands on the Settings overview." }
+        {
+          "name": "Audit log (title) and Export",
+          "where": "Top of the section",
+          "what": "`Who changed what, and when.` **Export** downloads the filtered list as `audit-log-<date>.csv`.",
+          "notes": [
+            "`N events exported`, or `The first N events were exported. Narrow the filters to export the rest.` when too many matched.",
+            "`There is nothing to export` / `Could not export the audit log.`"
+          ]
+        },
+        {
+          "name": "Search events",
+          "where": "Under the title",
+          "what": "Free text (up to 80 characters), applied after a short pause."
+        },
+        {
+          "name": "Filter by person",
+          "where": "Beside the search",
+          "what": "`Everyone` or one member."
+        },
+        {
+          "name": "Category chips",
+          "where": "Under the search",
+          "what": "**All**, **Team**, **Channels**, **Billing**, **Security**, **Integrations**, **Settings**. Team covers membership, invitations, roles and permissions; Security covers sign-in, two-step, sessions, API keys and support access."
+        },
+        {
+          "name": "More filters",
+          "where": "Collapsed box under the chips",
+          "what": "**Action** (`Any action` or one exact action name), **From** and **To** dates."
+        },
+        {
+          "name": "Entry row",
+          "where": "The list",
+          "what": "Action name (for example `membership.set`, `invitation.redeemed`, `permissions.updated`), details (`oldRole: agent · newRole: admin`) or the record id, a category badge, who did it (`Former member` if they left, `System` for automatic changes) and the date and time."
+        },
+        {
+          "name": "Load more / N events shown",
+          "where": "Under the list",
+          "what": "Loads the next page. The counter shows how many are listed."
+        },
+        {
+          "name": "No events match",
+          "where": "Empty result",
+          "what": "`Try another word or clear the filters.` with **Clear filters**."
+        },
+        {
+          "name": "Only admins and owners can view the audit log.",
+          "where": "For agents and viewers",
+          "what": "The section is hidden from their settings menu; an old link lands on the Settings overview."
+        }
       ],
       "tests": [
         {
           "id": "TEAM-AUDIT-01",
           "title": "Find who removed a member",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["TEAM-ROLES-03 done."],
-          "steps": ["Audit log → **Team** chip.", "Search `membership.remove` or choose it in More filters → Action."],
+          "severity": "medium",
+          "goal": "Check that the audit log shows who removed a member.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "TEAM-ROLES-03 is done.",
+              "how": "A test member was removed."
+            }
+          ],
           "data": "None.",
-          "expected": ["The entry shows `membership.remove`, `oldRole: …`, the admin's name and time."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=audit-log](https://app.bodhinoxconnect.in/settings?tab=audit-log) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Audit log`.",
+              "shot": "team-roles-audit-log"
+            },
+            {
+              "do": "Click the **Team** chip.",
+              "see": "Only team entries are listed.",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Type `membership.remove` in **Search events**, or open **More filters** and choose it under **Action**.",
+              "see": "The list narrows.",
+              "shot": "team-roles-audit-more-filters",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Read the entry.",
+              "see": "It shows `membership.remove`, `oldRole: …`, the admin's name and the time.",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                6
+              ]
+            }
+          ],
+          "expected": [
+            "The entry shows `membership.remove`, `oldRole: …`, the admin's name and time."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-AUDIT-02",
           "title": "Filter by person and dates",
           "level": "simple",
-          "roles": ["Owner"],
+          "roles": [
+            "Owner"
+          ],
           "sends": false,
-          "pre": ["Several entries from different members."],
-          "steps": ["Filter by person: choose one admin.", "More filters: From and To = today."],
+          "severity": "medium",
+          "goal": "Check that filtering by person and dates lists only matching entries.",
+          "pre": [
+            {
+              "text": "You are the owner or an admin, and several members made changes.",
+              "how": "Most workspaces have entries from several people."
+            }
+          ],
           "data": "Today's date.",
-          "expected": ["Only that admin's entries from today are listed; `N events shown` matches."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=audit-log](https://app.bodhinoxconnect.in/settings?tab=audit-log) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Audit log`.",
+              "shot": "team-roles-audit-log"
+            },
+            {
+              "do": "Open the person filter (it shows `Everyone`) and choose one admin.",
+              "see": "Only that admin's entries are listed.",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                3
+              ]
+            },
+            {
+              "do": "Click **More filters**.",
+              "see": "The fields **Action**, **From** and **To** appear.",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                5
+              ]
+            },
+            {
+              "do": "Set **From** and **To** to today.",
+              "see": "Only that admin's entries from today are listed.",
+              "shot": "team-roles-audit-more-filters",
+              "marks": [
+                2,
+                3
+              ]
+            },
+            {
+              "do": "Read the counter under the list.",
+              "see": "`N events shown` matches the number of rows."
+            }
+          ],
+          "expected": [
+            "Only that admin's entries from today are listed; `N events shown` matches."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-AUDIT-03",
           "title": "Export the filtered log",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["A filter with a few matches."],
-          "steps": ["Press **Export**.", "Open the CSV."],
+          "severity": "medium",
+          "goal": "Check that Export downloads the filtered entries as a CSV file.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            },
+            {
+              "text": "A filter with a few matches is set.",
+              "how": "For example click the **Team** chip."
+            }
+          ],
           "data": "None.",
-          "expected": ["Toast `N events exported`; the file `audit-log-<date>.csv` holds the same entries."]
+          "terms": [
+            {
+              "term": "Toast",
+              "meaning": "A small message that pops up for a few seconds, usually at the bottom of the screen."
+            },
+            {
+              "term": "CSV",
+              "meaning": "A spreadsheet file that opens in Excel or Google Sheets."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=audit-log](https://app.bodhinoxconnect.in/settings?tab=audit-log) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Audit log`.",
+              "shot": "team-roles-audit-log"
+            },
+            {
+              "do": "Click the **Team** chip.",
+              "see": "Only team entries are listed.",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                4
+              ]
+            },
+            {
+              "do": "Top-right, click **Export**.",
+              "see": "A toast says `N events exported` and a file `audit-log-<date>.csv` downloads.",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                1
+              ]
+            },
+            {
+              "do": "Open the file.",
+              "see": "It holds the same entries as the list."
+            }
+          ],
+          "expected": [
+            "Toast `N events exported`; the file `audit-log-<date>.csv` holds the same entries."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-AUDIT-04",
           "title": "No matches and Clear filters",
           "level": "simple",
-          "roles": ["Admin"],
+          "roles": [
+            "Admin"
+          ],
           "sends": false,
-          "pre": ["Audit log open."],
-          "steps": ["Search `zzzz`.", "Press **Clear filters**.", "Press **Export** with search `zzzz` again."],
+          "severity": "medium",
+          "goal": "Check the empty result, Clear filters, and that exporting nothing is refused.",
+          "pre": [
+            {
+              "text": "You are signed in as an owner or admin.",
+              "how": "Click your name at the bottom of the left menu. The chip next to the workspace name must say `Owner` or `Admin`."
+            }
+          ],
           "data": "`zzzz`.",
-          "expected": ["`No events match`.", "Clear filters shows all entries again.", "Export says `There is nothing to export`."]
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings?tab=audit-log](https://app.bodhinoxconnect.in/settings?tab=audit-log) in your browser. Sign in if it asks.",
+              "see": "Settings opens on `Audit log`.",
+              "shot": "team-roles-audit-log"
+            },
+            {
+              "do": "Type `zzzz` in **Search events**.",
+              "see": "After a moment the list shows `No events match` with `Try another word or clear the filters.`",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                2
+              ]
+            },
+            {
+              "do": "Click **Clear filters**.",
+              "see": "All entries are shown again."
+            },
+            {
+              "do": "Type `zzzz` again and click **Export**.",
+              "see": "A toast says `There is nothing to export`.",
+              "shot": "team-roles-audit-log",
+              "marks": [
+                1
+              ]
+            }
+          ],
+          "expected": [
+            "`No events match`.",
+            "Clear filters shows all entries again.",
+            "Export says `There is nothing to export`."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         },
         {
           "id": "TEAM-AUDIT-05",
           "title": "Agent cannot open the audit log",
           "level": "simple",
-          "roles": ["Agent"],
+          "roles": [
+            "Agent"
+          ],
           "sends": false,
-          "pre": ["Signed in as an agent."],
-          "steps": ["Look for Audit log in the Settings menu.", "Open `/settings?tab=audit-log`.", "Open `/settings/audit-log`."],
+          "severity": "high",
+          "goal": "Check that an agent cannot open the audit log, even with a direct link.",
+          "pre": [
+            {
+              "text": "You are signed in as an agent.",
+              "how": "Use a test agent login."
+            }
+          ],
           "data": "None.",
-          "expected": ["Audit log is not in the menu.", "Both addresses land on the Settings overview."]
+          "terms": [
+            {
+              "term": "Address bar",
+              "meaning": "The long box at the very top of the browser that shows the page address."
+            }
+          ],
+          "steps": [
+            {
+              "do": "Open [https://app.bodhinoxconnect.in/settings](https://app.bodhinoxconnect.in/settings) in your browser. Sign in if it asks.",
+              "see": "Settings opens."
+            },
+            {
+              "do": "Look for **Audit log** in the Settings menu on the left.",
+              "see": "It is not there."
+            },
+            {
+              "do": "Type [https://app.bodhinoxconnect.in/settings?tab=audit-log](https://app.bodhinoxconnect.in/settings?tab=audit-log) in the address bar and press Enter.",
+              "see": "The Settings overview opens instead."
+            },
+            {
+              "do": "Type [https://app.bodhinoxconnect.in/settings/audit-log](https://app.bodhinoxconnect.in/settings/audit-log) in the address bar and press Enter.",
+              "see": "The Settings overview opens again."
+            }
+          ],
+          "expected": [
+            "Audit log is not in the menu.",
+            "Both addresses land on the Settings overview."
+          ],
+          "ifNot": "Mark **Fail**, write what you saw in Notes, attach a screenshot and press **Report bug**. If you could not do a step because something was missing, mark **Blocked** and say what was missing."
         }
       ]
     }
@@ -591,64 +3287,102 @@
       "area": "invite",
       "symptom": "\"I lost the invite link\" / \"How do I resend an invitation?\"",
       "cause": "Links are shown only once and never stored in readable form. There is no resend.",
-      "check": ["Team members → Pending invitations: is the invitation still listed?"],
-      "fix": ["Press **Revoke** on the old one, then **Invite member** to create a new link and share it."]
+      "check": [
+        "Team members → Pending invitations: is the invitation still listed?"
+      ],
+      "fix": [
+        "Press **Revoke** on the old one, then **Invite member** to create a new link and share it."
+      ]
     },
     {
       "id": "TEAM-TS-02",
       "area": "invite",
       "symptom": "\"The invite link says Invite not found / already used / expired\"",
       "cause": "Not found: revoked or mistyped. Already used: accepted (maybe by someone else who had the link). Expired: past its 1, 7 or 30 days.",
-      "check": ["Pending invitations: is it listed and when does it expire?", "Roster: did someone already join with that role?", "Audit log → Team: `invitation.redeemed` shows who accepted it."],
-      "fix": ["Create a new invitation. If the wrong person accepted it, remove them."]
+      "check": [
+        "Pending invitations: is it listed and when does it expire?",
+        "Roster: did someone already join with that role?",
+        "Audit log → Team: `invitation.redeemed` shows who accepted it."
+      ],
+      "fix": [
+        "Create a new invitation. If the wrong person accepted it, remove them."
+      ]
     },
     {
       "id": "TEAM-TS-03",
       "area": "invite",
       "symptom": "\"Invite member says the plan allows up to N team members\"",
       "cause": "Seats are full. Members and open invitations both take seats.",
-      "check": ["`N of M seats used` at the top.", "Pending invitations: old unused invitations hold seats until they expire."],
-      "fix": ["Revoke unused invitations, remove people who left, or upgrade the plan (Settings → Plan & usage)."]
+      "check": [
+        "`N of M seats used` at the top.",
+        "Pending invitations: old unused invitations hold seats until they expire."
+      ],
+      "fix": [
+        "Revoke unused invitations, remove people who left, or upgrade the plan (Settings → Plan & usage)."
+      ]
     },
     {
       "id": "TEAM-TS-04",
       "area": "invite",
       "symptom": "\"My teammate signed up but ended up in their own empty workspace\"",
       "cause": "They signed up from `/signup` directly instead of from the invitation link, or the link was dead and they chose `Sign up without the invitation`.",
-      "check": ["Their account menu shows a different workspace name and role Owner.", "Is the invitation still pending?"],
-      "fix": ["Send them the invitation link again (or a new one). Signed in, they open it and press **Accept invitation**; the app switches to your workspace."]
+      "check": [
+        "Their account menu shows a different workspace name and role Owner.",
+        "Is the invitation still pending?"
+      ],
+      "fix": [
+        "Send them the invitation link again (or a new one). Signed in, they open it and press **Accept invitation**; the app switches to your workspace."
+      ]
     },
     {
       "id": "TEAM-TS-05",
       "area": "invite",
       "symptom": "\"The invite page says Can't join with this account\"",
       "cause": "That login is already a member of the workspace.",
-      "check": ["Is the person already in the roster?"],
-      "fix": ["Nothing to accept. If they are in another workspace on screen, see [Workspaces](#getting-started/workspaces). Revoke the unused invitation."]
+      "check": [
+        "Is the person already in the roster?"
+      ],
+      "fix": [
+        "Nothing to accept. If they are in another workspace on screen, see [Workspaces](#getting-started/workspaces). Revoke the unused invitation."
+      ]
     },
     {
       "id": "TEAM-TS-06",
       "area": "role-changes",
       "symptom": "\"After you changed my role I got logged out\"",
       "cause": "Every role change or removal ends the person's sessions in that workspace so the new rights take effect immediately.",
-      "check": ["Audit log → Team: a `membership.set` entry at that time."],
-      "fix": ["Sign in again. This is expected."]
+      "check": [
+        "Audit log → Team: a `membership.set` entry at that time."
+      ],
+      "fix": [
+        "Sign in again. This is expected."
+      ]
     },
     {
       "id": "TEAM-TS-07",
       "area": "role-changes",
       "symptom": "\"I can't change this person's role\" / \"There is no role menu\"",
       "cause": "Only owners and admins get role menus, never on the owner's row or their own row.",
-      "check": ["Your role chip in the account menu.", "Is the row the owner's or your own?"],
-      "fix": ["Ask another admin or the owner to make the change."]
+      "check": [
+        "Your role chip in the account menu.",
+        "Is the row the owner's or your own?"
+      ],
+      "fix": [
+        "Ask another admin or the owner to make the change."
+      ]
     },
     {
       "id": "TEAM-TS-08",
       "area": "role-changes",
       "symptom": "\"We need to make someone else the owner\" / \"The owner left the company\"",
       "cause": "There is no ownership-transfer screen. The owner cannot leave or delete their account while owning a workspace with other members.",
-      "check": ["Who is the current owner (roster)?", "Can the current owner still sign in?"],
-      "fix": ["Collect the workspace name, current owner and new owner (must already be a member)."],
+      "check": [
+        "Who is the current owner (roster)?",
+        "Can the current owner still sign in?"
+      ],
+      "fix": [
+        "Collect the workspace name, current owner and new owner (must already be a member)."
+      ],
       "escalate": "Escalate to engineering to run the ownership transfer; get written agreement from the current owner (or the business, if the owner is unreachable)."
     },
     {
@@ -656,48 +3390,76 @@
       "area": "role-changes",
       "symptom": "\"After we removed someone, a lot of chats became Unassigned\"",
       "cause": "Removing a member clears the assignment on every chat that was assigned to them, so those chats land in Unassigned.",
-      "check": ["Inbox: More views → Unassigned.", "Audit log → Team: the `membership.remove` entry and its time."],
-      "fix": ["Select those chats and assign them to other members (see [Inbox bulk actions](#inbox/bulk))."]
+      "check": [
+        "Inbox: More views → Unassigned.",
+        "Audit log → Team: the `membership.remove` entry and its time."
+      ],
+      "fix": [
+        "Select those chats and assign them to other members (see [Inbox bulk actions](#inbox/bulk))."
+      ]
     },
     {
       "id": "TEAM-TS-10",
       "area": "teams",
       "symptom": "\"My team view is missing in the Inbox\"",
       "cause": "The member is not in any team.",
-      "check": ["Groups tab (as owner/admin): is the member listed in a team?"],
-      "fix": ["Add the member to a team and ask them to reload."]
+      "check": [
+        "Groups tab (as owner/admin): is the member listed in a team?"
+      ],
+      "fix": [
+        "Add the member to a team and ask them to reload."
+      ]
     },
     {
       "id": "TEAM-TS-11",
       "area": "teams",
       "symptom": "\"The Groups tab is empty for me\"",
       "cause": "Teams are shown only to owners and admins; agents and viewers see an empty panel.",
-      "check": ["Role chip in the account menu."],
-      "fix": ["Ask an admin which teams you are in."]
+      "check": [
+        "Role chip in the account menu."
+      ],
+      "fix": [
+        "Ask an admin which teams you are in."
+      ]
     },
     {
       "id": "TEAM-TS-12",
       "area": "teams",
       "symptom": "\"New chats stopped going to our team\"",
       "cause": "The team was deleted or renamed and recreated, so routing rules that pointed to it no longer match.",
-      "check": ["Audit log for team changes.", "Settings → Inbox → routing rules: does the rule still name a team?"],
-      "fix": ["Edit the routing rule to the current team. See [Inbox routing](#inbox/rules)."]
+      "check": [
+        "Audit log for team changes.",
+        "Settings → Inbox → routing rules: does the rule still name a team?"
+      ],
+      "fix": [
+        "Edit the routing rule to the current team. See [Inbox routing](#inbox/rules)."
+      ]
     },
     {
       "id": "TEAM-TS-13",
       "area": "masking",
       "symptom": "\"I can't see customers' full numbers\" / \"Search by number finds nothing\"",
       "cause": "Phone masking is on for this member. Masked members can search only by the last 1 to 4 digits.",
-      "check": ["Admin: Team members → member's more menu shows **Show full phone numbers**."],
-      "fix": ["Search by the last 4 digits or by name, or an admin turns masking off if the business agrees."]
+      "check": [
+        "Admin: Team members → member's more menu shows **Show full phone numbers**."
+      ],
+      "fix": [
+        "Search by the last 4 digits or by name, or an admin turns masking off if the business agrees."
+      ]
     },
     {
       "id": "TEAM-TS-14",
       "area": "masking",
       "symptom": "\"Masking is on but the agent still sees numbers\"",
       "cause": "The page was loaded before the change, or the number is written inside a message the customer typed, or the member is now an admin (never masked).",
-      "check": ["Ask the agent to reload.", "Is the number in message text or in the contact field?", "Their current role."],
-      "fix": ["Reload. Contact fields are masked by the server after reload."],
+      "check": [
+        "Ask the agent to reload.",
+        "Is the number in message text or in the contact field?",
+        "Their current role."
+      ],
+      "fix": [
+        "Reload. Contact fields are masked by the server after reload."
+      ],
       "escalate": "If a contact field still shows a full number after reload for a masked agent, escalate immediately as a privacy issue with the page and time."
     },
     {
@@ -705,58 +3467,107 @@
       "area": "permissions",
       "symptom": "\"Agents suddenly can't send campaigns / publish flows / use AI suggestions\"",
       "cause": "Someone switched that feature off for the Agent role.",
-      "check": ["Team members → Permissions: is the Agent switch off?", "Audit log → Team: `permissions.updated` entries."],
-      "fix": ["An owner or admin switches it back on if that was a mistake."]
+      "check": [
+        "Team members → Permissions: is the Agent switch off?",
+        "Audit log → Team: `permissions.updated` entries."
+      ],
+      "fix": [
+        "An owner or admin switches it back on if that was a mistake."
+      ]
     },
     {
       "id": "TEAM-TS-16",
       "area": "permissions",
       "symptom": "\"I want an agent to export contacts but there is no switch\"",
       "cause": "Feature permissions only take away; they never give a role more than its default. Export contacts is an admin feature.",
-      "check": ["The Agent cell shows `—`."],
-      "fix": ["Make the person an Admin if the business agrees, or let an admin export."]
+      "check": [
+        "The Agent cell shows `—`."
+      ],
+      "fix": [
+        "Make the person an Admin if the business agrees, or let an admin export."
+      ]
     },
     {
       "id": "TEAM-TS-17",
       "area": "audit-log",
       "symptom": "\"I can't find Audit log in Settings\"",
       "cause": "Only owners and admins can see it.",
-      "check": ["Role chip in the account menu."],
-      "fix": ["Ask an owner or admin to look it up or export it."]
+      "check": [
+        "Role chip in the account menu."
+      ],
+      "fix": [
+        "Ask an owner or admin to look it up or export it."
+      ]
     },
     {
       "id": "TEAM-TS-18",
       "area": "audit-log",
       "symptom": "\"The export has fewer rows than the list\"",
       "cause": "The export has a maximum size and says so: `The first N events were exported…`.",
-      "check": ["The toast text after Export."],
-      "fix": ["Narrow the date range or category and export in parts."]
+      "check": [
+        "The toast text after Export."
+      ],
+      "fix": [
+        "Narrow the date range or category and export in parts."
+      ]
     },
     {
       "id": "TEAM-TS-19",
       "area": "members",
       "symptom": "\"A teammate shows Offline but they are working\"",
       "cause": "Presence needs the app open in a browser tab. Away after 5 minutes without input or with the tab hidden; Offline when no signal for about 75 seconds (closed tab, sleeping laptop, lost network).",
-      "check": ["Is the app open in a visible tab on their computer?"],
-      "fix": ["Ask them to keep a Bodhinox tab open and reload it."]
+      "check": [
+        "Is the app open in a visible tab on their computer?"
+      ],
+      "fix": [
+        "Ask them to keep a Bodhinox tab open and reload it."
+      ]
     },
     {
       "id": "TEAM-TS-20",
       "area": "members",
       "symptom": "\"Seats say 4 of 5 but I can't invite\"",
       "cause": "The seats line counts members only; open invitations also take seats.",
-      "check": ["Pending invitations count."],
-      "fix": ["Revoke unused invitations."]
+      "check": [
+        "Pending invitations count."
+      ],
+      "fix": [
+        "Revoke unused invitations."
+      ]
     }
   ],
   "faq": [
-    { "q": "Does Bodhinox email the invitation?", "a": "No. You copy the link or use Send via WhatsApp and share it yourself." },
-    { "q": "Can I invite someone as Owner?", "a": "No. Invitations are for Admin, Agent or Viewer. There is one owner per workspace." },
-    { "q": "Can an admin change another admin's role?", "a": "Yes. Admins can change or remove any member except the owner and themselves." },
-    { "q": "Does removing a member delete their login?", "a": "No. Their login stays; they lose access to this workspace and land in another workspace (or a new personal one) on next sign-in." },
-    { "q": "Do feature permissions apply to one person?", "a": "No. They apply to every member with that role. Use roles and phone masking for individual differences." },
-    { "q": "Who can see phone numbers?", "a": "Owners and admins always. Agents and viewers unless an admin masked them." },
-    { "q": "Does the audit log show message content?", "a": "No. Only actions, identifiers and counts." },
-    { "q": "Can we have two owners?", "a": "No. One owner per workspace; give others the Admin role." }
+    {
+      "q": "Does Bodhinox email the invitation?",
+      "a": "No. You copy the link or use Send via WhatsApp and share it yourself."
+    },
+    {
+      "q": "Can I invite someone as Owner?",
+      "a": "No. Invitations are for Admin, Agent or Viewer. There is one owner per workspace."
+    },
+    {
+      "q": "Can an admin change another admin's role?",
+      "a": "Yes. Admins can change or remove any member except the owner and themselves."
+    },
+    {
+      "q": "Does removing a member delete their login?",
+      "a": "No. Their login stays; they lose access to this workspace and land in another workspace (or a new personal one) on next sign-in."
+    },
+    {
+      "q": "Do feature permissions apply to one person?",
+      "a": "No. They apply to every member with that role. Use roles and phone masking for individual differences."
+    },
+    {
+      "q": "Who can see phone numbers?",
+      "a": "Owners and admins always. Agents and viewers unless an admin masked them."
+    },
+    {
+      "q": "Does the audit log show message content?",
+      "a": "No. Only actions, identifiers and counts."
+    },
+    {
+      "q": "Can we have two owners?",
+      "a": "No. One owner per workspace; give others the Admin role."
+    }
   ]
 }
