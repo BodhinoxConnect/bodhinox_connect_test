@@ -529,15 +529,79 @@ dialog.lightbox img { display: block; max-width: 94vw; max-height: 82vh; border-
 .toast.error { background: var(--fail); color: #fff; }
 dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(100% - 48px); }
 
+/* ---------- Polish: navigation, account, overview ---------- */
+.sidebar { z-index: 20; }
+.nav-group { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); padding: 16px 12px 6px; }
+.nav-link { position: relative; transition: background-color 0.15s ease, color 0.15s ease; }
+.nav-link[aria-current="page"] { font-weight: 600; }
+.nav-link[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 11px; bottom: 11px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.nav-foot { display: flex; flex-direction: column; gap: 2px; width: 100%; align-items: inherit; }
+.nav-foot .nav-sep { margin: 10px 0; align-self: stretch; }
+.rail-btn { font: inherit; font-size: 15px; font-weight: 500; border: 0; background: transparent; width: 100%; cursor: pointer; color: var(--text-2); text-align: left; }
+.rail-btn svg.i { color: var(--text-3); transition: transform 0.2s ease; }
+.shell.rail { grid-template-columns: 76px minmax(0, 1fr); }
+.shell.rail .sidebar { padding: 16px 10px; align-items: center; }
+.shell.rail .nav-link { justify-content: center; padding: 8px; width: 52px; }
+.shell.rail .nav-group { height: 1px; width: 32px; padding: 0; margin: 9px 0; background: var(--hairline); overflow: hidden; text-indent: -999px; }
+.shell.rail .nav-foot { align-items: center; }
+.shell.rail .nav-foot .nav-sep { width: 32px; align-self: center; }
+.shell.rail .nav-link[aria-current="page"]::before { left: -10px; }
+.shell.rail .nav-link .badge { position: absolute; top: 2px; right: 0; margin: 0; min-width: 18px; height: 18px; font-size: 11px; padding: 0 5px; }
+.shell.rail .nav-link .lbl {
+  position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%) translateX(-4px); z-index: 40;
+  background: var(--text); color: var(--bg); font-size: 12px; font-weight: 500; line-height: 1; padding: 7px 10px; border-radius: 8px;
+  white-space: nowrap; opacity: 0; pointer-events: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.shell.rail .nav-link:hover .lbl, .shell.rail .nav-link:focus-visible .lbl { opacity: 1; transform: translateY(-50%); }
+.shell.rail .rail-btn svg.i { transform: rotate(180deg); }
+
+.me { gap: 10px; padding: 0 4px 0 6px; }
+.me .avatar { background: var(--accent-soft); color: var(--accent-text); width: 32px; height: 32px; }
+.me-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.me-role { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.me-sep { width: 1px; height: 24px; background: var(--hairline); margin: 0 6px; flex: none; }
+.signout { color: var(--text-2); }
+.signout:hover { color: var(--fail); background: var(--fail-soft); }
+.signout svg.i { width: 18px; height: 18px; }
+.updated { display: inline-flex; align-items: center; gap: 6px; }
+.updated:not(:empty)::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--pass); }
+
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 4px 10px; }
+.sec-head p { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi { padding: 16px 18px; min-height: 108px; transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, background-color 0.15s ease; }
+.kpi .value { font-size: 32px; }
+.kpi .value small { font-size: 14px; font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+.kpi.span2 { grid-column: span 2; }
+button.kpi { position: relative; padding-right: 32px; }
+button.kpi::after {
+  content: ""; position: absolute; top: 19px; right: 16px; width: 7px; height: 7px;
+  border-top: 1.8px solid var(--text-3); border-right: 1.8px solid var(--text-3); transform: rotate(45deg); opacity: 0.55;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+button.kpi:hover { border-color: var(--hairline-strong); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08); transform: translateY(-1px); }
+button.kpi:hover::after { opacity: 1; border-color: var(--accent); transform: translateX(2px) rotate(45deg); }
+button.kpi:active { transform: none; box-shadow: var(--shadow); }
+.prog { flex-direction: row; align-items: center; gap: 20px; }
+.prog .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.prog .meter { height: 8px; border-radius: 4px; margin-top: 8px; }
+.ring.lg, .ring.lg svg { width: 96px; height: 96px; }
+.ring.lg b { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.ring .run { stroke: var(--accent); stroke-linecap: round; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; margin-top: 12px; }
+.strip .kpi { border: 0; border-radius: 0; background: transparent; box-shadow: none; min-height: 96px; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.strip .kpi + .kpi { border-left: 1px solid var(--hairline); }
+.strip button.kpi:hover { transform: none; box-shadow: none; background: var(--surface-2); }
+.strip .kpi.attention { background: var(--blocked-soft); }
+tbody tr { transition: background-color 0.12s ease; }
+tbody tr:hover td { background: var(--surface-2); }
+th { letter-spacing: 0.02em; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1060px) {
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
-  .shell { grid-template-columns: 76px minmax(0, 1fr); }
-  .sidebar { padding: 16px 10px; align-items: center; }
-  .nav-link { justify-content: center; padding: 8px; position: relative; width: 52px; }
-  .nav-link .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .nav-link .badge { position: absolute; top: 2px; right: 0; margin: 0; min-width: 18px; height: 18px; font-size: 11px; padding: 0 5px; }
-  .nav-sep { width: 32px; }
   main { padding: 24px 22px 64px; }
 }
 @media (max-width: 760px) {
@@ -558,7 +622,13 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
   .nav-link[aria-current="page"] { background: transparent; color: var(--accent-text); }
   .nav-link .lbl { position: static; width: auto; height: auto; clip: auto; overflow: visible; }
   .nav-link .badge { top: 2px; right: calc(50% - 22px); }
-  .nav-sep, .nav-foot { display: none; }
+  .nav-sep, .nav-foot, .nav-group, .rail-btn { display: none; }
+  .nav-link[aria-current="page"]::before { display: none; }
+  .kpi.span2 { grid-column: span 2; }
+  .prog { gap: 14px; }
+  .ring.lg, .ring.lg svg { width: 76px; height: 76px; }
+  .strip .kpi { padding: 12px; }
+  .me-sep, .signout .lbl { display: none; }
   main { padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); }
   h1 { font-size: 26px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -615,8 +685,11 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       <svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
     </button>
     <button type="button" class="icon-btn" data-act="theme" id="theme-btn" aria-label="Switch appearance" title="Switch appearance"></button>
-    <span class="me"><span class="avatar" id="me-initials" aria-hidden="true"></span><b id="me-name"></b></span>
-    <button type="button" class="btn plain sm" data-act="signout">Sign out</button>
+    <span class="me-sep" aria-hidden="true"></span>
+    <span class="me"><span class="avatar" id="me-initials" aria-hidden="true"></span><span class="me-text"><b id="me-name"></b><span class="me-role">Admin</span></span></span>
+    <button type="button" class="btn plain sm signout" data-act="signout" title="Sign out">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg><span class="lbl">Sign out</span>
+    </button>
   </header>
 
   <div class="shell">
@@ -625,6 +698,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
         <span class="lbl">Overview</span>
       </a>
+      <div class="nav-group" role="presentation">Manage</div>
       <a class="nav-link" href="#users" data-nav="users">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4"/><path d="M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>
         <span class="lbl">Users</span>
@@ -634,6 +708,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/></svg>
         <span class="lbl">Test cases</span>
       </a>
+      <div class="nav-group" role="presentation">Quality</div>
       <a class="nav-link" href="#failures" data-nav="failures">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.3v.2"/></svg>
         <span class="lbl">Failures</span>
@@ -647,11 +722,17 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
         <span class="lbl">Activity</span>
       </a>
+      <div class="nav-foot">
       <div class="nav-sep" role="presentation"></div>
-      <a class="nav-link nav-foot" href="/">
+      <button type="button" class="nav-link rail-btn" data-act="rail" id="rail-btn" aria-pressed="false">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15M15 10l-2 2 2 2"/></svg>
+        <span class="lbl">Collapse</span>
+      </button>
+      <a class="nav-link" href="/">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
         <span class="lbl">Back to the guide</span>
       </a>
+      </div>
     </nav>
 
     <main id="main" tabindex="-1">
@@ -888,6 +969,18 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
 
   /* ---------- Theme (shares the tester app's preference) ---------- */
   var THEME_KEY = 'bodhinox-sop-theme';
+  // Sidebar: full labels by default, an icon rail when the admin folds it or the window is narrow.
+  var RAIL_KEY = 'bcqh-admin-rail'; var railOverride = null;
+  function applyRail() {
+    var p = null; try { p = localStorage.getItem(RAIL_KEY); } catch (e) { p = null; }
+    if (railOverride !== null) p = railOverride ? '1' : '0';
+    var w = window.innerWidth;
+    var on = w > 760 && (p === '1' || (p !== '0' && w <= 1000));
+    var shell = document.querySelector('.shell'); if (!shell) return;
+    shell.classList.toggle('rail', on);
+    var b = document.getElementById('rail-btn');
+    if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.querySelector('.lbl').textContent = on ? 'Expand menu' : 'Collapse'; }
+  }
   function systemTheme() { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
   function currentTheme() { return document.documentElement.getAttribute('data-theme') || systemTheme(); }
   function applyTheme() {
@@ -1143,7 +1236,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
 
   /* ---------- Overview ---------- */
   function overviewSkeleton() {
-    var k = []; for (var i = 0; i < 7; i++) k.push(html`<div class="card kpi"><div class="sk sk-line" style="width:60%"></div><div class="sk" style="height:28px;width:45%;margin-top:6px"></div></div>`);
+    var k = []; for (var i = 0; i < 8; i++) k.push(html`<div class="card kpi"><div class="sk sk-line" style="width:60%"></div><div class="sk" style="height:28px;width:45%;margin-top:6px"></div></div>`);
     return html`<div class="stack"><div class="kpis">${k}</div><div class="grid-2"><div class="card" style="height:260px;padding:18px"><div class="sk" style="height:100%"></div></div>${skeletonRows(4, false)}</div>${skeletonRows(5, false)}</div>`;
   }
   function renderOverview() {
@@ -1152,15 +1245,24 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     var run = n(cov.testsRunByAnyone); var passedAny = n(cov.testsPassedByAnyone);
     var covPct = pct(run, testsTotal);
     var pending = n(us.pending);
+    var runNotPassed = Math.max(0, run - passedAny); var notRun = Math.max(0, testsTotal - run);
+    var share = function (v) { return raw(testsTotal ? ((v / testsTotal) * 100).toFixed(2) : '0'); };
+    var C = 2 * Math.PI * 18; var arc = Math.min(C, (covPct / 100) * C);
+    var covRing = html`<span class="ring lg" role="img" aria-label="${covPct}% of all tests run by someone"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="18"></circle>${arc > 0 ? html`<circle class="run" cx="22" cy="22" r="18" stroke-dasharray="${raw(arc.toFixed(2) + ' ' + C.toFixed(2))}"></circle>` : ''}</svg><b aria-hidden="true">${covPct}%</b></span>`;
+    var results = n(tot.pass) + n(tot.fail) + n(tot.blocked);
     var kpis = html`<div class="kpis">
+      <div class="card kpi span2 prog">${covRing}<div class="body">
+        <span class="label">Test coverage</span>
+        <span class="value">${fmtNum(run)} <small>of ${fmtNum(testsTotal)} tests run</small></span>
+        <span class="meter" aria-hidden="true"><i class="pass" style="width:${share(passedAny)}%"></i><i class="blocked" style="width:${share(runNotPassed)}%"></i></span>
+        <span class="legend"><span><span class="dot pass" aria-hidden="true"></span>${fmtNum(passedAny)} passed by someone</span><span><span class="dot blocked" aria-hidden="true"></span>${fmtNum(runNotPassed)} run, not passed</span><span><span class="dot" aria-hidden="true"></span>${fmtNum(notRun)} not run</span></span>
+      </div></div>
       <button type="button" class="card kpi${raw(pending ? ' attention' : '')}" data-act="goto" data-section="users" data-tab="pending">
         <span class="label">Pending approvals</span><span class="value">${fmtNum(pending)}</span><span class="sub">${pending ? 'Review now' : 'Nobody waiting'}</span></button>
       <button type="button" class="card kpi" data-act="goto" data-section="users" data-tab="approved">
         <span class="label">Approved testers</span><span class="value">${fmtNum(us.approved)}</span><span class="sub">${fmtNum(us.disabled)} disabled · ${fmtNum(us.rejected)} rejected</span></button>
-      <div class="card kpi"><span class="label">Tests run</span><span class="value">${fmtNum(run)}</span><span class="sub">of ${fmtNum(testsTotal)} by anyone</span></div>
-      <div class="card kpi"><span class="label">Coverage</span><span class="value">${covPct}%</span>
-        <span class="meter" aria-hidden="true"><i class="run" style="width:${raw(covPct)}%"></i></span><span class="sub">${fmtNum(passedAny)} passed by someone</span></div>
-      <div class="card kpi"><span class="label"><span class="dot pass" aria-hidden="true"></span>Pass</span><span class="value">${fmtNum(tot.pass)}</span><span class="sub">results</span></div>
+      <div class="card kpi"><span class="label">Results recorded</span><span class="value">${fmtNum(results)}</span><span class="sub">by all testers together</span></div>
+      <div class="card kpi"><span class="label"><span class="dot pass" aria-hidden="true"></span>Pass</span><span class="value">${fmtNum(tot.pass)}</span><span class="sub">${pct(n(tot.pass), results)}% of results</span></div>
       <button type="button" class="card kpi" data-act="goto" data-section="failures" data-status="fail"><span class="label"><span class="dot fail" aria-hidden="true"></span>Fail</span><span class="value">${fmtNum(tot.fail)}</span><span class="sub">See failures</span></button>
       <button type="button" class="card kpi" data-act="goto" data-section="failures" data-status="blocked"><span class="label"><span class="dot blocked" aria-hidden="true"></span>Blocked</span><span class="value">${fmtNum(tot.blocked)}</span><span class="sub">See blocked</span></button>
     </div>`;
@@ -1169,15 +1271,16 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
     if (tk) {
       var bySev = tk.openBySeverity || {};
       var openish = n(tk.open) + n(tk.in_progress) + n(tk.retest) + n(tk.reopened);
-      bugs = html`<div><div class="card-head" style="padding:0 4px 10px"><div><h2>Bugs</h2><p>${fmtNum(openish)} not closed yet</p></div><button type="button" class="btn plain sm" data-act="goto" data-section="tickets" data-kind="bug" data-tab="all">See bugs</button></div><div class="kpis">
+      bugs = html`<div><div class="sec-head"><div><h2>Bugs</h2><p>${fmtNum(openish)} not closed yet</p></div><button type="button" class="btn plain sm" data-act="goto" data-section="tickets" data-kind="bug" data-tab="all">See bugs</button></div><div class="kpis">
         ${SEV_ORDER.map(function (s) {
           var v = n(bySev[s]);
           return html`<button type="button" class="card kpi${raw(s === 'critical' && v ? ' attention' : '')}" data-act="goto" data-section="tickets" data-kind="bug" data-tab="all" data-severity="${s}" aria-label="${SEVERITY[s]}: ${fmtNum(v)} not closed. See ${SEVERITY[s].toLowerCase()} tickets">
             <span class="label"><span class="dot sev-${s}" aria-hidden="true"></span>${SEVERITY[s]}</span><span class="value">${fmtNum(v)}</span><span class="sub">not closed</span></button>`;
         })}
-        <button type="button" class="card kpi" data-act="goto" data-section="tickets" data-kind="bug" data-tab="retest"><span class="label">Ready for retest</span><span class="value">${fmtNum(tk.retest)}</span><span class="sub">Waiting on testers</span></button>
-        <button type="button" class="card kpi${raw(n(tk.reopened) ? ' attention' : '')}" data-act="goto" data-section="tickets" data-kind="bug" data-tab="reopened"><span class="label">Reopened</span><span class="value">${fmtNum(tk.reopened)}</span><span class="sub">Still broken after a fix</span></button>
-        <button type="button" class="card kpi" data-act="goto" data-section="tickets" data-kind="bug" data-tab="closed"><span class="label">Closed</span><span class="value">${fmtNum(tk.closedLast7Days)}</span><span class="sub">in the last 7 days</span></button>
+      </div><div class="card strip">
+        <button type="button" class="kpi" data-act="goto" data-section="tickets" data-kind="bug" data-tab="retest"><span class="label">Ready for retest</span><span class="value">${fmtNum(tk.retest)}</span><span class="sub">Waiting on testers</span></button>
+        <button type="button" class="kpi${raw(n(tk.reopened) ? ' attention' : '')}" data-act="goto" data-section="tickets" data-kind="bug" data-tab="reopened"><span class="label">Reopened</span><span class="value">${fmtNum(tk.reopened)}</span><span class="sub">Still broken after a fix</span></button>
+        <button type="button" class="kpi" data-act="goto" data-section="tickets" data-kind="bug" data-tab="closed"><span class="label">Closed</span><span class="value">${fmtNum(tk.closedLast7Days)}</span><span class="sub">in the last 7 days</span></button>
       </div></div>`;
     }
     var feats = '';
@@ -1187,7 +1290,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       var fcard = function (tab, label, value, sub, attention) {
         return html`<button type="button" class="card kpi${raw(attention ? ' attention' : '')}" data-act="goto" data-section="tickets" data-kind="feature" data-tab="${tab}"><span class="label">${label}</span><span class="value">${fmtNum(value)}</span><span class="sub">${sub}</span></button>`;
       };
-      feats = html`<div><div class="card-head" style="padding:0 4px 10px"><div><h2>Feature requests</h2><p>${fmtNum(fOpen)} not closed yet${n(ft.reopened) ? ' · ' + fmtNum(ft.reopened) + ' reopened' : ''}</p></div><button type="button" class="btn plain sm" data-act="goto" data-section="tickets" data-kind="feature" data-tab="all">See requests</button></div><div class="kpis">
+      feats = html`<div><div class="sec-head"><div><h2>Feature requests</h2><p>${fmtNum(fOpen)} not closed yet${n(ft.reopened) ? ' · ' + fmtNum(ft.reopened) + ' reopened' : ''}</p></div><button type="button" class="btn plain sm" data-act="goto" data-section="tickets" data-kind="feature" data-tab="all">See requests</button></div><div class="kpis">
         ${fcard('open', 'Submitted', ft.open, 'Waiting for a decision')}
         ${fcard('in_progress', 'In progress', ft.in_progress, 'Being built')}
         ${fcard('retest', 'Ready to verify', ft.retest, 'Waiting on testers')}
@@ -2122,6 +2225,10 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
       case 'refresh': refreshAll(false); break;
       case 'retry': loadSection(S.section, false); break;
       case 'theme': toggleTheme(); break;
+      case 'rail':
+        railOverride = !document.querySelector('.shell').classList.contains('rail');
+        try { localStorage.setItem(RAIL_KEY, railOverride ? '1' : '0'); } catch (er) { /* private mode: lasts for this visit */ }
+        applyRail(); break;
       case 'signout':
         el.disabled = true;
         api('POST', '/api/auth/logout').then(function () { goSignIn(); }, function (er) { el.disabled = false; toast(er.message, true); });
@@ -2293,7 +2400,7 @@ dialog.sheet .toast { left: auto; right: 24px; transform: none; max-width: calc(
 
   /* ---------- Start ---------- */
   function start() {
-    applyTheme();
+    applyTheme(); applyRail(); window.addEventListener('resize', applyRail);
     sheetEl = $('#sheet'); lbEl = $('#lightbox');
     api('GET', '/api/me').then(function (d) {
       var me = d && d.user;
