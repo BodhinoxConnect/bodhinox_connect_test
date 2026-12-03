@@ -625,6 +625,83 @@ button.kpi:active { transform: none; box-shadow: var(--shadow); }
 tbody tr { transition: background-color 0.12s ease; }
 tbody tr:hover td { background: var(--surface-2); }
 th { letter-spacing: 0.02em; }
+/* ---------- Users: team summary, ranked rows with inline details, collapsible sheet groups ---------- */
+.u-sort { display: flex; align-items: center; gap: 8px; flex: 0 1 280px; }
+.u-sort > span { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.u-sort select { flex: 1; min-width: 0; }
+.strip.s4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0; }
+.strip.s4 .kpi { cursor: default; min-height: 92px; }
+.strip.s4 .kpi .value { font-size: 28px; }
+.u-card { overflow: hidden; }
+.urow {
+  display: grid; align-items: center; column-gap: 16px; row-gap: 8px; min-height: 76px; padding: 12px 10px 12px 18px;
+  grid-template-columns: 40px minmax(0, 1.6fr) 96px minmax(120px, 1.3fr) 220px 92px 40px;
+  grid-template-areas: "av id num bar cnt when chev";
+  transition: background-color 0.15s ease;
+}
+.ranked .urow { grid-template-columns: 26px 40px minmax(0, 1.6fr) 96px minmax(120px, 1.3fr) 220px 92px 40px; grid-template-areas: "rank av id num bar cnt when chev"; }
+.urow:hover { background: var(--surface-2); }
+.u-rank { grid-area: rank; text-align: center; font-size: 15px; font-weight: 700; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.u-rank.top { color: var(--accent-text); }
+.u-av { grid-area: av; width: 40px; height: 40px; font-size: 14px; background: var(--accent-soft); color: var(--accent-text); }
+.u-id { grid-area: id; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.u-id .title { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.u-name { font-size: 15px; font-weight: 600; min-height: 28px; }
+.u-id .meta { font-size: 13px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.u-id .u-when-m { display: none; color: var(--text-3); }
+.u-num { grid-area: num; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
+.u-num b { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.u-num small { font-size: 11px; color: var(--text-3); white-space: nowrap; margin-top: 3px; }
+.u-bar { grid-area: bar; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.u-bar .meter { margin: 0; height: 8px; border-radius: 4px; }
+.u-bar small { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.u-cnt { grid-area: cnt; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.u-cnt > span { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.u-cnt b { display: inline-flex; align-items: center; gap: 5px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.u-cnt small { font-size: 11px; color: var(--text-3); }
+.u-cnt > span.z { opacity: 0.38; }
+.u-when { grid-area: when; font-size: 13px; color: var(--text-3); text-align: right; white-space: nowrap; }
+.u-chev { grid-area: chev; width: 40px; height: 40px; }
+.u-chev .chev { width: 16px; height: 16px; transition: transform 0.2s ease; }
+.u-chev[aria-expanded="true"] { background: var(--fill); color: var(--text); }
+.u-chev[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.u-panel { padding: 14px 18px 18px; border-top: 1px solid var(--hairline); background: var(--surface-2); }
+.u-panel .mod-stats > div { background: var(--surface); }
+.u-panel .card { box-shadow: none; }
+.u-sub { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0 4px 8px; }
+.u-err { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.u-sum { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.u-sum-top { display: flex; align-items: center; gap: 18px; }
+.u-sum-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.u-sum-text .big { font-size: 34px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.u-sum-text .big small { font-size: 15px; font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+.u-sum-text .sub { font-size: 13px; color: var(--text-2); }
+.mod-stats.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ss-h { margin: 0 0 6px; font-size: inherit; }
+.ss-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 8px 4px 6px;
+  border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 15px; font-weight: 600;
+  color: var(--text); text-align: left; cursor: pointer;
+}
+.ss-btn:hover { background: var(--fill); }
+.ss-btn .ss-n { font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--fill); border-radius: 999px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+.ss-btn .ss-sub { font-size: 13px; font-weight: 400; color: var(--text-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-btn .chev { margin-left: auto; width: 16px; height: 16px; flex: none; color: var(--text-3); transition: transform 0.2s ease; }
+.ss-btn[aria-expanded="true"] .chev { transform: rotate(90deg); }
+@media (max-width: 1060px) {
+  .urow { grid-template-columns: 40px minmax(0, 1.6fr) 88px minmax(110px, 1.2fr) 196px 40px; grid-template-areas: "av id num bar cnt chev"; column-gap: 14px; }
+  .ranked .urow { grid-template-columns: 24px 40px minmax(0, 1.6fr) 88px minmax(110px, 1.2fr) 196px 40px; grid-template-areas: "rank av id num bar cnt chev"; }
+  .u-when { display: none; }
+  .u-id .u-when-m { display: block; }
+}
+@media (max-width: 900px) {
+  .urow { grid-template-columns: 40px minmax(0, 1fr) auto 40px; grid-template-areas: "av id num chev" ". bar bar bar" ". cnt cnt cnt"; column-gap: 12px; padding: 12px 8px 12px 14px; }
+  .ranked .urow { grid-template-columns: 20px 40px minmax(0, 1fr) auto 40px; grid-template-areas: "rank av id num chev" ". bar bar bar bar" ". cnt cnt cnt cnt"; }
+  .u-num b { font-size: 24px; }
+  .u-cnt { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .u-cnt > span { flex-direction: row; gap: 5px; }
+  .u-cnt small { font-size: 12px; color: var(--text-2); }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1060px) {
@@ -697,7 +774,16 @@ th { letter-spacing: 0.02em; }
   .mod-row .mod-testers { order: 6; width: auto; margin-left: auto; }
   .mod-panel { padding: 2px 14px 14px; }
   .mod-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mod-stats.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mod-stats > div { padding: 8px 10px; }
+  .strip.s4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strip.s4 .kpi:nth-child(3) { border-left: 0; }
+  .strip.s4 .kpi:nth-child(n+3) { border-top: 1px solid var(--hairline); }
+  .strip.s4 .kpi .value { font-size: 24px; }
+  .u-panel { padding: 12px 14px 14px; }
+  .u-sum { padding: 14px; }
+  .u-sum-top { gap: 14px; }
+  .u-sum-text .big { font-size: 28px; }
   .mod-stats dd { font-size: 19px; }
   .tl time { width: 84px; }
   .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -901,6 +987,15 @@ th { letter-spacing: 0.02em; }
   }
 
   /* ---------- State ---------- */
+  // Users list order, remembered on this browser. Ties break by name.
+  var USERS_SORT_KEY = 'bcqh-admin-users-sort';
+  var USERS_SORTS = [['most', 'Most tests completed'], ['fewest', 'Fewest tests completed'], ['fail', 'Most failed'], ['pending', 'Most pending'], ['recent', 'Recently active'], ['name', 'Name A–Z']];
+  function storedUsersSort() {
+    var v = null; try { v = localStorage.getItem(USERS_SORT_KEY); } catch (e) { v = null; }
+    return USERS_SORTS.some(function (s) { return s[0] === v; }) ? v : 'most';
+  }
+  // Which user-sheet groups are open, remembered for this browser session.
+  var USER_SHEET_KEY = 'bcqh-admin-user-sheet-groups';
   var S = {
     me: null,
     content: null,            // { modules: [{id,title,tests,areas}] }
@@ -913,6 +1008,9 @@ th { letter-spacing: 0.02em; }
     users: null,
     usersTab: 'all',
     usersQ: '',
+    usersSort: storedUsersSort(),
+    userOpen: {},             // user rows whose inline details are expanded; survives re-renders and background refreshes
+    userPanel: {},            // userId -> { loading, error } for the inline details
     tests: { module: '', status: '', severity: '', q: '', items: null, cursor: null, error: null, loadingMore: false, seq: 0 },
     failures: { user: '', items: null, error: null, seq: 0, edit: null }, // result items for the Failed/Blocked/Pending kinds of Tickets; module and search come from S.tickets
     modOpen: {},              // overview module rows that are expanded; survives background refreshes
@@ -1075,7 +1173,7 @@ th { letter-spacing: 0.02em; }
     var q = total ? Math.min(100 - p - f - b, (n(pending) / total) * 100) : 0;
     return html`<span class="meter" aria-hidden="true"><i class="pass" style="width:${raw(p.toFixed(2))}%"></i><i class="fail" style="width:${raw(f.toFixed(2))}%"></i><i class="blocked" style="width:${raw(b.toFixed(2))}%"></i>${q > 0 ? html`<i class="pend" style="width:${raw(q.toFixed(2))}%"></i>` : ''}</span>`;
   }
-  function ring(pass, fail, blocked, total) {
+  function ring(pass, fail, blocked, total, label, big) {
     total = n(total); var C = 2 * Math.PI * 18; var off = 0; var segs = [];
     [['pass', pass], ['fail', fail], ['blocked', blocked]].forEach(function (s) {
       var len = total ? Math.min(C - off, (n(s[1]) / total) * C) : 0;
@@ -1083,7 +1181,7 @@ th { letter-spacing: 0.02em; }
       off += len;
     });
     var done = pct(n(pass) + n(fail) + n(blocked), total);
-    return html`<span class="ring" role="img" aria-label="${done}% of all tests done" title="${done}% of all ${fmtNum(total)} tests done"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="18"></circle>${segs}</svg><b aria-hidden="true">${done}%</b></span>`;
+    return html`<span class="ring${raw(big ? ' lg' : '')}" role="img" aria-label="${label || done + '% of all tests done'}" title="${label || done + '% of all ' + fmtNum(total) + ' tests done'}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="18"></circle>${segs}</svg><b aria-hidden="true">${done}%</b></span>`;
   }
   function countsLine(pass, fail, blocked, pending) {
     return html`<span class="counts"><span><span class="dot pass" aria-hidden="true"></span><b>${fmtNum(pass)}</b> Pass</span><span><span class="dot fail" aria-hidden="true"></span><b>${fmtNum(fail)}</b> Fail</span><span><span class="dot blocked" aria-hidden="true"></span><b>${fmtNum(blocked)}</b> Blocked</span>${n(pending) ? html`<span><span class="dot pend" aria-hidden="true"></span><b>${fmtNum(pending)}</b> Pending</span>` : ''}</span>`;
@@ -1104,12 +1202,23 @@ th { letter-spacing: 0.02em; }
       ${shotThumbs(shots, who)}`;
   }
   function userById(id) { return (S.users || []).filter(function (u) { return u.id === id; })[0] || null; }
-  function assignChips(u) {
+  // Tests a user has completed (Pass, Fail or Blocked; Pending is not completed).
+  function doneOf(u) { return u.done !== undefined && u.done !== null ? n(u.done) : n(u.pass) + n(u.fail) + n(u.blocked); }
+  // A user's scope: the tests in their assigned modules, or every test when nothing is assigned.
+  function userScope(u) {
     var a = Array.isArray(u.assignments) ? u.assignments : [];
-    if (!a.length) return html`<span class="faint small">No modules assigned</span>`;
-    var shown = a.slice(0, 3);
-    return html`<span class="chips">${shown.map(function (id) { return html`<span class="chip">${moduleTitle(id)}</span>`; })}${a.length > 3 ? html`<span class="chip">+${a.length - 3} more</span>` : ''}</span>`;
+    var mods = a.length ? S.modules.filter(function (m) { return a.indexOf(m.id) >= 0; }) : S.modules;
+    var total = mods.reduce(function (s, m) { return s + n(m.tests); }, 0);
+    if (!a.length && !total) total = n(S.overview && S.overview.totals && S.overview.totals.testsTotal);
+    return { assigned: a.length > 0, ids: a, total: total };
   }
+  function scopeWords(sc) { return sc.assigned ? fmtNum(sc.total) + ' assigned' : 'all ' + fmtNum(sc.total); }
+  // One module line: name, stacked bar, "completed of tests".
+  function modProg(m, c, tag) {
+    var done = c.pass + c.fail + c.blocked; // Pending is not decided, so not done
+    return html`<div class="mod-prog"><span class="name">${m.title}${tag ? html` <span class="pill role">${tag}</span>` : ''}${c.pending ? html` <span class="small faint">${fmtNum(c.pending)} pending</span>` : ''}</span>${meter(c.pass, c.fail, c.blocked, m.tests, c.pending)}<span class="of">${fmtNum(done)} of ${fmtNum(m.tests)}</span></div>`;
+  }
+  function statCell(st, label, v) { return html`<div><dt>${st ? html`<span class="dot ${stClass(st)}" aria-hidden="true"></span>` : ''}${label}</dt><dd>${fmtNum(v)}</dd></div>`; }
   function approvedAdmins() { return (S.users || []).filter(function (u) { return u.role === 'admin' && u.status === 'approved'; }).length; }
 
   /* ---------- Navigation ---------- */
@@ -1128,7 +1237,7 @@ th { letter-spacing: 0.02em; }
     var T = S.tickets; filter = filter || {};
     T.kind = filter.kind || ''; T.tab = filter.tab || 'all'; T.severity = filter.severity || ''; T.module = filter.module || ''; T.reporter = ''; T.assignee = ''; T.q = '';
     T.items = null; T.error = null;
-    var F = S.failures; F.user = ''; F.items = null; F.error = null; F.edit = null;
+    var F = S.failures; F.user = filter.user || ''; F.items = null; F.error = null; F.edit = null;
     var tks = $('#sec-tickets'); if (tks && tks.firstChild) tks.innerHTML = '';
   }
   function showSection(name, focus) {
@@ -1160,9 +1269,10 @@ th { letter-spacing: 0.02em; }
     if (name === 'overview') {
       setHTML(sec, html`${head('Overview', 'How testing is going across the team.')}<div data-region="body"></div>`);
     } else if (name === 'users') {
-      setHTML(sec, html`${head('Users', 'Approve new testers and manage accounts.')}
+      setHTML(sec, html`${head('Users', 'Approve new testers, manage accounts and see how much each person has tested.')}
         <div class="filters">
           <div class="search">${IC.search}<input type="search" id="users-q" placeholder="Search name or email" aria-label="Search users" autocomplete="off" value="${S.usersQ}"></div>
+          <label class="u-sort" for="users-sort"><span>Sort by</span><select id="users-sort">${USERS_SORTS.map(function (s) { return html`<option value="${s[0]}"${raw(S.usersSort === s[0] ? ' selected' : '')}>${s[1]}</option>`; })}</select></label>
           <div class="seg" role="radiogroup" aria-label="Show users" id="users-tabs"></div>
         </div>
         <div data-region="body"></div>`);
@@ -1286,6 +1396,7 @@ th { letter-spacing: 0.02em; }
     if ((S.section !== 'tickets' || isTestKind(S.tickets.kind)) && S.section !== 'overview') loadTicketBadge().catch(function () {});
     if (S.sheet && S.sheet.kind === 'user') loadSheetResults(S.sheet.id, true);
     if (S.sheet && S.sheet.kind === 'ticket') loadTicketSheet(S.sheet.id, true);
+    if (S.section === 'users') Object.keys(S.userOpen).forEach(function (id) { if (!(S.sheet && S.sheet.kind === 'user' && S.sheet.id === id)) loadUserPanel(id, true); });
   }
 
   /* ---------- Overview ---------- */
@@ -1308,7 +1419,7 @@ th { letter-spacing: 0.02em; }
   function renderKeepingFocus(r, content) {
     var a = document.activeElement; var sel = '';
     if (a && r.contains(a) && a.getAttribute('data-act')) {
-      sel = '[data-act="' + cssq(a.getAttribute('data-act')) + '"]' + ['data-id', 'data-section', 'data-kind', 'data-tab', 'data-severity', 'data-module'].map(function (k) {
+      sel = '[data-act="' + cssq(a.getAttribute('data-act')) + '"]' + ['data-id', 'data-section', 'data-kind', 'data-tab', 'data-severity', 'data-module', 'data-user'].map(function (k) {
         return a.hasAttribute(k) ? '[' + k + '="' + cssq(a.getAttribute(k)) + '"]' : '';
       }).join('');
     }
@@ -1483,20 +1594,49 @@ th { letter-spacing: 0.02em; }
     var match = function (u) { return !q || String(u.name || '').toLowerCase().indexOf(q) >= 0 || String(u.email || '').toLowerCase().indexOf(q) >= 0; };
     var pending = all.filter(function (u) { return u.status === 'pending' && match(u); })
       .sort(function (a, b) { return String(a.createdAt || '').localeCompare(String(b.createdAt || '')); });
-    var list = all.filter(function (u) { return match(u) && (S.usersTab === 'all' ? u.status !== 'pending' : u.status === S.usersTab); })
-      .sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || '')); });
+    var list = sortUsers(all.filter(function (u) { return match(u) && (S.usersTab === 'all' ? u.status !== 'pending' : u.status === S.usersTab); }), S.usersSort);
+    var ranked = S.usersSort === 'most' || S.usersSort === 'fewest';
+    var sel = $('#users-sort'); if (sel && sel.value !== S.usersSort) sel.value = S.usersSort;
 
-    var parts = [];
+    var parts = [teamStrip(all)];
     if ((S.usersTab === 'all' || S.usersTab === 'pending') && pending.length) {
       parts.push(html`<div><h2 class="group-title">Waiting for approval · ${pending.length}</h2><div class="card"><ul class="list">${pending.map(pendingRow)}</ul></div></div>`);
     }
     if (S.usersTab !== 'pending') {
-      if (list.length) parts.push(html`<div>${S.usersTab === 'all' && pending.length ? html`<h2 class="group-title">Everyone else</h2>` : ''}<div class="card"><ul class="list">${list.map(userRow)}</ul></div></div>`);
-      else if (!parts.length) parts.push(emptyBox(q ? 'No users match that search.' : (S.usersTab === 'all' ? 'No users yet.' : 'No ' + ACCOUNT_LABEL[S.usersTab].toLowerCase() + ' users.')));
+      if (list.length) parts.push(html`<div>${S.usersTab === 'all' && pending.length ? html`<h2 class="group-title">Everyone else · ${list.length}</h2>` : ''}<div class="card u-card"><ul class="list u-list${raw(ranked ? ' ranked' : '')}">${list.map(function (u, i) { return userRow(u, ranked ? i + 1 : 0); })}</ul></div></div>`);
+      else if (!pending.length) parts.push(emptyBox(q ? 'No users match that search.' : (S.usersTab === 'all' ? 'No users yet.' : 'No ' + ACCOUNT_LABEL[S.usersTab].toLowerCase() + ' users.')));
     } else if (!pending.length) {
       parts.push(emptyBox(q ? 'No users match that search.' : 'Nobody is waiting for approval.'));
     }
-    setHTML(region('users'), html`<div class="stack">${parts}</div>`);
+    renderKeepingFocus(region('users'), html`<div class="stack">${parts}</div>`);
+  }
+  function sortUsers(list, key) {
+    var byName = function (a, b) { return String(a.name || '').localeCompare(String(b.name || '')); };
+    var at = function (u) { var d = toDate(u.lastActiveAt); return d ? d.getTime() : 0; };
+    var cmp = {
+      most: function (a, b) { return doneOf(b) - doneOf(a); },
+      fewest: function (a, b) { return doneOf(a) - doneOf(b); },
+      fail: function (a, b) { return n(b.fail) - n(a.fail); },
+      pending: function (a, b) { return n(b.pending) - n(a.pending); },
+      recent: function (a, b) { return at(b) - at(a); }
+    }[key] || function () { return 0; };
+    return list.slice().sort(function (a, b) { return cmp(a, b) || byName(a, b); });
+  }
+  // Team-wide numbers over approved accounts; hidden on the Pending, Rejected and Disabled tabs when all zero.
+  function teamStrip(all) {
+    var approved = all.filter(function (u) { return u.status === 'approved'; });
+    var done = approved.reduce(function (s, u) { return s + doneOf(u); }, 0);
+    var avg = approved.length ? Math.round(done / approved.length) : 0;
+    var today = dayKey(new Date());
+    var active = all.filter(function (u) { var d = toDate(u.lastActiveAt); return d && dayKey(d) === today; }).length;
+    if (S.usersTab !== 'all' && S.usersTab !== 'approved' && !approved.length && !done && !active) return '';
+    var cell = function (label, v, sub) { return html`<div class="kpi"><span class="label">${label}</span><span class="value">${fmtNum(v)}</span><span class="sub">${sub}</span></div>`; };
+    return html`<div class="card strip s4" role="group" aria-label="Team summary">
+      ${cell('Approved testers', approved.length, approved.length === 1 ? 'account can record results' : 'accounts can record results')}
+      ${cell('Tests completed by the team', done, 'results recorded')}
+      ${cell('Average per tester', avg, 'tests completed each')}
+      ${cell('Active today', active, active === 1 ? 'person used the guide today' : 'people used the guide today')}
+    </div>`;
   }
   function pendingRow(u) {
     return html`<li><div class="row user-row">
@@ -1505,21 +1645,83 @@ th { letter-spacing: 0.02em; }
       <span class="side acts"><button type="button" class="btn sm danger" data-act="reject" data-id="${u.id}" aria-label="Reject ${u.name}">Reject</button><button type="button" class="btn sm primary" data-act="approve" data-id="${u.id}" aria-label="Approve ${u.name}">Approve</button></span>
     </div></li>`;
   }
-  function userRow(u) {
-    var total = S.totalTests || n(S.overview && S.overview.totals && S.overview.totals.testsTotal);
-    return html`<li><button type="button" class="row user-row" data-act="open-user" data-id="${u.id}">
-      ${ring(u.pass, u.fail, u.blocked, total)}
-      <span class="grow"><span class="title">${u.name}${u.role === 'admin' ? html`<span class="pill role">Admin</span>` : ''}${u.status !== 'approved' ? accountPill(u.status) : ''}</span>
-        <span class="meta">${u.email}</span>
-        <span class="meta">${assignChips(u)}</span>${userTicketLine(u)}</span>
-      <span class="side">${countsLine(u.pass, u.fail, u.blocked, u.pending)}<span class="small faint" style="min-width:86px;text-align:right">${relTime(u.lastActiveAt)}</span>${IC.chev}</span>
-    </button></li>`;
+  // One user: the name opens the sheet; the chevron expands details under the row.
+  function userRow(u, rank) {
+    var sc = userScope(u); var done = doneOf(u); var open = !!S.userOpen[u.id]; var pid = 'up-' + domId(u.id);
+    var cap = sc.total ? pct(done, sc.total) + '% of ' + scopeWords(sc) : 'No tests in scope yet';
+    var cnt = function (st, label, v) {
+      v = n(v);
+      return html`<span${raw(v ? '' : ' class="z"')}><b><span class="dot ${stClass(st)}" aria-hidden="true"></span>${fmtNum(v)}</b><small>${label}</small></span>`;
+    };
+    var retest = n(u.ticketsToRetest);
+    return html`<li class="u-item">
+      <div class="urow">
+        ${rank ? html`<span class="u-rank${raw(rank <= 3 && S.usersSort === 'most' && done ? ' top' : '')}"><span class="sr-only">Rank </span>${rank}</span>` : ''}
+        <span class="avatar u-av" aria-hidden="true">${initials(u.name)}</span>
+        <span class="u-id">
+          <span class="title"><button type="button" class="linkish u-name" data-act="open-user" data-id="${u.id}">${u.name}</button>${u.role === 'admin' ? html`<span class="pill role">Admin</span>` : ''}${u.status !== 'approved' ? accountPill(u.status) : ''}${retest ? html`<span class="pill t-retest">${fmtNum(retest)} to retest</span>` : ''}</span>
+          <span class="meta">${u.email}</span>
+          <span class="meta u-when-m">${u.lastActiveAt ? 'Active ' + relLower(u.lastActiveAt) : 'Never active'}</span>
+        </span>
+        <span class="u-num"><b>${fmtNum(done)}</b><small>${done === 1 ? 'test completed' : 'tests completed'}</small></span>
+        <span class="u-bar">${meter(u.pass, u.fail, u.blocked, sc.total, u.pending)}<small>${cap}</small></span>
+        <span class="u-cnt">${cnt('pass', 'Pass', u.pass)}${cnt('fail', 'Fail', u.fail)}${cnt('blocked', 'Blocked', u.blocked)}${cnt('pending', 'Pending', u.pending)}</span>
+        <span class="u-when">${timeTag(u.lastActiveAt)}</span>
+        <button type="button" class="icon-btn u-chev" data-act="user-toggle" data-id="${u.id}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="${pid}" aria-label="Details for ${u.name}">${IC.chev}</button>
+      </div>
+      <div class="u-panel" id="${pid}" role="region" aria-label="Details for ${u.name}"${raw(open ? '' : ' hidden')}>${open ? userPanel(u) : ''}</div>
+    </li>`;
   }
-
-  function userTicketLine(u) {
+  // Inline details: lazy, from the same results cache the user sheet uses.
+  function userPanel(u) {
+    var st = S.userPanel[u.id] || {}; var c = S.resultsCache[u.id];
+    if (!c) {
+      if (st.error) return html`<div class="inline-error u-err" role="alert"><span>${st.error}</span><button type="button" class="btn sm" data-act="user-panel-retry" data-id="${u.id}">Try again</button></div>`;
+      return html`<div aria-busy="true" aria-label="Loading details"><div class="sk" style="height:62px"></div><div class="sk sk-line" style="width:70%;margin-top:14px"></div><div class="sk sk-line" style="width:45%"></div></div>`;
+    }
+    var data = normResults(c.data); var sc = userScope(u);
+    var inScope = function (mid) { return !sc.assigned || sc.ids.indexOf(mid) >= 0; };
+    var k = { pass: 0, fail: 0, blocked: 0, pending: 0 }; var byMod = {}; var outside = 0;
+    data.results.forEach(function (r) {
+      if (k[r.status] === undefined) return; // Not run rows are not results
+      if (!inScope(r.moduleId)) { outside++; return; }
+      k[r.status]++;
+      var m = byMod[r.moduleId] || (byMod[r.moduleId] = { pass: 0, fail: 0, blocked: 0, pending: 0 });
+      m[r.status]++;
+    });
+    var completed = k.pass + k.fail + k.blocked;
+    var notrun = Math.max(0, sc.total - completed - k.pending);
+    var mods = S.modules.filter(function (m) { return sc.assigned ? sc.ids.indexOf(m.id) >= 0 : !!byMod[m.id]; });
     var rep = n(u.ticketsReported), re = n(u.ticketsToRetest);
-    if (!rep && !re) return '';
-    return html`<span class="meta">${rep ? fmtNum(rep) + (rep === 1 ? ' ticket reported' : ' tickets reported') : ''}${rep && re ? ' · ' : ''}${re ? fmtNum(re) + ' waiting for their retest' : ''}</span>`;
+    var fbp = n(u.fail) ? 'failed' : n(u.blocked) ? 'blocked' : n(u.pending) ? 'pending' : '';
+    return html`<div class="stack" style="gap:14px">
+      <dl class="mod-stats">${statCell('', 'Completed', completed)}${statCell('pass', 'Pass', k.pass)}${statCell('fail', 'Fail', k.fail)}${statCell('blocked', 'Blocked', k.blocked)}${statCell('pending', 'Pending', k.pending)}${statCell('notrun', 'Not run', notrun)}</dl>
+      <div><h3 class="u-sub">${sc.assigned ? 'Assigned modules · ' + fmtNum(mods.length) : 'Modules with results · ' + fmtNum(mods.length)}</h3>${mods.length
+        ? html`<div class="card">${mods.map(function (m) { return modProg(m, byMod[m.id] || { pass: 0, fail: 0, blocked: 0, pending: 0 }); })}</div>`
+        : html`<p class="mod-line">No results recorded yet.</p>`}</div>
+      <p class="mod-line">${fmtNum(rep)} ${rep === 1 ? 'ticket' : 'tickets'} reported · ${fmtNum(re)} waiting for their retest · Registered ${u.createdAt ? timeTag(u.createdAt, relLower(u.createdAt)) : 'unknown'} · Last sign-in ${u.lastLoginAt ? timeTag(u.lastLoginAt, relLower(u.lastLoginAt)) : 'never'}${outside ? ' · Plus ' + fmtNum(outside) + (outside === 1 ? ' result' : ' results') + ' outside their assigned modules' : ''}</p>
+      <div class="panel-row"><button type="button" class="btn sm" data-act="open-user-panel" data-id="${u.id}">Open profile</button>${fbp ? html`<button type="button" class="btn sm" data-act="goto" data-section="tickets" data-kind="${fbp}" data-user="${u.id}">See their failed, blocked and pending</button>` : ''}</div>
+    </div>`;
+  }
+  // First open fetches; `force` refetches (retry, background refresh). The cached copy stays on screen meanwhile.
+  function loadUserPanel(id, force) {
+    var st = S.userPanel[id] || (S.userPanel[id] = { loading: false, error: '' });
+    if (st.loading || (S.resultsCache[id] && !force)) return;
+    st.loading = true; st.error = '';
+    if (!S.resultsCache[id]) paintUserPanel(id);
+    loadSheetResults(id, true).then(function (r) {
+      st.loading = false;
+      if (r !== true) st.error = (r && r.message) || 'Could not load the details.';
+      paintUserPanel(id);
+    });
+  }
+  function paintUserPanel(id) {
+    if (!S.userOpen[id] || S.section !== 'users') return;
+    var p = document.getElementById('up-' + domId(id)); var u = userById(id);
+    if (!p || !u) return;
+    var had = p.contains(document.activeElement);
+    renderKeepingFocus(p, userPanel(u));
+    if (had && !p.contains(document.activeElement)) { var cb = $('[data-act="user-toggle"][data-id="' + cssq(id) + '"]'); if (cb) cb.focus(); }
   }
 
   /* ---------- User actions ---------- */
@@ -1576,9 +1778,12 @@ th { letter-spacing: 0.02em; }
     return api('GET', '/api/admin/users/' + encodeURIComponent(id) + '/results').then(function (d) {
       S.resultsCache[id] = { at: Date.now(), data: d };
       if (S.sheet && S.sheet.kind === 'user' && S.sheet.id === id) { S.sheet.data = normResults(d); S.sheet.loadError = ''; if (!(silent && S.sheet.panel)) renderSheet(); }
+      if (S.userOpen[id] && !(S.userPanel[id] && S.userPanel[id].loading)) paintUserPanel(id); // keep an open row's details current
+      return true;
     }, function (e) {
-      if (silent) return;
+      if (silent) return e;
       if (S.sheet && S.sheet.id === id) { S.sheet.loadError = e.message; renderSheet(); }
+      return e;
     });
   }
   function normResults(d) {
@@ -1624,7 +1829,7 @@ th { letter-spacing: 0.02em; }
     var lockWhy = isSelf ? 'Not for your own account' : (lastAdmin ? 'Last admin' : '');
     var locked = isSelf || lastAdmin;
 
-    var profile = html`<div><h3 class="group-title">Profile</h3><div class="card kv">
+    var profile = sheetGroup('profile', 'Profile', { dflt: false, body: html`<div class="card kv">
       <div class="k">Email</div><div class="v">${u.email}</div>
       <div class="k">Role</div><div class="v">${u.role === 'admin' ? 'Admin' : 'Tester'}</div>
       <div class="k">Account</div><div class="v">${accountPill(u.status)}${u.mustChangePassword ? html` <span class="small muted">Must change password at next sign in</span>` : ''}</div>
@@ -1632,7 +1837,7 @@ th { letter-spacing: 0.02em; }
       <div class="k">Approved</div><div class="v">${u.approvedAt ? fmtFull(u.approvedAt) : '—'}</div>
       <div class="k">Last sign in</div><div class="v">${u.lastLoginAt ? fmtFull(u.lastLoginAt) : 'Never'}</div>
       <div class="k">Last active</div><div class="v">${u.lastActiveAt ? fmtFull(u.lastActiveAt) : 'Never'}</div>
-    </div></div>`;
+    </div>` });
 
     var rows = [];
     if (u.status === 'pending') { rows.push(actionRow('approve', 'Approve')); rows.push(actionRow('reject', 'Reject', { danger: true, disabled: isSelf, why: isSelf ? lockWhy : '' })); }
@@ -1647,14 +1852,43 @@ th { letter-spacing: 0.02em; }
     if (sh.panel === 'assign') rows.push(html`<li class="panel">${assignPanel(u)}</li>`);
     rows.push(actionRow('panel', 'Delete user', { extra: ' data-panel="delete"', danger: true, expanded: sh.panel === 'delete', disabled: locked, why: lockWhy }));
     if (sh.panel === 'delete' && !locked) rows.push(html`<li class="panel">${deletePanel(u)}</li>`);
-    var actions = html`<div><h3 class="group-title">Actions</h3>${sh.error ? html`<div class="inline-error" role="alert" tabindex="-1" style="margin-bottom:10px">${sh.error}</div>` : ''}<div class="card"><ul class="list actions-list">${rows}</ul></div></div>`;
+    // An open sub-panel or an error keeps Actions open so the panel and the error alert stay reachable.
+    var actions = sheetGroup('actions', 'Actions', { dflt: true, force: !!(sh.error || sh.panel), body: html`${sh.error ? html`<div class="inline-error" role="alert" tabindex="-1" style="margin-bottom:10px">${sh.error}</div>` : ''}<div class="card"><ul class="list actions-list">${rows}</ul></div>` });
 
     var body;
     if (sh.loadError) body = errorBox(sh.loadError, 'sheet-retry');
     else if (!sh.data) body = html`<div><h3 class="group-title">Progress</h3>${skeletonRows(4, false)}</div>`;
     else body = userResultsBlocks(u, sh.data);
 
-    setHTML(sheetEl, html`${sheetBar(u.name, accountPill(u.status))}<div class="sheet-body">${profile}${actions}${body}</div>`);
+    setHTML(sheetEl, html`${sheetBar(u.name, accountPill(u.status))}<div class="sheet-body">${userSummary(u)}${profile}${actions}${body}</div>`);
+  }
+  // Summary first: completed tests against the user's scope.
+  function userSummary(u) {
+    var sc = userScope(u); var done = doneOf(u); var p = sc.total ? pct(done, sc.total) : 0;
+    var lbl = sc.total ? p + '% of ' + scopeWords(sc) + ' tests completed' : 'No tests in scope yet';
+    return html`<div class="card u-sum">
+      <div class="u-sum-top">${ring(u.pass, u.fail, u.blocked, sc.total, lbl, true)}
+        <div class="u-sum-text"><span class="big">${fmtNum(done)} <small>${done === 1 ? 'test completed' : 'tests completed'}</small></span>
+          <span class="sub">${sc.total ? 'of ' + scopeWords(sc) : 'No tests in scope yet'}${n(u.pending) ? ' · ' + fmtNum(u.pending) + ' pending, not counted as completed' : ''}</span></div></div>
+      <dl class="mod-stats c4">${statCell('pass', 'Pass', u.pass)}${statCell('fail', 'Fail', u.fail)}${statCell('blocked', 'Blocked', u.blocked)}${statCell('pending', 'Pending', u.pending)}</dl>
+    </div>`;
+  }
+  /* Collapsible sheet groups. Toggles are remembered for this browser session. */
+  var sheetGroups = null;
+  function sheetGroupState() {
+    if (!sheetGroups) { try { sheetGroups = JSON.parse(sessionStorage.getItem(USER_SHEET_KEY) || '{}') || {}; } catch (e) { sheetGroups = {}; } }
+    return sheetGroups;
+  }
+  function setSheetGroup(key, open) {
+    sheetGroupState()[key] = open;
+    try { sessionStorage.setItem(USER_SHEET_KEY, JSON.stringify(sheetGroups)); } catch (e) { /* private mode: lasts for this page */ }
+  }
+  function sheetGroup(key, title, o) {
+    var saved = sheetGroupState()[key];
+    var open = o.force || (saved === undefined ? !!o.dflt : !!saved);
+    var pid = 'sg-p-' + key;
+    return html`<section class="sg"><h3 class="ss-h"><button type="button" class="ss-btn" id="sg-b-${key}" data-act="sg-toggle" data-sec="${key}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="${pid}"><span>${title}</span>${o.count !== undefined ? html`<span class="ss-n">${fmtNum(o.count)}</span>` : ''}${o.sub ? html`<span class="ss-sub">${o.sub}</span>` : ''}${IC.chev}</button></h3>
+      <div id="${pid}"${raw(open ? '' : ' hidden')}>${o.body}</div></section>`;
   }
   function tempPanel(u) {
     var v = S.sheet.tempValue || (S.sheet.tempValue = suggestPassword());
@@ -1702,29 +1936,28 @@ th { letter-spacing: 0.02em; }
     });
     var assigned = Array.isArray(u.assignments) ? u.assignments : [];
     var mods = S.modules.filter(function (m) { return byMod[m.id] || assigned.indexOf(m.id) >= 0; });
-    var prog = html`<div><h3 class="group-title">Progress by module</h3>${mods.length ? html`<div class="card">${mods.map(function (m) {
-      var c = byMod[m.id] || { pass: 0, fail: 0, blocked: 0, pending: 0 }; var done = c.pass + c.fail + c.blocked; // Pending is not decided, so not done
-      return html`<div class="mod-prog"><span class="name">${m.title}${assigned.indexOf(m.id) >= 0 ? html` <span class="pill role">Assigned</span>` : ''}${c.pending ? html` <span class="small faint">${fmtNum(c.pending)} pending</span>` : ''}</span>${meter(c.pass, c.fail, c.blocked, m.tests, c.pending)}<span class="of">${fmtNum(done)} of ${fmtNum(m.tests)}</span></div>`;
-    })}</div>` : emptyBox('No results and no modules assigned yet.')}</div>`;
+    var prog = sheetGroup('progress', 'Progress by module', { dflt: true, count: mods.length, body: mods.length ? html`<div class="card">${mods.map(function (m) {
+      return modProg(m, byMod[m.id] || { pass: 0, fail: 0, blocked: 0, pending: 0 }, assigned.indexOf(m.id) >= 0 ? 'Assigned' : '');
+    })}</div>` : emptyBox('No results and no modules assigned yet.') });
 
     var fails = results.filter(function (r) { return r.status === 'fail' || r.status === 'blocked' || r.status === 'pending'; })
       .sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
-    var failBlock = html`<div><h3 class="group-title">Failed, blocked and pending · ${fails.length}</h3>${fails.length ? html`<div class="fcards">${fails.map(function (r) {
+    var failBlock = sheetGroup('fails', 'Failed, blocked and pending', { dflt: fails.length > 0, count: fails.length, body: fails.length ? html`<div class="fcards">${fails.map(function (r) {
       return html`<div class="card fcard"><div class="fcard-top"><div class="fcard-title"><span class="mono">${r.testId}</span>${testTitle(r.testId)}</div>${statusPill(r.status)}</div>
         <div class="fcard-meta"><span>${moduleTitle(r.moduleId)}</span>${r.updatedAt ? timeTag(r.updatedAt) : ''}</div>${noteBlock(r.notes, r.ticket, r.shots, u.name)}${noteEdited(r)}</div>`;
-    })}</div>` : emptyBox('Nothing failed, blocked or pending.')}</div>`;
+    })}</div>` : emptyBox('Nothing failed, blocked or pending.') });
 
     var hist = data.history; var lim = S.sheet.histLimit;
-    var tl = html`<div><h3 class="group-title">Status changes</h3>${hist.length ? html`<div class="card"><ol class="tl">${hist.slice(0, lim).map(function (h) {
+    var tl = sheetGroup('history', 'Status changes', { dflt: hist.length > 0, count: hist.length, body: hist.length ? html`<div class="card"><ol class="tl">${hist.slice(0, lim).map(function (h) {
       return html`<li><time datetime="${h.at || ''}" title="${fmtFull(h.at)}">${h.at ? fmtDay(toDate(h.at)) + ', ' + fmtTime(h.at) : ''}</time><span class="t"><span class="mono">${h.testId}</span> <span class="muted">${testTitle(h.testId)}</span></span>${statusPill(h.status)}</li>`;
-    })}</ol>${hist.length > lim ? html`<div class="load-more"><button type="button" class="btn sm" data-act="hist-more">Show ${Math.min(100, hist.length - lim)} more</button></div>` : ''}</div>` : emptyBox('No status changes yet.')}</div>`;
+    })}</ol>${hist.length > lim ? html`<div class="load-more"><button type="button" class="btn sm" data-act="hist-more">Show ${Math.min(100, hist.length - lim)} more</button></div>` : ''}</div>` : emptyBox('No status changes yet.') });
     var tix = '';
     if (data.tickets) {
       var rep = data.tickets.filter(function (t) { return t.reporter && t.reporter.id === u.id; }).length;
       var re = data.tickets.filter(function (t) { return t.status === 'retest' && t.assignee && t.assignee.id === u.id; }).length;
-      tix = html`<div><h3 class="group-title">Tickets · ${fmtNum(rep)} reported · ${fmtNum(re)} waiting for their retest</h3>${data.tickets.length
+      tix = sheetGroup('tickets', 'Tickets', { dflt: data.tickets.length > 0, count: data.tickets.length, sub: fmtNum(rep) + ' reported · ' + fmtNum(re) + ' waiting for their retest', body: data.tickets.length
         ? html`<div class="card"><ul class="list">${data.tickets.map(function (t) { return ticketRow(t, u.id); })}</ul></div>`
-        : emptyBox('No tickets reported by or assigned to ' + u.name + '.')}</div>`;
+        : emptyBox('No tickets reported by or assigned to ' + u.name + '.') });
     }
     return html`${prog}${tix}${failBlock}${tl}`;
   }
@@ -2416,8 +2649,25 @@ th { letter-spacing: 0.02em; }
         var sec = el.getAttribute('data-section');
         if (sec === 'users') go('users', { tab: el.getAttribute('data-tab') || 'all' });
         else if (sec === 'tests') go('tests', { module: el.getAttribute('data-module') || '' });
-        else if (sec === 'tickets') go('tickets', { kind: el.getAttribute('data-kind') || '', tab: el.getAttribute('data-tab') || 'all', severity: el.getAttribute('data-severity') || '', module: el.getAttribute('data-module') || '' });
+        else if (sec === 'tickets') go('tickets', { kind: el.getAttribute('data-kind') || '', tab: el.getAttribute('data-tab') || 'all', severity: el.getAttribute('data-severity') || '', module: el.getAttribute('data-module') || '', user: el.getAttribute('data-user') || '' });
         else go(sec);
+        break;
+      case 'user-toggle':
+        var uOpen = el.getAttribute('aria-expanded') !== 'true';
+        if (uOpen) S.userOpen[id] = true; else delete S.userOpen[id];
+        el.setAttribute('aria-expanded', uOpen ? 'true' : 'false');
+        var up = document.getElementById(el.getAttribute('aria-controls'));
+        if (up) {
+          up.hidden = !uOpen;
+          if (uOpen) { var uu = userById(id); if (uu) setHTML(up, userPanel(uu)); loadUserPanel(id, false); }
+        }
+        break;
+      case 'user-panel-retry': loadUserPanel(id, true); break;
+      case 'sg-toggle':
+        var sgOpen = el.getAttribute('aria-expanded') !== 'true';
+        setSheetGroup(el.getAttribute('data-sec'), sgOpen);
+        el.setAttribute('aria-expanded', sgOpen ? 'true' : 'false');
+        var sgp = document.getElementById(el.getAttribute('aria-controls')); if (sgp) sgp.hidden = !sgOpen;
         break;
       case 'mod-toggle':
         var mOpen = el.getAttribute('aria-expanded') !== 'true';
@@ -2442,7 +2692,7 @@ th { letter-spacing: 0.02em; }
         break;
       case 'fnote-save': saveNote(false); break;
       case 'fnote-delete-confirm': saveNote(true); break;
-      case 'open-user': openSheet('user', id); break;
+      case 'open-user': case 'open-user-panel': openSheet('user', id); break;
       case 'open-test': openSheet('test', id); break;
       case 'open-ticket': openSheet('ticket', id); break;
       case 'tk-start': ticketStart(); break;
@@ -2557,6 +2807,11 @@ th { letter-spacing: 0.02em; }
   function onChange(e) {
     var t = e.target;
     if (t.name === 'utab') { S.usersTab = t.value; renderUsers(); var c = $('input[name="utab"]:checked'); if (c) c.focus(); }
+    else if (t.id === 'users-sort') {
+      S.usersSort = USERS_SORTS.some(function (s) { return s[0] === t.value; }) ? t.value : 'most';
+      try { localStorage.setItem(USERS_SORT_KEY, S.usersSort); } catch (er) { /* private mode: lasts for this visit */ }
+      renderUsers();
+    }
     else if (t.name === 'assign') { S.sheet.assignDraft = $all('#sheet input[name="assign"]:checked').map(function (c) { return c.value; }); }
     else if (t.id === 'tests-module') { S.tests.module = t.value; loadTests(false).catch(function () {}); }
     else if (t.id === 'tests-status') { S.tests.status = t.value; loadTests(false).catch(function () {}); }
