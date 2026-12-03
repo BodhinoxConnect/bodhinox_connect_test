@@ -12,7 +12,11 @@ const COOKIE = 'sop_session';
 const SESSION_DAYS = 30;
 const SESSION_MS = SESSION_DAYS * 24 * 3600 * 1000;
 const TOUCH_MS = 5 * 60 * 1000; // refresh the sliding expiry at most every 5 minutes
-const STATUSES = ['notrun', 'pass', 'fail', 'blocked'];
+const STATUSES = ['notrun', 'pass', 'fail', 'blocked', 'pending'];
+// Results whose notes and screenshots every approved user may read.
+const SHARED_STATUSES = ['fail', 'blocked', 'pending'];
+// "Decided" results: the only ones that count as run, done or coverage. Pending is not decided.
+const DECIDED_SQL = `status IN ('pass', 'fail', 'blocked')`;
 const SHOT_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 const SHOT_MAX_BYTES = 2 * 1024 * 1024;
 const SHOTS_PER_TEST = 12;
@@ -339,7 +343,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
       SELECT u.id, u.name, u.email, u.status, u.role, u.must_change_password, u.created_at, u.approved_at,
              u.last_login_at, u.last_active_at,
              coalesce(r.pass, 0) AS pass, coalesce(r.fail, 0) AS fail, coalesce(r.blocked, 0) AS blocked,
-             coalesce(r.done, 0) AS done, coalesce(a.mods, '{}') AS assignments,
+             coalesce(r.pending, 0) AS pending, coalesce(r.done, 0) AS done, coalesce(a.mods, '{}') AS assignments,
              coalesce(tr.n, 0) AS tickets_reported, coalesce(ta.n, 0) AS tickets_to_retest
       FROM users u
       LEFT JOIN (
@@ -347,7 +351,8 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
                count(*) FILTER (WHERE status = 'pass')::int AS pass,
                count(*) FILTER (WHERE status = 'fail')::int AS fail,
                count(*) FILTER (WHERE status = 'blocked')::int AS blocked,
-               count(*) FILTER (WHERE status <> 'notrun')::int AS done
+               count(*) FILTER (WHERE status = 'pending')::int AS pending,
+               count(*) FILTER (WHERE ${DECIDED_SQL})::int AS done
         FROM results WHERE test_id = ANY($1) GROUP BY user_id
       ) r ON r.user_id = u.id
       LEFT JOIN (SELECT user_id, array_agg(module_id ORDER BY module_id) AS mods FROM assignments GROUP BY user_id) a ON a.user_id = u.id
@@ -356,7 +361,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
         ON ta.assignee_id = u.id
       ORDER BY u.created_at`, [content.testIds]);
     return rows.map((u) => ({
-      ...adminUser(u), pass: u.pass, fail: u.fail, blocked: u.blocked, done: u.done, assignments: u.assignments,
+      ...adminUser(u), pass: u.pass, fail: u.fail, blocked: u.blocked, pending: u.pending, done: u.done, assignments: u.assignments,
       ticketsReported: u.tickets_reported, ticketsToRetest: u.tickets_to_retest,
     }));
   }
@@ -475,7 +480,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     const test = knownTest(testId);
     await requireAssigned(user, test.moduleId);
     const body = await ctx.body();
-    if (!STATUSES.includes(body.status)) throw bad('Status must be notrun, pass, fail or blocked.');
+    if (!STATUSES.includes(body.status)) throw bad('Status must be notrun, pass, fail, blocked or pending.');
     const notes = text(body.notes, 'Notes', { max: 8000, trim: false, optional: true });
     const ticket = text(body.ticket, 'Ticket', { max: 300, optional: true });
     let at = new Date();
@@ -494,7 +499,10 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
         `INSERT INTO results (user_id, test_id, module_id, status, notes, ticket, updated_at, stamp_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          ON CONFLICT (user_id, test_id) DO UPDATE SET module_id = EXCLUDED.module_id, status = EXCLUDED.status,
-           notes = EXCLUDED.notes, ticket = EXCLUDED.ticket, updated_at = EXCLUDED.updated_at, stamp_at = EXCLUDED.stamp_at
+           notes = EXCLUDED.notes, ticket = EXCLUDED.ticket, updated_at = EXCLUDED.updated_at, stamp_at = EXCLUDED.stamp_at,
+           -- The owner rewriting their note removes an admin's "edited by" mark.
+           note_edited_at = CASE WHEN results.notes IS DISTINCT FROM EXCLUDED.notes THEN NULL ELSE results.note_edited_at END,
+           note_edited_by = CASE WHEN results.notes IS DISTINCT FROM EXCLUDED.notes THEN NULL ELSE results.note_edited_by END
          RETURNING *`, [user.id, testId, test.moduleId, body.status, notes, ticket, at, stampAt], db);
       if (changed) {
         await db.query('INSERT INTO result_history (user_id, test_id, module_id, status, at) VALUES ($1, $2, $3, $4, $5)',
@@ -555,11 +563,16 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   async function getShot(ctx, id) {
     const user = await requireUser(ctx);
     if (!UUID_RE.test(id)) throw new HttpError(404, 'not_found', 'No such screenshot.');
+    // A result screenshot is shared while its result is fail, blocked or pending (approved owner only).
     const [shot] = await q(
-      `SELECT s.user_id, s.mime, s.data, s.ticket_id, t.reporter_id, t.assignee_id
-       FROM screenshots s LEFT JOIN tickets t ON t.id = s.ticket_id WHERE s.id = $1`, [id]);
+      `SELECT s.user_id, s.mime, s.data, s.ticket_id, t.reporter_id, t.assignee_id,
+              (s.ticket_id IS NULL AND r.status = ANY($2) AND ou.status = 'approved') AS shared
+       FROM screenshots s LEFT JOIN tickets t ON t.id = s.ticket_id
+       LEFT JOIN results r ON r.user_id = s.user_id AND r.test_id = s.test_id
+       LEFT JOIN users ou ON ou.id = s.user_id
+       WHERE s.id = $1`, [id, SHARED_STATUSES]);
     const allowed = shot && (shot.user_id === user.id || user.role === 'admin'
-      || (shot.ticket_id && canSeeTicket(user, shot)));
+      || (shot.ticket_id && canSeeTicket(user, shot)) || shot.shared === true);
     if (!allowed) throw new HttpError(404, 'not_found', 'No such screenshot.');
     const res = ctx.res;
     res.statusCode = 200;
@@ -570,13 +583,58 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     res.end(ctx.req.method === 'HEAD' ? undefined : shot.data);
   }
 
+  // One result row as the team view shows it. Notes and screenshots only for shared statuses, unless
+  // `all` (an admin's own edit response).
+  const TEAM_SELECT = `
+    SELECT r.user_id, u.name, r.status, coalesce(r.stamp_at, r.updated_at) AS at, r.notes, r.note_edited_at, eu.name AS note_edited_by_name,
+           coalesce((SELECT json_agg(json_build_object('id', s.id, 'name', s.name, 'size', s.size, 'width', s.width, 'height', s.height) ORDER BY s.created_at)
+                     FROM screenshots s WHERE s.user_id = r.user_id AND s.test_id = r.test_id AND s.ticket_id IS NULL), '[]'::json) AS shots
+    FROM results r JOIN users u ON u.id = r.user_id LEFT JOIN users eu ON eu.id = r.note_edited_by`;
+  function teamRow(r, viewerId, { all = false } = {}) {
+    const shared = all || SHARED_STATUSES.includes(r.status);
+    return {
+      userId: r.user_id, name: r.name, status: r.status, at: iso(r.at), mine: r.user_id === viewerId,
+      notes: shared ? r.notes : '', noteEditedAt: iso(r.note_edited_at), noteEditedBy: r.note_edited_by_name ?? null,
+      shots: shared ? r.shots.map(shotMeta) : [],
+    };
+  }
+
   async function team(ctx, testId) {
     const user = await requireUser(ctx);
     knownTest(testId);
-    const rows = await q(
-      `SELECT u.name, r.status, coalesce(r.stamp_at, r.updated_at) AS at FROM results r JOIN users u ON u.id = r.user_id
-       WHERE r.test_id = $1 AND r.user_id <> $2 AND u.status = 'approved' AND r.status <> 'notrun' ORDER BY at DESC`, [testId, user.id]);
-    sendJson(ctx.res, 200, rows.map((r) => ({ name: r.name, status: r.status, at: iso(r.at) })));
+    const rows = await q(`${TEAM_SELECT}
+       WHERE r.test_id = $1 AND u.status = 'approved' AND r.status <> 'notrun' ORDER BY at DESC, u.name`, [testId]);
+    sendJson(ctx.res, 200, rows.map((r) => teamRow(r, user.id)));
+  }
+
+  // Number of shared notes per test, for the note chips on closed rows.
+  async function notesSummary(ctx) {
+    await requireUser(ctx);
+    const rows = await q(`
+      SELECT r.test_id, count(*)::int AS n FROM results r JOIN users u ON u.id = r.user_id
+      WHERE u.status = 'approved' AND r.status = ANY($1) AND btrim(r.notes) <> '' AND r.test_id = ANY($2)
+      GROUP BY r.test_id`, [SHARED_STATUSES, content.testIds]);
+    sendJson(ctx.res, 200, { counts: Object.fromEntries(rows.map((r) => [r.test_id, r.n])) });
+  }
+
+  // PATCH (replace) or DELETE (clear) a tester's note. Leaves status, updated_at and stamp_at alone so
+  // the tester's offline queue ordering is not disturbed. The audit row never holds the note text.
+  async function adminNote(ctx, userId, testId) {
+    const admin = await requireAdmin(ctx);
+    const remove = ctx.req.method === 'DELETE';
+    const notes = remove ? '' : text((await ctx.body()).notes, 'Notes', { max: 8000, trim: false });
+    const noRow = () => new HttpError(404, 'not_found', 'No such result.');
+    if (!UUID_RE.test(userId) || !content.tests.has(testId)) throw noRow();
+    const row = await withTx(pool, async (db) => {
+      const own = userId === admin.id;
+      const updated = await q(
+        `UPDATE results SET notes = $3, note_edited_at = CASE WHEN $4 THEN NULL ELSE now() END, note_edited_by = CASE WHEN $4 THEN NULL ELSE $5::uuid END
+         WHERE user_id = $1 AND test_id = $2 RETURNING user_id`, [userId, testId, notes, own, admin.id], db);
+      if (!updated.length) throw noRow();
+      await audit(db, admin.id, remove ? 'note_delete' : 'note_edit', userId, { testId });
+      return (await q(`${TEAM_SELECT} WHERE r.user_id = $1 AND r.test_id = $2`, [userId, testId], db))[0];
+    });
+    sendJson(ctx.res, 200, teamRow(row, admin.id, { all: true }));
   }
 
   // ---------- admin ----------
@@ -606,11 +664,12 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     for (const r of await q('SELECT status, count(*)::int AS n FROM users GROUP BY status')) users[r.status] = r.n;
 
     const [cov] = await q(`
-      SELECT count(DISTINCT test_id) FILTER (WHERE status <> 'notrun')::int AS run,
+      SELECT count(DISTINCT test_id) FILTER (WHERE ${DECIDED_SQL})::int AS run,
              count(DISTINCT test_id) FILTER (WHERE status = 'pass')::int AS passed,
              count(*) FILTER (WHERE status = 'pass')::int AS pass,
              count(*) FILTER (WHERE status = 'fail')::int AS fail,
-             count(*) FILTER (WHERE status = 'blocked')::int AS blocked
+             count(*) FILTER (WHERE status = 'blocked')::int AS blocked,
+             count(*) FILTER (WHERE status = 'pending')::int AS pending
       FROM results WHERE test_id = ANY($1)`, [ids]);
     const testsTotal = ids.length;
 
@@ -619,16 +678,43 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
              count(*) FILTER (WHERE status = 'pass')::int AS pass,
              count(*) FILTER (WHERE status = 'fail')::int AS fail,
              count(*) FILTER (WHERE status = 'blocked')::int AS blocked,
-             count(DISTINCT user_id) FILTER (WHERE status <> 'notrun')::int AS testers
+             count(*) FILTER (WHERE status = 'pending')::int AS pending,
+             count(DISTINCT user_id) FILTER (WHERE ${DECIDED_SQL})::int AS testers
       FROM results WHERE test_id = ANY($1) GROUP BY module_id`, [ids]);
     const modMap = new Map(modRows.map((r) => [r.module_id, r]));
+
+    // Team status per test (approved users only), first match wins: fail, blocked, pending, pass.
+    // Tests with no row stay Not run, so each module's numbers add up to its test count.
+    const teamRows = await q(`
+      SELECT r.test_id,
+             CASE WHEN bool_or(r.status = 'fail') THEN 'failed' WHEN bool_or(r.status = 'blocked') THEN 'blocked'
+                  WHEN bool_or(r.status = 'pending') THEN 'pending' WHEN bool_or(r.status = 'pass') THEN 'passed'
+                  ELSE 'notrun' END AS team
+      FROM results r JOIN users u ON u.id = r.user_id
+      WHERE r.test_id = ANY($1) AND u.status = 'approved' GROUP BY r.test_id`, [ids]);
+    const teamOf = new Map(teamRows.map((r) => [r.test_id, r.team]));
+    const emptyUnique = () => ({ passed: 0, failed: 0, blocked: 0, pending: 0, notrun: 0, completed: 0 });
+    const unique = { ...emptyUnique(), testsTotal };
+    const uniqueByModule = new Map();
+    for (const t of content.list) {
+      const s = teamOf.get(t.testId) || 'notrun';
+      if (!uniqueByModule.has(t.moduleId)) uniqueByModule.set(t.moduleId, emptyUnique());
+      for (const u of [unique, uniqueByModule.get(t.moduleId)]) {
+        u[s]++;
+        if (s === 'passed' || s === 'failed' || s === 'blocked') u.completed++;
+      }
+    }
+
     const byModule = content.modules.filter((m) => m.tests > 0).map((m) => {
-      const r = modMap.get(m.id) || { pass: 0, fail: 0, blocked: 0, testers: 0 };
-      return { moduleId: m.id, title: m.title, tests: m.tests, pass: r.pass, fail: r.fail, blocked: r.blocked, testers: r.testers };
+      const r = modMap.get(m.id) || { pass: 0, fail: 0, blocked: 0, pending: 0, testers: 0 };
+      return {
+        moduleId: m.id, title: m.title, tests: m.tests, pass: r.pass, fail: r.fail, blocked: r.blocked, pending: r.pending,
+        testers: r.testers, unique: uniqueByModule.get(m.id) || emptyUnique(),
+      };
     });
 
-    const byUser = (await userStats()).map(({ id, name, email: mail, status, role, pass, fail, blocked, done, lastActiveAt, assignments, ticketsReported, ticketsToRetest }) =>
-      ({ id, name, email: mail, status, role, pass, fail, blocked, done, lastActiveAt, assignments, ticketsReported, ticketsToRetest }));
+    const byUser = (await userStats()).map(({ id, name, email: mail, status, role, pass, fail, blocked, pending, done, lastActiveAt, assignments, ticketsReported, ticketsToRetest }) =>
+      ({ id, name, email: mail, status, role, pass, fail, blocked, pending, done, lastActiveAt, assignments, ticketsReported, ticketsToRetest }));
 
     const [tk] = await q(`
       SELECT count(*) FILTER (WHERE status = 'open')::int AS open,
@@ -673,9 +759,9 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
 
     sendJson(ctx.res, 200, {
       users,
-      totals: { pass: cov.pass, fail: cov.fail, blocked: cov.blocked, notrun: testsTotal - cov.run, testsTotal },
+      totals: { pass: cov.pass, fail: cov.fail, blocked: cov.blocked, pending: cov.pending, notrun: testsTotal - cov.run, testsTotal },
       coverage: { testsRunByAnyone: cov.run, testsPassedByAnyone: cov.passed },
-      byModule, byUser, activity, daily, tickets,
+      unique, byModule, byUser, activity, daily, tickets,
     });
   }
 
@@ -787,17 +873,18 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     if (!Number.isInteger(cursor) || cursor < 0) throw bad('Bad cursor.');
     const counts = new Map();
     for (const r of await q('SELECT test_id, status, count(*)::int AS n FROM results WHERE test_id = ANY($1) GROUP BY test_id, status', [content.testIds])) {
-      if (!counts.has(r.test_id)) counts.set(r.test_id, { pass: 0, fail: 0, blocked: 0, notrun: 0 });
+      if (!counts.has(r.test_id)) counts.set(r.test_id, { pass: 0, fail: 0, blocked: 0, pending: 0, notrun: 0 });
       counts.get(r.test_id)[r.status] = r.n;
     }
-    const zero = { pass: 0, fail: 0, blocked: 0, notrun: 0 };
+    const zero = { pass: 0, fail: 0, blocked: 0, pending: 0, notrun: 0 };
     const matching = content.list.filter((t) => {
       if (module && t.moduleId !== module) return false;
       if (severity && t.severity !== severity) return false;
       if (term && !t.testId.toLowerCase().includes(term) && !t.title.toLowerCase().includes(term)) return false;
       if (status) {
         const c = counts.get(t.testId) || zero;
-        if (status === 'notrun') return c.pass + c.fail + c.blocked === 0;
+        // Not run matches the team status: nobody passed, failed, blocked or marked it pending.
+        if (status === 'notrun') return c.pass + c.fail + c.blocked + c.pending === 0;
         return c[status] > 0;
       }
       return true;
@@ -827,17 +914,19 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     });
   }
 
-  async function failureRows({ module, user, scope = 'failures' }) {
-    const where = [scope === 'failures' ? `r.status IN ('fail', 'blocked')` : 'true', 'r.test_id = ANY($1)'];
+  // scope 'failures' = fail, blocked and pending results (or only `statuses` when given); 'all' = every row.
+  async function failureRows({ module, user, scope = 'failures', statuses = SHARED_STATUSES }) {
+    const where = ['r.test_id = ANY($1)'];
     const params = [content.testIds];
+    if (scope === 'failures') { params.push(statuses); where.push(`r.status = ANY($${params.length})`); }
     if (module) { params.push(module); where.push(`r.module_id = $${params.length}`); }
     if (user) { params.push(user); where.push(`r.user_id = $${params.length}`); }
     return q(`
       SELECT r.user_id, u.name, u.email, r.test_id, r.module_id, r.status, r.notes, r.ticket,
-             coalesce(r.stamp_at, r.updated_at) AS at, r.updated_at,
+             coalesce(r.stamp_at, r.updated_at) AS at, r.updated_at, r.note_edited_at, eu.name AS note_edited_by_name,
              coalesce((SELECT json_agg(json_build_object('id', s.id, 'name', s.name, 'size', s.size, 'width', s.width, 'height', s.height) ORDER BY s.created_at)
                        FROM screenshots s WHERE s.user_id = r.user_id AND s.test_id = r.test_id AND s.ticket_id IS NULL), '[]'::json) AS shots
-      FROM results r JOIN users u ON u.id = r.user_id
+      FROM results r JOIN users u ON u.id = r.user_id LEFT JOIN users eu ON eu.id = r.note_edited_by
       WHERE ${where.join(' AND ')}
       ORDER BY at DESC`, params);
   }
@@ -846,14 +935,17 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     await requireAdmin(ctx);
     const module = ctx.url.searchParams.get('module') || '';
     const user = ctx.url.searchParams.get('user') || '';
+    const status = ctx.url.searchParams.get('status') || 'all';
     if (user && !UUID_RE.test(user)) throw bad('Unknown user.');
-    const rows = await failureRows({ module, user });
+    if (status !== 'all' && !SHARED_STATUSES.includes(status)) throw bad('status must be fail, blocked, pending or all.');
+    const rows = await failureRows({ module, user, statuses: status === 'all' ? SHARED_STATUSES : [status] });
     sendJson(ctx.res, 200, {
       failures: rows.map((r) => {
         const t = content.tests.get(r.test_id);
         return {
           userId: r.user_id, name: r.name, email: r.email, testId: r.test_id, moduleId: r.module_id,
           areaTitle: t.areaTitle, title: t.title, status: r.status, notes: r.notes, ticket: r.ticket, at: iso(r.at), shots: r.shots,
+          noteEditedAt: iso(r.note_edited_at), noteEditedBy: r.note_edited_by_name ?? null,
         };
       }),
     });
@@ -1355,6 +1447,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     ['POST', /^\/api\/my\/results\/([^/]+)\/shots$/, uploadShot],
     ['DELETE', /^\/api\/my\/shots\/([^/]+)$/, deleteShot],
     ['GET', /^\/api\/shots\/([^/]+)$/, getShot],
+    ['GET', /^\/api\/tests\/notes-summary$/, notesSummary],
     ['GET', /^\/api\/tests\/([^/]+)\/team$/, team],
     ['GET', /^\/api\/tests\/([^/]+)\/tickets$/, testTickets],
     ['POST', /^\/api\/tickets$/, createTicket],
@@ -1373,6 +1466,8 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     ['DELETE', /^\/api\/admin\/users\/([^/]+)$/, deleteUser],
     ['PUT', /^\/api\/admin\/users\/([^/]+)\/assignments$/, setAssignments],
     ['GET', /^\/api\/admin\/users\/([^/]+)\/results$/, adminUserResults],
+    ['PATCH', /^\/api\/admin\/results\/([^/]+)\/([^/]+)\/note$/, adminNote],
+    ['DELETE', /^\/api\/admin\/results\/([^/]+)\/([^/]+)\/note$/, adminNote],
     ['GET', /^\/api\/admin\/tests$/, adminTests],
     ['GET', /^\/api\/admin\/failures$/, failures],
     ['GET', /^\/api\/admin\/export\.csv$/, exportCsv],

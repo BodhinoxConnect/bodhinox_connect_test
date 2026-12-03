@@ -23,7 +23,7 @@ test('the ticket migration runs on a live database and keeps existing data', asy
     // The step itself is safe to run again even without the bookkeeping row.
     await pool.query(MIGRATIONS[1].sql);
 
-    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3]);
+    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3, 4]);
     assert.equal((await pool.query('SELECT count(*)::int AS n FROM users')).rows[0].n, 1);
     const r = (await pool.query('SELECT status, notes FROM results WHERE user_id = $1', [id])).rows[0];
     assert.deepEqual(r, { status: 'fail', notes: 'kept' });
@@ -68,7 +68,7 @@ test('the feedback migration keeps every existing ticket as a bug with its numbe
     await pool.query(MIGRATIONS[2].sql); // the step itself is idempotent
     await pool.query(MIGRATIONS[2].sql);
 
-    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3]);
+    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3, 4]);
     const after = (await pool.query('SELECT id, number, title, description, status, close_reason, created_at, kind, area_id, priority, details FROM tickets ORDER BY number')).rows;
     assert.deepEqual(after.map(({ kind, area_id, priority, details, ...rest }) => rest), before);
     assert.ok(after.every((r) => r.kind === 'bug' && r.area_id === null && r.priority === null && JSON.stringify(r.details) === '{}'));
@@ -98,6 +98,44 @@ test('the feedback migration keeps every existing ticket as a bug with its numbe
     await violates(`UPDATE tickets SET close_reason = 'done' WHERE number = 3 AND kind = 'bug'`);
     await pool.query(`INSERT INTO tickets (number, kind, title, close_reason) VALUES (91, 'feature', 'x', 'already_exists')`);
     await pool.query(`UPDATE tickets SET close_reason = 'duplicate' WHERE number = 3 AND kind = 'bug'`);
+  } finally {
+    await pool.end();
+    await db.stop();
+  }
+});
+
+test('the pending-status migration keeps results, allows pending and is safe to re-run', async () => {
+  const db = await startPglite();
+  const pool = createPool(db.url, { max: 1 });
+  try {
+    // A live database with steps 1 to 3 and results in every old status.
+    await pool.query('CREATE TABLE schema_migrations (id int PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
+    for (const m of MIGRATIONS.slice(0, 3)) await pool.query(m.sql);
+    await pool.query('INSERT INTO schema_migrations (id) VALUES (1), (2), (3)');
+    const [{ id }] = (await pool.query(
+      `INSERT INTO users (name, email, password_hash, role, status) VALUES ('Old', 'old@example.test', 'x', 'tester', 'approved') RETURNING id`)).rows;
+    const old = ['notrun', 'pass', 'fail', 'blocked'];
+    for (const [i, s] of old.entries()) {
+      await pool.query(`INSERT INTO results (user_id, test_id, module_id, status, notes, updated_at) VALUES ($1, $2, 'alpha', $3, $4, now())`, [id, `ALP-A-0${i + 1}`, s, `note ${s}`]);
+    }
+    const violates = async (sql, params) => {
+      await assert.rejects(pool.query(sql, params), (e) => e.code === '23514', sql);
+      await pool.query('SELECT 1').catch(() => {});
+    };
+    await violates(`UPDATE results SET status = 'pending' WHERE user_id = $1 AND test_id = 'ALP-A-01'`, [id]);
+
+    await migrate(pool);
+    await migrate(pool);
+    await pool.query(MIGRATIONS[3].sql); // the step itself is idempotent
+    await pool.query(MIGRATIONS[3].sql);
+
+    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3, 4]);
+    const rows = (await pool.query('SELECT status, notes, note_edited_at, note_edited_by FROM results ORDER BY test_id')).rows;
+    assert.deepEqual(rows, old.map((s) => ({ status: s, notes: `note ${s}`, note_edited_at: null, note_edited_by: null })));
+    await pool.query(`UPDATE results SET status = 'pending' WHERE user_id = $1 AND test_id = 'ALP-A-01'`, [id]);
+    await violates(`UPDATE results SET status = 'maybe' WHERE user_id = $1 AND test_id = 'ALP-A-02'`, [id]);
+    const checks = (await pool.query(`SELECT conname FROM pg_constraint WHERE conrelid = 'results'::regclass AND contype = 'c' AND pg_get_constraintdef(oid) LIKE '%status%'`)).rows;
+    assert.deepEqual(checks.map((c) => c.conname), ['results_status_check']);
   } finally {
     await pool.end();
     await db.stop();

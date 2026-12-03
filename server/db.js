@@ -199,6 +199,29 @@ ALTER TABLE tickets ADD CONSTRAINT tickets_close_reason_kind_check CHECK (
 CREATE INDEX IF NOT EXISTS tickets_kind_status_idx ON tickets(kind, status);
 `,
   },
+  {
+    // A fifth result status, pending, and who last changed a tester's note when it was an admin.
+    // The status check from step 1 is unnamed (Postgres calls it results_status_check); every check
+    // on results that mentions status is dropped so the step works whatever its name. Safe to re-run.
+    id: 4,
+    sql: `
+DO $$
+DECLARE c record;
+BEGIN
+  FOR c IN
+    SELECT con.conname FROM pg_constraint con
+    WHERE con.conrelid = 'results'::regclass AND con.contype = 'c'
+      AND pg_get_constraintdef(con.oid) LIKE '%status%'
+  LOOP
+    EXECUTE format('ALTER TABLE results DROP CONSTRAINT %I', c.conname);
+  END LOOP;
+END $$;
+ALTER TABLE results DROP CONSTRAINT IF EXISTS results_status_check;
+ALTER TABLE results ADD CONSTRAINT results_status_check CHECK (status IN ('notrun', 'pass', 'fail', 'blocked', 'pending'));
+ALTER TABLE results ADD COLUMN IF NOT EXISTS note_edited_at timestamptz;
+ALTER TABLE results ADD COLUMN IF NOT EXISTS note_edited_by uuid REFERENCES users(id) ON DELETE SET NULL;
+`,
+  },
 ];
 export { MIGRATIONS };
 

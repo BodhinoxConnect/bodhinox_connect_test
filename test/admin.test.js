@@ -28,11 +28,14 @@ test('overview numbers for a small fixture', async () => {
   assert.equal(o.status, 200);
   const d = o.data;
   assert.deepEqual(d.users, { pending: 1, approved: 3, rejected: 0, disabled: 0 });
-  assert.deepEqual(d.totals, { pass: 2, fail: 1, blocked: 1, notrun: 2, testsTotal: 5 });
+  assert.deepEqual(d.totals, { pass: 2, fail: 1, blocked: 1, pending: 0, notrun: 2, testsTotal: 5 });
   assert.deepEqual(d.coverage, { testsRunByAnyone: 3, testsPassedByAnyone: 1 });
+  assert.deepEqual(d.unique, { passed: 1, failed: 1, blocked: 1, pending: 0, notrun: 2, completed: 3, testsTotal: 5 });
   assert.deepEqual(d.byModule, [
-    { moduleId: 'alpha', title: 'Alpha', tests: 3, pass: 2, fail: 1, blocked: 0, testers: 2 },
-    { moduleId: 'beta', title: 'Beta', tests: 2, pass: 0, fail: 0, blocked: 1, testers: 1 },
+    { moduleId: 'alpha', title: 'Alpha', tests: 3, pass: 2, fail: 1, blocked: 0, pending: 0, testers: 2,
+      unique: { passed: 1, failed: 1, blocked: 0, pending: 0, notrun: 1, completed: 2 } },
+    { moduleId: 'beta', title: 'Beta', tests: 2, pass: 0, fail: 0, blocked: 1, pending: 0, testers: 1,
+      unique: { passed: 0, failed: 0, blocked: 1, pending: 0, notrun: 1, completed: 1 } },
   ]);
   const ua = d.byUser.find((u) => u.id === A.id);
   assert.equal(ua.pass, 1); assert.equal(ua.fail, 1); assert.equal(ua.blocked, 1); assert.equal(ua.done, 3);
@@ -67,7 +70,7 @@ test('assignments, per-user results, tests, failures and activity', async () => 
   const tests = await t.admin.get('/api/admin/tests?module=alpha');
   assert.equal(tests.data.total, 3);
   const a1 = tests.data.tests.find((x) => x.testId === 'ALP-A-01');
-  assert.deepEqual(a1.statusCounts, { pass: 2, fail: 0, blocked: 0, notrun: 0 });
+  assert.deepEqual(a1.statusCounts, { pass: 2, fail: 0, blocked: 0, pending: 0, notrun: 0 });
   assert.equal(a1.byUser.length, 2);
   const a2 = tests.data.tests.find((x) => x.testId === 'ALP-A-02');
   assert.equal(a2.byUser[0].hasNotes, true);

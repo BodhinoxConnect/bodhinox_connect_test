@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const BUILT = resolve(HERE, '..', 'bodhinox-support-sop.html');
+// SOP_BUILT points the test at a build written elsewhere (build.mjs with SOP_OUT).
+const BUILT = process.env.SOP_BUILT ? resolve(process.env.SOP_BUILT) : resolve(HERE, '..', 'bodhinox-support-sop.html');
 const html = readFileSync(BUILT, 'utf8');
 
 const begin = html.indexOf('/* ===== PURE:BEGIN');
@@ -487,6 +488,61 @@ test('folded sidebar groups: only known groups with true survive a bad or hostil
   assert.deepEqual(Pure.parseFolds('[1]'), {});
   assert.deepEqual(Pure.parseFolds(null), {});
   assert.deepEqual(Pure.parseFolds('{"Start":"yes"}'), {});
+});
+
+test('pending: a fifth result that is shared but never counts as run', () => {
+  assert.deepEqual(Pure.STATUSES, ['notrun', 'pass', 'fail', 'blocked', 'pending']);
+  assert.equal(Pure.normalizeResult({ status: 'pending' }).status, 'pending');
+  assert.equal(Pure.fromServerResult({ status: 'pending', stamp: { status: 'pending', at: '2026-12-03T10:00:00.000Z' } }).stamp.status, 'pending');
+  assert.equal(Pure.runCount({ pass: 3, fail: 2, blocked: 1, pending: 4, notrun: 5, total: 15 }), 6);
+  assert.equal(Pure.isDecided('pending'), false);
+  assert.equal(Pure.isShared('pending'), true);
+  assert.equal(Pure.isShared('pass'), false);
+  assert.equal(Pure.changePrompt('A-1', 'pending', 'pass').confirm, 'Change to Pass');
+  assert.equal(Pure.changePrompt('A-1', 'pass', 'pending').body, 'A-1 is marked Pass. Change it to Pending?');
+});
+
+test('team rows: newest first, not run dropped, notes only for shared statuses', () => {
+  const rows = Pure.fromServerTeam([
+    { userId: 'u1', name: 'Asha', status: 'pass', at: '2026-12-03T09:00:00.000Z', notes: 'private', shots: [{ id: 's1' }] },
+    { userId: 'u2', name: 'Ben', status: 'pending', at: '2026-12-03T11:00:00.000Z', notes: '<b>doubt</b>', noteEditedAt: '2026-12-03T12:00:00.000Z', noteEditedBy: 'Admin', shots: [{ id: 's2', size: 10, width: 4, height: 3 }, { id: '../x' }] },
+    { userId: 'u3', name: 'Cy', status: 'notrun', at: '2026-12-03T12:00:00.000Z' },
+    { userId: 'u4', name: 'Di', status: 'weird' },
+    null
+  ]);
+  assert.deepEqual(rows.map((r) => r.name), ['Ben', 'Asha']);
+  assert.equal(rows[0].notes, '<b>doubt</b>', 'kept as text; the page never renders it as HTML');
+  assert.equal(rows[0].noteEditedBy, 'Admin');
+  assert.deepEqual(rows[0].shots.map((s) => s.id), ['s2']);
+  assert.equal(rows[1].notes, '');
+  assert.equal(rows[1].shots.length, 0);
+  assert.equal(Pure.hasSharedNote(rows[0]), true);
+  assert.equal(Pure.hasSharedNote(rows[1]), false);
+  assert.equal(Pure.hasSharedNote({ status: 'fail', notes: '  ', shots: [] }), false);
+  assert.deepEqual(Pure.fromNotesSummary({ counts: { 'A-1': 2, 'B-1': 0, '<x>': 3, 'C-1': 1.5 } }), { 'A-1': 2 });
+  assert.deepEqual(Pure.fromNotesSummary(null), {});
+});
+
+test('my tickets filters combine; kind counts ignore only the kind', () => {
+  const day = (iso) => Pure.dayKey(iso);
+  const items = [
+    { kind: 'bug', status: 'open', mid: 'inbox', at: '2026-12-03T10:00:00.000Z' },
+    { kind: 'feature', status: 'closed', mid: 'inbox', at: '2026-12-01T10:00:00.000Z' },
+    { kind: 'fail', mid: 'inbox', at: '2026-12-03T11:00:00.000Z' },
+    { kind: 'pending', mid: 'contacts', at: '2026-12-03T12:00:00.000Z' }
+  ];
+  const f = { mid: 'inbox', day: day('2026-12-03T10:00:00.000Z'), kind: 'fail', st: 'all' };
+  assert.equal(Pure.myFilter(items, f).length, 1);
+  assert.deepEqual(Pure.myKindCounts(items, f), { all: 2, bug: 1, feature: 0, fail: 1, blocked: 0, pending: 0 });
+  assert.equal(Pure.myFilter(items, { mid: 'all', day: '', kind: 'all', st: 'closed' }).length, 3, 'ticket status leaves results alone');
+  assert.equal(Pure.dateFilterDay('any', ''), '');
+  assert.equal(Pure.dateFilterDay('pick', 'bad'), '');
+  assert.equal(Pure.dateFilterDay('pick', '2026-12-01'), '2026-12-01');
+  const now = new Date(2026, 11, 3, 0, 30);
+  assert.equal(Pure.dateFilterDay('today', '', now), '2026-12-03');
+  assert.equal(Pure.dateFilterDay('yesterday', '', now), '2026-12-02');
+  assert.equal(Pure.firstLine('\n  first line  \nsecond'), 'first line');
+  assert.equal(Pure.firstLine('x'.repeat(200), 10), 'xxxxxxxxx…');
 });
 
 test('built content carries a valid severity on every test', () => {

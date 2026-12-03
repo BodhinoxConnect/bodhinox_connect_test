@@ -852,6 +852,82 @@ dialog.focus::backdrop { background: var(--bg); }
 .auth-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 14px; }
 .auth-links .btn { font-size: 14px; }
 
+/* ---------- Pending result: the accent blue, always with the word ---------- */
+.dot.pending { background: var(--accent); }
+.pill.st-pending { background: var(--accent-soft); color: var(--accent-text); }
+.pbar .pending { background: var(--accent); }
+svg.ring .rg-pending { stroke: var(--accent); }
+.legend .dot.pending { background: var(--accent); }
+.tc[data-status="pending"]::before { background: var(--accent); }
+.qb.q-pending[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-ring); }
+.mc-stats .p, .area-prog .p { color: var(--accent-text); font-weight: 600; }
+
+/* Save and close under the notes of a Fail / Blocked / Pending test */
+.notes-foot { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.notes-foot .hint { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text-3); }
+.notes-foot kbd { flex: none; }
+
+/* Team notes (shared Fail / Blocked / Pending notes) */
+.tnotes { border-top: 0.5px solid var(--sep); padding-top: 8px; }
+.tn-h { margin: 0; font: inherit; }
+.tn-toggle {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px 0 6px; margin-left: -6px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.tn-toggle::after { content: ""; position: absolute; inset: -4px -2px; }
+.tn-toggle:hover { background: var(--fill); }
+.tn-toggle .n { min-width: 22px; padding: 0 7px; border-radius: 11px; background: var(--fill); color: var(--text-2); font-size: 12px; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.tn-body { margin-top: 6px; }
+.tn-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: 12px; box-shadow: inset 0 0 0 0.5px var(--hairline); }
+.tn-item { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 12px 14px; }
+.tn-item + .tn-item { border-top: 0.5px solid var(--sep); }
+.tn-item.mine .avatar { background: var(--accent); color: var(--on-accent); }
+.tn-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 30px; }
+.tn-name { font-size: 14px; font-weight: 600; }
+.tn-you { font-size: 11.5px; font-weight: 600; line-height: 1.6; color: var(--accent-text); background: var(--accent-soft); border-radius: 6px; padding: 0 6px; }
+.tn-when { margin-left: auto; font-size: 12.5px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tn-text { margin: 4px 0 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tn-shots { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tn-shots .thumb-open { width: 96px; height: 64px; }
+.tn-edited { margin: 6px 0 0; font-size: 12.5px; color: var(--text-3); }
+.tn-acts { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 0 -10px; }
+.tn-editor .tn-acts { justify-content: flex-end; margin: 8px 0 0; gap: 8px; }
+.tn-edit { margin-top: 6px; min-height: 64px; }
+.tn-empty { margin: 4px 0 0; font-size: 13.5px; color: var(--text-3); }
+.nchip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+.nchip svg.i { width: 14px; height: 14px; color: var(--text-3); }
+.tc.open .nchip { display: none; }
+
+/* ---------- My tickets: one list with module, date and kind filters ---------- */
+.mt-sum { margin: -8px 0 4px; font-size: 13.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.mt-tools { display: grid; gap: 10px; margin: 14px 0; padding: 10px 12px; background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-sm); }
+.mt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mt-field { flex: 0 1 230px; min-width: 150px; }
+.mt-field.mt-date, .mt-field.mt-day { flex-basis: 170px; min-width: 140px; }
+.mt-row select { min-height: 36px; padding-top: 6px; padding-bottom: 6px; font-size: 14px; }
+.mt-dayin {
+  width: 100%; min-height: 36px; padding: 5px 10px; font: inherit; font-size: 14px; color: var(--text);
+  background: var(--field); border: 1px solid var(--hairline-strong); border-radius: 10px;
+}
+.mt-dayin:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.mt-row .grow { flex: 1 0 0; }
+.mt-export { flex: none; }
+.mt-kinds-wrap, .mt-st-wrap { overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+.mt-kinds-wrap::-webkit-scrollbar, .mt-st-wrap::-webkit-scrollbar { display: none; }
+.mt-st-wrap { margin: 0 -2px 12px; }
+.seg.mt-kinds, .seg.mt-st { flex-wrap: nowrap; }
+.seg b.n { margin-left: 2px; color: var(--text-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+.mt-load { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 0; font-size: 14px; color: var(--text-2); }
+.mt-load p { margin: 0; }
+.mt-empty p { margin: 0 0 12px; }
+a.tkrow, a.tkrow:hover { text-decoration: none; }
+.tkr-note { display: block; margin-top: 2px; font-size: 13.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tkr-note.none { color: var(--text-3); font-style: italic; }
+.tkr-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.tkr-shots { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.tkr-shots svg.i { width: 14px; height: 14px; }
+.tkrow .chev svg.i { width: 14px; height: 14px; }
+
 /* ---------- Bug tickets (online mode) ---------- */
 :root {
   --tk-prog: #4745c4; --tk-prog-soft: rgba(88, 86, 214, 0.12);
@@ -1073,6 +1149,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   .nav-item, .nav-mod { min-height: 44px; }
   .nav-fold { width: 44px; height: 44px; }
   .tk-chip { min-height: 40px; padding: 0 14px; }
+  .tn-toggle, .mt-row select, .mt-dayin { min-height: 44px; }
 }
 @media (max-width: 1100px) { .main { padding: 28px 28px 140px; } }
 @media (max-width: 900px) {
@@ -1152,6 +1229,17 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   .tkrow .when { flex-basis: 100%; }
   .tk-actions .btn { flex: 1; }
   .tk-tools .seg { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .mt-tools { padding: 10px; }
+  .mt-field, .mt-field.mt-date { flex: 1 1 0; min-width: 0; }
+  .mt-field.mt-day { flex: 1 1 100%; order: 5; }
+  .mt-row .grow { display: none; }
+  .mt-export { width: 44px; padding: 0; }
+  .mt-export .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rrow .tkr-side { flex-basis: 100%; flex-direction: row; align-items: center; gap: 12px; }
+  .rrow .tkr-side .when { flex-basis: auto; }
+  .notes-foot kbd { display: none; }
+  .notes-foot .btn { flex: none; }
+  .tn-item { padding: 12px; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
@@ -1160,7 +1248,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff; color: #000; font-size: 11pt; }
-  .topbar, .sidebar, .scrim, .notices, .icon-btn, .seg, .quick, .toolbar, .tabs, textarea, .ticket-field input, .shots-head .btn, .shots-head .hint, .tc-tools, dialog, .chev, .bug-prompt, .tk-line .btn, .toast { display: none !important; }
+  .topbar, .sidebar, .scrim, .notices, .icon-btn, .seg, .quick, .toolbar, .tabs, textarea, .ticket-field input, .shots-head .btn, .shots-head .hint, .tc-tools, dialog, .chev, .bug-prompt, .tk-line .btn, .toast, .notes-foot, .tn-acts, .mt-tools { display: none !important; }
   .shell { display: block; }
   .main { padding: 0; }
   .area-head { position: static; background: none; backdrop-filter: none; }
@@ -1203,7 +1291,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
  *     { product, built, modules: [ module | { id, title, order, status: "planned" } ] }
  *   The script element with id "sop-data" holds what the tester entered (file mode):
  *     { v: 1, docId, savedAt, tester, updatedAt,
- *       results: { "<TEST-ID>": { status: "notrun"|"pass"|"fail"|"blocked", notes, ticket,
+ *       results: { "<TEST-ID>": { status: "notrun"|"pass"|"fail"|"blocked"|"pending", notes, ticket,
  *                                 shots: [{ id, name, dataUrl, bytes, w, h, addedAt }],
  *                                 stamp: { status, tester, at } | null, updatedAt } } }
  *   In online mode the same in-memory shape is used; server screenshots carry `url` instead of
@@ -1224,7 +1312,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
  *   The PURE section below has no DOM access; save-roundtrip.test.mjs extracts and tests it.
  *
  * RENDERING
- *   Only the open view is in the DOM (home, my results, or one module). In a module, test cases
+ *   Only the open view is in the DOM (home, my tickets, or one module). In a module, test cases
  *   are compact rows; a card's full body is built the first time it is opened. All text from the
  *   content is escaped (text nodes) and only **bold**, `code`, in-page [links](#x) and links to the
  *   product (https://app.bodhinoxconnect.in/..., opened in a new tab) are rendered.
@@ -1239,7 +1327,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   /* ===== PURE:BEGIN (no DOM; extracted and tested by sop-src/save-roundtrip.test.mjs) ===== */
   var Pure = (function () {
     var CLOSE_TAG = '</' + 'script>';
-    var STATUSES = ['notrun', 'pass', 'fail', 'blocked'];
+    var STATUSES = ['notrun', 'pass', 'fail', 'blocked', 'pending'];
     var DATA_URL_RE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
     var RESULT_KEY_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$/;
 
@@ -1888,7 +1976,90 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
      * Changing a recorded result asks first. null = apply now (first result, or no change);
      * otherwise the alert's text and whether its confirm button is destructive (Fail and clearing).
      */
-    var RESULT_LABEL = { notrun: 'Not run', pass: 'Pass', fail: 'Fail', blocked: 'Blocked' };
+    var RESULT_LABEL = { notrun: 'Not run', pass: 'Pass', fail: 'Fail', blocked: 'Blocked', pending: 'Pending' };
+    P.RESULT_LABEL = RESULT_LABEL;
+    /* Decided = pass, fail or blocked. Pending and not run never count as run, done or coverage. */
+    P.DECIDED = ['pass', 'fail', 'blocked'];
+    P.isDecided = function (s) { return P.DECIDED.indexOf(s) >= 0; };
+    /* Results whose notes are shared with the whole team (and need a note box after marking). */
+    P.SHARED = ['fail', 'blocked', 'pending'];
+    P.isShared = function (s) { return P.SHARED.indexOf(s) >= 0; };
+    /* "x of y" counts: decided results only. */
+    P.runCount = function (b) { return b ? (b.pass || 0) + (b.fail || 0) + (b.blocked || 0) : 0; };
+    /*
+     * GET /api/tests/:id/team rows in a safe shape, newest first. Not-run rows are dropped;
+     * notes and screenshots are kept only for shared statuses (the server sends them only then).
+     */
+    P.fromServerTeam = function (list) {
+      return (Array.isArray(list) ? list : []).map(function (x) {
+        if (!x || typeof x !== 'object' || STATUSES.indexOf(x.status) < 1) return null;
+        var shared = P.isShared(x.status);
+        var by = x.noteEditedBy;
+        return {
+          userId: s(String(x.userId === undefined || x.userId === null ? '' : x.userId), 64), name: s(x.name, 120) || 'Unnamed',
+          status: x.status, at: iso(x.at), mine: x.mine === true,
+          notes: shared ? s(x.notes, 50000) : '', noteEditedAt: shared ? iso(x.noteEditedAt) : null,
+          noteEditedBy: shared && by ? (typeof by === 'string' ? s(by, 120) : by && typeof by === 'object' ? s(by.name, 120) : '') || null : null,
+          shots: shared ? (Array.isArray(x.shots) ? x.shots : []).map(shotFrom).filter(Boolean) : []
+        };
+      }).filter(Boolean).sort(function (a, b) { return timeOf(b.at) - timeOf(a.at); });
+    };
+    /* A row counts as a shared note when its status is shared and it has text or screenshots. */
+    P.hasSharedNote = function (r) { return !!r && P.isShared(r.status) && (!!String(r.notes || '').trim() || !!(r.shots && r.shots.length)); };
+    /* GET /api/tests/notes-summary -> { testId: n } with only known-good keys and positive counts. */
+    P.fromNotesSummary = function (d) {
+      var out = {};
+      var c = d && typeof d === 'object' && d.counts && typeof d.counts === 'object' && !Array.isArray(d.counts) ? d.counts : {};
+      Object.keys(c).forEach(function (id) { var n = Number(c[id]); if (KEY_RE.test(id) && n > 0 && Math.floor(n) === n) out[id] = n; });
+      return out;
+    };
+    /* First non-empty line of a note, cut for a list row. */
+    P.firstLine = function (text, max) {
+      var line = String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean)[0] || '';
+      max = max || 140;
+      return line.length > max ? line.slice(0, max - 1) + '…' : line;
+    };
+    /* Local calendar day "YYYY-MM-DD" of an ISO time (the browser's time zone); '' when not a time. */
+    P.dayKey = function (v, offsetDays) {
+      var t = v instanceof Date ? v.getTime() : timeOf(v);
+      if (!t) return '';
+      var d = new Date(t);
+      if (offsetDays) d.setDate(d.getDate() + offsetDays);
+      function p(n) { return (n < 10 ? '0' : '') + n; }
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    };
+    /* The day a My tickets date filter stands for: 'any' -> '', 'today', 'yesterday', or a picked "YYYY-MM-DD". */
+    P.dateFilterDay = function (date, picked, now) {
+      if (date === 'today') return P.dayKey(now || new Date());
+      if (date === 'yesterday') return P.dayKey(now || new Date(), -1);
+      if (date === 'pick') return /^\d{4}-\d{2}-\d{2}$/.test(String(picked || '')) ? picked : '';
+      return '';
+    };
+    /*
+     * My tickets: items are { kind: 'bug'|'feature'|'fail'|'blocked'|'pending', mid, at, status? }.
+     * f = { mid: 'all'|moduleId, day: ''|'YYYY-MM-DD', kind: 'all'|kind, st: 'all'|ticket status }.
+     * The ticket status filter applies to bugs and features only.
+     */
+    P.MY_KINDS = ['bug', 'feature', 'fail', 'blocked', 'pending'];
+    P.myMatch = function (it, f, skipKind) {
+      if (!it) return false;
+      if (f.mid && f.mid !== 'all' && it.mid !== f.mid) return false;
+      if (f.day && P.dayKey(it.at) !== f.day) return false;
+      if (!skipKind && f.kind && f.kind !== 'all' && it.kind !== f.kind) return false;
+      if (f.st && f.st !== 'all' && (it.kind === 'bug' || it.kind === 'feature') && it.status !== f.st) return false;
+      return true;
+    };
+    P.myFilter = function (items, f) { return (items || []).filter(function (it) { return P.myMatch(it, f, false); }); };
+    /* Counts per kind (and all) under every filter except the kind itself. */
+    P.myKindCounts = function (items, f) {
+      var out = { all: 0, bug: 0, feature: 0, fail: 0, blocked: 0, pending: 0 };
+      (items || []).forEach(function (it) {
+        if (!P.myMatch(it, f, true)) return;
+        out.all++;
+        if (own(out, it.kind)) out[it.kind]++;
+      });
+      return out;
+    };
     P.changePrompt = function (id, from, to) {
       if (STATUSES.indexOf(from) < 0 || STATUSES.indexOf(to) < 0 || from === to || from === 'notrun') return null;
       if (to === 'notrun') {
@@ -1906,7 +2077,8 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
 
   /* ---------- Constants ---------- */
   var DEFAULT_DOC_ID = 'bodhinox-support-sop';
-  var STATUS_LABEL = { notrun: 'Not run', pass: 'Pass', fail: 'Fail', blocked: 'Blocked' };
+  var STATUS_LABEL = Pure.RESULT_LABEL;
+  var PENDING_PROMPT = 'What is your doubt or issue?';
   var THEME_KEY = 'bodhinox-sop-theme';
   var LAST_KEY = 'bodhinox-sop-last:';
   var AUTO_KEY = 'bodhinox-sop-autoadvance';
@@ -1959,7 +2131,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   var TROUBLE = {};
   var counts = {};
   var shotBytes = 0;
-  var view = null;              /* 'home' | 'results' | 'module' */
+  var view = null;              /* 'home' | 'tickets' | 'feedback' | 'module' */
   var openModuleId = null;
   var areaState = {};
   var navFolded = {};
@@ -1968,7 +2140,6 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   var navGroupsFolded = {};     /* sidebar group name -> true when folded */
   var sendsOnly = false;
   var selId = null;
-  var resultsFilter = { mid: 'all', st: 'issues' };
   var fileDirty = false;
   var fileHandle = null;
   var dirtyIds = new Set();
@@ -1984,7 +2155,9 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   var ui = {};
   /* Online bug tickets */
   var myTk = { loaded: false, failed: false, reported: [], toRetest: [], nums: {} };
-  var tkPage = { tab: 'retest', st: 'all', kind: 'all' };
+  /* My tickets page: scope tab, ticket status (bugs/features only), kind, module, date ('any'|'today'|'yesterday'|'pick') and the picked day. */
+  var tkPage = { tab: 'retest', st: 'all', kind: 'all', mid: 'all', date: 'any', day: '' };
+  var notesSummary = {};        /* test id -> number of shared notes (online) */
   var testTkCache = {};
   var bugPrompt = {};           /* test id -> true while the "Report a bug for this?" prompt shows */
   var repState = null;          /* open report sheet */
@@ -2054,6 +2227,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     image: 'M4.5 5.5h15v13h-15zM4.5 15.5l4-4 3.5 3.5 2.5-2.5 5 5M15.5 9.2h.01',
     trash: 'M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7M10.5 10.5v6M13.5 10.5v6',
     ticket: 'M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5v-2a2.5 2.5 0 0 0 0-5zM14.5 6v12',
+    chat: 'M5.5 5h13A1.5 1.5 0 0 1 20 6.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10L6 19.5v-3H5.5A1.5 1.5 0 0 1 4 15V6.5A1.5 1.5 0 0 1 5.5 5z',
     bug: 'M8.5 9.5a3.5 3.5 0 0 1 7 0V15a3.5 3.5 0 0 1-7 0zM12 9.5V18.5M8.5 12.5H4.5M19.5 12.5h-4M8.6 16.2l-3 2.3M15.4 16.2l3 2.3M9.2 7.4L7 5M14.8 7.4L17 5'
   };
   function icon(name) {
@@ -2125,17 +2299,16 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   function testInstances(id) { return document.querySelectorAll('[data-test="' + cssId(id) + '"]'); }
   function anyDialogOpen() { return !!document.querySelector('dialog[open]') || !!(ui.auth && !ui.auth.hidden); }
 
-  /* Segmented pass/fail/blocked bar and ring. */
+  /* Segmented pass/fail/blocked/pending bar and ring (pending is shown, but never counted as run). */
+  var BAR_KEYS = ['pass', 'fail', 'blocked', 'pending'];
   function barEl(b) {
-    var el = h('span', { class: 'pbar', 'aria-hidden': 'true' }, [h('i', { class: 'pass' }), h('i', { class: 'fail' }), h('i', { class: 'blocked' })]);
+    var el = h('span', { class: 'pbar', 'aria-hidden': 'true' }, BAR_KEYS.map(function (k) { return h('i', { class: k }); }));
     if (b) updateBar(el, b);
     return el;
   }
   function updateBar(el, b) {
     var total = b.total || 1;
-    el.children[0].style.width = (100 * b.pass / total) + '%';
-    el.children[1].style.width = (100 * b.fail / total) + '%';
-    el.children[2].style.width = (100 * b.blocked / total) + '%';
+    BAR_KEYS.forEach(function (k, i) { if (el.children[i]) el.children[i].style.width = (100 * (b[k] || 0) / total) + '%'; });
   }
   function ringEl(size, stroke, b) {
     var ns = 'http://www.w3.org/2000/svg';
@@ -2148,7 +2321,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     svg.setAttribute('focusable', 'false');
     var r = (size - stroke) / 2;
     var c = size / 2;
-    ['track', 'pass', 'fail', 'blocked'].forEach(function (k) {
+    ['track'].concat(BAR_KEYS).forEach(function (k) {
       var ci = document.createElementNS(ns, 'circle');
       ci.setAttribute('cx', String(c));
       ci.setAttribute('cy', String(c));
@@ -2166,8 +2339,8 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     var C = 2 * Math.PI * svg.__r;
     var total = b.total || 1;
     var off = 0;
-    ['pass', 'fail', 'blocked'].forEach(function (k, i) {
-      var len = C * b[k] / total;
+    BAR_KEYS.forEach(function (k, i) {
+      var len = C * (b[k] || 0) / total;
       var ci = svg.childNodes[i + 1];
       ci.setAttribute('stroke-dasharray', len + ' ' + (C - len));
       ci.setAttribute('stroke-dashoffset', String(-off));
@@ -2212,7 +2385,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     });
   }
   function statusOf(id) { var r = data.results[id]; return (r && r.status) || 'notrun'; }
-  function bucket(key) { return counts[key] || (counts[key] = { pass: 0, fail: 0, blocked: 0, notrun: 0, total: 0 }); }
+  function bucket(key) { return counts[key] || (counts[key] = { pass: 0, fail: 0, blocked: 0, pending: 0, notrun: 0, total: 0 }); }
   function countKeys(id) { var e = TESTS[id]; return ['g', 'm:' + e.m.id, 'a:' + e.m.id + '/' + e.a.id]; }
   function recountAll() {
     counts = {};
@@ -2230,12 +2403,14 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     if (!TESTS[id] || from === to) return;
     countKeys(id).forEach(function (k) { var b = bucket(k); b[from]--; b[to]++; });
   }
-  function runOf(b) { return b.total - b.notrun; }
+  /* Run = decided (pass, fail, blocked). Pending and not run are still open. */
+  function runOf(b) { return Pure.runCount(b); }
   function statsLine(b, el) {
     el.textContent = '';
     el.appendChild(document.createTextNode(NUM.format(runOf(b)) + ' of ' + NUM.format(b.total) + ' run'));
     if (b.fail) { el.appendChild(document.createTextNode(' · ')); el.appendChild(h('span', { class: 'f' }, b.fail + ' failed')); }
     if (b.blocked) { el.appendChild(document.createTextNode(' · ')); el.appendChild(h('span', { class: 'b' }, b.blocked + ' blocked')); }
+    if (b.pending) { el.appendChild(document.createTextNode(' · ')); el.appendChild(h('span', { class: 'p' }, b.pending + ' pending')); }
     return el;
   }
   function progressText(b) {
@@ -2243,13 +2418,12 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     var s = runOf(b) + ' of ' + b.total + ' run, ' + b.pass + ' passed';
     if (b.fail) s += ', ' + b.fail + ' failed';
     if (b.blocked) s += ', ' + b.blocked + ' blocked';
+    if (b.pending) s += ', ' + b.pending + ' pending';
     return s;
   }
+  /* My tests marked Fail, Blocked or Pending (the result items of My tickets). */
   function issueIds() {
-    return Object.keys(data.results).filter(function (id) {
-      var s = data.results[id].status;
-      return TESTS[id] && (s === 'fail' || s === 'blocked');
-    });
+    return Object.keys(data.results).filter(function (id) { return TESTS[id] && Pure.isShared(data.results[id].status); });
   }
 
   /* ---------- Browser store for file mode (IndexedDB, localStorage fallback) ---------- */
@@ -2510,6 +2684,23 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       each(el.querySelectorAll('.qb'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-s') === st)); });
       each(el.querySelectorAll('input[data-act="status"]'), function (i) { i.checked = i.value === st; });
       each(el.querySelectorAll('.stamp'), function (s) { s.textContent = stampText(r); });
+      each(el.querySelectorAll('textarea[data-act="notes"]'), function (ta) { if (!ta.disabled) ta.placeholder = notesPlaceholder(st); });
+    });
+    paintCloseBtns(id);
+    if (MODE === 'online') paintTeamSoon(id);
+  }
+  function notesPlaceholder(st) { return st === 'pending' ? PENDING_PROMPT : 'What happened when you ran it'; }
+  /* "Save and close" under the notes of an open Fail / Blocked / Pending test ("Close" while the note is empty). */
+  function paintCloseBtns(id) {
+    var st = statusOf(id);
+    var r = data.results[id];
+    var has = !!(r && String(r.notes || '').trim());
+    each(testInstances(id), function (el) {
+      each(el.querySelectorAll('.notes-foot'), function (f) {
+        f.hidden = !Pure.isShared(st) || testLocked(id);
+        var b = f.querySelector('[data-act="save-close"]');
+        if (b) b.textContent = has ? 'Save and close' : 'Close';
+      });
     });
   }
   function syncFields(id, src) {
@@ -2963,8 +3154,12 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     ui.navCount = {};
     var issues = issueIds().length;
     ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#home', 'aria-current': view === 'home' ? 'page' : null }, [icon('home'), h('span', { class: 't' }, 'Home')])));
-    ui.navIssues = h('span', { class: 'cnt', hidden: !issues, 'aria-label': issues + ' failed or blocked' }, String(issues));
-    ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#results', 'aria-current': view === 'results' ? 'page' : null }, [icon('flag'), h('span', { class: 't' }, 'My results'), ui.navIssues])));
+    ui.navIssues = null;
+    if (MODE !== 'online') {
+      /* File mode has no tickets: the same page lists the tests marked Fail, Blocked or Pending. */
+      ui.navIssues = h('span', { class: 'cnt', hidden: !issues, 'aria-label': issues + ' failed, blocked or pending' }, String(issues));
+      ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#tickets', 'aria-current': view === 'tickets' ? 'page' : null }, [icon('flag'), h('span', { class: 't' }, 'My results'), ui.navIssues])));
+    }
     if (MODE === 'online') {
       ui.navTk = h('span', { class: 'cnt acc', hidden: true });
       ui.nav.appendChild(h('li', null, h('a', { class: 'nav-item', href: '#tickets', 'aria-current': view === 'tickets' ? 'page' : null }, [icon('ticket'), h('span', { class: 't' }, 'My tickets'), ui.navTk])));
@@ -3134,7 +3329,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       var n = issueIds().length;
       ui.navIssues.hidden = !n;
       ui.navIssues.textContent = String(n);
-      ui.navIssues.setAttribute('aria-label', n + ' failed or blocked');
+      ui.navIssues.setAttribute('aria-label', n + ' failed, blocked or pending');
     }
   }
   function updateModuleProgress(mid) {
@@ -3153,6 +3348,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     tx.appendChild(document.createTextNode(runOf(b) + '/' + b.total));
     if (b.fail) { tx.appendChild(document.createTextNode(' · ')); tx.appendChild(h('span', { class: 'f' }, b.fail + ' fail')); }
     if (b.blocked) { tx.appendChild(document.createTextNode(' · ')); tx.appendChild(h('span', { class: 'b' }, b.blocked + ' blocked')); }
+    if (b.pending) { tx.appendChild(document.createTextNode(' · ')); tx.appendChild(h('span', { class: 'p' }, b.pending + ' pending')); }
     el.setAttribute('aria-label', progressText(b));
   }
   function updateProgressFor(id) {
@@ -3171,8 +3367,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       var openCards = Array.prototype.map.call(ui.main.querySelectorAll('.tc.open'), function (c) { return c.getAttribute('data-test'); });
       renderModule(BY_MODULE[openModuleId], keep);
       openCards.forEach(function (id) { var c = document.getElementById('t-' + id); if (c) setTestOpen(c, true, { instant: true }); });
-    } else if (view === 'results') renderResults();
-    else if (view === 'tickets') renderTicketsPage();
+    } else if (view === 'tickets') renderTicketsPage(true);
     else if (view === 'home') renderHome();
   }
   function startView(name, title) {
@@ -3226,15 +3421,15 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     var parts = [
       h('p', { class: 'eyebrow' }, PRODUCT + ' · ' + READY.length + ' modules'),
       h('h1', { class: 'page-h' }, first ? 'Hi, ' + first : 'Your testing'),
-      h('p', { class: 'lede' }, 'Mark each test case Pass, Fail or Blocked. Add notes and screenshots when something is wrong.')
+      h('p', { class: 'lede' }, 'Mark each test case Pass, Fail or Blocked, or Pending when you have a doubt. Add notes and screenshots when something is wrong.')
     ];
     var ring = ringEl(124, 12, b);
     parts.push(h('section', { class: 'card hero', 'aria-label': 'My progress' }, [
       h('div', { class: 'hero-ring' }, [ring, h('div', { class: 'pct', 'aria-hidden': 'true' }, [h('div', null, [h('b', null, (runOf(b) && !pct ? '<1' : pct) + '%'), h('span', null, 'run')])])]),
       h('div', { class: 'hero-stats' }, [
         h('h2', null, NUM.format(runOf(b)) + ' of ' + NUM.format(b.total) + ' test cases run'),
-        h('p', null, b.notrun ? NUM.format(b.notrun) + ' still to run.' : 'Every test case has a result.'),
-        h('ul', { class: 'legend' }, [['pass', 'Pass'], ['fail', 'Fail'], ['blocked', 'Blocked'], ['notrun', 'Not run']].map(function (s) {
+        h('p', null, b.total - runOf(b) ? NUM.format(b.total - runOf(b)) + ' still to run' + (b.pending ? ', ' + NUM.format(b.pending) + ' of them pending.' : '.') : 'Every test case has a result.'),
+        h('ul', { class: 'legend' }, [['pass', 'Pass'], ['fail', 'Fail'], ['blocked', 'Blocked'], ['pending', 'Pending'], ['notrun', 'Not run']].map(function (s) {
           return h('li', null, [h('i', { class: 'dot ' + s[0], 'aria-hidden': 'true' }), s[1], h('b', null, NUM.format(b[s[0]]))]);
         }))
       ])
@@ -3257,7 +3452,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
 
     var issues = issueIds().sort(function (x, y) { return Pure.timeOf(data.results[y].updatedAt) - Pure.timeOf(data.results[x].updatedAt); });
     if (issues.length) {
-      parts.push(h('h2', { class: 'block-h' }, ['My failed and blocked', h('span', { class: 'c' }, String(issues.length)), h('a', { class: 'more', href: '#results' }, 'See all')]));
+      parts.push(h('h2', { class: 'block-h' }, ['My failed, blocked and pending', h('span', { class: 'c' }, String(issues.length)), h('a', { class: 'more', href: '#tickets/sent' }, 'See all')]));
       parts.push(h('ul', { class: 'glist' }, issues.slice(0, 6).map(issueLink)));
     }
 
@@ -3273,49 +3468,6 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       parts.push(h('div', { class: 'mgrid' }, mods.map(moduleCard)));
     });
     append(ui.main, h('div', { class: 'home' }, parts));
-    renderSidebar();
-  }
-
-  function renderResults() {
-    startView('results', 'My results');
-    var all = issueIds();
-    var ids = all.filter(function (id) {
-      var r = data.results[id];
-      if (resultsFilter.mid !== 'all' && TESTS[id].m.id !== resultsFilter.mid) return false;
-      if (resultsFilter.st !== 'issues' && r.status !== resultsFilter.st) return false;
-      return true;
-    }).sort(function (x, y) { return Pure.timeOf(data.results[y].updatedAt) - Pure.timeOf(data.results[x].updatedAt); });
-    var b = bucket('g');
-    var sel = h('select', { 'data-act': 'results-module', 'aria-label': 'Module' }, [h('option', { value: 'all' }, 'All modules')].concat(READY.map(function (m) {
-      return h('option', { value: m.id, selected: resultsFilter.mid === m.id }, m.title);
-    })));
-    var seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Show' });
-    [['issues', 'Fail and blocked'], ['fail', 'Fail'], ['blocked', 'Blocked']].forEach(function (f) {
-      seg.appendChild(h('label', null, [h('input', { type: 'radio', name: 'rfilter', value: f[0], checked: resultsFilter.st === f[0], 'data-act': 'results-status' }), h('span', null, f[1])]));
-    });
-    var parts = [
-      h('h1', { class: 'page-h' }, 'My results'),
-      h('p', { class: 'lede' }, NUM.format(runOf(b)) + ' of ' + NUM.format(b.total) + ' run · ' + b.pass + ' passed · ' + b.fail + ' failed · ' + b.blocked + ' blocked'),
-      h('div', { class: 'toolbar' }, [h('div', { style: 'min-width:200px' }, sel), seg, h('span', { class: 'grow' }), h('button', { type: 'button', class: 'btn primary', 'data-act': 'export' }, [icon('download'), 'Export CSV'])])
-    ];
-    if (!all.length) parts.push(h('p', { class: 'empty' }, 'Nothing has failed or been blocked yet. When you mark a test Fail or Blocked it appears here with its notes and screenshots.'));
-    else if (!ids.length) parts.push(h('p', { class: 'empty' }, 'Nothing matches this filter.'));
-    else parts.push(h('div', { class: 'rlist' }, ids.map(function (id) {
-      var e = TESTS[id];
-      var r = data.results[id];
-      var item = h('article', { class: 'ritem', 'data-ref': id }, [
-        h('div', { class: 'ritem-h' }, [pill(r.status), h('a', { class: 'tc-id', href: '#' + id }, id), h('span', { class: 'when' }, r.updatedAt ? fmtDateTime(r.updatedAt) : '')]),
-        h('h3', null, h('a', { href: '#' + id }, inline(e.t.title, true))),
-        h('p', { class: 'where' }, e.m.title + ' › ' + e.a.title),
-        h('p', { class: 'notes' + (r.notes ? '' : ' none') }, r.notes || 'No notes yet.'),
-        r.ticket ? h('p', { class: 'tk' }, ['Ticket: ', r.ticket]) : null,
-        r.shots.length ? h('ul', { class: 'thumbs' }) : null
-      ]);
-      if (r.shots.length) fillThumbs(item, r);
-      return item;
-    })));
-    append(ui.main, parts);
-    each(ui.main.querySelectorAll('.thumb-del'), function (b2) { b2.remove(); });
     renderSidebar();
   }
 
@@ -3335,7 +3487,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     ui.modProg = h('span');
     ui.modBar = barEl(b);
     var seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Show test cases' });
-    [['all', 'All'], ['notrun', 'Not run'], ['pass', 'Pass'], ['fail', 'Fail'], ['blocked', 'Blocked']].forEach(function (f) {
+    [['all', 'All'], ['notrun', 'Not run'], ['pass', 'Pass'], ['fail', 'Fail'], ['blocked', 'Blocked'], ['pending', 'Pending']].forEach(function (f) {
       seg.appendChild(h('label', null, [h('input', { type: 'radio', name: 'filter', value: f[0], checked: f[0] === filterStatus, 'data-act': 'filter' }), h('span', null, f[0] === 'all' ? f[1] : [h('i', { class: 'dot ' + f[0], 'aria-hidden': 'true' }), f[1]])]));
     });
     var sevSeg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Severity' });
@@ -3572,7 +3724,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   }
   function quickButtons(id, st, big) {
     var locked = testLocked(id);
-    return h('div', { class: 'quick', role: 'group', 'aria-label': 'Mark ' + id, title: locked ? 'Not assigned to you' : null }, ['pass', 'fail', 'blocked'].map(function (s, i) {
+    return h('div', { class: 'quick', role: 'group', 'aria-label': 'Mark ' + id, title: locked ? 'Not assigned to you' : null }, ['pass', 'fail', 'blocked', 'pending'].map(function (s, i) {
       return h('button', { type: 'button', class: 'qb q-' + s, 'data-act': 'quick', 'data-s': s, 'aria-pressed': String(st === s), 'aria-keyshortcuts': String(i + 2), disabled: locked, title: locked ? 'Not assigned to you' : STATUS_LABEL[s] + ' (' + (i + 2) + ')' }, STATUS_LABEL[s]);
     }));
   }
@@ -3581,7 +3733,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     var st = statusOf(id);
     var openBtn = h('button', { type: 'button', class: 'tc-open', 'data-act': 'open', 'aria-expanded': 'false', 'aria-controls': 'tb-' + id }, [
       h('span', { class: 'chev' }, icon('chevron')),
-      h('span', { class: 'tc-main' }, [h('span', { class: 'tc-title', id: 'tt-' + id }, inline(t.title, true)), h('span', { class: 'tc-meta' }, testMeta(t, st))])
+      h('span', { class: 'tc-main' }, [h('span', { class: 'tc-title', id: 'tt-' + id }, inline(t.title, true)), h('span', { class: 'tc-meta' }, testMeta(t, st).concat(MODE === 'online' ? [notesChip(id)] : []))])
     ]);
     return h('article', { class: 'tc', id: 't-' + id, 'data-test': id, 'data-status': st, 'data-sends': t.sends ? '1' : null, 'data-sev': Pure.severityOf(t), 'aria-labelledby': 'tt-' + id }, [
       h('div', { class: 'tc-row' }, [openBtn, quickButtons(id, st)]),
@@ -3761,7 +3913,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
         h('span', null, [h('i', { class: 'dot ' + s, 'aria-hidden': 'true' }), STATUS_LABEL[s]])
       ]));
     });
-    var notes = h('textarea', { id: p + 'n-' + id, rows: '2', 'data-act': 'notes', placeholder: locked ? 'Not assigned to you' : 'What happened when you ran it', disabled: locked, title: NA });
+    var notes = h('textarea', { id: p + 'n-' + id, rows: '2', 'data-act': 'notes', placeholder: locked ? 'Not assigned to you' : notesPlaceholder(st), disabled: locked, title: NA, 'aria-keyshortcuts': p ? null : (IS_MAC ? 'Meta+Enter' : 'Control+Enter') });
     notes.value = r ? r.notes : '';
     var ticket = h('input', { type: 'text', id: p + 'k-' + id, 'data-act': 'ticket', placeholder: 'e.g. BUG-123 or a link', maxlength: MODE === 'online' ? '300' : null });
     ticket.value = r ? r.ticket : '';
@@ -3772,14 +3924,20 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
         block('Steps', listOf('ol', t.steps)),
         block('Expected result', listOf('ul', t.expected))
       ]),
-      MODE === 'online' ? h('p', { class: 'team', 'data-team': id, hidden: true }) : null,
       h('div', { class: 'tc-inputs' }, [
         h('div', null, [
           h('span', { class: 'field-label', id: p + 'sl-' + id }, 'Status'),
           h('div', { class: 'status-row' }, [seg, h('p', { class: 'stamp', 'aria-live': 'polite' }, stampText(r))])
         ]),
         MODE === 'online' && !locked ? bugPromptEl(id) : null,
-        h('div', null, [h('label', { class: 'field-label', for: p + 'n-' + id }, 'Actual result / notes'), notes, h('div', { class: 'pv', 'data-pv': 'notes' })]),
+        h('div', null, [h('label', { class: 'field-label', for: p + 'n-' + id }, 'Actual result / notes'), notes, h('div', { class: 'pv', 'data-pv': 'notes' }),
+          /* List cards only: focus mode has no card to close. */
+          p ? null : h('div', { class: 'notes-foot', hidden: !Pure.isShared(st) || locked }, [
+            h('span', { class: 'hint' }, MODE === 'online' ? 'Notes on Fail, Blocked and Pending are visible to the team.' : ''),
+            h('kbd', { 'aria-hidden': 'true' }, MOD_KEY + ' ↵'),
+            h('button', { type: 'button', class: 'btn primary', 'data-act': 'save-close' }, r && String(r.notes || '').trim() ? 'Save and close' : 'Close')
+          ])]),
+        MODE === 'online' ? teamSection(id, p) : null,
         MODE === 'online' ? ticketsBlock(id, p)
           : h('div', { class: 'ticket-field' }, [h('label', { class: 'field-label', for: p + 'k-' + id }, 'Bug / ticket'), ticket, h('div', { class: 'pv', 'data-pv': 'ticket' })]),
         h('div', { class: 'shots' + (locked ? ' locked' : ''), tabindex: '0', role: 'group', 'aria-label': 'Screenshots for ' + id + (locked ? '. Not assigned to you.' : '. Focus here and paste, or drop images on the card.') }, [
@@ -3826,7 +3984,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
         if (MODE === 'online') { loadTeam(id); loadTestTickets(id); }
       }
       var st = statusOf(id);
-      if (opts.focusNotes || (opts.fromUser && (st === 'fail' || st === 'blocked'))) {
+      if (opts.focusNotes || (opts.fromUser && Pure.isShared(st))) {
         var ta = card.querySelector('textarea[data-act="notes"]');
         if (ta) setTimeout(function () { ta.focus({ preventScroll: true }); }, REDUCED_MOTION ? 0 : 60);
       }
@@ -3873,30 +4031,275 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     each(ui.main.querySelectorAll('.panel[data-panel="tests"]'), applyFilterTo);
   }
 
-  /* Team line (online): other testers' status for this test. */
-  var teamCache = {};
-  function loadTeam(id) {
-    var c = teamCache[id];
-    if (c && Date.now() - c.at < 60000) { paintTeam(id, c.list); return; }
-    api('GET', '/api/tests/' + encodeURIComponent(id) + '/team').then(function (res) {
-      if (!res.ok) return;
-      var list = Array.isArray(res.data) ? res.data : (res.data && Array.isArray(res.data.team) ? res.data.team : []);
-      teamCache[id] = { at: Date.now(), list: list };
-      paintTeam(id, list);
-    }, function () { /* offline: no team line */ });
+  /* ---------- Team notes (online) ----------
+   * Every shared note (Fail, Blocked or Pending) on a test, newest first, from GET /api/tests/:id/team.
+   * My own entry comes from my local result, so it follows what I type. Admins can change or delete
+   * other testers' notes (PATCH / DELETE /api/admin/results/:userId/:testId/note). Notes are always
+   * put in text nodes, never parsed as HTML.
+   */
+  var teamCache = {};          /* test id -> { at, rows, failed } */
+  var teamOpen = {};           /* test id -> true/false once the user opened or closed the section */
+  var teamEdit = {};           /* test id -> user id whose note the admin is editing */
+  var teamBusy = {};
+  var teamTimers = {};
+  function teamSection(id, p) {
+    var listId = p + 'tn-' + id;
+    var el = h('section', { class: 'tnotes', 'data-team': id, 'aria-labelledby': p + 'tnh-' + id }, [
+      h('h4', { class: 'tn-h', id: p + 'tnh-' + id }, h('button', { type: 'button', class: 'tn-toggle', 'data-act': 'tn-toggle', 'aria-expanded': 'false', 'aria-controls': listId }, [
+        h('span', { class: 'chev' }, icon('chevron')), h('span', { class: 't' }, 'Team notes'), h('span', { class: 'n' })
+      ])),
+      h('div', { class: 'tn-body', id: listId, hidden: true })
+    ]);
+    paintTeamEl(el, id);
+    return el;
   }
-  function paintTeam(id, list) {
-    each(document.querySelectorAll('[data-team="' + cssId(id) + '"]'), function (el) {
-      el.textContent = '';
-      el.hidden = false;
-      el.appendChild(h('span', { class: 'k' }, 'Team'));
-      var others = (list || []).filter(function (x) { return x && typeof x.name === 'string' && STATUS_LABEL[x.status]; });
-      if (!others.length) { el.appendChild(h('span', null, 'No one else has run this yet.')); return; }
-      others.slice(0, 12).forEach(function (x) {
-        el.appendChild(h('span', { class: 'who', title: x.at ? fmtDateTime(x.at) : '' }, [h('i', { class: 'dot ' + x.status, 'aria-hidden': 'true' }), x.name + ' · ' + STATUS_LABEL[x.status]]));
-      });
-      if (others.length > 12) el.appendChild(h('span', null, '+' + (others.length - 12) + ' more'));
+  function isAdmin() { return !!ME && ME.role === 'admin'; }
+  /* Others' shared notes from the server plus my own from this device, newest first. */
+  function teamEntries(id) {
+    var c = teamCache[id];
+    var rows = c ? c.rows : [];
+    var meId = ME ? ME.id : '';
+    var mineSrv = rows.filter(function (x) { return x.mine || x.userId === meId; })[0] || null;
+    var out = rows.filter(function (x) { return !x.mine && x.userId !== meId && Pure.hasSharedNote(x); });
+    var r = data.results[id];
+    if (ME && r && Pure.hasSharedNote(r)) {
+      var same = !!mineSrv && mineSrv.notes === r.notes;
+      out.push({ userId: meId, name: ME.name, status: r.status, at: r.updatedAt || (r.stamp && r.stamp.at) || null, mine: true, notes: r.notes || '',
+        shots: r.shots || [], noteEditedAt: same ? mineSrv.noteEditedAt : null, noteEditedBy: same ? mineSrv.noteEditedBy : null });
+    }
+    return out.sort(function (a, b) { return Pure.timeOf(b.at) - Pure.timeOf(a.at); });
+  }
+  function paintTeam(id) {
+    each(document.querySelectorAll('[data-team="' + cssId(id) + '"]'), function (el) { paintTeamEl(el, id); });
+  }
+  function paintTeamSoon(id) {
+    if (teamTimers[id]) clearTimeout(teamTimers[id]);
+    teamTimers[id] = setTimeout(function () { delete teamTimers[id]; paintTeam(id); }, 250);
+  }
+  function paintTeamEl(el, id) {
+    var c = teamCache[id];
+    var list = teamEntries(id);
+    var n = list.length;
+    var open = Object.prototype.hasOwnProperty.call(teamOpen, id) ? teamOpen[id] : n > 0;
+    var btn = el.querySelector('.tn-toggle');
+    var body = el.querySelector('.tn-body');
+    btn.querySelector('.n').textContent = NUM.format(n);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', 'Team notes, ' + plural(n, 'note'));
+    body.hidden = !open;
+    /* Keep an admin's half-written edit (and its caret) across repaints. */
+    var ta = body.querySelector('textarea[data-act="tn-text"]');
+    var keep = ta ? { v: ta.value, focus: document.activeElement === ta, s: ta.selectionStart, e: ta.selectionEnd } : null;
+    body.textContent = '';
+    if (n) body.appendChild(h('ul', { class: 'tn-list' }, list.map(function (x) { return teamItem(id, x); })));
+    if (!c) body.appendChild(h('p', { class: 'tn-empty' }, 'Loading team notes…'));
+    else if (c.failed) body.appendChild(h('p', { class: 'tn-empty' }, 'Team notes could not be loaded. They load again when you reopen this test.'));
+    else if (!n) body.appendChild(h('p', { class: 'tn-empty' }, 'No notes yet. Notes on tests marked Fail, Blocked or Pending are shared here with the team.'));
+    var nta = body.querySelector('textarea[data-act="tn-text"]');
+    if (nta && keep) {
+      nta.value = keep.v;
+      if (keep.focus) { nta.focus({ preventScroll: true }); try { nta.setSelectionRange(keep.s, keep.e); } catch (e) { /* ignore */ } }
+    }
+    if (nta) autosize(nta);
+  }
+  function teamItem(id, x) {
+    var editing = !x.mine && isAdmin() && teamEdit[id] === x.userId;
+    var acts = [];
+    if (x.mine && !testLocked(id)) {
+      acts.push(h('button', { type: 'button', class: 'btn plain', 'data-act': 'tn-mine-edit' }, 'Edit'));
+      if (String(x.notes || '').trim()) acts.push(h('button', { type: 'button', class: 'btn plain danger', 'data-act': 'tn-mine-del' }, 'Delete note'));
+    } else if (!x.mine && isAdmin() && !editing) {
+      acts.push(h('button', { type: 'button', class: 'btn plain', 'data-act': 'tn-edit', 'data-u': x.userId, 'aria-label': 'Edit ' + x.name + '’s note' }, 'Edit'));
+      if (String(x.notes || '').trim()) acts.push(h('button', { type: 'button', class: 'btn plain danger', 'data-act': 'tn-del', 'data-u': x.userId, 'aria-label': 'Delete ' + x.name + '’s note' }, 'Delete'));
+    }
+    var text;
+    if (editing) {
+      var ta = h('textarea', { class: 'tn-edit', 'data-act': 'tn-text', rows: '2', maxlength: '8000', 'aria-label': 'Note by ' + x.name });
+      ta.value = x.notes || '';
+      text = h('div', { class: 'tn-editor' }, [ta, h('div', { class: 'tn-acts' }, [
+        h('button', { type: 'button', class: 'btn plain', 'data-act': 'tn-cancel', 'data-u': x.userId }, 'Cancel'),
+        h('button', { type: 'button', class: 'btn primary', 'data-act': 'tn-save', 'data-u': x.userId, disabled: !!teamBusy['w:' + id] }, 'Save')
+      ])]);
+    } else text = String(x.notes || '').trim() ? h('p', { class: 'tn-text' }, x.notes) : null;
+    var shots = x.shots && x.shots.length ? h('ul', { class: 'tn-shots' }, x.shots.map(function (s, i) {
+      var img = h('img', { alt: '', loading: 'lazy', decoding: 'async' });
+      img.src = shotSrc(s);
+      return h('li', null, h('button', { type: 'button', class: 'thumb-open', 'data-act': 'tn-shot', 'data-u': x.userId, 'data-i': String(i), 'aria-label': 'View screenshot ' + (i + 1) + ' from ' + x.name }, img));
+    })) : null;
+    return h('li', { class: 'tn-item' + (x.mine ? ' mine' : ''), 'data-u': x.userId }, [
+      h('span', { class: 'avatar', 'aria-hidden': 'true' }, Pure.initials(x.name)),
+      h('div', { class: 'tn-main' }, [
+        h('div', { class: 'tn-top' }, [
+          h('b', { class: 'tn-name' }, x.name), x.mine ? h('span', { class: 'tn-you' }, 'You') : null, pill(x.status),
+          x.at ? h('time', { class: 'tn-when', datetime: x.at }, fmtSaved(x.at)) : null
+        ]),
+        text, shots,
+        x.noteEditedBy ? h('p', { class: 'tn-edited' }, 'Edited by ' + x.noteEditedBy + (x.noteEditedAt ? ' · ' + fmtDateTime(x.noteEditedAt) : '')) : null,
+        acts.length ? h('div', { class: 'tn-acts' }, acts) : null
+      ])
+    ]);
+  }
+  function loadTeam(id, force) {
+    if (MODE !== 'online' || !ME) return;
+    var c = teamCache[id];
+    if (c && !force && Date.now() - c.at < 60000) { paintTeam(id); return; }
+    if (teamBusy[id]) return;
+    teamBusy[id] = true;
+    api('GET', '/api/tests/' + encodeURIComponent(id) + '/team').then(function (res) {
+      teamBusy[id] = false;
+      if (!res.ok) { teamCache[id] = { at: Date.now(), rows: c ? c.rows : [], failed: !c }; paintTeam(id); return; }
+      var raw = Array.isArray(res.data) ? res.data : (res.data && Array.isArray(res.data.team) ? res.data.team : []);
+      teamCache[id] = { at: Date.now(), rows: Pure.fromServerTeam(raw) };
+      paintTeam(id);
+    }, function () {
+      teamBusy[id] = false;
+      if (!teamCache[id]) teamCache[id] = { at: Date.now(), rows: [], failed: true };
+      paintTeam(id);
     });
+  }
+  /* The server accepted one of my result writes: refresh the open test's notes and the row chips. */
+  function teamSaved(id) {
+    if (MODE !== 'online') return;
+    if (teamCache[id] && document.querySelector('[data-team="' + cssId(id) + '"]')) loadTeam(id, true);
+    scheduleSummary();
+  }
+  function teamErr(res) {
+    if (!res) return TK_NET;
+    if (res.status === 401) { showAuth('signin', { over: true, reauth: true }); return 'Sign in again to continue.'; }
+    if (res.status === 403) return errMessage(res, 'Only admins can change other testers’ notes.');
+    if (res.status === 404) return 'That note is no longer there. The latest notes are shown.';
+    if (res.status === 429) return 'That was a lot of changes in a short time. Try again in ' + waitText(res) + '.';
+    return errMessage(res, 'The note was not changed. Try again.');
+  }
+  /* Admin: replace (notes = text) or delete (notes = null) another tester's note. */
+  function adminNote(id, userId, notes) {
+    var path = '/api/admin/results/' + encodeURIComponent(userId) + '/' + encodeURIComponent(id) + '/note';
+    teamBusy['w:' + id] = true;
+    paintTeam(id);
+    return api(notes === null ? 'DELETE' : 'PATCH', path, notes === null ? undefined : { notes: notes }).then(function (res) {
+      teamBusy['w:' + id] = false;
+      if (!res.ok) {
+        toast(teamErr(res), true);
+        if (res.status === 404) { delete teamEdit[id]; loadTeam(id, true); } else paintTeam(id);
+        return false;
+      }
+      var raw = res.data && typeof res.data === 'object' ? (res.data.row || res.data.result || res.data) : null;
+      var row = raw ? Pure.fromServerTeam([raw])[0] : null;
+      var c = teamCache[id];
+      if (row && c) {
+        row.userId = row.userId || userId;
+        c.rows = c.rows.filter(function (x) { return x.userId !== userId; }).concat([row]);
+      }
+      delete teamEdit[id];
+      paintTeam(id);
+      loadTeam(id, true);
+      scheduleSummary();
+      toast(notes === null ? 'Note deleted.' : 'Note saved.');
+      return true;
+    }, function () {
+      teamBusy['w:' + id] = false;
+      toast(TK_NET, true);
+      paintTeam(id);
+      return false;
+    });
+  }
+  function teamEntry(id, userId) { return teamEntries(id).filter(function (x) { return x.userId === userId; })[0] || null; }
+  function onTeamAct(act, el, id) {
+    if (!id) return;
+    var uid = el.getAttribute('data-u');
+    var sec = el.closest('.tnotes');
+    switch (act) {
+      case 'tn-toggle': {
+        teamOpen[id] = el.getAttribute('aria-expanded') !== 'true';
+        paintTeam(id);
+        break;
+      }
+      case 'tn-mine-edit': {
+        var host = el.closest('.tc-inner');
+        var ta = host && host.querySelector('textarea[data-act="notes"]');
+        if (ta) { ta.focus({ preventScroll: false }); ta.setSelectionRange(ta.value.length, ta.value.length); }
+        break;
+      }
+      case 'tn-mine-del': {
+        if (refuseLocked(id)) return;
+        var st = statusOf(id);
+        confirmAlert({ title: 'Delete your note?', body: 'Your note on ' + id + ' will be removed for everyone. The result stays ' + STATUS_LABEL[st] + '.', confirm: 'Delete note', destructive: true }).then(function (yes) {
+          if (!yes) return;
+          editResult(id, function (r) { r.notes = ''; });
+          syncFields(id, null);
+          paintCloseBtns(id);
+          paintTeam(id);
+          announce('Your note on ' + id + ' was deleted.');
+        });
+        break;
+      }
+      case 'tn-edit': {
+        if (!isAdmin()) return;
+        teamEdit[id] = uid;
+        paintTeam(id);
+        var et = sec && sec.querySelector('textarea[data-act="tn-text"]');
+        if (et) { et.focus(); et.setSelectionRange(et.value.length, et.value.length); }
+        break;
+      }
+      case 'tn-cancel': {
+        delete teamEdit[id];
+        paintTeam(id);
+        var back = sec && sec.querySelector('[data-act="tn-edit"][data-u="' + cssId(uid) + '"]');
+        if (back) back.focus();
+        break;
+      }
+      case 'tn-save': {
+        var box = sec && sec.querySelector('textarea[data-act="tn-text"]');
+        if (!box || teamBusy['w:' + id]) return;
+        if (box.value.length > 8000) { toast('Keep the note under 8,000 characters.', true); return; }
+        adminNote(id, uid, box.value);
+        break;
+      }
+      case 'tn-del': {
+        var x = teamEntry(id, uid);
+        if (!x || !isAdmin()) return;
+        confirmAlert({ title: 'Delete this note?', body: x.name + '’s note on ' + id + ' will be removed for everyone. Their result stays ' + STATUS_LABEL[x.status] + '.', confirm: 'Delete', destructive: true }).then(function (yes) {
+          if (yes) adminNote(id, uid, null);
+        });
+        break;
+      }
+      case 'tn-shot': {
+        var who = teamEntry(id, uid);
+        var shot = who && who.shots[Number(el.getAttribute('data-i'))];
+        if (shot) openLightboxShot(shotSrc(shot), who.name + ' · ' + id, shot);
+        break;
+      }
+      default: break;
+    }
+  }
+
+  /* "2 notes" chips on test rows, from GET /api/tests/notes-summary (at load and with each background refresh). */
+  var summaryBusy = false;
+  var summaryTimer = null;
+  function notesChip(id) {
+    var n = notesSummary[id] || 0;
+    return h('span', { class: 'nchip', 'data-nc': id, hidden: !n }, [icon('chat'), h('span', { class: 't' }, plural(n, 'note'))]);
+  }
+  function paintNoteChips() {
+    each(document.querySelectorAll('.nchip[data-nc]'), function (el) {
+      var n = notesSummary[el.getAttribute('data-nc')] || 0;
+      el.hidden = !n;
+      el.querySelector('.t').textContent = plural(n, 'note');
+    });
+  }
+  function loadNotesSummary() {
+    if (MODE !== 'online' || !ME || summaryBusy) return;
+    summaryBusy = true;
+    api('GET', '/api/tests/notes-summary').then(function (res) {
+      summaryBusy = false;
+      if (!res.ok || !res.data) return;
+      notesSummary = Pure.fromNotesSummary(res.data);
+      paintNoteChips();
+    }, function () { summaryBusy = false; });
+  }
+  function scheduleSummary() {
+    if (summaryTimer) clearTimeout(summaryTimer);
+    summaryTimer = setTimeout(function () { summaryTimer = null; loadNotesSummary(); }, 1500);
   }
 
   /* ---------- Selection (J / K) ---------- */
@@ -3927,15 +4330,36 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     if (c) return c;
     return selId ? document.getElementById('t-' + selId) : null;
   }
-  /* Mark from a row button or a number key. Fail/Blocked open the card and put the cursor in notes. */
+  /*
+   * Mark from a row button or a number key. Fail/Blocked/Pending open the card and put the cursor in
+   * notes; Pass closes an open card at once and puts focus on its row button; Not run changes nothing else.
+   */
   function quickMark(card, s, toggle) {
     var id = card.getAttribute('data-test');
     if (refuseLocked(id)) return;
     var next = toggle && statusOf(id) === s ? 'notrun' : s;
     selectRow(card, false);
-    requestStatus(id, next, function (ok) {
-      if (ok && (next === 'fail' || next === 'blocked') && document.contains(card)) setTestOpen(card, true, { focusNotes: true });
-    });
+    requestStatus(id, next, function (ok) { if (ok) afterListMark(card, next); });
+  }
+  function afterListMark(card, st) {
+    if (!card || !document.contains(card)) return;
+    if (st === 'pass') { if (card.classList.contains('open')) closeCard(card); }
+    else if (Pure.isShared(st)) setTestOpen(card, true, { focusNotes: true });
+  }
+  /* Close a test card and keep the keyboard on its row (the row stays where it is, so nothing jumps). */
+  function closeCard(card) {
+    setTestOpen(card, false);
+    var b = card.querySelector('.tc-open');
+    if (b) b.focus({ preventScroll: true });
+  }
+  /* "Save and close" (or Ctrl/Cmd+Enter in the notes): send the note now, then close the card. */
+  function saveAndClose(card) {
+    if (!card) return;
+    if (MODE === 'online') Sync.flushTimers(); else flushStore();
+    closeCard(card);
+    var id = card.getAttribute('data-test');
+    var r = data.results[id];
+    announce(id + (r && String(r.notes || '').trim() ? ': note saved, test closed.' : ' closed.'));
   }
 
   /* ---------- Focus mode ---------- */
@@ -4028,7 +4452,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     if (s === 'pass' && ui.autoToggle.checked) {
       var at = focusState.i;
       setTimeout(function () { if (focusState && focusState.i === at) focusMove(1); }, 320);
-    } else if (s === 'fail' || s === 'blocked') {
+    } else if (Pure.isShared(s)) {
       var ta = ui.focusScroll.querySelector('textarea[data-act="notes"]');
       if (ta) { ta.focus({ preventScroll: false }); }
     }
@@ -4193,7 +4617,8 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   function buildShortcuts() {
     var rows = [
       [['J'], 'Next test case'], [['K'], 'Previous test case'], [['↵'], 'Open or close the selected test case'],
-      [['1'], 'Not run'], [['2'], 'Pass'], [['3'], 'Fail (opens notes)'], [['4'], 'Blocked (opens notes)'],
+      [['1'], 'Not run'], [['2'], 'Pass (closes the test case)'], [['3'], 'Fail (opens notes)'], [['4'], 'Blocked (opens notes)'], [['5'], 'Pending: a doubt or another issue (opens notes)'],
+      [[MOD_KEY, '↵'], 'In notes: save and close the test case'],
       [['F'], 'Focus mode: one test case at a time'], [[MOD_KEY, 'K'], 'Search'], [['/'], 'Search'], [[MOD_KEY, '\\'], 'Hide or show the sidebar'],
       [['?'], 'This list'], [['esc'], 'Close, or leave a text field']
     ];
@@ -4211,8 +4636,9 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     var s;
     try { s = decodeURIComponent(String(hash || '').replace(/^#/, '')); } catch (e) { return null; }
     if (!s || s === 'home') return { view: 'home' };
-    if (s === 'results') return { view: 'results' };
-    if (s === 'tickets' && MODE === 'online') return { view: 'tickets' };
+    /* My results was merged into My tickets: old links land on its "Sent by me" scope. */
+    if (s === 'results' || s === 'tickets/sent') return { view: 'tickets', tab: 'reported', redirect: true };
+    if (s === 'tickets') return { view: 'tickets' };
     if ((s === 'feedback/bug' || s === 'feedback/feature') && MODE === 'online') return { view: 'feedback', kind: s.slice(9) };
     if (TESTS[s]) return { view: 'module', mid: TESTS[s].m.id, section: TESTS[s].a.id, tab: 'tests', item: 't-' + s };
     if (TROUBLE[s]) {
@@ -4230,8 +4656,13 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     if (!route) return;
     closeSidebar();
     if (route.view === 'home') { renderHome(); window.scrollTo(0, 0); return; }
-    if (route.view === 'results') { renderResults(); window.scrollTo(0, 0); return; }
-    if (route.view === 'tickets') { renderTicketsPage(); window.scrollTo(0, 0); return; }
+    if (route.view === 'tickets') {
+      if (route.tab) { tkPage.tab = route.tab; tkPage.kind = 'all'; tkPage.st = 'all'; }
+      if (route.redirect) replaceHash('#tickets');
+      renderTicketsPage();
+      window.scrollTo(0, 0);
+      return;
+    }
     if (route.view === 'feedback') { renderFeedbackPage(route.kind); window.scrollTo(0, 0); return; }
     if (view !== 'module' || openModuleId !== route.mid) renderModule(BY_MODULE[route.mid]);
     var m = BY_MODULE[route.mid];
@@ -4439,6 +4870,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     var id = cardIdOf(actEl);
     var card = actEl.closest('.tc');
     if (actEl.closest('.menu')) closeMenus();
+    if (act.indexOf('tn-') === 0) { if (MODE === 'online') onTeamAct(act, actEl, id); return; }
     switch (act) {
       case 'sidebar': toggleSidebar(); break;
       case 'nav-group': toggleNavGroup(actEl); break;
@@ -4500,6 +4932,8 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
         } else if (card) quickMark(card, s, true);
         break;
       }
+      case 'save-close': saveAndClose(card); break;
+      case 'mt-clear': clearMyFilters(); break;
       case 'copy': copyLink(actEl.getAttribute('data-id')); break;
       case 'attach': attachTarget = id; ui.shotInput.value = ''; ui.shotInput.click(); break;
       case 'view-shot': openLightbox(id, actEl.getAttribute('data-shot')); break;
@@ -4534,6 +4968,12 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       if (MODE === 'file') { e.preventDefault(); saveFile(e.shiftKey); }
       return;
     }
+    if (e.key === 'Enter' && mod && !e.altKey && !e.shiftKey && tag === 'textarea' && tgt.getAttribute('data-act') === 'notes') {
+      /* Ctrl/Cmd+Enter in an open test's notes = Save and close (list cards only). */
+      var nc = tgt.closest('.tc');
+      if (nc && !tgt.closest('dialog')) { e.preventDefault(); saveAndClose(nc); }
+      return;
+    }
     if (e.key === 'Escape' && typing && (tag === 'textarea' || (tag === 'input' && tgt.type === 'text'))) {
       /* First Esc leaves the field; the next one closes. */
       e.preventDefault();
@@ -4549,7 +4989,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       if (typing || mod || e.altKey || tkDialogOpen() || alertOpen()) return;
       if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowRight') { e.preventDefault(); focusMove(1); }
       else if (e.key === 'k' || e.key === 'K' || e.key === 'ArrowLeft') { e.preventDefault(); focusMove(-1); }
-      else if (/^[1-4]$/.test(e.key)) {
+      else if (/^[1-5]$/.test(e.key)) {
         e.preventDefault();
         var fid = focusState.ids[focusState.i];
         var s = Pure.STATUSES[Number(e.key) - 1];
@@ -4587,7 +5027,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
         if (sc) { e.preventDefault(); setTestOpen(sc, !sc.classList.contains('open'), { fromUser: true }); }
         break;
       }
-      case '1': case '2': case '3': case '4': {
+      case '1': case '2': case '3': case '4': case '5': {
         var card = selectedCard();
         if (!card) return;
         e.preventDefault();
@@ -4617,17 +5057,33 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
         var id = cardIdOf(t);
         var val = t.value;
         var inFocus = !!t.closest('dialog.focus');
+        var scard = t.closest('.tc');
         requestStatus(id, val, function (ok) {
           if (inFocus) { ui.focusWrap.setAttribute('data-status', statusOf(id)); if (ok) focusAfterMark(val); }
+          else if (ok && scard) afterListMark(scard, val);
         });
       } else if (act === 'filter') { filterStatus = t.value; applyFilter(); }
       else if (act === 'sends') { sendsOnly = t.checked; applyFilter(); }
       else if (act === 'sev-filter') { filterSev = t.value; applyFilter(); }
       else if (act === 'auto-advance') lsSet(AUTO_KEY, t.checked ? '1' : '0');
-      else if (act === 'results-module') { resultsFilter.mid = t.value; renderResults(); var s2 = ui.main.querySelector('[data-act="results-module"]'); if (s2) s2.focus(); }
-      else if (act === 'tk-st') { tkPage.st = t.value; renderTicketsPage(); var r3 = ui.main.querySelector('input[data-act="tk-st"]:checked'); if (r3) r3.focus(); }
-      else if (act === 'tk-kind') { tkPage.kind = t.value === 'bug' || t.value === 'feature' ? t.value : 'all'; renderTicketsPage(); var r4 = ui.main.querySelector('input[data-act="tk-kind"]:checked'); if (r4) r4.focus(); }
-      else if (act === 'results-status') { resultsFilter.st = t.value; renderResults(); var r2 = ui.main.querySelector('input[data-act="results-status"]:checked'); if (r2) r2.focus(); }
+      else if (act === 'tk-st') { tkPage.st = t.value; renderMyAndRefocus('input[data-act="tk-st"]:checked'); }
+      else if (act === 'tk-kind') {
+        tkPage.kind = Pure.MY_KINDS.indexOf(t.value) >= 0 ? t.value : 'all';
+        if (tkPage.kind !== 'bug' && tkPage.kind !== 'feature') tkPage.st = 'all';
+        renderMyAndRefocus('input[data-act="tk-kind"]:checked');
+      }
+      else if (act === 'mt-module') { tkPage.mid = BY_MODULE[t.value] ? t.value : 'all'; renderMyAndRefocus('[data-act="mt-module"]'); }
+      else if (act === 'mt-date') {
+        tkPage.date = ['today', 'yesterday', 'pick'].indexOf(t.value) >= 0 ? t.value : 'any';
+        if (tkPage.date === 'pick' && !tkPage.day) tkPage.day = Pure.dayKey(new Date());
+        renderMyAndRefocus(tkPage.date === 'pick' ? '[data-act="mt-day"]' : '[data-act="mt-date"]');
+      }
+      else if (act === 'mt-day') {
+        /* Typing a date fires change per part: redraw once the field settles. */
+        tkPage.day = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : '';
+        if (mtDayTimer) clearTimeout(mtDayTimer);
+        mtDayTimer = setTimeout(function () { mtDayTimer = null; if (view === 'tickets') renderMyAndRefocus('[data-act="mt-day"]'); }, 700);
+      }
     });
     document.addEventListener('input', function (e) {
       var t = e.target;
@@ -4637,7 +5093,12 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       var id = cardIdOf(t);
       if (!id) return;
       if (refuseLocked(id)) { var rr = data.results[id]; t.value = rr ? (act === 'notes' ? rr.notes : rr.ticket) : ''; return; }
-      if (act === 'notes') { autosize(t); editResult(id, function (r) { r.notes = t.value; }); }
+      if (act === 'notes') {
+        autosize(t);
+        editResult(id, function (r) { r.notes = t.value; });
+        paintCloseBtns(id);
+        if (MODE === 'online') paintTeamSoon(id);
+      }
       else editResult(id, function (r) { r.ticket = t.value; });
       syncFields(id, t);
     });
@@ -4909,6 +5370,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
           r.stamp = sr.stamp;
           each(testInstances(id), function (el) { each(el.querySelectorAll('.stamp'), function (s) { s.textContent = stampText(r); }); });
         }
+        teamSaved(id);
       } else if (e.kind === 'shot') {
         var srv = res.data && res.data.shot;
         var mapped = srv ? Pure.fromServerResult({ shots: [srv] }).shots[0] : null;
@@ -5342,10 +5804,11 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   }
   function startTicketRefresh() {
     loadMyTickets(true);
+    loadNotesSummary();
     if (tkTimer) return;
-    tkTimer = setInterval(function () { if (document.visibilityState !== 'hidden') { loadMyTickets(); refreshAssignments(); } }, 60000);
-    window.addEventListener('focus', function () { loadMyTickets(); refreshAssignments(); });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { loadMyTickets(); refreshAssignments(); } });
+    tkTimer = setInterval(function () { if (document.visibilityState !== 'hidden') { loadMyTickets(); refreshAssignments(); loadNotesSummary(); } }, 60000);
+    window.addEventListener('focus', function () { loadMyTickets(); refreshAssignments(); scheduleSummary(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { loadMyTickets(); refreshAssignments(); scheduleSummary(); } });
   }
   function updateTkBadge() {
     if (!ui.navTk) return;
@@ -5354,71 +5817,144 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     ui.navTk.textContent = String(n);
     ui.navTk.setAttribute('aria-label', n + ' waiting for you to check');
   }
+  /*
+   * My tickets: tickets in the chosen scope plus (in "Sent by me", and always in file mode) my tests
+   * marked Fail, Blocked or Pending, in one list filtered by module, day and kind (Pure.myFilter).
+   * Dates are the browser's local day: tickets by createdAt when sent by me, updatedAt when waiting
+   * for me; results by the time their status was set (else last change).
+   */
+  var mtDayTimer = null;
+  var MY_KIND_LABEL = { all: 'All', bug: 'Bugs', feature: 'Features', fail: 'Failed', blocked: 'Blocked', pending: 'Pending' };
+  var MY_KIND_WORD = { all: 'items', bug: 'bugs', feature: 'feature requests', fail: 'failed tests', blocked: 'blocked tests', pending: 'pending tests' };
+  function myItems(tab) {
+    var items = [];
+    if (MODE === 'online') {
+      (tab === 'retest' ? myTk.toRetest : myTk.reported).forEach(function (t) {
+        var te = t.testId && TESTS[t.testId];
+        var at = tab === 'retest' ? t.updatedAt : t.createdAt;
+        items.push({ type: 'ticket', kind: t.kind, status: t.status, mid: t.moduleId || (te ? te.m.id : null), at: at, sortAt: t.updatedAt || at, t: t });
+      });
+    }
+    if (MODE !== 'online' || tab === 'reported') {
+      issueIds().forEach(function (id) {
+        var r = data.results[id];
+        var at = (r.stamp && r.stamp.at) || r.updatedAt;
+        items.push({ type: 'result', kind: r.status, mid: TESTS[id].m.id, at: at, sortAt: at, id: id });
+      });
+    }
+    return items;
+  }
+  function myFilters() {
+    var ticketKind = tkPage.kind === 'bug' || tkPage.kind === 'feature';
+    return { mid: tkPage.mid, day: Pure.dateFilterDay(tkPage.date, tkPage.day), kind: tkPage.kind, st: ticketKind ? tkPage.st : 'all' };
+  }
+  function myFiltered(f) { return f.mid !== 'all' || !!f.day || f.kind !== 'all' || f.st !== 'all' || tkPage.date === 'pick'; }
+  function clearMyFilters() {
+    tkPage.mid = 'all'; tkPage.date = 'any'; tkPage.day = ''; tkPage.kind = 'all'; tkPage.st = 'all';
+    renderMyAndRefocus('[data-act="mt-module"]');
+  }
+  function renderMyAndRefocus(sel) {
+    var y = window.scrollY;
+    renderTicketsPage();
+    window.scrollTo(0, y);
+    var el = ui.main.querySelector(sel);
+    if (el) el.focus({ preventScroll: true });
+  }
+  function myToolbar(items, f) {
+    var online = MODE === 'online';
+    var counts = Pure.myKindCounts(items, f);
+    var mod = h('select', { 'data-act': 'mt-module', 'aria-label': 'Module' }, [h('option', { value: 'all' }, 'All modules')].concat(READY.map(function (m) {
+      return h('option', { value: m.id, selected: tkPage.mid === m.id }, m.title);
+    })));
+    var date = h('select', { 'data-act': 'mt-date', 'aria-label': 'Date' }, [['any', 'Any date'], ['today', 'Today'], ['yesterday', 'Yesterday'], ['pick', 'Pick a date…']].map(function (o) {
+      return h('option', { value: o[0], selected: tkPage.date === o[0] }, o[1]);
+    }));
+    var day = null;
+    if (tkPage.date === 'pick') {
+      day = h('input', { type: 'date', class: 'mt-dayin', 'data-act': 'mt-day', 'aria-label': 'Day', max: Pure.dayKey(new Date()) });
+      day.value = tkPage.day;
+    }
+    var kinds = online ? ['all', 'bug', 'feature', 'fail', 'blocked', 'pending'] : ['all', 'fail', 'blocked', 'pending'];
+    var kseg = h('div', { class: 'seg mt-kinds', role: 'radiogroup', 'aria-label': 'Kind' }, kinds.map(function (k) {
+      var dot = k === 'fail' || k === 'blocked' || k === 'pending' ? h('i', { class: 'dot ' + k, 'aria-hidden': 'true' }) : null;
+      return h('label', null, [h('input', { type: 'radio', name: 'tkkind', value: k, checked: tkPage.kind === k, 'data-act': 'tk-kind' }),
+        h('span', null, [dot, MY_KIND_LABEL[k], h('b', { class: 'n' }, NUM.format(counts[k]))])]);
+    }));
+    var exp = h('button', { type: 'button', class: 'btn mt-export', 'data-act': 'export', 'aria-label': 'Export all my results as CSV', title: 'Export all my results as CSV' }, [icon('download'), h('span', { class: 't' }, 'Export CSV')]);
+    return h('div', { class: 'mt-tools', role: 'group', 'aria-label': 'Filters' }, [
+      h('div', { class: 'mt-row' }, [h('div', { class: 'mt-field mt-mod' }, mod), h('div', { class: 'mt-field mt-date' }, date), day ? h('div', { class: 'mt-field mt-day' }, day) : null, h('span', { class: 'grow' }), exp]),
+      h('div', { class: 'mt-kinds-wrap' }, kseg)
+    ]);
+  }
+  function myEmpty(f, anyInScope) {
+    if (myFiltered(f)) {
+      var m = f.mid !== 'all' && BY_MODULE[f.mid];
+      var when = tkPage.date === 'today' ? ' today' : tkPage.date === 'yesterday' ? ' yesterday' : f.day ? ' on ' + fmtDate(f.day + 'T12:00:00') : '';
+      var stx = f.st !== 'all' ? ' with status ' + (f.kind === 'feature' ? Pure.FEATURE_STATUS_LABEL : Pure.TICKET_STATUS_LABEL)[f.st] : '';
+      return h('div', { class: 'empty mt-empty' }, [
+        h('p', null, 'No ' + MY_KIND_WORD[f.kind] + stx + (m ? ' in ' + m.title : '') + when + (tkPage.date === 'pick' && !f.day ? ' (choose a day)' : '') + '.'),
+        h('button', { type: 'button', class: 'btn', 'data-act': 'mt-clear' }, 'Clear filters')
+      ]);
+    }
+    if (MODE !== 'online') return h('p', { class: 'empty' }, 'Nothing has failed, been blocked or marked pending yet. When you mark a test Fail, Blocked or Pending it appears here with its notes and screenshots.');
+    if (tkPage.tab === 'retest') return h('p', { class: 'empty' }, 'Nothing is waiting for you. When an admin fixes a bug or builds a feature and asks you to check it, it appears here.');
+    if (anyInScope) return h('p', { class: 'empty' }, 'Nothing to show.');
+    return h('div', { class: 'empty tk-empty' }, [
+      h('p', null, 'You have not sent anything yet. Report a bug or request a feature, or mark a test Fail, Blocked or Pending.'),
+      h('div', { class: 'tk-actions' }, [
+        h('a', { class: 'btn', href: '#feedback/bug' }, [icon('bug'), 'Report a bug']),
+        h('a', { class: 'btn', href: '#feedback/feature' }, [icon('bulb'), 'Request a feature'])
+      ])
+    ]);
+  }
   function renderTicketsPage(keep) {
     var y = window.scrollY;
     var fa = document.activeElement;
     var focusN = keep && fa && ui.main.contains(fa) && fa.getAttribute ? fa.getAttribute('data-n') : null;
-    startView('tickets', 'My tickets');
+    var online = MODE === 'online';
+    if (!online) tkPage.tab = 'reported';
+    startView('tickets', online ? 'My tickets' : 'My results');
+    if (online && !myTk.loaded && !myTk.failed) loadMyTickets(true);
+    var b = bucket('g');
     var parts = [
-      h('h1', { class: 'page-h' }, 'My tickets'),
-      h('p', { class: 'lede' }, 'Bugs and feature requests you sent, and fixes waiting for you to check.')
+      h('h1', { class: 'page-h' }, online ? 'My tickets' : 'My results'),
+      h('p', { class: 'lede' }, online ? 'Bugs, feature requests and tests you marked Fail, Blocked or Pending.' : 'Tests you marked Fail, Blocked or Pending, with their notes and screenshots.'),
+      h('p', { class: 'mt-sum' }, NUM.format(runOf(b)) + ' of ' + NUM.format(b.total) + ' run · ' + NUM.format(b.pass) + ' passed · ' + NUM.format(b.fail) + ' failed · ' + NUM.format(b.blocked) + ' blocked · ' + NUM.format(b.pending) + ' pending')
     ];
-    if (!myTk.loaded) {
-      if (myTk.failed) {
-        parts.push(h('p', { class: 'empty' }, 'Your tickets could not be loaded.'));
-        parts.push(h('button', { type: 'button', class: 'btn primary', 'data-act': 'tk-reload' }, 'Try again'));
-      } else {
-        parts.push(h('p', { class: 'loading' }, 'Loading your tickets…'));
-        loadMyTickets(true);
-      }
-      append(ui.main, parts);
-      renderSidebar();
-      return;
+    var f = myFilters();
+    if (online) {
+      var tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'My tickets' }, [['retest', 'Waiting for me'], ['reported', 'Sent by me']].map(function (x) {
+        var on = tkPage.tab === x[0];
+        var n = Pure.myFilter(myItems(x[0]), f).length;
+        return h('button', { type: 'button', class: 'tab', role: 'tab', id: 'tkt-' + x[0], 'aria-selected': String(on), 'aria-controls': 'tk-panel', tabindex: on ? '0' : '-1', 'data-act': 'tk-tab', 'data-tab': x[0] },
+          [x[1], h('span', { class: 'n' }, ' ' + NUM.format(n))]);
+      }));
+      parts.push(h('div', { class: 'tk-tools' }, tabs));
     }
-    var kindOk = function (t) { return tkPage.kind === 'all' || t.kind === tkPage.kind; };
-    var toRetest = myTk.toRetest.filter(kindOk);
-    var reported = myTk.reported.filter(kindOk);
-    var tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'My tickets' }, [
-      ['retest', 'Waiting for me', toRetest.length], ['reported', 'Sent by me', reported.length]
-    ].map(function (x) {
-      var on = tkPage.tab === x[0];
-      return h('button', { type: 'button', class: 'tab', role: 'tab', id: 'tkt-' + x[0], 'aria-selected': String(on), 'aria-controls': 'tk-panel', tabindex: on ? '0' : '-1', 'data-act': 'tk-tab', 'data-tab': x[0] },
-        [x[1], h('span', { class: 'n' }, ' ' + NUM.format(x[2]))]);
-    }));
-    var all = myTk.reported.concat(myTk.toRetest.filter(function (t) { return !myTk.reported.some(function (r) { return r.key === t.key; }); }));
-    var kindN = { all: all.length, bug: 0, feature: 0 };
-    all.forEach(function (t) { kindN[t.kind]++; });
-    var kseg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Kind' }, [['all', 'All'], ['bug', 'Bugs'], ['feature', 'Features']].map(function (k) {
-      return h('label', null, [h('input', { type: 'radio', name: 'tkkind', value: k[0], checked: tkPage.kind === k[0], 'data-act': 'tk-kind' }), h('span', null, k[1] + ' ' + NUM.format(kindN[k[0]]))]);
-    }));
-    parts.push(h('div', { class: 'tk-tools' }, [tabs, h('span', { class: 'grow' }), kseg]));
-    var panel = h('div', { id: 'tk-panel', role: 'tabpanel', 'aria-labelledby': 'tkt-' + tkPage.tab });
-    var list;
-    var featLabels = tkPage.kind === 'feature';
-    if (tkPage.tab === 'retest') {
-      list = toRetest.slice();
-      if (!list.length) panel.appendChild(h('p', { class: 'empty' }, 'Nothing is waiting for you. When an admin fixes a bug or builds a feature and asks you to check it, it appears here.'));
-    } else {
+    var all = myItems(tkPage.tab);
+    parts.push(myToolbar(all, f));
+    var panel = h('div', online ? { id: 'tk-panel', role: 'tabpanel', 'aria-labelledby': 'tkt-' + tkPage.tab } : { id: 'tk-panel' });
+    if (online && !myTk.loaded) {
+      panel.appendChild(myTk.failed
+        ? h('div', { class: 'mt-load' }, [h('p', null, 'Your tickets could not be loaded.'), h('button', { type: 'button', class: 'btn', 'data-act': 'tk-reload' }, 'Try again')])
+        : h('p', { class: 'mt-load loading' }, 'Loading your tickets…'));
+    }
+    if (online && tkPage.tab === 'reported' && (f.kind === 'bug' || f.kind === 'feature')) {
+      /* Ticket status: only for bugs and features (results have no ticket status). */
+      var base = { mid: f.mid, day: f.day, kind: f.kind, st: 'all' };
+      var mine = Pure.myFilter(all, base);
       var byStatus = {};
-      reported.forEach(function (t) { byStatus[t.status] = (byStatus[t.status] || 0) + 1; });
-      var seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Status' });
-      [['all', 'All', reported.length]].concat(Pure.TICKET_STATUSES.map(function (s) { return [s, (featLabels ? Pure.FEATURE_STATUS_LABEL : Pure.TICKET_STATUS_LABEL)[s], byStatus[s] || 0]; })).forEach(function (f) {
-        seg.appendChild(h('label', null, [h('input', { type: 'radio', name: 'tkst', value: f[0], checked: tkPage.st === f[0], 'data-act': 'tk-st' }), h('span', null, f[1] + ' ' + NUM.format(f[2]))]));
+      mine.forEach(function (it) { byStatus[it.status] = (byStatus[it.status] || 0) + 1; });
+      var labels = f.kind === 'feature' ? Pure.FEATURE_STATUS_LABEL : Pure.TICKET_STATUS_LABEL;
+      var seg = h('div', { class: 'seg mt-st', role: 'radiogroup', 'aria-label': 'Status' });
+      [['all', 'Any status', mine.length]].concat(Pure.TICKET_STATUSES.map(function (s) { return [s, labels[s], byStatus[s] || 0]; })).forEach(function (x) {
+        seg.appendChild(h('label', null, [h('input', { type: 'radio', name: 'tkst', value: x[0], checked: tkPage.st === x[0], 'data-act': 'tk-st' }), h('span', null, [x[1], h('b', { class: 'n' }, NUM.format(x[2]))])]));
       });
-      panel.appendChild(h('div', { class: 'tk-tools' }, seg));
-      list = reported.filter(function (t) { return tkPage.st === 'all' || t.status === tkPage.st; });
-      if (!myTk.reported.length) {
-        panel.appendChild(h('div', { class: 'empty tk-empty' }, [
-          h('p', null, 'You have not sent anything yet. Report a bug or request a feature, or mark a test Fail and choose Report bug.'),
-          h('div', { class: 'tk-actions' }, [
-            h('a', { class: 'btn', href: '#feedback/bug' }, [icon('bug'), 'Report a bug']),
-            h('a', { class: 'btn', href: '#feedback/feature' }, [icon('bulb'), 'Request a feature'])
-          ])
-        ]));
-      } else if (!list.length) panel.appendChild(h('p', { class: 'empty' }, tkPage.kind === 'all' ? 'No tickets with this status.' : 'No ' + (tkPage.kind === 'bug' ? 'bugs' : 'feature requests') + ' with this status.'));
+      panel.appendChild(h('div', { class: 'mt-st-wrap' }, seg));
     }
-    list.sort(function (a, b) { return Pure.timeOf(b.updatedAt) - Pure.timeOf(a.updatedAt); });
-    if (list.length) panel.appendChild(h('ul', { class: 'tklist' }, list.map(tkRow)));
+    var list = Pure.myFilter(all, f).sort(function (a, c) { return Pure.timeOf(c.sortAt) - Pure.timeOf(a.sortAt); });
+    if (list.length) panel.appendChild(h('ul', { class: 'tklist' }, list.map(function (it) { return it.type === 'ticket' ? tkRow(it.t) : resultRow(it); })));
+    else if (!(online && !myTk.loaded && !myFiltered(f))) panel.appendChild(myEmpty(f, all.length > 0));
     parts.push(panel);
     append(ui.main, parts);
     renderSidebar();
@@ -5427,6 +5963,26 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       var again = focusN && ui.main.querySelector('[data-n="' + cssId(focusN) + '"]');
       if (again) again.focus({ preventScroll: true });
     }
+  }
+  /* A test I marked Fail, Blocked or Pending: opens the test in its module. */
+  function resultRow(it) {
+    var e = TESTS[it.id];
+    var r = data.results[it.id];
+    var note = Pure.firstLine(r.notes);
+    var n = r.shots ? r.shots.length : 0;
+    return h('li', null, h('a', { class: 'tkrow rrow', href: '#' + it.id, 'data-n': 'r:' + it.id }, [
+      h('span', { class: 'tkr-main' }, [
+        h('span', { class: 'tkr-top' }, [pill(r.status), h('span', { class: 'tk-key' }, it.id)]),
+        h('b', null, Pure.plainText(e.t.title)),
+        h('span', { class: 'tkr-where' }, e.m.title + ' · ' + e.a.title),
+        h('span', { class: 'tkr-note' + (note ? '' : ' none') }, note || 'No notes yet.')
+      ]),
+      h('span', { class: 'tkr-side' }, [
+        it.at ? h('span', { class: 'when' }, fmtSaved(it.at)) : null,
+        n ? h('span', { class: 'tkr-shots' }, [icon('image'), h('span', { 'aria-hidden': 'true' }, String(n)), h('span', { class: 'sr-only' }, plural(n, 'screenshot'))]) : null
+      ]),
+      h('span', { class: 'chev', 'aria-hidden': 'true' }, icon('chevron'))
+    ]));
   }
   function tkRow(t) {
     return h('li', null, h('button', { type: 'button', class: 'tkrow', 'data-act': 'tk-open', 'data-n': t.key }, [

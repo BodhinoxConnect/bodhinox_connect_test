@@ -45,18 +45,25 @@ test('tester writes own result; newer wins; history on status change', async () 
   assert.deepEqual(mine.data.assignments, []);
 });
 
-test('testers only see their own results; team view shows others without notes', async () => {
+test('testers only see their own results; team view shares fail notes but not pass notes', async () => {
   const a = await t.tester('Mina');
   const b = await t.tester('Joel');
-  await a.client.put('/api/my/results/BET-A-01', { status: 'fail', notes: 'secret note' });
+  await a.client.put('/api/my/results/BET-A-01', { status: 'fail', notes: 'shared fail note' });
+  await a.client.put('/api/my/results/BET-A-02', { status: 'pass', notes: 'private pass note' });
   const bm = await b.client.get('/api/my/results');
   assert.equal(bm.data.results['BET-A-01'], undefined);
   const team = await b.client.get('/api/tests/BET-A-01/team');
   assert.equal(team.status, 200);
-  assert.ok(team.data.some((x) => x.name === 'Mina' && x.status === 'fail'));
-  assert.ok(!JSON.stringify(team.data).includes('secret note'));
+  const row = team.data.find((x) => x.name === 'Mina');
+  assert.equal(row.status, 'fail');
+  assert.equal(row.notes, 'shared fail note');
+  assert.equal(row.mine, false);
+  const pass = await b.client.get('/api/tests/BET-A-02/team');
+  assert.ok(pass.data.some((x) => x.name === 'Mina' && x.status === 'pass' && x.notes === ''));
+  assert.ok(!JSON.stringify(pass.data).includes('private pass note'));
+  // The caller's own row is included and marked.
   const own = await a.client.get('/api/tests/BET-A-01/team');
-  assert.ok(!own.data.some((x) => x.name === 'Mina'));
+  assert.ok(own.data.some((x) => x.name === 'Mina' && x.mine === true));
 });
 
 test('invalid result writes are refused', async () => {
