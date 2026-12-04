@@ -4331,8 +4331,8 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     return selId ? document.getElementById('t-' + selId) : null;
   }
   /*
-   * Mark from a row button or a number key. Fail/Blocked/Pending open the card and put the cursor in
-   * notes; Pass closes an open card at once and puts focus on its row button; Not run changes nothing else.
+   * Mark from a row button or a number key. Pass, Fail, Blocked and Pending all close an open card at
+   * once and put focus on its row button (a closed card stays closed); Not run changes nothing else.
    */
   function quickMark(card, s, toggle) {
     var id = card.getAttribute('data-test');
@@ -4343,12 +4343,23 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   }
   function afterListMark(card, st) {
     if (!card || !document.contains(card)) return;
-    if (st === 'pass') { if (card.classList.contains('open')) closeCard(card); }
-    else if (Pure.isShared(st)) setTestOpen(card, true, { focusNotes: true });
+    if (st !== 'notrun' && card.classList.contains('open')) closeCard(card);
   }
-  /* Close a test card and keep the keyboard on its row (the row stays where it is, so nothing jumps). */
+  /*
+   * Close a test card and keep the keyboard on its row. When the row has scrolled off the top (the
+   * tester marked it from the bottom of a long card), close at once and bring that row back into
+   * view; otherwise the page would be left showing the tests further down.
+   */
   function closeCard(card) {
-    setTestOpen(card, false);
+    var top = 0;
+    var bar = document.querySelector('.topbar, header');
+    if (bar) top = Math.max(0, bar.getBoundingClientRect().bottom);
+    var area = card.closest('.area');
+    var head = area && area.querySelector('.area-head');
+    if (head) top += head.getBoundingClientRect().height; /* the area heading sticks under the top bar */
+    var hidden = card.getBoundingClientRect().top < top + 8;
+    setTestOpen(card, false, { instant: hidden });
+    if (hidden) window.scrollBy(0, card.getBoundingClientRect().top - top - 12);
     var b = card.querySelector('.tc-open');
     if (b) b.focus({ preventScroll: true });
   }
