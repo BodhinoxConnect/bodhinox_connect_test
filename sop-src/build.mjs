@@ -17,6 +17,9 @@
 // - Fails with every problem listed as "<file>: <path>: <message>".
 // - Gives every test a `severity` (critical | high | medium | low): an explicit "severity" in the
 //   module JSON wins, otherwise testSeverity() below decides. Prints the distribution.
+// - Customer tickets: admin.html and support.html (the /support team page) get the shared ticket UI
+//   from cs/ (logic.js, qr.js, api.js, ui.js and ui.css) inlined at /*__CS_JS__*/ and /*__CS_CSS__*/;
+//   support.html also gets admin.html's own styles at /*__ADMIN_CSS__*/. Writes ../public/support.html.
 // - Screens: a module may list `shots` ({ id, file, title, caption?, legend: [{ n, name, what? }] }),
 //   images kept in shots/<moduleId>/. Areas name them in `shots`, object steps in `shot` + `marks`.
 //   The build checks every reference and file, copies shots/** to ../public/shots/** and embeds
@@ -65,6 +68,9 @@ const PLANNED_FILE = '_planned.json';
 const OUT = process.env.SOP_OUT ? resolve(process.env.SOP_OUT) : resolve(HERE, '..', 'bodhinox-support-sop.html');
 const PUBLIC_DIR = process.env.SOP_PUBLIC_DIR ? resolve(process.env.SOP_PUBLIC_DIR) : resolve(HERE, '..', 'public');
 const ADMIN_SRC = join(HERE, 'admin.html');
+const SUPPORT_SRC = join(HERE, 'support.html');
+const CS_DIR = join(HERE, 'cs');
+const CS_JS_FILES = ['logic.js', 'qr.js', 'api.js', 'ui.js'];
 const PLACEHOLDER = '/*__SOP_CONTENT__*/';
 const PRODUCT = 'Bodhinox Chat';
 const BRAND_DIR = join(HERE, 'brand');
@@ -87,6 +93,33 @@ function brandPage(name, html) {
   }
   const left = [...new Set(html.match(LEFTOVER_TOKEN_RE) || [])];
   if (left.length) { console.error(`${name}: unknown token${left.length === 1 ? '' : 's'} left after replacement: ${left.join(', ')}`); process.exit(1); }
+  return html;
+}
+
+// Inlines the customer-ticket UI (and, for support.html, the admin styles) into a page. Each token a
+// page uses must appear once; the inlined code may never close its element. Uses split/join, so "$"
+// in the code is never read as a replacement pattern. Exits on a problem.
+export function csPage(name, html, { csDir = CS_DIR, adminSrc = ADMIN_SRC } = {}) {
+  const tokens = ['/*__CS_JS__*/', '/*__CS_CSS__*/', '/*__ADMIN_CSS__*/'];
+  if (!tokens.some((t) => html.includes(t))) return html;
+  const die = (msg) => { console.error(`${name}: ${msg}`); process.exit(1); };
+  const parts = {
+    '/*__CS_JS__*/': () => CS_JS_FILES.map((f) => readFileSync(join(csDir, f), 'utf8')).join('\n'),
+    '/*__CS_CSS__*/': () => readFileSync(join(csDir, 'ui.css'), 'utf8'),
+    '/*__ADMIN_CSS__*/': () => {
+      const m = /<style>([\s\S]*?)<\/style>/.exec(readFileSync(adminSrc, 'utf8'));
+      if (!m) die('admin.html has no <style> element to share');
+      return m[1];
+    },
+  };
+  for (const t of tokens) {
+    const n = countOf(html, t);
+    if (!n) continue;
+    if (n !== 1) die(`${t} must appear exactly once (found ${n})`);
+    const code = parts[t]();
+    if (/<\/(script|style)/i.test(code)) die(`the code for ${t} contains a closing script or style tag`);
+    html = html.split(t).join(code);
+  }
   return html;
 }
 
@@ -466,8 +499,9 @@ writeFileSync(OUT, html, 'utf8');
 mkdirSync(PUBLIC_DIR, { recursive: true });
 writeFileSync(join(PUBLIC_DIR, 'index.html'), html, 'utf8');
 writeFileSync(join(PUBLIC_DIR, 'content.json'), JSON.stringify(content), 'utf8');
-if (existsSync(ADMIN_SRC)) writeFileSync(join(PUBLIC_DIR, 'admin.html'), brandPage('admin.html', readFileSync(ADMIN_SRC, 'utf8')), 'utf8');
+if (existsSync(ADMIN_SRC)) writeFileSync(join(PUBLIC_DIR, 'admin.html'), brandPage('admin.html', csPage('admin.html', readFileSync(ADMIN_SRC, 'utf8'))), 'utf8');
 else console.warn(`warning  ${ADMIN_SRC} does not exist yet; public/admin.html not written`);
+if (existsSync(SUPPORT_SRC)) writeFileSync(join(PUBLIC_DIR, 'support.html'), brandPage('support.html', csPage('support.html', readFileSync(SUPPORT_SRC, 'utf8'))), 'utf8');
 const copied = copyShots(new Set(summaries.flatMap(({ m }) => (Array.isArray(m.shots) ? m.shots.map((s) => `${m.id}/${s.file}`) : []))));
 
 for (const { file, m, stats: s } of summaries.sort((a, b) => (a.m.order - b.m.order) || a.file.localeCompare(b.file))) {
@@ -479,6 +513,6 @@ for (const { stats } of summaries) for (const k of SEVERITIES) totalSeverity[k] 
 console.log(`severity: ${severityLine(totalSeverity)}`);
 if (planned.length) console.log(`planned ${planned.length}: ${planned.map((p) => p.id).join(', ')}`);
 const totalTests = summaries.reduce((n, x) => n + x.stats.tests, 0);
-console.log(`wrote ${join(PUBLIC_DIR, 'index.html')}, content.json${existsSync(ADMIN_SRC) ? ', admin.html' : ''}${copied ? `, shots/ (${copied} image${copied === 1 ? '' : 's'})` : ''}`);
+console.log(`wrote ${join(PUBLIC_DIR, 'index.html')}, content.json${existsSync(ADMIN_SRC) ? ', admin.html' : ''}${existsSync(SUPPORT_SRC) ? ', support.html' : ''}${copied ? `, shots/ (${copied} image${copied === 1 ? '' : 's'})` : ''}`);
 console.log(`wrote ${OUT} (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB, ${summaries.length} ready module${summaries.length === 1 ? '' : 's'}, ${totalTests} tests)`);
 }

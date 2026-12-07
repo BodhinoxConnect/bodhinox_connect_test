@@ -962,6 +962,7 @@ th { letter-spacing: 0.02em; }
   .sk::after { display: none; }
 }
 </style>
+<style>/*__CS_CSS__*/</style>
 </head>
 <body>
 <div class="boot" id="boot" role="status">Loading…</div>
@@ -1011,6 +1012,12 @@ th { letter-spacing: 0.02em; }
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
         <span class="lbl">Activity</span>
       </a>
+      <div class="nav-group" role="presentation" id="cs-nav-group" hidden>Support</div>
+      <a class="nav-link" href="#cs" data-nav="cs" id="cs-nav" hidden>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 15 0v4.5"/><rect x="3.5" y="12" width="4" height="6" rx="1.5"/><rect x="16.5" y="12" width="4" height="6" rx="1.5"/><path d="M20.5 18a3 3 0 0 1-3 3H13"/></svg>
+        <span class="lbl">Customer tickets</span>
+        <span class="badge" id="cs-badge" hidden></span>
+      </a>
       <div class="nav-foot">
       <div class="nav-sep" role="presentation"></div>
       <button type="button" class="nav-link rail-btn" data-act="rail" id="rail-btn" aria-pressed="false">
@@ -1030,6 +1037,7 @@ th { letter-spacing: 0.02em; }
       <section class="page" id="sec-tests" data-section="tests" hidden></section>
       <section class="page" id="sec-tickets" data-section="tickets" hidden></section>
       <section class="page" id="sec-activity" data-section="activity" hidden></section>
+      <section class="page" id="sec-cs" data-section="cs" hidden></section>
     </main>
   </div>
 </div>
@@ -1046,6 +1054,7 @@ th { letter-spacing: 0.02em; }
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<script>/*__CS_JS__*/</script>
 <script>
 (function () {
   'use strict';
@@ -1399,9 +1408,12 @@ th { letter-spacing: 0.02em; }
   function approvedAdmins() { return (S.users || []).filter(function (u) { return u.role === 'admin' && u.status === 'approved'; }).length; }
 
   /* ---------- Navigation ---------- */
-  var SECTIONS = ['overview', 'users', 'tests', 'tickets', 'activity'];
+  var SECTIONS = ['overview', 'users', 'tests', 'tickets', 'activity', 'cs'];
+  // Customer tickets (support team only): the shared ticket UI from cs/ui.js renders into #sec-cs.
+  var csApp = null;
   function sectionFromHash() {
     var h = (location.hash || '').replace(/^#/, '');
+    if (h === 'cs' || h.indexOf('cs/') === 0) return 'cs';
     if (h === 'failures') { // the old Failures section lives in Tickets now
       resetTickets({ kind: 'failed' });
       try { history.replaceState(null, '', '#tickets'); } catch (e) { /* the hash stays; Tickets still shows */ }
@@ -1421,7 +1433,7 @@ th { letter-spacing: 0.02em; }
     S.section = name;
     SECTIONS.forEach(function (s) { $('#sec-' + s).hidden = s !== name; });
     $all('[data-nav]').forEach(function (a) { if (a.getAttribute('data-nav') === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    var titles = { overview: 'Overview', users: 'Users', tests: 'Test cases', tickets: 'Tickets', activity: 'Activity' };
+    var titles = { overview: 'Overview', users: 'Users', tests: 'Test cases', tickets: 'Tickets', activity: 'Activity', cs: 'Customer tickets' };
     document.title = titles[name] + ' · Bodhinox Connect Quality Hub · Admin';
     ensureShell(name);
     loadSection(name, false);
@@ -1439,7 +1451,7 @@ th { letter-spacing: 0.02em; }
   /* Static section shells (headings and filters) are built once so typing in a filter never loses focus. */
   function ensureShell(name) {
     var sec = $('#sec-' + name);
-    if (sec.firstChild) return;
+    if (name === 'cs' || sec.firstChild) return;
     var head = function (title, sub, actions) {
       return html`<div class="page-head"><div><h1 tabindex="-1">${title}</h1>${sub ? html`<p>${sub}</p>` : ''}</div>${actions ? html`<div class="actions">${actions}</div>` : ''}</div>`;
     };
@@ -1559,6 +1571,8 @@ th { letter-spacing: 0.02em; }
       p = isTestKind(S.tickets.kind) ? loadFailures(silent) : loadTickets(false, silent);
     } else if (name === 'activity') {
       p = loadActivity();
+    } else if (name === 'cs') {
+      p = csApp ? (silent ? csApp.refresh() : csApp.show()) : Promise.resolve(); // show() follows the #cs/... address
     }
     return p.then(setUpdated, function (e) {
       if (e.status === 401) return;
@@ -3302,6 +3316,16 @@ th { letter-spacing: 0.02em; }
           if (mq.addEventListener) mq.addEventListener('change', applyTheme);
         }
         loadUsers().catch(function () {});
+        csApp = CSUI.create({
+          mode: 'admin', root: $('#sec-cs'), isActive: function () { return S.section === 'cs'; },
+          onBadges: function (b) {
+            var cb = $('#cs-badge'); var k = n(b && b.unassigned);
+            cb.hidden = !k; cb.textContent = k; cb.setAttribute('aria-label', k + ' unassigned customer tickets');
+          },
+          onTitle: function (count, key) { if (S.section === 'cs') document.title = CSL.tabTitle(count, (key ? key + ' · ' : '') + 'Customer tickets · Bodhinox Connect Quality Hub · Admin'); }
+        });
+        // Only support members see the entry; everyone else gets 404 from /api/cs/me and nothing changes.
+        csApp.start().then(function (member) { $('#cs-nav').hidden = $('#cs-nav-group').hidden = !member; });
         var first = sectionFromHash();
         if ((first !== 'tickets' || isTestKind(S.tickets.kind)) && first !== 'overview') loadTicketBadge().catch(function () {});
         showSection(first, false);

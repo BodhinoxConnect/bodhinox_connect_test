@@ -164,6 +164,7 @@ function parseShot(body) {
 }
 
 // ---------- static files ----------
+const SUPPORT_TICKET_RE = /^\/support\/tickets\/[A-Za-z0-9-]{1,20}$/;
 function loadStatic(publicDir) {
   const files = new Map();
   const add = (route, file, type) => {
@@ -175,6 +176,7 @@ function loadStatic(publicDir) {
   if (publicDir) {
     add('/', 'index.html', 'text/html; charset=utf-8');
     add('/admin', 'admin.html', 'text/html; charset=utf-8');
+    add('/support', 'support.html', 'text/html; charset=utf-8');
     add('/content.json', 'content.json', 'application/json; charset=utf-8');
   }
   return files;
@@ -251,7 +253,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
       res.end(JSON.stringify({ error: 'moved', message: `The Quality Hub has moved to ${mainOrigin}. Open it there and sign in.` }));
       return;
     }
-    const to = mainOrigin + (path === '/admin' ? '/admin' : '/');
+    const to = mainOrigin + (path === '/admin' || path === '/support' ? path : '/');
     res.statusCode = 410;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1529,7 +1531,8 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
         throw new HttpError(404, 'not_found', 'Not found.');
       }
       if (path.startsWith('/shots/') && method === 'GET') return await guideShot(ctx, path);
-      const file = method === 'GET' ? statics.get(path) : undefined;
+      // /support/tickets/CS-0042 (links from the platform console) is the team page, which opens that ticket.
+      const file = method === 'GET' ? statics.get(SUPPORT_TICKET_RE.test(path) ? '/support' : path) : undefined;
       if (file) return serveStatic(req, res, file);
       res.statusCode = 404;
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
