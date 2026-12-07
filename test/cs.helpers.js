@@ -85,7 +85,7 @@ export async function setupCs({ env, stub, publicDir } = {}) {
   t.send = (kind, data, over) => t.signed('/link/v1/events', t.event(kind, data, over));
 
   // A new customer ticket from chat. Returns { conversationId, key, number, messageId, attachmentId }.
-  t.newTicket = async ({ topic = 'question', body = 'My broadcast is stuck', subject = 'Broadcast stuck', requester = {}, account = ACCOUNT, attachments = [] } = {}) => {
+  t.newTicket = async ({ topic = 'question', body = 'My broadcast is stuck', subject = 'Broadcast stuck', requester = {}, account = ACCOUNT, attachments = [], annotations } = {}) => {
     const conversationId = randomUUID();
     const messageId = randomUUID();
     const requesterId = requester.user_id ?? randomUUID();
@@ -96,7 +96,7 @@ export async function setupCs({ env, stub, publicDir } = {}) {
       context: { path: '/broadcasts/42?token=secret#x', browser: 'Chrome 131', os: 'macOS', viewport: '1440x900', build: 'abc123' },
       messages: [
         { id: randomUUID(), kind: 'khaga', body: 'Khaga tried to help', occurred_at: new Date(Date.now() - 60000).toISOString() },
-        { id: messageId, kind: 'customer', body, occurred_at: new Date().toISOString(), attachments },
+        { id: messageId, kind: 'customer', body, occurred_at: new Date().toISOString(), attachments, ...(annotations ? { annotations } : {}) },
       ],
     }, { conversation_id: conversationId, account_id: account });
     if (r.status !== 200) throw new Error(`ticket.created ${r.status} ${JSON.stringify(r.data)}`);

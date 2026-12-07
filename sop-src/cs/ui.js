@@ -34,6 +34,7 @@ var CSUI = (function () {
     download: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'),
     shield: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>'),
     link: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'),
+    copy: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>'),
     ext: raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h5.5V10M19.5 4.5L11 13M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/></svg>')
   };
 
@@ -244,8 +245,8 @@ var CSUI = (function () {
       var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     }
-    function copy(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Copied.'); }, function () { toast('Copy failed. Select the text instead.', true); });
+    function copy(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(okMsg || 'Copied.'); }, function () { toast('Copy failed. Select the text instead.', true); });
       else toast('Copy is not available here. Select the text instead.', true);
     }
 
@@ -555,7 +556,8 @@ var CSUI = (function () {
     }
     function renderHead() {
       var d = S.tk.data; var t = d.ticket;
-      setHTML($('[data-r="tk-head"]', root), html`<div class="cs-tk-head"><h1 tabindex="-1">${t.subject || '(no subject)'}</h1>
+      setHTML($('[data-r="tk-head"]', root), html`<div class="cs-tk-head"><div class="cs-tk-title"><h1 tabindex="-1">${t.subject || '(no subject)'}</h1>
+        <button type="button" class="btn sm cs-brief-btn" data-cs="copy-brief" title="Copy a markdown brief of this ticket (location, files, errors and the customer thread) for Claude">${IC.copy}Copy for Claude</button></div>
         <div class="pills"><span class="t-key">${t.key}</span>${statusPill(t.status)}${priPill(t.priority)}${L.slaChip(t, Date.now()).text ? slaChip(t) : ''}
           ${t.topic ? html`<span class="chip">${L.TOPIC[t.topic] || t.topic}</span>` : ''}${t.queue ? html`<span class="chip"><span class="st">Queue</span> ${t.queue.name}</span>` : ''}
           ${t.followUpOf ? html`<span class="chip">Follow-up</span>` : ''}${t.duplicateOf ? html`<span class="chip">Duplicate</span>` : ''}
@@ -584,21 +586,41 @@ var CSUI = (function () {
       (d.attachments || []).forEach(function (f) { map[f.id] = f; });
       return map;
     }
-    function annotationCard(a, files) {
+    function annotationCard(a, files, n) {
       var shot = a.screenshotId ? files[a.screenshotId] : null;
       var vp = L.viewportText(a.viewport);
+      var l = a.loc; var rich = L.hasLocation(a); var r = l.report; var k = l.locator; var pg = l.page;
+      var crumbs = L.crumbsText(l);
+      var hasEl = k.role || k.name || k.testid || k.areaPath;
+      var hasPage = pg.build || pg.device || pg.theme || pg.locale || pg.role;
       return html`<div class="cs-anno">
         ${shot ? html`<button type="button" class="cs-anno-thumb" data-cs="lb" data-v="${shot.id}" data-name="${a.path || shot.name}" aria-label="Open the screenshot"><img src="${L.attachmentUrl(shot.id)}" alt="" loading="lazy" decoding="async" width="96" height="60"></button>` : html`<span class="cs-anno-thumb none" aria-hidden="true">${IC.image}</span>`}
-        <div class="cs-anno-body"><div class="cs-anno-top"><code class="cs-chip">${a.chip}</code>${a.label ? html`<span class="cs-anno-label">${a.label}</span>` : ''}</div>
-          ${a.path ? html`<div class="cs-anno-path mono">${a.path}</div>` : ''}
+        <div class="cs-anno-body"><div class="cs-anno-top"><code class="cs-chip">${a.chip}</code>${a.label ? html`<span class="cs-anno-label">${a.label}</span>` : ''}
+            ${r.kind ? html`<span class="pill cs-kind cs-kind-${raw(r.kind)}">${L.REPORT_KIND[r.kind]}</span>` : ''}
+            <button type="button" class="btn sm plain cs-anno-copy" data-cs="copy-brief" data-v="${n}" title="Copy this note as a brief for Claude">${IC.copy}Copy for Claude</button></div>
+          ${crumbs ? html`<div class="cs-crumbs" aria-label="Location">${crumbs}</div>` : (a.path ? html`<div class="cs-anno-path mono">${a.path}</div>` : '')}
           ${a.note ? html`<div class="cs-anno-note">${a.note}</div>` : ''}
-          <details class="cs-more"><summary>More details</summary><dl class="cs-dl">
-            ${a.note ? html`<dt>Note</dt><dd>${a.note}</dd>` : ''}
+          ${r.did || r.expected || r.happened ? html`<dl class="cs-dl cs-report">
+            ${r.did ? html`<dt>Did</dt><dd>${r.did}</dd>` : ''}${r.expected ? html`<dt>Expected</dt><dd>${r.expected}</dd>` : ''}${r.happened ? html`<dt>Happened</dt><dd>${r.happened}</dd>` : ''}</dl>` : ''}
+          ${rich && (l.area || l.route || l.tab || l.dialog) ? html`<div class="cs-loc-line">
+            ${l.area ? html`<code class="cs-chip" title="Area">${l.area}</code>` : ''}
+            ${l.route ? html`<span class="mono" title="Route">${l.route}${L.queryText(l)}</span>` : ''}
+            ${l.tab ? html`<span><span class="cs-k">Tab</span> ${l.tab}</span>` : ''}${l.dialog ? html`<span><span class="cs-k">Dialog</span> ${l.dialog}</span>` : ''}</div>` : ''}
+          ${l.files.length ? html`<ul class="cs-src" aria-label="Source files">${l.files.map(function (f) {
+            return html`<li><code>${f}</code><button type="button" class="icon-btn cs-copy" data-cs="copy-text" data-v="${f}" aria-label="Copy ${f}" title="Copy path">${IC.copy}</button></li>`; })}</ul>` : ''}
+          ${l.errors.length ? html`<p class="cs-err-sum">${plural(l.errors.length, 'error')} in the 5 minutes before the note</p>` : ''}
+          <details class="cs-more"><summary>Details</summary><dl class="cs-dl">
+            ${a.path && crumbs ? html`<dt>Page</dt><dd class="mono">${a.path}</dd>` : ''}
+            ${hasEl ? html`<dt>Element</dt><dd>${[k.role, k.name ? '“' + k.name + '”' : ''].filter(Boolean).join(' ') || '–'}${k.testid ? html`<br><span class="cs-k">testid</span> <code>${k.testid}</code>` : ''}${k.areaPath ? html`<br><span class="cs-k">path</span> <code>${k.areaPath}</code>` : ''}</dd>` : ''}
             ${a.selector ? html`<dt>Selector</dt><dd><code>${a.selector}</code></dd>` : ''}
+            ${hasPage ? html`<dt>App</dt><dd>${[pg.build ? 'Build ' + pg.build : '', L.pageText(pg), pg.role ? 'Role ' + pg.role : ''].filter(Boolean).join(' · ')}</dd>` : ''}
             ${vp ? html`<dt>Viewport</dt><dd>${vp}</dd>` : ''}
             ${a.capturedAt ? html`<dt>Captured</dt><dd>${fmtFull(a.capturedAt)}</dd>` : ''}
             ${shot ? html`<dt>Screenshot</dt><dd>${shot.width && shot.height ? shot.width + ' × ' + shot.height + ' · ' : ''}${L.fmtSize(shot.size)}</dd>` : ''}
-          </dl></details></div></div>`;
+          </dl>
+          ${l.errors.length ? html`<table class="cs-errs"><caption class="sr-only">Errors before the note</caption><thead><tr><th>Time</th><th>Type</th><th>Detail</th></tr></thead><tbody>${l.errors.map(function (e) {
+            return html`<tr><td>${toDate(e.at) ? html`<time datetime="${e.at}">${new Date(e.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</time>` : '–'}</td><td>${e.type === 'network' ? 'Network' : 'Console'}</td><td class="mono">${L.errorText(e)}</td></tr>`; })}</tbody></table>` : ''}
+          </details></div></div>`;
     }
     function fileCard(f) {
       var kind = L.fileKind(f); var badge = L.scanBadge(f); var url = L.attachmentUrl(f.id);
@@ -610,9 +632,10 @@ var CSUI = (function () {
     }
     function renderConv() {
       var d = S.tk.data; var t = d.ticket; var files = attachmentsById(d);
+      var noteN = 0;
       var msgs = (d.messages || []).map(function (m) {
         if (m.kind === 'system') return html`<li class="cs-msg system"><span>${m.body}</span> ${timeTag(m.occurredAt)}</li>`;
-        var annos = L.annotationsOf(m);
+        var annos = m.kind === 'internal' ? [] : L.annotationsOf(m);
         var shotIds = {}; annos.forEach(function (a) { if (a.screenshotId) shotIds[a.screenshotId] = true; });
         var plainFiles = (m.attachments || []).filter(function (f) { return !shotIds[f.id]; });
         var who = L.authorOf(m, t);
@@ -627,7 +650,7 @@ var CSUI = (function () {
         }
         return html`<li class="cs-msg ${raw(m.kind)}"><div class="cs-msg-top"><span class="avatar" aria-hidden="true">${m.kind === 'khaga' ? 'K' : initials(who)}</span><b>${who}</b>${label ? html`<span class="cs-msg-kind">${label}</span>` : ''}<span class="cs-msg-when">${timeTag(m.occurredAt)}</span></div>
           ${m.body ? html`<div class="cs-msg-body">${m.body}</div>` : ''}
-          ${annos.length ? html`<div class="cs-annos">${annos.map(function (a) { return annotationCard(a, files); })}</div>` : ''}
+          ${annos.length ? html`<div class="cs-annos">${annos.map(function (a) { return annotationCard(a, files, ++noteN); })}</div>` : ''}
           ${plainFiles.length ? html`<div class="cs-files">${plainFiles.map(fileCard)}</div>` : ''}
           ${delivery}</li>`;
       });
@@ -1026,6 +1049,8 @@ var CSUI = (function () {
         case 'bulk-clear': S.list.selected = {}; renderTable(); renderBulk(); break;
         case 'dlg-close': dlg.close(); S.dlg = null; break;
         case 'lb': openLb(v, el.getAttribute('data-name')); break;
+        case 'copy-text': copy(v || ''); break;
+        case 'copy-brief': if (S.tk.data) copy(L.buildBrief(S.tk.data, { origin: location.origin, note: v ? Number(v) : 0 }), v ? 'Copied note ' + v + ' for Claude.' : 'Copied the brief for Claude.'); break;
         case 'retry': el.disabled = true; retry(v); break;
         case 'save-tags': saveTags(); break;
         case 'toggle-views': S.tk.showViews = !S.tk.showViews; renderSide(); break;
