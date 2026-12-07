@@ -797,12 +797,12 @@ export function createCs({ pool, requireUser, audit, bootstrapEmail = null, env 
                         FROM cs_outbox`);
     const [st] = await q('SELECT last_in_at, last_out_at, last_pull_at FROM cs_link_state WHERE id = 1');
     const failed = await q(
-      `SELECT o.event_id, o.kind, o.attempts, o.last_error, o.created_at, t.number FROM cs_outbox o LEFT JOIN cs_tickets t ON t.id = o.ticket_id
+      `SELECT o.event_id, o.kind, o.message_id, o.attempts, o.last_error, o.created_at, t.number FROM cs_outbox o LEFT JOIN cs_tickets t ON t.id = o.ticket_id
        WHERE o.status = 'failed' ORDER BY o.seq_no DESC LIMIT 100`);
     sendJson(ctx.res, 200, {
       inboundEnabled: cfg.inbound, outboundEnabled: cfg.outbound,
       outbox: c, lastInAt: iso(st?.last_in_at), lastOutAt: iso(st?.last_out_at), lastPullAt: iso(st?.last_pull_at),
-      failed: failed.map((f) => ({ eventId: f.event_id, kind: f.kind, ticketKey: f.number ? ticketKey(f.number) : null, attempts: f.attempts, lastError: f.last_error, createdAt: iso(f.created_at) })),
+      failed: failed.map((f) => ({ eventId: f.event_id, kind: f.kind, ticketKey: f.number ? ticketKey(f.number) : null, messageId: f.message_id ?? null, attempts: f.attempts, lastError: f.last_error, createdAt: iso(f.created_at) })),
     });
   }
   async function retry(ctx, eventId) {

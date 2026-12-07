@@ -77,7 +77,7 @@ Errors are `{ error, message, ...extra }` like the rest of the app.
 | GET `/api/cs/stats` | lead | `tz` | `{ newUnassigned, open, pending, onHold, breaching, solvedToday, medianFirstResponseMin7d, csat30d: { good, bad, percent }, members: [{ userId, displayName, away, open, breaching, solvedWeek }] }` |
 | GET `/api/cs/badges` | agent | | `{ unassigned, unassignedNew, mine, assignedToYouNew }` (for the badge and tab-title count; poll every 15 s) |
 | POST `/api/cs/seen` | agent | `{ scope: "unassigned" | "mine" }` | 204 (clears the "new" counts) |
-| GET `/api/cs/link/health` | admin | | `{ inboundEnabled, outboundEnabled, outbox: { pending, failed, delivered24h }, lastInAt, lastOutAt, lastPullAt, failed: [{ eventId, kind, ticketKey, attempts, lastError, createdAt }] }` |
+| GET `/api/cs/link/health` | admin | | `{ inboundEnabled, outboundEnabled, outbox: { pending, failed, delivered24h }, lastInAt, lastOutAt, lastPullAt, failed: [{ eventId, kind, ticketKey, messageId, attempts, lastError, createdAt }] }` (`messageId`: the staff reply a failed `staff.message.created` carries, else null) |
 | POST `/api/cs/link/outbox/:eventId/retry` | admin; assignee/lead for their ticket's events | | 204 (a failed event goes back to the queue) |
 | POST `/api/cs/link/test` | admin | | `{ ok, status }` or `{ ok: false, error }` |
 

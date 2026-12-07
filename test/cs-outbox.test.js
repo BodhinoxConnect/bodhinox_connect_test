@@ -90,6 +90,10 @@ test('failures back off, give up after 8 attempts as failed, are never auto-clea
   assert.equal(d.undelivered.length, 1);
   const h = (await t.admin.get('/api/cs/link/health')).status; // the SOP admin has no support grant
   assert.equal(h, 404);
+  // Link health lists it with the reply it carries, so the admin can find the message.
+  const csAdmin = await t.agent('admin', { name: 'Failed Admin' });
+  const entry = (await csAdmin.cs.get('/api/cs/link/health')).data.failed.find((f) => f.eventId === ob.event_id);
+  assert.deepEqual([entry.kind, entry.ticketKey, entry.messageId], ['staff.message.created', tk.key, r.data.messageId]);
   stub.status = 200;
   // Failed stays failed however long the worker runs.
   await due(); await deliverOnce(t.pool, cfg);
