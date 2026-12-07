@@ -37,7 +37,7 @@ Environment variables (see `.env.example`; never commit real values, this reposi
 | `DATABASE_URL` | Postgres connection string. Tables are created at startup. |
 | `PORT` | Port to listen on (default 8080; Railway sets it). |
 | `NODE_ENV` | `production` turns on Secure cookies and HSTS. |
-| `PUBLIC_URL` | Public address. Changes to data must come from this origin. Several addresses may be listed, comma-separated (e.g. `https://support.bodhinoxconnect.in,https://bodhinox-connect-testing.up.railway.app`). |
+| `PUBLIC_URL` | Public address. Changes to data must come from this origin. Several addresses may be listed, comma-separated (e.g. `https://support.bodhinoxconnect.in,https://bodhinox-connect-testing.up.railway.app`): the first is the app; every other one only shows a "moved" page pointing to the first (API calls there get 410). |
 | `SUPER_ADMIN_EMAIL` | The owner's email. Registering with it creates an approved admin straight away. |
 | `SUPER_ADMIN_PASSWORD` | Optional. Creates that admin at startup with this password. Leave unset in production. |
 | `MFA_ENC_KEY` | Customer support: encrypts agents' two-step sign-in secrets (at least 32 random characters). Without it agents cannot set up MFA. Never change it once agents have enrolled. |

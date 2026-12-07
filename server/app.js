@@ -241,10 +241,37 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     return req.socket.remoteAddress || 'unknown';
   }
 
+  // The first PUBLIC_URL address is the app. Every other listed address is an old one: it only shows
+  // a "moved" notice (no sign-in, no data), so the app works at one address only.
+  const mainOrigin = siteOrigins[0] || null;
+  const movedHosts = siteOrigins.slice(1).map((o) => new URL(o).host.toLowerCase());
+  function movedNotice(res, path) {
+    res.setHeader('Cache-Control', 'no-store');
+    if (path.startsWith('/api/')) {
+      res.statusCode = 410;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ error: 'moved', message: `The Quality Hub has moved to ${mainOrigin}. Open it there and sign in.` }));
+      return;
+    }
+    const to = mainOrigin + (path === '/admin' ? '/admin' : '/');
+    res.statusCode = 410;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quality Hub has moved</title><style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f5f7;color:#1d1d1f;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){body{background:#000;color:#f5f5f7}.card{background:#1c1c1e!important}}
+.card{background:#fff;border-radius:18px;padding:36px 32px;max-width:440px;margin:16px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+h1{font-size:24px;margin:0 0 8px}p{margin:0 0 22px;color:#86868b}
+a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;border-radius:980px;padding:11px 22px;font-weight:600}
+.addr{display:block;margin-top:14px;font-size:14px;color:#86868b}</style></head><body><main class="card">
+<h1>Quality Hub has moved</h1><p>Bodhinox Connect Quality Hub is now at <b>${new URL(mainOrigin).host}</b>. This old address no longer works. Open the new address and sign in again.</p>
+<a class="btn" href="${to}">Go to ${new URL(mainOrigin).host}</a><span class="addr">${mainOrigin}</span></main></body></html>`);
+  }
+
   function originAllowed(req) {
     const origin = req.headers.origin;
     if (origin === undefined) return true;
-    if (siteOrigins.length) return siteOrigins.includes(origin);
+    if (mainOrigin) return origin === mainOrigin;
     try { return new URL(origin).host === req.headers.host; } catch { return false; }
   }
 
@@ -1494,6 +1521,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
     const ctx = { req, res, url, session: undefined, body: () => readJson(req) };
     try {
       if (path === '/healthz' && method === 'GET') return await healthz(ctx);
+      if (movedHosts.includes(String(req.headers.host || '').toLowerCase())) return movedNotice(res, path);
       // Server-to-server, HMAC only: no cookie and no Origin check (docs/support-link-v1.md).
       if (path.startsWith('/link/v1/')) return await link(ctx);
       if (path.startsWith('/api/')) {

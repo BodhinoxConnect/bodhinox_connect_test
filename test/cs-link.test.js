@@ -44,7 +44,7 @@ test('signature cases on the endpoint: bad, stale, unknown kid, rotated key, ove
   const ev = t.event('ping', {});
   const raw = JSON.stringify(ev);
   const now = Math.floor(Date.now() / 1000);
-  let r = await t.signed('/link/v1/events', raw, { header: signatureHeader(raw, SECRET_IN, now).replace(/v1=./, 'v1=0') });
+  let r = await t.signed('/link/v1/events', raw, { header: signatureHeader(raw, SECRET_IN, now).replace(/v1=(.)/, (m, c) => `v1=${c === '0' ? '1' : '0'}`) });
   assert.deepEqual([r.status, r.data.error], [401, 'bad_signature']);
   r = await t.signed('/link/v1/events', raw, { at: now - 301 });
   assert.deepEqual([r.status, r.data.error], [401, 'stale']);
