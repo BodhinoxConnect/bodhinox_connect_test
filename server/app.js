@@ -7,6 +7,8 @@ import { withTx } from './db.js';
 import { hashPassword, verifyPassword, newToken, hashToken, RateLimiter } from './security.js';
 import { HttpError, bad, securityHeaders, sendJson, sendEmpty, sendError, readJson, parseCookies, sessionCookie } from './http.js';
 import { toCsv } from './csv.js';
+import { createCs } from './cs/routes.js';
+import { createLinkHandler } from './cs/link.js';
 
 const COOKIE = 'sop_session';
 const SESSION_DAYS = 30;
@@ -220,7 +222,7 @@ function serveStatic(req, res, file) {
 }
 
 // ---------- app ----------
-export function createApp({ pool, content, publicDir, publicUrl, production = false, trustProxy = production, superAdminEmail, limiter, ticketLimiter: ticketLimiterOption }) {
+export function createApp({ pool, content, publicDir, publicUrl, production = false, trustProxy = production, superAdminEmail, limiter, ticketLimiter: ticketLimiterOption, env = {} }) {
   const statics = loadStatic(publicDir);
   const guideShots = loadGuideShots(publicDir);
   const rateLimiter = limiter || new RateLimiter();
@@ -289,7 +291,7 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
     if (!token || token.length > 100) return null;
     const hash = hashToken(token);
     const rows = await q(
-      `SELECT s.id AS session_id, s.last_seen_at, u.* FROM sessions s JOIN users u ON u.id = s.user_id
+      `SELECT s.id AS session_id, s.last_seen_at, s.mfa_at, u.* FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = $1 AND s.expires_at > now()`, [hash]);
     if (!rows.length) return null;
     const row = rows[0];
@@ -471,7 +473,10 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
 
   async function logout(ctx) {
     const token = parseCookies(ctx.req.headers.cookie)[COOKIE];
-    if (token) await q('DELETE FROM sessions WHERE token_hash = $1', [hashToken(token)]);
+    if (token) {
+      const [s] = await q('DELETE FROM sessions WHERE token_hash = $1 RETURNING user_id', [hashToken(token)]);
+      if (s) await cs.onLogout(s.user_id);
+    }
     clearSessionCookie(ctx.res);
     sendEmpty(ctx.res);
   }
@@ -1465,6 +1470,10 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
     }
   }
 
+  // ---------- customer support (/api/cs/*) and the chat link (/link/v1/*) ----------
+  const cs = createCs({ pool, requireUser, audit, bootstrapEmail, env, production });
+  const link = createLinkHandler({ pool, cfg: cs.cfg });
+
   // ---------- routing ----------
   const routes = [
     ['POST', /^\/api\/auth\/register$/, register],
@@ -1502,6 +1511,7 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
     ['GET', /^\/api\/admin\/failures$/, failures],
     ['GET', /^\/api\/admin\/export\.csv$/, exportCsv],
     ['GET', /^\/api\/admin\/activity$/, activityFeed],
+    ...cs.routes,
   ];
 
   return async function handler(req, res) {
@@ -1514,6 +1524,8 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
     try {
       if (path === '/healthz' && method === 'GET') return await healthz(ctx);
       if (movedHosts.includes(String(req.headers.host || '').toLowerCase())) return movedNotice(res, path);
+      // Server-to-server, HMAC only: no cookie and no Origin check (docs/support-link-v1.md).
+      if (path.startsWith('/link/v1/')) return await link(ctx);
       if (path.startsWith('/api/')) {
         if (method !== 'GET') {
           if (req.headers['x-requested-with'] !== 'sop' || !originAllowed(req)) {

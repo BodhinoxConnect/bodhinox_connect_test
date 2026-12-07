@@ -6,6 +6,7 @@ import { createPool, migrate } from './db.js';
 import { createApp } from './app.js';
 import { loadContentFile } from './content.js';
 import { hashPassword } from './security.js';
+import { startLinkWorker } from './cs/outbox.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PUBLIC_DIR = join(ROOT, 'public');
@@ -40,7 +41,7 @@ export async function startServer(env = process.env) {
   const createdAdmin = await bootstrapSuperAdmin(pool, env.SUPER_ADMIN_EMAIL, env.SUPER_ADMIN_PASSWORD);
   const handler = createApp({
     pool, content, publicDir: PUBLIC_DIR, publicUrl: env.PUBLIC_URL || null, production,
-    superAdminEmail: env.SUPER_ADMIN_EMAIL || null,
+    superAdminEmail: env.SUPER_ADMIN_EMAIL || null, env,
   });
   const server = createServer(handler);
   server.requestTimeout = 60000;
@@ -49,7 +50,11 @@ export async function startServer(env = process.env) {
   await new Promise((ok) => server.listen(port, ok));
   console.log(`Listening on port ${port} (${content.list.length} tests in ${content.modules.length} modules).`);
 
+  // Delivers cs_outbox rows to chat every 2 s and pulls chat's change feed every 5 minutes.
+  const stopWorker = startLinkWorker(pool, env);
+
   const stop = async () => {
+    await stopWorker();
     await new Promise((ok) => server.close(ok));
     await pool.end();
   };
