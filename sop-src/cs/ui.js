@@ -571,7 +571,9 @@ var CSUI = (function () {
       var d = TK.data;
       if (d && d.ticket.redacted) parts.push(html`<div class="cs-banner" role="status"><span>The customer's workspace or account was deleted, so their messages and details were removed. The ticket record stays for reporting.</span></div>`);
       if (d && d.undelivered && d.undelivered.length) {
-        var other = d.undelivered.filter(function (u) { return u.kind !== 'staff.message.created'; });
+        // Events not shown on a reply of this page (status changes and the like) get a banner Retry.
+        var shownIds = {}; (d.messages || []).forEach(function (m) { if (m.kind === 'public' && m.delivery === 'failed') shownIds[m.id] = true; });
+        var other = d.undelivered.filter(function (u) { return !(u.messageId && shownIds[u.messageId]); });
         if (other.length) parts.push(html`<div class="cs-banner warn" role="status"><span>${plural(other.length, 'update')} to the customer (${other.map(function (u) { return u.kind; }).join(', ')}) could not be delivered.</span>${other.map(function (u) { return html`<button type="button" class="btn sm" data-cs="retry" data-v="${u.eventId}">Retry ${u.kind}</button>`; })}</div>`);
       }
       setHTML(r, parts);

@@ -224,13 +224,11 @@ var CSL = (function () {
       'Each code works once. Keep them somewhere safe.\n\n' + (codes || []).join('\n') + '\n';
   }
 
-  // The undelivered outbox event behind a failed reply: the one naming the message, else the oldest
-  // undelivered staff message (the API lists them oldest first).
+  // The undelivered outbox event behind a failed reply: only the one naming that message, so each
+  // reply's Retry resends its own event even when one ticket has several failed replies.
   function undeliveredFor(message, undelivered) {
     var list = Array.isArray(undelivered) ? undelivered : [];
     for (var i = 0; i < list.length; i++) if (list[i].messageId && list[i].messageId === message.id) return list[i];
-    if (list.some(function (u) { return u.messageId; })) return null;
-    for (var j = 0; j < list.length; j++) if (list[j].kind === 'staff.message.created') return list[j];
     return null;
   }
 

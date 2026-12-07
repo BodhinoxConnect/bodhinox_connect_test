@@ -105,6 +105,50 @@ test('failures back off, give up after 8 attempts as failed, are never auto-clea
   assert.equal((await agent.cs.post(`/api/cs/link/outbox/${ob.event_id}/retry`)).status, 404, 'only failed rows can be retried');
 });
 
+test('two failed replies on one ticket: each entry names its message and each Retry resends its own event', async () => {
+  await drain();
+  const admin = await t.agent('admin', { name: 'Retry Admin' });
+  const tk = await t.newTicket();
+  await agent.cs.post(`/api/cs/tickets/${tk.key}/assign`, { assigneeId: agent.id, version: await version(tk.key) });
+  await drain();
+  const r1 = await agent.cs.post(`/api/cs/tickets/${tk.key}/reply`, { body: 'SECRET-FIRST-REPLY', version: await version(tk.key) });
+  const r2 = await agent.cs.post(`/api/cs/tickets/${tk.key}/reply`, { body: 'SECRET-SECOND-REPLY', version: await version(tk.key) });
+  const ids = [r1.data.messageId, r2.data.messageId];
+  // Both sends used up their attempts (as the worker leaves them after the 8th failure).
+  await t.pool.query(`UPDATE cs_outbox SET status = 'failed', attempts = 8, last_error = 'http_503' WHERE message_id = ANY($1::uuid[])`, [ids]);
+  await t.pool.query(`UPDATE cs_messages SET delivery = 'failed' WHERE id = ANY($1::uuid[])`, [ids]);
+  const ev = new Map((await t.pool.query(`SELECT message_id, event_id FROM cs_outbox WHERE message_id = ANY($1::uuid[])`, [ids])).rows.map((x) => [x.message_id, x.event_id]));
+
+  const d = (await agent.cs.get(`/api/cs/tickets/${tk.key}`)).data;
+  assert.deepEqual(d.undelivered.map((u) => [u.messageId, u.eventId]), ids.map((id) => [id, ev.get(id)]));
+  for (const u of d.undelivered) assert.deepEqual(Object.keys(u).sort(), ['attempts', 'createdAt', 'eventId', 'kind', 'lastError', 'messageId']);
+  const h = (await admin.cs.get('/api/cs/link/health')).data;
+  const mine = h.failed.filter((f) => f.ticketKey === tk.key);
+  assert.deepEqual(new Set(mine.map((f) => `${f.messageId}:${f.eventId}`)), new Set(ids.map((id) => `${id}:${ev.get(id)}`)));
+  for (const f of mine) assert.deepEqual(Object.keys(f).sort(), ['attempts', 'createdAt', 'eventId', 'kind', 'lastError', 'messageId', 'ticketKey']);
+  const raw = JSON.stringify({ undelivered: d.undelivered, failed: h.failed });
+  assert.ok(!raw.includes('SECRET-'), 'no message text in the failed lists');
+
+  // The page's Retry mapping (sop-src/cs/logic.js) gives each failed reply its own event.
+  const { readFileSync } = await import('node:fs');
+  const L = new Function(`${readFileSync(new URL('../sop-src/cs/logic.js', import.meta.url), 'utf8')}
+return CSL;`)();
+  const target = (id) => L.undeliveredFor(d.messages.find((m) => m.id === id), d.undelivered).eventId;
+  assert.equal(target(ids[0]), ev.get(ids[0]));
+  assert.equal(target(ids[1]), ev.get(ids[1]));
+
+  // Retrying the second reply requeues only the second reply.
+  assert.equal((await agent.cs.post(`/api/cs/link/outbox/${target(ids[1])}/retry`)).status, 204);
+  const state = async () => (await t.pool.query('SELECT id, delivery FROM cs_messages WHERE id = ANY($1::uuid[])', [ids])).rows.reduce((o, x) => ({ ...o, [x.id]: x.delivery }), {});
+  assert.deepEqual(await state(), { [ids[0]]: 'failed', [ids[1]]: 'pending' });
+  const left = (await agent.cs.get(`/api/cs/tickets/${tk.key}`)).data.undelivered;
+  assert.deepEqual(left.map((u) => u.messageId), [ids[0]]);
+  assert.equal((await agent.cs.post(`/api/cs/link/outbox/${target(ids[0])}/retry`)).status, 204);
+  assert.deepEqual(await state(), { [ids[0]]: 'pending', [ids[1]]: 'pending' });
+  await drain();
+  assert.deepEqual(await state(), { [ids[0]]: 'delivered', [ids[1]]: 'delivered' });
+});
+
 test('a timeout counts as a failure and the row is redelivered safely', async () => {
   await drain();
   await t.newTicket();
