@@ -121,3 +121,21 @@ test('severity and search text read the do/see/goal text of object steps', () =>
   // Same result for the same words, string or object.
   assert.equal(testSeverity({ ...base, level: 'complex', steps: ['Send a reply.'] }, 'inbox'), testSeverity({ ...base, level: 'complex', steps: [{ do: 'Send a reply.' }] }, 'inbox'));
 });
+
+test('the build inlines the customer-ticket UI into admin.html and writes support.html', () => {
+  const m = moduleWith({ shots: undefined, areas: [{ id: 'list', title: 'List', tests: [{ id: 'INB-LIST-01', title: 'Plain', level: 'simple', pre: ['Signed in.'], steps: ['Open it.'], expected: ['It opens.'] }] }] });
+  const r = run([m], { images: {} });
+  try {
+    assert.equal(r.code, 0, r.stderr);
+    for (const page of ['admin.html', 'support.html']) {
+      const html = readFileSync(join(r.root, 'public', page), 'utf8');
+      assert.doesNotMatch(html, /\/\*__(CS_JS|CS_CSS|ADMIN_CSS)__\*\//, page);
+      assert.match(html, /var CSUI = /, page);
+      assert.match(html, /var CSQR = /, page);
+      assert.match(html, /\.cs-table/, page);
+    }
+    const support = readFileSync(join(r.root, 'public', 'support.html'), 'utf8');
+    assert.match(support, /--accent/); // the admin page's styles, shared
+    assert.match(support, /mode: 'team'/);
+  } finally { r.cleanup(); }
+});
