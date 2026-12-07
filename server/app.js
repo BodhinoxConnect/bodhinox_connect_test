@@ -224,7 +224,8 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   const rateLimiter = limiter || new RateLimiter();
   // New accounts per network, whatever the email: stops one source filling the approval queue.
   const signupLimiter = new RateLimiter({ max: 20, windowMs: 60 * 60 * 1000 });
-  const siteOrigin = publicUrl ? new URL(publicUrl).origin : null;
+  // PUBLIC_URL may list several addresses, comma-separated (e.g. a custom domain and the Railway one).
+  const siteOrigins = publicUrl ? String(publicUrl).split(',').map((s) => s.trim()).filter(Boolean).map((u) => new URL(u).origin) : [];
   const bootstrapEmail = superAdminEmail ? superAdminEmail.trim().toLowerCase() : null;
   const q = async (sql, params, db = pool) => (await db.query(sql, params)).rows;
   const audit = (db, actorId, action, targetId, detail = {}) =>
@@ -241,7 +242,7 @@ export function createApp({ pool, content, publicDir, publicUrl, production = fa
   function originAllowed(req) {
     const origin = req.headers.origin;
     if (origin === undefined) return true;
-    if (siteOrigin) return origin === siteOrigin;
+    if (siteOrigins.length) return siteOrigins.includes(origin);
     try { return new URL(origin).host === req.headers.host; } catch { return false; }
   }
 
