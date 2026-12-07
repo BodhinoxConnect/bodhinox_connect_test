@@ -145,7 +145,7 @@ test('timeline text, tags, recovery codes, Retry mapping and tab titles', () => 
   assert.equal(L.codeOk('12345'), false);
   assert.match(L.recoveryText(['a-b-c', 'd-e-f'], 'Asha'), /for Asha\n[\s\S]*a-b-c\nd-e-f\n$/);
   const und = [{ eventId: 'e1', kind: 'staff.message.created' }, { eventId: 'e2', kind: 'ticket.status' }];
-  assert.equal(L.undeliveredFor({ id: 'm1' }, und).eventId, 'e1');
+  assert.equal(L.undeliveredFor({ id: 'm1' }, und), null, 'no guessing: an entry without a messageId belongs to no reply');
   assert.equal(L.undeliveredFor({ id: 'm1' }, [{ eventId: 'e3', kind: 'staff.message.created', messageId: 'm2' }]), null);
   assert.equal(L.undeliveredFor({ id: 'm2' }, [{ eventId: 'e3', kind: 'staff.message.created', messageId: 'm2' }]).eventId, 'e3');
   assert.equal(L.tabTitle(3, 'Customer tickets'), '(3) Customer tickets');

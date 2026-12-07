@@ -77,7 +77,7 @@ Errors are `{ error, message, ...extra }` like the rest of the app.
 | GET `/api/cs/stats` | lead | `tz` | `{ newUnassigned, open, pending, onHold, breaching, solvedToday, medianFirstResponseMin7d, csat30d: { good, bad, percent }, members: [{ userId, displayName, away, open, breaching, solvedWeek }] }` |
 | GET `/api/cs/badges` | agent | | `{ unassigned, unassignedNew, mine, assignedToYouNew }` (for the badge and tab-title count; poll every 15 s) |
 | POST `/api/cs/seen` | agent | `{ scope: "unassigned" | "mine" }` | 204 (clears the "new" counts) |
-| GET `/api/cs/link/health` | admin | | `{ inboundEnabled, outboundEnabled, outbox: { pending, failed, delivered24h }, lastInAt, lastOutAt, lastPullAt, failed: [{ eventId, kind, ticketKey, attempts, lastError, createdAt }] }` |
+| GET `/api/cs/link/health` | admin | | `{ inboundEnabled, outboundEnabled, outbox: { pending, failed, delivered24h }, lastInAt, lastOutAt, lastPullAt, failed: [{ eventId, messageId, kind, ticketKey, attempts, lastError, createdAt }] }` |
 | POST `/api/cs/link/outbox/:eventId/retry` | admin; assignee/lead for their ticket's events | | 204 (a failed event goes back to the queue) |
 | POST `/api/cs/link/test` | admin | | `{ ok, status }` or `{ ok: false, error }` |
 
@@ -101,11 +101,13 @@ requester email; anything else → subject and full-text over the messages.
   "attachments": [ …files not tied to a message… ],
   "events": [{ "id", "kind", "at", "actor": { "id", "name" } | null, "from", "to", "fromName"?, "toName"?, "detail": { … } }],
   "earlierTickets": [{ "key", "subject", "status", "createdAt" }],
-  "undelivered": [{ "eventId", "kind", "attempts", "lastError", "createdAt" }]
+  "undelivered": [{ "eventId", "messageId", "kind", "attempts", "lastError", "createdAt" }]
 }
 ```
 
 Messages are ordered by when they were written (`occurredAt`). A public reply shows **Not delivered · Retry** when
-`delivery` is `failed`; Retry posts `/api/cs/link/outbox/:eventId/retry` with the matching `undelivered` entry.
+`delivery` is `failed`; Retry posts `/api/cs/link/outbox/:eventId/retry` with the `undelivered` entry whose `messageId` is that reply's id.
+`messageId` is the cs message an outbox event carries (`null` for events such as status changes, which get a Retry
+in the ticket banner instead). Failed-event entries never hold message text, requester or agent details.
 Event kinds: created, view, reply, note, status, priority, queue, tags, assign, reassign (`detail.reason`), duplicate,
 follow_up, customer_message, csat, redacted, retry. Event `detail` never holds message text.

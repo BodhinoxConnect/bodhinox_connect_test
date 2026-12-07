@@ -285,7 +285,7 @@ export function createCs({ pool, requireUser, audit, bootstrapEmail = null, env 
       `SELECT number, subject, status, created_at FROM cs_tickets WHERE requester_id = $1 AND id <> $2 ORDER BY created_at DESC LIMIT 10`,
       [t.requester_id, t.id]) : [];
     const failed = await q(
-      `SELECT event_id, kind, attempts, last_error, created_at FROM cs_outbox WHERE ticket_id = $1 AND status = 'failed' ORDER BY seq_no`, [t.id]);
+      `SELECT event_id, message_id, kind, attempts, last_error, created_at FROM cs_outbox WHERE ticket_id = $1 AND status = 'failed' ORDER BY seq_no`, [t.id]);
     const [ws] = await q('SELECT name, plan, sub_status, locale, tz, chat_created_at FROM cs_workspaces WHERE account_id = $1', [t.account_id]);
     const [rq] = t.requester_id ? await q('SELECT name, email, role FROM cs_requesters WHERE user_id = $1', [t.requester_id]) : [];
 
@@ -317,7 +317,7 @@ export function createCs({ pool, requireUser, audit, bootstrapEmail = null, env 
       attachments: byMessage.get('') || [],
       events: events.map(versionedEvent),
       earlierTickets: earlier.map((e) => ({ key: ticketKey(e.number), subject: e.subject, status: e.status, createdAt: iso(e.created_at) })),
-      undelivered: failed.map((f) => ({ eventId: f.event_id, kind: f.kind, attempts: f.attempts, lastError: f.last_error, createdAt: iso(f.created_at) })),
+      undelivered: failed.map((f) => ({ eventId: f.event_id, messageId: f.message_id ?? null, kind: f.kind, attempts: f.attempts, lastError: f.last_error, createdAt: iso(f.created_at) })),
     });
   }
 
@@ -797,12 +797,12 @@ export function createCs({ pool, requireUser, audit, bootstrapEmail = null, env 
                         FROM cs_outbox`);
     const [st] = await q('SELECT last_in_at, last_out_at, last_pull_at FROM cs_link_state WHERE id = 1');
     const failed = await q(
-      `SELECT o.event_id, o.kind, o.attempts, o.last_error, o.created_at, t.number FROM cs_outbox o LEFT JOIN cs_tickets t ON t.id = o.ticket_id
+      `SELECT o.event_id, o.message_id, o.kind, o.attempts, o.last_error, o.created_at, t.number FROM cs_outbox o LEFT JOIN cs_tickets t ON t.id = o.ticket_id
        WHERE o.status = 'failed' ORDER BY o.seq_no DESC LIMIT 100`);
     sendJson(ctx.res, 200, {
       inboundEnabled: cfg.inbound, outboundEnabled: cfg.outbound,
       outbox: c, lastInAt: iso(st?.last_in_at), lastOutAt: iso(st?.last_out_at), lastPullAt: iso(st?.last_pull_at),
-      failed: failed.map((f) => ({ eventId: f.event_id, kind: f.kind, ticketKey: f.number ? ticketKey(f.number) : null, attempts: f.attempts, lastError: f.last_error, createdAt: iso(f.created_at) })),
+      failed: failed.map((f) => ({ eventId: f.event_id, messageId: f.message_id ?? null, kind: f.kind, ticketKey: f.number ? ticketKey(f.number) : null, attempts: f.attempts, lastError: f.last_error, createdAt: iso(f.created_at) })),
     });
   }
   async function retry(ctx, eventId) {
