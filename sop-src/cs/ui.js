@@ -556,7 +556,7 @@ var CSUI = (function () {
     function renderHead() {
       var d = S.tk.data; var t = d.ticket;
       setHTML($('[data-r="tk-head"]', root), html`<div class="cs-tk-head"><h1 tabindex="-1">${t.subject || '(no subject)'}</h1>
-        <div class="pills"><span class="t-key">${t.key}</span>${statusPill(t.status)}${priPill(t.priority)}${slaChip(t)}
+        <div class="pills"><span class="t-key">${t.key}</span>${statusPill(t.status)}${priPill(t.priority)}${L.slaChip(t, Date.now()).text ? slaChip(t) : ''}
           ${t.topic ? html`<span class="chip">${L.TOPIC[t.topic] || t.topic}</span>` : ''}${t.queue ? html`<span class="chip"><span class="st">Queue</span> ${t.queue.name}</span>` : ''}
           ${t.followUpOf ? html`<span class="chip">Follow-up</span>` : ''}${t.duplicateOf ? html`<span class="chip">Duplicate</span>` : ''}
           ${t.csat ? html`<span class="pill ${raw(t.csat.rating === 'good' ? 'pass' : 'fail')}">CSAT ${t.csat.rating === 'good' ? 'Good' : 'Bad'}</span>` : ''}</div>

@@ -27,6 +27,10 @@ test('the old address shows a moved notice and serves no app or data', async () 
   assert.match(page.body, /href="https:\/\/support\.example\.test\/"/);
   const admin = await raw('GET', '/admin', 'old-host.example.test');
   assert.match(admin.body, /href="https:\/\/support\.example\.test\/admin"/);
+  const support = await raw('GET', '/support/tickets/CS-0042', 'old-host.example.test');
+  assert.equal(support.status, 410);
+  assert.match(support.body, /href="https:\/\/support\.example\.test\/"/);
+  assert.match((await raw('GET', '/support', 'old-host.example.test')).body, /href="https:\/\/support\.example\.test\/support"/);
   const api = await raw('POST', '/api/auth/login', 'OLD-HOST.example.test', { 'Content-Type': 'application/json', 'X-Requested-With': 'sop', Origin: 'https://old-host.example.test' });
   assert.equal(api.status, 410);
   assert.equal(JSON.parse(api.body).error, 'moved');

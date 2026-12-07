@@ -41,9 +41,10 @@
 .cs-filters .search { flex: 2 1 260px; }
 .cs-dates { display: flex; align-items: center; gap: 6px; flex: 2 1 300px !important; }
 .cs-sk { height: 44px; margin: 12px 18px; border-radius: 8px; background: var(--fill); }
-.cs-table-card { overflow-x: auto; }
+.cs-table-card { overflow-x: auto; position: relative; }
 .cs-table { min-width: 860px; }
 .cs-table td { font-size: 14px; }
+.cs-table small.cs-sub { display: block; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-cb { width: 36px; }
 .cs-cb input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
 .cs-subj { min-width: 220px; }
