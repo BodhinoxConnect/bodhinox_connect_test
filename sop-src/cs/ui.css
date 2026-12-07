@@ -198,6 +198,7 @@ dialog.cs-dlg::backdrop { background: var(--scrim); }
 .cs-dlg-bar h2 { flex: 1; }
 .cs-dlg-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 .cs-dlg-body textarea { min-height: 80px; }
+.cs-copy-box { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; min-height: 240px; width: 100%; resize: vertical; }
 .cs-dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--hairline); }
 .cs-pick { display: flex; flex-direction: column; border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; background: var(--surface); }
 .cs-pick-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; min-height: 56px; }
