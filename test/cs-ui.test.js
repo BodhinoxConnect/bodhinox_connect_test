@@ -180,3 +180,98 @@ test('the QR encoder draws a well-formed symbol and grows with the text', () => 
   assert.match(svg, /^<svg[^>]*role="img"[^>]*aria-label="Scan &lt;me&gt;"/);
   assert.doesNotMatch(svg, /secret=/);
 });
+
+// ---------- Annotation location and "Copy for Claude" ----------
+const RICH_NOTE = {
+  id: 'a2', path: '/inbox/123', element: { tag: 'button', role: 'button', label: 'Add tag' }, note: 'Nothing happens', selector: '#add-tag',
+  screenshot_id: 'f1', captured_at: '2026-12-07T10:00:00.000Z',
+  location: {
+    area: 'inbox.contact-sidebar.tags', crumbs: ['Bodhinox Connect', 'Inbox', 'Contact sidebar', 'Tags'],
+    files: ['src/components/inbox/tags.tsx', 'src/app/(app)/inbox/[id]/page.tsx'], route: '/inbox/[id]', query: { tab: 'details' }, tab: 'Details', dialog: 'Add tag',
+  },
+  locator: { testid: 'add-tag', areaPath: 'div:nth-of-type(2) > button:nth-of-type(1)', role: 'button', name: 'Add tag' },
+  page: { build: 'abcdef1', theme: 'dark', locale: 'en', device: 'desktop', role: 'owner' },
+  errors: [
+    { type: 'network', at: '2026-12-07T09:58:00.000Z', method: 'POST', route: '/api/contacts/[id]/tags', status: 500 },
+    { type: 'console', at: '2026-12-07T09:58:01.000Z', name: 'TypeError', source: 'src/components/inbox/tags.tsx:120' },
+  ],
+  report: { kind: 'bug', did: 'Adding a tag', expected: 'The tag shows', happened: 'Spinner forever' },
+};
+const ticketData = () => ({
+  ticket: { key: 'CS-0042', subject: 'Tags do not save', topic: 'broken', priority: 'high', status: 'open' },
+  context: { path: '/inbox/123', build: 'ffff000' },
+  requester: { name: 'Priya Shah', email: 'priya@customer.test', role: 'admin' },
+  workspace: { name: 'Acme Foods', plan: 'growth' },
+  messages: [
+    { id: 'm1', kind: 'khaga', body: 'Have you tried reloading?', occurredAt: '2026-12-07T09:59:00.000Z', attachments: [] },
+    { id: 'm2', kind: 'customer', body: 'Yes.\nStill broken.', occurredAt: '2026-12-07T10:00:00.000Z', annotations: [RICH_NOTE, { id: 'a3', path: '/settings?x=1', element: { tag: 'a' }, note: 'Old style note' }],
+      attachments: [{ id: 'f1', kind: 'screenshot', name: 's.webp', mime: 'image/webp', size: 10 }] },
+    { id: 'm3', kind: 'internal', body: 'SECRET internal: looks like the tags API', occurredAt: '2026-12-07T10:05:00.000Z', annotations: [RICH_NOTE], attachments: [] },
+    { id: 'm4', kind: 'public', body: 'We are looking into it.', occurredAt: '2026-12-07T10:06:00.000Z', attachments: [] },
+    { id: 'm5', kind: 'system', body: 'Status changed', occurredAt: '2026-12-07T10:07:00.000Z' },
+  ],
+  attachments: [],
+});
+
+test('annotation location fields are normalised; old notes get empty ones', () => {
+  const [a, b] = L.annotationsOf({ annotations: [RICH_NOTE, { id: 'x', location: 'bad', errors: [null, 5, { type: 'log' }] }] });
+  assert.equal(L.crumbsText(a.loc), 'Bodhinox Connect › Inbox › Contact sidebar › Tags');
+  assert.equal(L.queryText(a.loc), '?tab=details');
+  assert.deepEqual(a.loc.files, RICH_NOTE.location.files);
+  assert.equal(L.errorText(a.loc.errors[0]), 'POST /api/contacts/[id]/tags → 500');
+  assert.equal(L.errorText(a.loc.errors[1]), 'TypeError @ src/components/inbox/tags.tsx:120');
+  assert.equal(L.pageText(a.loc.page), 'desktop/dark/en');
+  assert.equal(L.hasLocation(a), true);
+  assert.equal(L.hasLocation(b), false);
+  assert.deepEqual(b.loc.crumbs, []);
+  assert.deepEqual(b.loc.errors, []);
+  assert.equal(L.errorText({ type: 'network' }), 'GET / → ?');
+  assert.equal(b.loc.report.kind, '');
+  assert.equal(L.REPORT_KIND.bug, 'Bug');
+});
+
+test('notesOf numbers notes in thread order and skips internal and system messages', () => {
+  const n = L.notesOf(ticketData().messages);
+  assert.deepEqual(n.map((x) => [x.n, x.a.id]), [[1, 'a2'], [2, 'a3']]);
+});
+
+test('Copy for Claude: the brief follows the shared format', () => {
+  const md = L.buildBrief(ticketData(), { origin: 'https://support.example.test' });
+  const lines = md.split('\n');
+  assert.equal(lines[0], '# CS-0042 · Tags do not save   (bug · High · Open)');
+  assert.equal(lines[1], 'Workspace: Acme Foods (growth) · Requester role: owner · Build: abcdef1 · desktop/dark/en');
+  assert.ok(md.includes('## Note 1: Bodhinox Connect › Inbox › Contact sidebar › Tags\n'));
+  assert.ok(md.includes('- Area: `inbox.contact-sidebar.tags` · Files: `src/components/inbox/tags.tsx`, `src/app/(app)/inbox/[id]/page.tsx`\n'));
+  assert.ok(md.includes('- Route: `/inbox/[id]` ?tab=details · Tab: Details · Dialog: Add tag\n'));
+  assert.ok(md.includes('- Element: button "Add tag" · testid `add-tag` · path `div:nth-of-type(2) > button:nth-of-type(1)` (fallback selector `#add-tag`)\n'));
+  assert.ok(md.includes('- Did: Adding a tag / Expected: The tag shows / Happened: Spinner forever\n'));
+  assert.ok(md.includes('- Errors (last 5 min): `POST /api/contacts/[id]/tags → 500` at 09:58:00 UTC; `TypeError` at `src/components/inbox/tags.tsx:120`\n'));
+  assert.ok(md.includes('- Screenshot: https://support.example.test/api/cs/attachments/f1\n'));
+  assert.ok(md.includes('## Note 2: Old style note') || md.includes('## Note 2: /settings'));
+  assert.ok(md.includes('- Route: `/settings`'), 'an old note falls back to its page path, without the query');
+  const thread = md.slice(md.indexOf('## Customer messages'));
+  assert.deepEqual(thread.split('\n').filter((l) => l.startsWith('- **')).map((l) => l.slice(0, 14)), ['- **Khaga** 20', '- **Customer**', '- **Support** ']);
+  assert.ok(thread.includes('Yes.\n  Still broken.'));
+});
+
+test('Copy for Claude: internal notes, requester name and email never appear', () => {
+  const md = L.buildBrief(ticketData(), { origin: '' });
+  assert.equal(md.includes('SECRET internal'), false);
+  assert.equal(md.includes('Priya'), false);
+  assert.equal(md.includes('priya@customer.test'), false);
+  assert.equal((md.match(/## Note /g) || []).length, 2, 'the internal message\'s annotations are not notes');
+});
+
+test('Copy for Claude: one note only, and missing fields handled', () => {
+  const one = L.buildBrief(ticketData(), { note: 2 });
+  assert.equal((one.match(/## Note /g) || []).length, 1);
+  assert.ok(one.includes('## Note 2: '));
+  const bare = L.buildBrief({ ticket: { key: 'CS-0001', topic: 'idea', priority: 'normal', status: 'new' }, messages: [] });
+  assert.equal(bare.split('\n')[0], '# CS-0001 · (no subject)   (idea · Normal · New)');
+  assert.equal(bare.split('\n')[1], 'Workspace: unknown · Requester role: unknown · Build: unknown');
+  assert.ok(bare.includes('## Customer messages\n(none)'));
+  assert.doesNotThrow(() => L.buildBrief(null));
+  // Backticks in values cannot break out of code spans.
+  const tick = ticketData(); tick.messages[1].annotations = [{ ...RICH_NOTE, location: { ...RICH_NOTE.location, area: 'a`b' } }];
+  assert.ok(L.buildBrief(tick).includes("Area: `a'b`"));
+});

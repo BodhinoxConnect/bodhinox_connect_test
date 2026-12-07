@@ -105,6 +105,29 @@ requester email; anything else → subject and full-text over the messages.
 }
 ```
 
+`annotations` are the member's page notes as stored from the link: the original fields plus, when chat sent them, the
+cleaned `location`, `locator`, `page`, `errors` and `report` objects (docs/support-link-v1.md, "Annotation location
+fields"). The ticket page shows them in each note's Location block. **Copy for Claude** (ticket header, and per note)
+builds a markdown brief in the browser from this response (`CSL.buildBrief`); it holds no requester name or email and
+never internal notes:
+
+```
+# CS-0042 · <subject>   (bug|idea|question · priority · status)
+Workspace: <name> (<plan>) · Requester role: <role> · Build: <sha> · <device>/<theme>/<locale>
+## Note 1: <crumbs joined with " › ">
+- Area: `<area>` · Files: `<file>`, `<file>`
+- Route: `<route>` ?<query k=v> · Tab: <tab> · Dialog: <dialog>
+- Element: <role> "<name>" · testid `<testid>` · path `<areaPath>` (fallback selector `<selector>`)
+- Note: <the member's note text, when there is one>
+- Did: … / Expected: … / Happened: …
+- Errors (last 5 min): `POST /api/contacts/[id]/tags → 500` at …; `TypeError` at `src/...:120`
+- Screenshot: <this ticket's attachment URL>
+## Customer messages
+<public thread, oldest first: customer, Khaga and public replies; internal notes excluded>
+```
+
+Lines with nothing to show are left out.
+
 Messages are ordered by when they were written (`occurredAt`). A public reply shows **Not delivered · Retry** when
 `delivery` is `failed`; Retry posts `/api/cs/link/outbox/:eventId/retry` with the `undelivered` entry whose `messageId` is that reply's id.
 `messageId` is the cs message an outbox event carries (`null` for events such as status changes, which get a Retry

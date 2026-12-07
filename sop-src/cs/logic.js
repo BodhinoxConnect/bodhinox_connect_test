@@ -115,11 +115,13 @@ var CSL = (function () {
       var el = x.element && typeof x.element === 'object' ? x.element : {};
       return {
         id: String(x.id || ''), path: safePath(x.path), chip: elementChip(el),
+        role: typeof el.role === 'string' ? el.role.replace(/[^a-z-]/gi, '').slice(0, 30) : '',
         label: typeof el.label === 'string' ? el.label.slice(0, 120) : '',
         note: typeof x.note === 'string' ? x.note : '', selector: typeof x.selector === 'string' ? x.selector.slice(0, 300) : '',
         viewport: x.viewport && typeof x.viewport === 'object' ? x.viewport : null,
         screenshotId: typeof x.screenshot_id === 'string' && x.screenshot_id ? x.screenshot_id : (typeof x.screenshotId === 'string' ? x.screenshotId : ''),
-        capturedAt: typeof x.captured_at === 'string' ? x.captured_at : (typeof x.capturedAt === 'string' ? x.capturedAt : '')
+        capturedAt: typeof x.captured_at === 'string' ? x.captured_at : (typeof x.capturedAt === 'string' ? x.capturedAt : ''),
+        loc: locationOf(x)
       };
     });
   }
@@ -127,6 +129,130 @@ var CSL = (function () {
     if (!v) return '';
     var w = Number(v.w !== undefined ? v.w : v.width); var h = Number(v.h !== undefined ? v.h : v.height);
     return w && h ? w + ' × ' + h : '';
+  }
+
+  // The location fields of a note (support-link/v1, cleaned by the server; re-checked here so an odd
+  // stored value never breaks the page). Missing parts come back empty.
+  function strOr(v, max) { return typeof v === 'string' && v ? v.slice(0, max) : ''; }
+  function strList(v, n, max) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string' && x; }).slice(0, n).map(function (x) { return x.slice(0, max); }) : []; }
+  function objOr(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+  function locationOf(x) {
+    var l = objOr(x.location); var k = objOr(x.locator); var p = objOr(x.page); var r = objOr(x.report);
+    var q = objOr(l.query); var query = [];
+    Object.keys(q).slice(0, 6).forEach(function (key) { if (typeof q[key] === 'string' && q[key]) query.push([key.slice(0, 20), q[key].slice(0, 40)]); });
+    var errors = (Array.isArray(x.errors) ? x.errors : []).filter(function (e) { return e && (e.type === 'network' || e.type === 'console'); }).slice(-10).map(function (e) {
+      return e.type === 'network'
+        ? { type: 'network', at: strOr(e.at, 40), method: strOr(e.method, 10), route: strOr(e.route, 160), status: Number.isInteger(e.status) ? e.status : null }
+        : { type: 'console', at: strOr(e.at, 40), name: strOr(e.name, 60) || 'Error', source: strOr(e.source, 160) };
+    });
+    return {
+      area: strOr(l.area, 80), crumbs: strList(l.crumbs, 8, 60), files: strList(l.files, 5, 160), route: strOr(l.route, 160), query: query,
+      tab: strOr(l.tab, 60), dialog: strOr(l.dialog, 80),
+      locator: { testid: strOr(k.testid, 80), areaPath: strOr(k.areaPath, 300), role: strOr(k.role, 30), name: strOr(k.name, 80) },
+      page: { build: strOr(p.build, 40), theme: strOr(p.theme, 10), locale: strOr(p.locale, 10), device: strOr(p.device, 10), role: strOr(p.role, 20) },
+      errors: errors,
+      report: { kind: REPORT_KIND[r.kind] ? r.kind : '', did: strOr(r.did, 500), expected: strOr(r.expected, 500), happened: strOr(r.happened, 500) }
+    };
+  }
+  var REPORT_KIND = { bug: 'Bug', idea: 'Idea', question: 'Question' };
+  function hasLocation(a) {
+    var l = a && a.loc; if (!l) return false;
+    return !!(l.area || l.crumbs.length || l.files.length || l.route || l.tab || l.dialog || l.errors.length || l.report.kind || l.report.did || l.report.expected || l.report.happened ||
+      l.locator.testid || l.locator.areaPath || l.locator.name || l.page.build || l.page.device);
+  }
+  function crumbsText(l) { return l && l.crumbs ? l.crumbs.join(' › ') : ''; }
+  function queryText(l) { return l && l.query && l.query.length ? '?' + l.query.map(function (kv) { return kv[0] + '=' + kv[1]; }).join('&') : ''; }
+  // "POST /api/contacts/[id]/tags → 500" or "TypeError @ src/app/page.tsx:120".
+  function errorText(e) {
+    if (!e) return '';
+    if (e.type === 'network') return (e.method || 'GET') + ' ' + (e.route || '/') + ' → ' + (e.status === null || e.status === undefined ? '?' : e.status);
+    return (e.name || 'Error') + (e.source ? ' @ ' + e.source : '');
+  }
+  function timeOfDay(iso) { var m = /T(\d{2}:\d{2}:\d{2})/.exec(String(iso || '')); return m ? m[1] + ' UTC' : ''; }
+  function pageText(pg) { return pg ? [pg.device, pg.theme, pg.locale].filter(Boolean).join('/') : ''; }
+
+  // Every note on the ticket in thread order, numbered from 1. Internal notes never carry annotations,
+  // and only customer-visible messages are read.
+  function notesOf(messages) {
+    var out = [];
+    (messages || []).forEach(function (m) {
+      if (!m || m.kind === 'internal' || m.kind === 'system') return;
+      annotationsOf(m).forEach(function (a) { out.push({ n: out.length + 1, message: m, a: a }); });
+    });
+    return out;
+  }
+
+  // "Copy for Claude": a markdown brief of the ticket (docs/support-link-v1.md, "Copy for Claude").
+  // d = GET /api/cs/tickets/:key; opts.origin makes the screenshot links absolute; opts.note (1-based)
+  // limits the notes to one. No requester name or email; internal notes are never included.
+  var TOPIC_KIND = { broken: 'bug', idea: 'idea', question: 'question', billing: 'billing' };
+  function md(s) { return String(s === null || s === undefined ? '' : s).replace(/`/g, "'").replace(/[\r\n]+/g, ' ').trim(); }
+  function buildBrief(d, opts) {
+    opts = opts || {};
+    var t = (d && d.ticket) || {}; var ws = d && d.workspace; var rq = d && d.requester; var ctx = (d && d.context) || {};
+    var notes = notesOf(d && d.messages);
+    var firstReport = notes.filter(function (x) { return x.a.loc.report.kind; })[0];
+    var firstPage = notes.filter(function (x) { return x.a.loc.page.build || x.a.loc.page.device; })[0];
+    var kind = firstReport ? firstReport.a.loc.report.kind : (TOPIC_KIND[t.topic] || t.topic || 'question');
+    var pg = firstPage ? firstPage.a.loc.page : {};
+    var lines = [];
+    lines.push('# ' + md(t.key) + ' · ' + (md(t.subject) || '(no subject)') + '   (' + [kind, PRIORITY[t.priority] || t.priority, STATUS[t.status] || t.status].filter(Boolean).map(md).join(' · ') + ')');
+    var meta = [];
+    meta.push('Workspace: ' + (ws && ws.name ? md(ws.name) + (ws.plan ? ' (' + md(ws.plan) + ')' : '') : 'unknown'));
+    meta.push('Requester role: ' + md(pg.role || (rq && rq.role) || 'unknown'));
+    meta.push('Build: ' + md(pg.build || ctx.build || 'unknown'));
+    var dev = pageText(pg); if (dev) meta.push(md(dev));
+    lines.push(meta.join(' · '));
+    var files = {};
+    ((d && d.messages) || []).forEach(function (m) { (m.attachments || []).forEach(function (f) { files[f.id] = f; }); });
+    ((d && d.attachments) || []).forEach(function (f) { files[f.id] = f; });
+    notes.filter(function (x) { return !opts.note || x.n === opts.note; }).forEach(function (x) {
+      var a = x.a; var l = a.loc;
+      lines.push('');
+      lines.push('## Note ' + x.n + ': ' + (md(crumbsText(l)) || md(a.label) || md(a.path) || 'Page note'));
+      var bits = [];
+      if (l.area) bits.push('Area: `' + md(l.area) + '`');
+      if (l.files.length) bits.push('Files: ' + l.files.map(function (f) { return '`' + md(f) + '`'; }).join(', '));
+      if (bits.length) lines.push('- ' + bits.join(' · '));
+      bits = [];
+      var route = l.route || a.path;
+      if (route) bits.push('Route: `' + md(route) + '`' + (l.query.length ? ' ' + md(queryText(l)) : ''));
+      if (l.tab) bits.push('Tab: ' + md(l.tab));
+      if (l.dialog) bits.push('Dialog: ' + md(l.dialog));
+      if (bits.length) lines.push('- ' + bits.join(' · '));
+      var k = l.locator; var role = k.role || a.role || ''; var name = k.name || a.label;
+      var el = [];
+      if (role || name) el.push(md([role, name ? '"' + md(name) + '"' : ''].filter(Boolean).join(' ')));
+      if (k.testid) el.push('testid `' + md(k.testid) + '`');
+      if (k.areaPath) el.push('path `' + md(k.areaPath) + '`');
+      var elLine = el.join(' · ');
+      if (a.selector) elLine += (elLine ? ' ' : '') + '(fallback selector `' + md(a.selector) + '`)';
+      if (elLine) lines.push('- Element: ' + elLine);
+      if (a.note) lines.push('- Note: ' + md(a.note));
+      var r = l.report; var rep = [];
+      if (r.did) rep.push('Did: ' + md(r.did));
+      if (r.expected) rep.push('Expected: ' + md(r.expected));
+      if (r.happened) rep.push('Happened: ' + md(r.happened));
+      if (rep.length) lines.push('- ' + rep.join(' / '));
+      if (l.errors.length) {
+        lines.push('- Errors (last 5 min): ' + l.errors.map(function (e) {
+          if (e.type === 'network') return '`' + md(errorText(e)) + '`' + (timeOfDay(e.at) ? ' at ' + timeOfDay(e.at) : '');
+          return '`' + md(e.name) + '`' + (e.source ? ' at `' + md(e.source) + '`' : (timeOfDay(e.at) ? ' at ' + timeOfDay(e.at) : ''));
+        }).join('; '));
+      }
+      if (a.screenshotId && files[a.screenshotId]) lines.push('- Screenshot: ' + (opts.origin || '') + attachmentUrl(a.screenshotId));
+    });
+    lines.push('');
+    lines.push('## Customer messages');
+    var thread = ((d && d.messages) || []).filter(function (m) { return m && (m.kind === 'customer' || m.kind === 'khaga' || m.kind === 'public'); })
+      .slice().sort(function (x, y) { return String(x.occurredAt || '').localeCompare(String(y.occurredAt || '')); });
+    if (!thread.length) lines.push('(none)');
+    thread.forEach(function (m) {
+      var who = m.kind === 'customer' ? 'Customer' : m.kind === 'khaga' ? 'Khaga' : 'Support';
+      var body = String(m.body || '').replace(/\r\n?/g, '\n').trim();
+      lines.push('- **' + who + '** ' + (m.occurredAt || '') + ': ' + (body ? body.replace(/\n/g, '\n  ') : '(no text)'));
+    });
+    return lines.join('\n') + '\n';
   }
 
   function firstName(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
@@ -280,6 +406,8 @@ var CSL = (function () {
     statusChoices: statusChoices, canWork: canWork, canTake: canTake, canReassign: canReassign, canAssign: canAssign,
     conflictText: conflictText, parseTags: parseTags, groupKey: groupKey, codeOk: codeOk, recoveryText: recoveryText,
     undeliveredFor: undeliveredFor, normKey: normKey, routeOf: routeOf, ticketHash: ticketHash, listHash: listHash,
-    tabTitle: tabTitle, badgeCount: badgeCount, authorOf: authorOf, pad: pad
+    tabTitle: tabTitle, badgeCount: badgeCount, authorOf: authorOf, pad: pad,
+    REPORT_KIND: REPORT_KIND, hasLocation: hasLocation, crumbsText: crumbsText, queryText: queryText, errorText: errorText,
+    pageText: pageText, notesOf: notesOf, buildBrief: buildBrief
   };
 })();

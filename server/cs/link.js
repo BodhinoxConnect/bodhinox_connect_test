@@ -7,6 +7,7 @@ import { withTx } from '../db.js';
 import { HttpError, sendJson } from '../http.js';
 import { addEvent, enqueue, parseKey, QUEUE_BY_TOPIC, setStatus, ticketKey, TOPICS, UUID_RE } from './core.js';
 import { BREACHING_SQL, customerMessaged, startClock } from './sla.js';
+import { cleanAnnotation, MAX_ANNOTATIONS_BYTES } from './annotations.js';
 
 export const SIGNATURE_HEADER = 'X-Khaga-Link-Signature';
 export const TOLERANCE_SECONDS = 300;
@@ -133,8 +134,10 @@ function parseMessage(m, kinds = ['customer', 'khaga']) {
   if (!isObj(m)) throw invalid();
   const id = uuid(m.id);
   if (!kinds.includes(m.kind ?? 'customer')) throw invalid();
-  const annotations = m.annotations ?? [];
-  if (!Array.isArray(annotations) || annotations.length > 20 || !annotations.every(isObj)) throw invalid();
+  const given = m.annotations ?? [];
+  if (!Array.isArray(given) || given.length > 20 || !given.every(isObj)) throw invalid();
+  const annotations = given.map(cleanAnnotation);
+  if (Buffer.byteLength(JSON.stringify(annotations)) > MAX_ANNOTATIONS_BYTES) throw invalid();
   const attachments = m.attachments ?? [];
   if (!Array.isArray(attachments) || attachments.length > 5) throw invalid();
   return {
