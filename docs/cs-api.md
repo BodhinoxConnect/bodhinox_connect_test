@@ -1,0 +1,111 @@
+# Customer support API (`/api/cs/*`)
+
+The staff API behind the `/support` team page and the admin **Customer tickets** module. Separate from
+the internal testing tickets (`/api/tickets`, `/api/admin/tickets`): own tables (`cs_*`), routes and grant.
+
+## Access
+
+| Rule | Result |
+| --- | --- |
+| Not signed in | 401 `unauthorized` |
+| Signed in, no active `cs_agents` row | **404** `not_found` (the page does not exist for them) |
+| Agent without MFA set up | 403 `mfa_required` `{ enrolled: false }` → enrol |
+| Agent whose session has no MFA check in the last 12 h (or idle 12 h) | 403 `mfa_required` `{ enrolled: true }` → verify |
+| Role too low | 403 `forbidden` |
+| Non-GET without `X-Requested-With: sop` or from another Origin | 403 `forbidden_origin` (same as the rest of `/api`) |
+
+`GET /api/cs/me`, `PATCH`-free MFA routes and `POST /api/cs/mfa/*` need the agent row but not a fresh MFA check.
+The super admin (`SUPER_ADMIN_EMAIL`) becomes a cs admin on first use. Sign-out ends every session of a support member.
+
+Roles: `agent` (works tickets assigned to them, takes unassigned ones from their queues, reassigns their own),
+`lead` (+ every ticket, assign, priority/queue, macros, SLA, close), `admin` (+ agents, link health).
+
+Errors are `{ error, message, ...extra }` like the rest of the app.
+
+## Ticket shape (list rows and `ticket` in responses)
+
+```json
+{
+  "id": "uuid", "key": "CS-0042", "number": 42, "subject": "…", "topic": "question|broken|billing|idea",
+  "status": "new|open|pending|on_hold|solved|closed", "priority": "low|normal|high|urgent",
+  "queue": { "id": 1, "name": "General" } | null,
+  "assignee": { "id": "uuid", "name": "Asha Rao" } | null,
+  "requester": { "id": "chat user uuid", "name": "…", "email": "…" } | null,
+  "workspace": { "accountId": "uuid", "name": "…", "plan": "…" },
+  "tags": ["billing"], "version": 3,
+  "sla": { "dueAt": "iso" | null, "breaching": false },
+  "duplicateOf": null, "followUpOf": null, "csat": { "rating": "good|bad", "at": "iso" } | null,
+  "createdAt": "iso", "updatedAt": "iso", "assignedAt": "iso", "lastCustomerAt": "iso", "lastAgentAt": "iso",
+  "firstResponseAt": "iso", "solvedAt": "iso", "solvedBy": "uuid", "closedAt": "iso", "redacted": false
+}
+```
+
+`version` must be sent back on every state change; a stale value returns **409** `conflict`
+`{ currentVersion, updatedBy, message: "This ticket was updated by Asha. Reload it." }`.
+
+## Routes
+
+| Method and path | Who | Body / query | Response |
+| --- | --- | --- | --- |
+| GET `/api/cs/me` | agent (no MFA needed) | | `{ agent: { userId, role, displayName, away, queues: [id] }, mfa: { enrolled, fresh, recoveryLeft } }` |
+| PATCH `/api/cs/me` | agent | `{ away: bool }` | 204 |
+| POST `/api/cs/mfa/enroll` | agent, not enrolled | | `{ secret (base32), otpauthUrl }` (show as QR / text once) |
+| POST `/api/cs/mfa/confirm` | agent | `{ code: "123456" }` | `{ recoveryCodes: [10] }` (show once); session is now MFA-fresh |
+| POST `/api/cs/mfa/verify` | agent, enrolled | `{ code }` or `{ recoveryCode }` | `{ ok, recoveryLeft }`; 400 `invalid_code`; 429 after 10 tries / 15 min |
+| POST `/api/cs/mfa/recovery-codes` | agent | | `{ recoveryCodes }` (replaces the old ones) |
+| GET `/api/cs/tickets` | agent | `view`, `status` (comma list), `priority`, `queue`, `assignee` (uuid or `none`), `workspace`, `tag`, `from`, `to` (YYYY-MM-DD), `q`, `member` (for `by_member`), `cursor` | `{ view, tickets: [ticket], total, nextCursor }` (50 a page) |
+| POST `/api/cs/tickets/bulk-assign` | lead | `{ assigneeId, items: [{ key, version }] }` (≤100) | `{ results: [{ key, ok, error? }] }` |
+| GET `/api/cs/tickets/:key` | agent who can see it | | see below; writes a `view` event and tells chat (at most once per agent per 10 min) |
+| PATCH `/api/cs/tickets/:key` | lead (priority, queueId); assignee (tags) | `{ version, priority?, queueId?, tags? }` | `{ ticket }` |
+| POST `/api/cs/tickets/:key/reply` | assignee or lead | `{ body (≤4000), version, status? (open/pending/on_hold/solved) }` | 201 `{ messageId, ticket }`; a New ticket becomes Open |
+| POST `/api/cs/tickets/:key/notes` | assignee or lead | `{ body }` | 201 `{ messageId }` (internal, never sent to chat, no version) |
+| POST `/api/cs/tickets/:key/status` | assignee or lead | `{ status, version }`; agents: open, pending, on_hold, solved; leads also closed | `{ ticket }` |
+| POST `/api/cs/tickets/:key/assign` | lead (any member or `null`); agent (only themselves, unassigned ticket in their queue) | `{ assigneeId, version }` | `{ ticket }`; New → Open |
+| POST `/api/cs/tickets/:key/reassign` | assignee or lead | `{ assigneeId, reason (required, ≤500, staff-only), version }` | `{ ticket }` |
+| POST `/api/cs/tickets/:key/duplicate` | assignee or lead | `{ of: "CS-0040", version }` (same workspace) | `{ ticket }` (closed) |
+| GET `/api/cs/attachments/:id` | agent who can see the ticket | | the file, streamed from chat (`nosniff`, `CSP: default-src 'none'; sandbox`, images inline, others download); 503 `link_disabled` |
+| GET `/api/cs/macros` | agent | | `{ macros: [{ id, title, body, actions, shared, uses, updatedAt }] }` |
+| POST `/api/cs/macros` | lead | `{ title, body, actions? { status?, priority?, tags? } }` | 201 `{ macro }` |
+| PATCH / DELETE `/api/cs/macros/:id` | lead | same fields | `{ macro }` / 204 |
+| POST `/api/cs/macros/:id/render` | agent | `{ ticket: "CS-0042" }` | `{ body, actions }`; placeholders `{{requester.first_name}}`, `{{requester.name}}`, `{{agent.first_name}}`, `{{ticket.key}}`, `{{workspace.name}}` |
+| GET `/api/cs/queues` | agent | | `{ queues: [{ id, name }] }` |
+| GET / PUT `/api/cs/sla` | agent / lead | PUT `{ policies: [{ priority, firstResponseMin, nextResponseMin }] }` | `{ policies }` (new values apply to new tickets and priority changes) |
+| GET `/api/cs/agents` | agent | | `{ agents: [{ userId, displayName, role, away, queues, load: { open, breaching, solvedWeek }, (admin:) email, active, mfaEnrolled }] }` (the assign picker) |
+| POST `/api/cs/agents` | admin | `{ email (an approved SOP user), role, displayName?, queueIds? }` | 201 `{ agent }` |
+| PATCH `/api/cs/agents/:userId` | admin | `{ role?, displayName?, active?, away?, queueIds? }` | `{ agent }`; the last active admin cannot be removed (409 `last_admin`) |
+| POST `/api/cs/agents/:userId/mfa-reset` | admin | | 204 (they enrol again) |
+| GET `/api/cs/stats` | lead | `tz` | `{ newUnassigned, open, pending, onHold, breaching, solvedToday, medianFirstResponseMin7d, csat30d: { good, bad, percent }, members: [{ userId, displayName, away, open, breaching, solvedWeek }] }` |
+| GET `/api/cs/badges` | agent | | `{ unassigned, unassignedNew, mine, assignedToYouNew }` (for the badge and tab-title count; poll every 15 s) |
+| POST `/api/cs/seen` | agent | `{ scope: "unassigned" | "mine" }` | 204 (clears the "new" counts) |
+| GET `/api/cs/link/health` | admin | | `{ inboundEnabled, outboundEnabled, outbox: { pending, failed, delivered24h }, lastInAt, lastOutAt, lastPullAt, failed: [{ eventId, kind, ticketKey, attempts, lastError, createdAt }] }` |
+| POST `/api/cs/link/outbox/:eventId/retry` | admin; assignee/lead for their ticket's events | | 204 (a failed event goes back to the queue) |
+| POST `/api/cs/link/test` | admin | | `{ ok, status }` or `{ ok: false, error }` |
+
+Views: `unassigned`, `mine` (agent default), `all_open` (lead default), `pending`, `breaching` (sorted by due time),
+`solved`, `solved_by_me`, `by_member` (`member=<userId>`), `all`. Agents only ever see their own tickets, tickets they
+solved and unassigned tickets in their queues, whatever the view. `q`: `CS-0042` or `42` → that ticket; text with `@` →
+requester email; anything else → subject and full-text over the messages.
+
+## Ticket detail (`GET /api/cs/tickets/:key`)
+
+```json
+{
+  "ticket": { …ticket shape… },
+  "context": { "path": "/inbox", "browser": "Chrome 131", "os": "macOS", "viewport": "1440x900", "build": "sha", "at": "iso" },
+  "requester": { "id", "name", "email", "role" } | null,
+  "workspace": { "accountId", "name", "plan", "subStatus", "locale", "tz", "createdAt" } | null,
+  "messages": [{ "id", "kind": "customer|khaga|public|internal|system", "body", "annotations": [ … ],
+                 "occurredAt", "delivery": "pending|delivered|failed" | null,
+                 "author": { "id", "name" } | null,
+                 "attachments": [{ "id", "kind": "file|screenshot", "name", "mime", "size", "width", "height", "scanState": "not_scanned" }] }],
+  "attachments": [ …files not tied to a message… ],
+  "events": [{ "id", "kind", "at", "actor": { "id", "name" } | null, "from", "to", "fromName"?, "toName"?, "detail": { … } }],
+  "earlierTickets": [{ "key", "subject", "status", "createdAt" }],
+  "undelivered": [{ "eventId", "kind", "attempts", "lastError", "createdAt" }]
+}
+```
+
+Messages are ordered by when they were written (`occurredAt`). A public reply shows **Not delivered · Retry** when
+`delivery` is `failed`; Retry posts `/api/cs/link/outbox/:eventId/retry` with the matching `undelivered` entry.
+Event kinds: created, view, reply, note, status, priority, queue, tags, assign, reassign (`detail.reason`), duplicate,
+follow_up, customer_message, csat, redacted, retry. Event `detail` never holds message text.

@@ -222,6 +222,207 @@ ALTER TABLE results ADD COLUMN IF NOT EXISTS note_edited_at timestamptz;
 ALTER TABLE results ADD COLUMN IF NOT EXISTS note_edited_by uuid REFERENCES users(id) ON DELETE SET NULL;
 `,
   },
+  {
+    // Customer support (Khaga Support tickets, CS-0001) and agent MFA. Additive only: new cs_* tables
+    // and nullable or defaulted columns on users and sessions. Never touches tickets, ticket_events
+    // or screenshots: internal testing tickets and customer tickets stay separate. Safe to re-run.
+    id: 5,
+    sql: `
+ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_secret_enc text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS mfa_enabled_at timestamptz;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS mfa_recovery text[] NOT NULL DEFAULT '{}';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS mfa_last_step bigint;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS mfa_at timestamptz;
+
+CREATE TABLE IF NOT EXISTS cs_agents (
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  role text NOT NULL DEFAULT 'agent' CHECK (role IN ('agent', 'lead', 'admin')),
+  display_name text NOT NULL CHECK (length(display_name) BETWEEN 1 AND 80),
+  active boolean NOT NULL DEFAULT true,
+  away boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS cs_queues (
+  id serial PRIMARY KEY,
+  name text NOT NULL UNIQUE CHECK (length(name) BETWEEN 1 AND 60)
+);
+INSERT INTO cs_queues (name) VALUES ('General'), ('Billing'), ('Technical') ON CONFLICT (name) DO NOTHING;
+CREATE TABLE IF NOT EXISTS cs_agent_queues (
+  user_id uuid NOT NULL REFERENCES cs_agents(user_id) ON DELETE CASCADE,
+  queue_id int NOT NULL REFERENCES cs_queues(id) ON DELETE CASCADE,
+  PRIMARY KEY (user_id, queue_id)
+);
+CREATE TABLE IF NOT EXISTS cs_workspaces (
+  account_id uuid PRIMARY KEY,
+  name text,
+  plan text,
+  sub_status text,
+  locale text,
+  tz text,
+  chat_created_at timestamptz,
+  redacted_at timestamptz,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS cs_requesters (
+  user_id uuid PRIMARY KEY,
+  account_id uuid NOT NULL,
+  name text,
+  email text,
+  role text,
+  redacted_at timestamptz,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cs_requesters_account_idx ON cs_requesters(account_id);
+CREATE TABLE IF NOT EXISTS cs_sla_policy (
+  priority text PRIMARY KEY CHECK (priority IN ('low', 'normal', 'high', 'urgent')),
+  first_response_min int NOT NULL CHECK (first_response_min BETWEEN 1 AND 100000),
+  next_response_min int NOT NULL CHECK (next_response_min BETWEEN 1 AND 100000)
+);
+INSERT INTO cs_sla_policy (priority, first_response_min, next_response_min) VALUES
+  ('urgent', 60, 120), ('high', 240, 480), ('normal', 480, 1440), ('low', 1440, 2880)
+  ON CONFLICT (priority) DO NOTHING;
+CREATE SEQUENCE IF NOT EXISTS cs_ticket_number_seq;
+CREATE TABLE IF NOT EXISTS cs_tickets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  number int NOT NULL UNIQUE DEFAULT nextval('cs_ticket_number_seq'),
+  conversation_id uuid NOT NULL,
+  account_id uuid NOT NULL,
+  requester_id uuid,
+  subject text NOT NULL DEFAULT '' CHECK (length(subject) <= 200),
+  topic text NOT NULL DEFAULT 'question' CHECK (topic IN ('question', 'broken', 'billing', 'idea')),
+  status text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'open', 'pending', 'on_hold', 'solved', 'closed')),
+  priority text NOT NULL DEFAULT 'normal' CHECK (priority IN ('low', 'normal', 'high', 'urgent')),
+  queue_id int REFERENCES cs_queues(id) ON DELETE SET NULL,
+  assignee_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  assigned_at timestamptz,
+  tags text[] NOT NULL DEFAULT '{}',
+  duplicate_of uuid REFERENCES cs_tickets(id) ON DELETE SET NULL,
+  follow_up_of uuid REFERENCES cs_tickets(id) ON DELETE SET NULL,
+  context jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(context) = 'object'),
+  first_response_due_at timestamptz,
+  first_response_at timestamptz,
+  next_response_due_at timestamptz,
+  last_customer_at timestamptz,
+  last_agent_at timestamptz,
+  solved_at timestamptz,
+  solved_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  closed_at timestamptz,
+  csat text CHECK (csat IN ('good', 'bad')),
+  csat_comment text CHECK (length(csat_comment) <= 500),
+  csat_at timestamptz,
+  version int NOT NULL DEFAULT 1,
+  redacted_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+-- A conversation may get follow-up tickets after one closes, but at most one ticket that is not closed.
+CREATE INDEX IF NOT EXISTS cs_tickets_conversation_idx ON cs_tickets(conversation_id, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS cs_tickets_conversation_live_idx ON cs_tickets(conversation_id) WHERE status <> 'closed';
+CREATE INDEX IF NOT EXISTS cs_tickets_status_idx ON cs_tickets(status, updated_at);
+CREATE INDEX IF NOT EXISTS cs_tickets_assignee_idx ON cs_tickets(assignee_id, status);
+CREATE INDEX IF NOT EXISTS cs_tickets_queue_idx ON cs_tickets(queue_id, status);
+CREATE INDEX IF NOT EXISTS cs_tickets_account_idx ON cs_tickets(account_id);
+CREATE INDEX IF NOT EXISTS cs_tickets_requester_idx ON cs_tickets(requester_id);
+CREATE INDEX IF NOT EXISTS cs_tickets_tags_idx ON cs_tickets USING gin(tags);
+CREATE TABLE IF NOT EXISTS cs_messages (
+  id uuid PRIMARY KEY,
+  ticket_id uuid NOT NULL REFERENCES cs_tickets(id) ON DELETE CASCADE,
+  kind text NOT NULL CHECK (kind IN ('customer', 'khaga', 'public', 'internal', 'system')),
+  requester_id uuid,
+  agent_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  body text NOT NULL DEFAULT '' CHECK (length(body) <= 4000),
+  annotations jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(annotations) = 'array'),
+  occurred_at timestamptz NOT NULL DEFAULT now(),
+  received_at timestamptz NOT NULL DEFAULT now(),
+  delivery text CHECK (delivery IN ('pending', 'delivered', 'failed')),
+  tsv tsvector GENERATED ALWAYS AS (to_tsvector('simple'::regconfig, body)) STORED
+);
+CREATE INDEX IF NOT EXISTS cs_messages_ticket_idx ON cs_messages(ticket_id, occurred_at);
+CREATE INDEX IF NOT EXISTS cs_messages_tsv_idx ON cs_messages USING gin(tsv);
+CREATE TABLE IF NOT EXISTS cs_attachments (
+  id uuid PRIMARY KEY,
+  ticket_id uuid NOT NULL REFERENCES cs_tickets(id) ON DELETE CASCADE,
+  message_id uuid REFERENCES cs_messages(id) ON DELETE CASCADE,
+  kind text NOT NULL DEFAULT 'file' CHECK (kind IN ('file', 'screenshot')),
+  name text NOT NULL CHECK (length(name) BETWEEN 1 AND 255),
+  mime text NOT NULL CHECK (length(mime) BETWEEN 1 AND 100),
+  size bigint NOT NULL CHECK (size >= 0),
+  width int,
+  height int,
+  scan_state text NOT NULL DEFAULT 'not_scanned' CHECK (scan_state IN ('not_scanned', 'clean', 'infected'))
+);
+CREATE INDEX IF NOT EXISTS cs_attachments_ticket_idx ON cs_attachments(ticket_id);
+CREATE TABLE IF NOT EXISTS cs_macros (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL CHECK (length(title) BETWEEN 1 AND 100),
+  body text NOT NULL DEFAULT '' CHECK (length(body) <= 4000),
+  actions jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(actions) = 'object'),
+  shared boolean NOT NULL DEFAULT true,
+  owner_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  uses int NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+-- Audit of every view and action. detail never holds message text (a reassign reason is staff-only).
+CREATE TABLE IF NOT EXISTS cs_events (
+  id bigserial PRIMARY KEY,
+  ticket_id uuid REFERENCES cs_tickets(id) ON DELETE CASCADE,
+  actor_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  kind text NOT NULL CHECK (kind IN ('created', 'view', 'reply', 'note', 'status', 'priority', 'queue', 'tags',
+    'assign', 'reassign', 'duplicate', 'follow_up', 'customer_message', 'csat', 'redacted', 'retry', 'agent')),
+  from_value text,
+  to_value text,
+  detail jsonb NOT NULL DEFAULT '{}'::jsonb,
+  at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cs_events_ticket_idx ON cs_events(ticket_id, at);
+CREATE INDEX IF NOT EXISTS cs_events_at_idx ON cs_events(at);
+CREATE TABLE IF NOT EXISTS cs_link_receipts (
+  event_id uuid PRIMARY KEY,
+  kind text NOT NULL,
+  received_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cs_link_receipts_at_idx ON cs_link_receipts(received_at);
+CREATE TABLE IF NOT EXISTS cs_outbox (
+  event_id uuid PRIMARY KEY,
+  seq_no bigserial UNIQUE,
+  ticket_id uuid REFERENCES cs_tickets(id) ON DELETE SET NULL,
+  account_id uuid,
+  message_id uuid,
+  kind text NOT NULL,
+  payload jsonb NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'delivered', 'failed', 'cancelled')),
+  attempts int NOT NULL DEFAULT 0,
+  next_attempt_at timestamptz NOT NULL DEFAULT now(),
+  last_error text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  delivered_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS cs_outbox_due_idx ON cs_outbox(status, next_attempt_at);
+CREATE INDEX IF NOT EXISTS cs_outbox_ticket_idx ON cs_outbox(ticket_id, seq_no);
+CREATE TABLE IF NOT EXISTS cs_link_state (
+  id int PRIMARY KEY CHECK (id = 1),
+  changes_cursor text,
+  last_in_at timestamptz,
+  last_out_at timestamptz,
+  last_pull_at timestamptz
+);
+INSERT INTO cs_link_state (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+-- Per-conversation link sequence numbers, one per direction (gap detection).
+CREATE TABLE IF NOT EXISTS cs_link_seq (
+  conversation_id uuid PRIMARY KEY,
+  in_seq bigint NOT NULL DEFAULT 0,
+  out_seq bigint NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS cs_seen (
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  scope text NOT NULL CHECK (scope IN ('unassigned', 'mine')),
+  seen_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, scope)
+);
+`,
+  },
 ];
 export { MIGRATIONS };
 
