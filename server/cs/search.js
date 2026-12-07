@@ -34,24 +34,26 @@ export function buildList(sp, actor) {
   const where = [];
   const params = [];
   const p = (v) => { params.push(v); return `$${params.length}`; };
-  const me = p(actor.userId);
-  if (!actor.lead) where.push(AGENT_VISIBLE_SQL(me));
+  // Parameters are added only when used: Postgres refuses unused ones.
+  let meP = null;
+  const me = () => (meP ??= p(actor.userId));
+  if (!actor.lead) where.push(AGENT_VISIBLE_SQL(me()));
 
   const view = sp.get('view') || (actor.lead ? 'all_open' : 'mine');
   if (!VIEWS.includes(view)) throw bad('Unknown view.', 'invalid_view');
-  const open = `t.status = ANY(${p(OPEN_STATUSES)})`;
+  const open = () => `t.status = ANY(${p(OPEN_STATUSES)})`;
   let order = 't.updated_at DESC, t.number DESC';
-  if (view === 'unassigned') where.push('t.assignee_id IS NULL', open);
-  else if (view === 'mine') where.push(`t.assignee_id = ${me}`, open);
-  else if (view === 'all_open') where.push(open);
+  if (view === 'unassigned') where.push('t.assignee_id IS NULL', open());
+  else if (view === 'mine') where.push(`t.assignee_id = ${me()}`, open());
+  else if (view === 'all_open') where.push(open());
   else if (view === 'pending') where.push(`t.status = 'pending'`);
   else if (view === 'breaching') { where.push(BREACHING_SQL('t')); order = `${SLA_DUE_SQL('t')} ASC, t.number`; }
   else if (view === 'solved') where.push(`t.status IN ('solved', 'closed')`);
-  else if (view === 'solved_by_me') where.push(`t.solved_by = ${me}`, `t.status IN ('solved', 'closed')`);
+  else if (view === 'solved_by_me') where.push(`t.solved_by = ${me()}`, `t.status IN ('solved', 'closed')`);
   else if (view === 'by_member') {
     const m = sp.get('member') || '';
     if (!UUID_RE.test(m)) throw bad('Choose a member.', 'member_required');
-    where.push(`t.assignee_id = ${p(m)}`, open);
+    where.push(`t.assignee_id = ${p(m)}`, open());
   }
 
   const status = sp.get('status');
@@ -95,7 +97,7 @@ export function buildList(sp, actor) {
     else {
       const like = p(`%${term.replace(/[\\%_]/g, '\\$&')}%`);
       const tsq = p(term);
-      where.push(`(t.subject ILIKE ${like} OR EXISTS (SELECT 1 FROM cs_messages m WHERE m.ticket_id = t.id
+      where.push(`(t.subject ILIKE ${like} OR rq.email ILIKE ${like} OR EXISTS (SELECT 1 FROM cs_messages m WHERE m.ticket_id = t.id
         AND m.tsv @@ websearch_to_tsquery('simple', ${tsq})))`);
     }
   }
