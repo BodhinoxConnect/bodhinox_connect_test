@@ -245,9 +245,27 @@ var CSUI = (function () {
       var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     }
+    // Copy: the selection copy runs inside the click, so it works where the Clipboard API is refused
+    // (embedded browsers, clipboard-write denied). Then the Clipboard API; then a box with the text
+    // selected for Ctrl+C.
+    function copyBySelection(text) {
+      var host = dlg.open ? dlg : (lb.open ? lb : document.body);
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none';
+      host.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove(); return ok;
+    }
+    function copyBox(text) {
+      openDlg({ kind: 'copy' }, html`<form method="dialog" class="cs-dlg-form"><div class="cs-dlg-bar"><h2 id="cs-dlg-h">Copy this text</h2><button type="button" class="icon-btn" data-cs="dlg-close" aria-label="Close">${IC.close}</button></div>
+        <div class="cs-dlg-body"><p class="muted small">This browser blocked copying. The text is selected: press Ctrl+C (⌘C on a Mac).</p><textarea readonly class="cs-copy-box" rows="12">${text}</textarea></div>
+        <div class="cs-dlg-foot"><button type="button" class="btn primary" data-cs="dlg-close">Done</button></div></form>`);
+      var ta = $('textarea', dlg); if (ta) { ta.focus(); ta.select(); }
+    }
     function copy(text, okMsg) {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(okMsg || 'Copied.'); }, function () { toast('Copy failed. Select the text instead.', true); });
-      else toast('Copy is not available here. Select the text instead.', true);
+      if (copyBySelection(text)) { toast(okMsg || 'Copied.'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(okMsg || 'Copied.'); }, function () { copyBox(text); });
+      else copyBox(text);
     }
 
     /* ---------- Page frame ---------- */
