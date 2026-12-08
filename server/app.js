@@ -1497,7 +1497,7 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
 
   // ---------- customer support (/api/cs/*) and the chat link (/link/v1/*) ----------
   const cs = createCs({ pool, content, requireUser, audit, bootstrapEmail, env, production });
-  const link = createLinkHandler({ pool, cfg: cs.cfg, content, ...(linkLimiter ? { testCaseLimiter: linkLimiter } : {}) });
+  const link = createLinkHandler({ pool, cfg: cs.cfg, content, ...(linkLimiter ? { readLimiter: linkLimiter } : {}) });
 
   // ---------- routing ----------
   const routes = [
