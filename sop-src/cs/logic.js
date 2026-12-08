@@ -121,6 +121,7 @@ var CSL = (function () {
         viewport: x.viewport && typeof x.viewport === 'object' ? x.viewport : null,
         screenshotId: typeof x.screenshot_id === 'string' && x.screenshot_id ? x.screenshot_id : (typeof x.screenshotId === 'string' ? x.screenshotId : ''),
         capturedAt: typeof x.captured_at === 'string' ? x.captured_at : (typeof x.capturedAt === 'string' ? x.capturedAt : ''),
+        testCase: testCaseIdOf(x.test_case && x.test_case.id),
         loc: locationOf(x)
       };
     });
@@ -179,6 +180,43 @@ var CSL = (function () {
       if (!m || m.kind === 'internal' || m.kind === 'system') return;
       annotationsOf(m).forEach(function (a) { out.push({ n: out.length + 1, message: m, a: a }); });
     });
+    return out;
+  }
+
+  // Quality Hub test cases (support-link/v1 annotation test_case; the server sends the brief in
+  // d.testCases). An id that fails the pattern is ignored.
+  var TEST_CASE_RE = /^[A-Z]{2,5}-[A-Z0-9]{2,12}-\d{2,3}$/;
+  function testCaseIdOf(v) { return typeof v === 'string' && TEST_CASE_RE.test(v) ? v : ''; }
+  // { id, unknown: true } or the brief { id, moduleTitle, areaTitle, title, severity, goal, pre, steps, expected }.
+  function testCaseOf(d, id) {
+    var m = d && d.testCases && typeof d.testCases === 'object' ? d.testCases[id] : null;
+    if (!id) return null;
+    if (!m || m.unknown || typeof m.title !== 'string') return { id: id, unknown: true };
+    return m;
+  }
+  // The guide's page for one test (the Quality Hub opens #<test id>).
+  function testCaseHref(id) { return '/#' + encodeURIComponent(String(id || '')); }
+  // The markdown block of one test case for the brief, as lines.
+  function testCaseLines(d, id) {
+    var tc = testCaseOf(d, id);
+    if (!tc) return [];
+    if (tc.unknown) return ['Test case ' + md(id) + ': not found in the Quality Hub'];
+    var out = ['## Test case ' + md(tc.id) + ': ' + md(tc.title)];
+    out.push('Module: ' + md(tc.moduleTitle) + (tc.areaTitle ? ' › ' + md(tc.areaTitle) : '') + (tc.severity ? ' · Severity: ' + md(tc.severity) : ''));
+    if (tc.goal) out.push('Goal: ' + md(tc.goal));
+    var pre = Array.isArray(tc.pre) ? tc.pre.map(md).filter(Boolean) : [];
+    if (pre.length) out.push('Before you start: ' + pre.join('; '));
+    var steps = Array.isArray(tc.steps) ? tc.steps.filter(function (x) { return x && (x.do || x.see); }) : [];
+    if (steps.length) {
+      out.push('Steps:');
+      steps.forEach(function (x, i) { out.push((i + 1) + '. ' + md(x.do) + (x.see ? ' → ' + md(x.see) : '')); });
+    }
+    var exp = Array.isArray(tc.expected) ? tc.expected.map(md).filter(Boolean) : [];
+    if (exp.length) {
+      out.push('Expected:');
+      exp.forEach(function (e) { out.push('- ' + e); });
+    }
+    out.push('Compare the bug above with this test case before fixing: say whether the app breaks the expected result, or the test case is out of date.');
     return out;
   }
 
@@ -241,7 +279,14 @@ var CSL = (function () {
         }).join('; '));
       }
       if (a.screenshotId && files[a.screenshotId]) lines.push('- Screenshot: ' + (opts.origin || '') + attachmentUrl(a.screenshotId));
+      if (a.testCase) { lines.push(''); testCaseLines(d, a.testCase).forEach(function (s) { lines.push(s); }); }
     });
+    // The ticket's test case once, when no note carries one.
+    var ticketTest = testCaseIdOf(t.testId);
+    if (ticketTest && !notes.some(function (x) { return x.a.testCase; })) {
+      lines.push('');
+      testCaseLines(d, ticketTest).forEach(function (s) { lines.push(s); });
+    }
     lines.push('');
     lines.push('## Customer messages');
     var thread = ((d && d.messages) || []).filter(function (m) { return m && (m.kind === 'customer' || m.kind === 'khaga' || m.kind === 'public'); })
@@ -408,6 +453,7 @@ var CSL = (function () {
     undeliveredFor: undeliveredFor, normKey: normKey, routeOf: routeOf, ticketHash: ticketHash, listHash: listHash,
     tabTitle: tabTitle, badgeCount: badgeCount, authorOf: authorOf, pad: pad,
     REPORT_KIND: REPORT_KIND, hasLocation: hasLocation, crumbsText: crumbsText, queryText: queryText, errorText: errorText,
-    pageText: pageText, notesOf: notesOf, buildBrief: buildBrief
+    pageText: pageText, notesOf: notesOf, buildBrief: buildBrief,
+    testCaseIdOf: testCaseIdOf, testCaseOf: testCaseOf, testCaseHref: testCaseHref, testCaseLines: testCaseLines
   };
 })();

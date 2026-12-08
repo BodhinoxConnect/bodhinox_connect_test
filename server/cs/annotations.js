@@ -3,6 +3,9 @@
 // strings trimmed to one line without control characters, limits and patterns enforced, unknown keys
 // dropped, and any value that looks like an email address or a phone number dropped. A bad value is
 // dropped, never the whole event, so one odd field cannot hold the link up.
+// test_case is stamped by chat's server after its own lookup; only its id is kept (the title and module
+// come from this app's own content).
+import { TEST_CASE_ID } from '../content.js';
 
 const BASE_KEYS = ['id', 'path', 'element', 'note', 'selector', 'rect', 'viewport', 'screenshot_id', 'captured_at'];
 export const MAX_ANNOTATIONS_BYTES = 96000;
@@ -121,6 +124,11 @@ function cleanReport(r) {
   return Object.values(out).some(Boolean) ? out : undefined;
 }
 
+function cleanTestCase(v) {
+  if (!isObj(v) || typeof v.id !== 'string' || !TEST_CASE_ID.test(v.id)) return undefined;
+  return { id: v.id };
+}
+
 // One annotation: the original keys as sent, the location fields cleaned, everything else dropped.
 export function cleanAnnotation(a) {
   const out = {};
@@ -130,10 +138,12 @@ export function cleanAnnotation(a) {
   const page = cleanPage(a.page);
   const errors = (Array.isArray(a.errors) ? a.errors : []).map(cleanError).filter(Boolean).slice(-10);
   const report = cleanReport(a.report);
+  const testCase = cleanTestCase(a.test_case);
   if (location) out.location = location;
   if (locator) out.locator = locator;
   if (page) out.page = page;
   if (errors.length) out.errors = errors;
   if (report) out.report = report;
+  if (testCase) out.test_case = testCase;
   return out;
 }

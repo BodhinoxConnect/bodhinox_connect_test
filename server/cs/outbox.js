@@ -78,7 +78,7 @@ export async function retryOutbox(db, eventId) {
 
 // Pulls chat's change feed from the saved cursor and applies each event (receipts dedupe the ones
 // already delivered). Stops at the first event that cannot be applied, keeping the cursor before it.
-export async function pullChanges(pool, cfg, { maxPages = 10 } = {}) {
+export async function pullChanges(pool, cfg, { maxPages = 10, content = null } = {}) {
   const out = { applied: 0, duplicates: 0, pages: 0, error: null };
   if (!cfg.outbound || !cfg.inbound) return out;
   let cursor = (await pool.query('SELECT changes_cursor FROM cs_link_state WHERE id = 1')).rows[0]?.changes_cursor ?? null;
@@ -97,7 +97,7 @@ export async function pullChanges(pool, cfg, { maxPages = 10 } = {}) {
     let stopped = false;
     for (const e of events) {
       try {
-        const r = await receiveEnvelope(pool, e);
+        const r = await receiveEnvelope(pool, e, { content });
         if (r.duplicate) out.duplicates++; else out.applied++;
       } catch (err) {
         if (!(err instanceof LinkError)) throw err;
@@ -119,7 +119,7 @@ export async function pullChanges(pool, cfg, { maxPages = 10 } = {}) {
 
 // The loop: deliver every 2 s (draining while there is work), pull every 5 min, and hourly
 // housekeeping (receipts older than 30 days, auto-close of solved tickets). Returns stop().
-export function startLinkWorker(pool, env = process.env, { intervalMs = 2000, pullMs = 5 * 60 * 1000, houseMs = 60 * 60 * 1000 } = {}) {
+export function startLinkWorker(pool, env = process.env, { intervalMs = 2000, pullMs = 5 * 60 * 1000, houseMs = 60 * 60 * 1000, content = null } = {}) {
   const cfg = linkConfig(env);
   let stopped = false, running = false, lastPull = 0, lastHouse = 0, timer = null;
   const tick = async () => {
@@ -131,7 +131,7 @@ export function startLinkWorker(pool, env = process.env, { intervalMs = 2000, pu
         if (!r.delivered) break;
       }
       const now = Date.now();
-      if (now - lastPull >= pullMs) { lastPull = now; await pullChanges(pool, cfg); }
+      if (now - lastPull >= pullMs) { lastPull = now; await pullChanges(pool, cfg, { content }); }
       if (now - lastHouse >= houseMs) {
         lastHouse = now;
         await pool.query(`DELETE FROM cs_link_receipts WHERE received_at < now() - interval '30 days'`);

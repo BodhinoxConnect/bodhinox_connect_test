@@ -8,6 +8,8 @@ import { HttpError, sendJson } from '../http.js';
 import { addEvent, enqueue, parseKey, QUEUE_BY_TOPIC, setStatus, ticketKey, TOPICS, UUID_RE } from './core.js';
 import { BREACHING_SQL, customerMessaged, startClock } from './sla.js';
 import { cleanAnnotation, MAX_ANNOTATIONS_BYTES } from './annotations.js';
+import { RateLimiter } from '../security.js';
+import { TEST_CASE_ID, testCaseLookup } from '../content.js';
 
 export const SIGNATURE_HEADER = 'X-Khaga-Link-Signature';
 export const TOLERANCE_SECONDS = 300;
@@ -148,6 +150,21 @@ function parseMessage(m, kinds = ['customer', 'khaga']) {
 }
 
 // ---------- applying events ----------
+// The ticket's test case: the first Quality Hub test id on a note (stamped by chat's server and kept
+// by cleanAnnotation) that exists in this app's content. Set once; a later note never replaces it.
+async function linkTestCase(db, ticket, messages, content) {
+  if (!content || ticket.test_id) return;
+  for (const m of messages) {
+    for (const a of m.annotations) {
+      const id = a.test_case && a.test_case.id;
+      if (id && content.tests.has(id)) {
+        await db.query('UPDATE cs_tickets SET test_id = $2 WHERE id = $1 AND test_id IS NULL', [ticket.id, id]);
+        return;
+      }
+    }
+  }
+}
+
 const latestTicket = async (db, conversationId) =>
   (await db.query('SELECT * FROM cs_tickets WHERE conversation_id = $1 ORDER BY created_at DESC, number DESC LIMIT 1 FOR UPDATE',
     [conversationId])).rows[0];
@@ -183,7 +200,7 @@ async function openTicket(db, env, { requesterId, subject, topic, context, previ
   return t;
 }
 
-async function ticketCreated(db, env) {
+async function ticketCreated(db, env, { content } = {}) {
   const d = env.data;
   if (!env.account_id || !env.conversation_id || !isObj(d.requester) || !isObj(d.ticket)) throw invalid();
   const r = d.requester, w = isObj(d.workspace) ? d.workspace : {}, c = isObj(d.context) ? d.context : {};
@@ -222,9 +239,10 @@ async function ticketCreated(db, env) {
     if (await insertMessage(db, t.id, requesterId, m) && m.kind === 'customer' && (!lastCustomer || m.occurred_at > lastCustomer)) lastCustomer = m.occurred_at;
   }
   if (lastCustomer) await db.query('UPDATE cs_tickets SET last_customer_at = greatest(last_customer_at, $2::timestamptz) WHERE id = $1', [t.id, lastCustomer]);
+  await linkTestCase(db, t, parsed, content);
 }
 
-async function messageCreated(db, env) {
+async function messageCreated(db, env, { content } = {}) {
   if (!env.conversation_id || !isObj(env.data.message)) throw invalid();
   const m = parseMessage(env.data.message);
   let t = await latestTicket(db, env.conversation_id);
@@ -236,6 +254,7 @@ async function messageCreated(db, env) {
     t = await setStatus(db, t, null, 'open', { detail: { by: 'customer' } });
   }
   await insertMessage(db, t.id, t.requester_id, m);
+  await linkTestCase(db, t, [m], content);
   if (m.kind === 'customer') {
     await db.query('UPDATE cs_tickets SET last_customer_at = greatest(last_customer_at, $2::timestamptz), updated_at = now() WHERE id = $1', [t.id, m.occurred_at]);
     await customerMessaged(db, t.id, m.occurred_at);
@@ -316,8 +335,9 @@ const APPLY = {
 };
 
 // Records the receipt and applies the event in one transaction. A repeated event_id changes nothing.
-// Throws LinkError (409, 422) and rolls back, so the sender retries later.
-export async function receiveEnvelope(pool, value) {
+// Throws LinkError (409, 422) and rolls back, so the sender retries later. `content` (the guide index)
+// lets a note's test case id set cs_tickets.test_id.
+export async function receiveEnvelope(pool, value, { content = null } = {}) {
   const env = parseEnvelope(value);
   return withTx(pool, async (db) => {
     const { rowCount } = await db.query(
@@ -332,7 +352,7 @@ export async function receiveEnvelope(pool, value) {
       if (env.seq > last + 1) console.warn(`link: seq_gap ${env.event_id}`);
       if (env.seq > last) await db.query('UPDATE cs_link_seq SET in_seq = $2 WHERE conversation_id = $1', [env.conversation_id, env.seq]);
     }
-    await APPLY[env.kind](db, env);
+    await APPLY[env.kind](db, env, { content });
     await db.query('UPDATE cs_link_state SET last_in_at = now() WHERE id = 1');
     return { duplicate: false, eventId: env.event_id };
   });
@@ -380,11 +400,21 @@ export async function linkStats(pool) {
   };
 }
 
-// POST /link/v1/events and POST /link/v1/stats
-export function createLinkHandler({ pool, cfg, now = () => Date.now() }) {
+// POST /link/v1/test-cases: { id } -> the test case's id, module, area (section) and title, or
+// { found: false }. Guide content only; steps and expected results are not returned. Exactly one key.
+export function parseTestCaseRequest(value) {
+  if (!isObj(value) || Object.keys(value).length !== 1 || typeof value.id !== 'string' || !TEST_CASE_ID.test(value.id)) throw invalid();
+  return value.id;
+}
+
+export const TEST_CASE_RATE = { max: 300, windowMs: 60 * 1000 };
+const ROUTES = { '/link/v1/events': 'events', '/link/v1/stats': 'stats', '/link/v1/test-cases': 'test-cases' };
+
+// POST /link/v1/events, /link/v1/stats and /link/v1/test-cases
+export function createLinkHandler({ pool, cfg, content = null, testCaseLimiter = new RateLimiter(TEST_CASE_RATE), now = () => Date.now() }) {
   return async function linkHandler(ctx) {
     const { req, res, url } = ctx;
-    const route = url.pathname === '/link/v1/events' ? 'events' : url.pathname === '/link/v1/stats' ? 'stats' : null;
+    const route = Object.hasOwn(ROUTES, url.pathname) ? ROUTES[url.pathname] : null;
     if (!route) throw new HttpError(404, 'not_found', 'Not found.');
     if (req.method !== 'POST') throw new HttpError(405, 'method_not_allowed', 'Use POST.');
     let eventId = null;
@@ -400,8 +430,16 @@ export function createLinkHandler({ pool, cfg, now = () => Date.now() }) {
         sendJson(res, 200, await linkStats(pool));
         return;
       }
+      if (route === 'test-cases') {
+        // One limiter for the whole route, counted after the signature: it only stops a looping caller.
+        if (testCaseLimiter.hit('test-cases', now())) throw new LinkError(429, 'rate_limited');
+        const id = parseTestCaseRequest(value);
+        if (!content) throw new LinkError(503, 'content_unavailable');
+        sendJson(res, 200, testCaseLookup(content, id));
+        return;
+      }
       if (isObj(value) && typeof value.event_id === 'string' && UUID_RE.test(value.event_id)) eventId = value.event_id.toLowerCase();
-      const out = await receiveEnvelope(pool, value);
+      const out = await receiveEnvelope(pool, value, { content });
       sendJson(res, 200, out.duplicate ? { ok: true, duplicate: true } : { ok: true });
     } catch (err) {
       if (!(err instanceof LinkError)) throw err;

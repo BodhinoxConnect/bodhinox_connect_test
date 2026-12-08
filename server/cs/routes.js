@@ -16,6 +16,7 @@ import {
 import { retryOutbox } from './outbox.js';
 import { AGENT_VISIBLE_SQL, buildList, LIST_SELECT, PAGE } from './search.js';
 import { agentReplied, BREACHING_SQL, PRIORITIES, priorityChanged, SLA_DUE_SQL } from './sla.js';
+import { TEST_CASE_ID, testCaseBrief } from '../content.js';
 
 export const MFA_FRESH_MS = 12 * 3600 * 1000;
 export const IDLE_MS = 12 * 3600 * 1000;
@@ -53,7 +54,22 @@ function disposition(type, name) {
   return `${type}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(String(name).slice(0, 150))}`;
 }
 
-export function createCs({ pool, requireUser, audit, bootstrapEmail = null, env = {}, production = false }) {
+// Every Quality Hub test case id on a ticket (its test_id, then the notes' test_case ids in thread order),
+// at most 20, each mapped to its brief from the guide or { id, unknown: true }.
+export function ticketTestCases(content, t, messages) {
+  const ids = [];
+  const add = (id) => { if (typeof id === 'string' && TEST_CASE_ID.test(id) && !ids.includes(id) && ids.length < 20) ids.push(id); };
+  add(t.test_id);
+  for (const m of messages) {
+    if (m.kind === 'internal' || !Array.isArray(m.annotations)) continue;
+    for (const a of m.annotations) add(a && a.test_case && a.test_case.id);
+  }
+  const out = {};
+  for (const id of ids) out[id] = (content && testCaseBrief(content, id)) || { id, unknown: true };
+  return out;
+}
+
+export function createCs({ pool, content = null, requireUser, audit, bootstrapEmail = null, env = {}, production = false }) {
   const cfg = linkConfig(env);
   const encKey = mfaKey(env);
   const mfaLimiter = new RateLimiter({ max: 10, windowMs: 15 * 60 * 1000 });
@@ -134,7 +150,7 @@ export function createCs({ pool, requireUser, audit, bootstrapEmail = null, env 
       assignee: t.assignee_id ? { id: t.assignee_id, name: t.assignee_name ?? null } : null,
       requester: t.requester_id ? { id: t.requester_id, name: t.requester_name ?? null, email: t.requester_email ?? null } : null,
       workspace: { accountId: t.account_id, name: t.workspace_name ?? null, plan: t.workspace_plan ?? null },
-      tags: t.tags, version: t.version,
+      tags: t.tags, version: t.version, testId: t.test_id ?? null,
       sla: { dueAt: iso(due), breaching: Boolean(due && due < new Date()) },
       duplicateOf: t.duplicate_of, followUpOf: t.follow_up_of,
       csat: t.csat ? { rating: t.csat, at: iso(t.csat_at) } : null,
@@ -315,6 +331,7 @@ export function createCs({ pool, requireUser, audit, bootstrapEmail = null, env 
         attachments: byMessage.get(m.id) || [],
       })),
       attachments: byMessage.get('') || [],
+      testCases: ticketTestCases(content, t, messages),
       events: events.map(versionedEvent),
       earlierTickets: earlier.map((e) => ({ key: ticketKey(e.number), subject: e.subject, status: e.status, createdAt: iso(e.created_at) })),
       undelivered: failed.map((f) => ({ eventId: f.event_id, messageId: f.message_id ?? null, kind: f.kind, attempts: f.attempts, lastError: f.last_error, createdAt: iso(f.created_at) })),

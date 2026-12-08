@@ -51,7 +51,7 @@ export async function startServer(env = process.env) {
   console.log(`Listening on port ${port} (${content.list.length} tests in ${content.modules.length} modules).`);
 
   // Delivers cs_outbox rows to chat every 2 s and pulls chat's change feed every 5 minutes.
-  const stopWorker = startLinkWorker(pool, env);
+  const stopWorker = startLinkWorker(pool, env, { content });
 
   const stop = async () => {
     await stopWorker();

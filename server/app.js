@@ -222,7 +222,7 @@ function serveStatic(req, res, file) {
 }
 
 // ---------- app ----------
-export function createApp({ pool, content, publicDir, publicUrl, production = false, trustProxy = production, superAdminEmail, limiter, ticketLimiter: ticketLimiterOption, env = {} }) {
+export function createApp({ pool, content, publicDir, publicUrl, production = false, trustProxy = production, superAdminEmail, limiter, ticketLimiter: ticketLimiterOption, linkLimiter, env = {} }) {
   const statics = loadStatic(publicDir);
   const guideShots = loadGuideShots(publicDir);
   const rateLimiter = limiter || new RateLimiter();
@@ -1474,8 +1474,8 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
   }
 
   // ---------- customer support (/api/cs/*) and the chat link (/link/v1/*) ----------
-  const cs = createCs({ pool, requireUser, audit, bootstrapEmail, env, production });
-  const link = createLinkHandler({ pool, cfg: cs.cfg });
+  const cs = createCs({ pool, content, requireUser, audit, bootstrapEmail, env, production });
+  const link = createLinkHandler({ pool, cfg: cs.cfg, content, ...(linkLimiter ? { testCaseLimiter: linkLimiter } : {}) });
 
   // ---------- routing ----------
   const routes = [

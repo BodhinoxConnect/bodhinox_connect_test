@@ -448,6 +448,16 @@ INSERT INTO module_resets (module_id, reset_at) VALUES ('inbox', now())
   ON CONFLICT (module_id) DO UPDATE SET reset_at = EXCLUDED.reset_at;
 `,
   },
+  {
+    // Customer tickets carry the Quality Hub test case their bug note was filed under (support-link/v1
+    // annotation test_case, set once from the first known id). Additive; redaction keeps it, as it is
+    // guide content, not customer content.
+    id: 7,
+    sql: `
+ALTER TABLE cs_tickets ADD COLUMN IF NOT EXISTS test_id text CHECK (test_id IS NULL OR length(test_id) <= 40);
+CREATE INDEX IF NOT EXISTS cs_tickets_test_idx ON cs_tickets(test_id) WHERE test_id IS NOT NULL;
+`,
+  },
 ];
 export { MIGRATIONS };
 

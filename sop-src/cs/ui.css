@@ -178,6 +178,10 @@ tr.cs-fresh td { background: var(--accent-soft); }
 .cs-side-card { padding: 12px 14px; }
 .cs-side-card h2 { font-size: 15px; margin-bottom: 6px; }
 .cs-side-card .group-title { margin: 12px 0 6px; }
+.cs-tc-chip { font-family: var(--mono); text-decoration: none; }
+.cs-tc-chip:hover { text-decoration: underline; }
+.cs-tc-title { margin: 0 0 4px; font-weight: 600; }
+.cs-tc-exp { margin: 0 0 10px; padding-left: 18px; font-size: 13px; }
 .cs-earlier { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .cs-earlier li { display: flex; justify-content: space-between; gap: 6px; align-items: center; }
 .cs-console { margin: 8px 0 0 -10px; }

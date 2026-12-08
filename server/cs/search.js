@@ -1,6 +1,7 @@
 // Customer-ticket lists: saved views, filters and search (key, requester email, or full text).
 import { HttpError } from '../http.js';
 import { CS_STATUSES, OPEN_STATUSES, parseKey, UUID_RE } from './core.js';
+import { TEST_CASE_ID } from '../content.js';
 import { BREACHING_SQL, PRIORITIES, SLA_DUE_SQL } from './sla.js';
 
 export const PAGE = 50;
@@ -83,6 +84,11 @@ export function buildList(sp, actor) {
   if (account) {
     if (!UUID_RE.test(account)) throw bad('Unknown workspace.', 'invalid_workspace');
     where.push(`t.account_id = ${p(account)}`);
+  }
+  const testId = sp.get('test');
+  if (testId) {
+    if (!TEST_CASE_ID.test(testId)) throw bad('Unknown test case.', 'invalid_test');
+    where.push(`t.test_id = ${p(testId)}`);
   }
   const tag = sp.get('tag');
   if (tag) where.push(`${p(tag.trim().toLowerCase().slice(0, 40))} = ANY(t.tags)`);
