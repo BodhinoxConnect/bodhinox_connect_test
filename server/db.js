@@ -423,6 +423,31 @@ CREATE TABLE IF NOT EXISTS cs_seen (
 );
 `,
   },
+  {
+    // A fresh start for the Inbox module (December 2026 guide rewrite): every tester's Inbox results,
+    // their status history and their result screenshots are removed, for current and retired INB-
+    // ids alike. Bug tickets and their screenshots stay. module_resets records the time, and
+    // PUT /api/my/results ignores any change made before it, so an old change still queued in a
+    // browser cannot bring a result back. The counts go to the audit log. Runs once.
+    id: 6,
+    sql: `
+CREATE TABLE IF NOT EXISTS module_resets (
+  module_id text PRIMARY KEY,
+  reset_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO audit (action, detail) VALUES ('module_reset', jsonb_build_object(
+  'module', 'inbox',
+  'results', (SELECT count(*) FROM results WHERE module_id = 'inbox' OR test_id LIKE 'INB-%'),
+  'testers', (SELECT count(DISTINCT user_id) FROM results WHERE module_id = 'inbox' OR test_id LIKE 'INB-%'),
+  'history', (SELECT count(*) FROM result_history WHERE module_id = 'inbox' OR test_id LIKE 'INB-%'),
+  'screenshots', (SELECT count(*) FROM screenshots WHERE ticket_id IS NULL AND test_id LIKE 'INB-%')));
+DELETE FROM screenshots WHERE ticket_id IS NULL AND test_id LIKE 'INB-%';
+DELETE FROM result_history WHERE module_id = 'inbox' OR test_id LIKE 'INB-%';
+DELETE FROM results WHERE module_id = 'inbox' OR test_id LIKE 'INB-%';
+INSERT INTO module_resets (module_id, reset_at) VALUES ('inbox', now())
+  ON CONFLICT (module_id) DO UPDATE SET reset_at = EXCLUDED.reset_at;
+`,
+  },
 ];
 export { MIGRATIONS };
 
