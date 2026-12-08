@@ -5,7 +5,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { withTx } from '../db.js';
 import { HttpError, sendJson } from '../http.js';
-import { addEvent, enqueue, parseKey, QUEUE_BY_TOPIC, setStatus, ticketKey, TOPICS, UUID_RE } from './core.js';
+import { addEvent, enqueue, firstName, OPEN_STATUSES, parseKey, QUEUE_BY_TOPIC, setStatus, ticketKey, TOPICS, UUID_RE } from './core.js';
 import { BREACHING_SQL, customerMessaged, startClock } from './sla.js';
 import { cleanAnnotation, MAX_ANNOTATIONS_BYTES } from './annotations.js';
 import { RateLimiter } from '../security.js';
@@ -407,11 +407,129 @@ export function parseTestCaseRequest(value) {
   return value.id;
 }
 
-export const TEST_CASE_RATE = { max: 300, windowMs: 60 * 1000 };
-const ROUTES = { '/link/v1/events': 'events', '/link/v1/stats': 'stats', '/link/v1/test-cases': 'test-cases' };
+// ---------- read endpoints for chat's platform console (tickets, team) ----------
+// Both are read-only and carry staff data and ticket shells only: no subject, message text, tags,
+// requester, context, internal note or retest note; no password, MFA or session material.
 
-// POST /link/v1/events, /link/v1/stats and /link/v1/test-cases
-export function createLinkHandler({ pool, cfg, content = null, testCaseLimiter = new RateLimiter(TEST_CASE_RATE), now = () => Date.now() }) {
+export const TICKETS_PAGE = 100;
+export const TICKETS_CLOSED_DAYS = 30;
+export const TEAM_MAX = 500;
+const CURSOR_MAX = 200;
+const CURSOR_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/;
+
+// The cursor is opaque to chat: base64url of "<updated_at in UTC, microseconds>|<ticket number>",
+// the keyset of the last row of the previous page.
+export const encodeTicketCursor = (at, number) => Buffer.from(`${at}|${number}`, 'utf8').toString('base64url');
+export function decodeTicketCursor(cursor) {
+  if (typeof cursor !== 'string' || cursor.length < 1 || cursor.length > CURSOR_MAX || !/^[A-Za-z0-9_-]+$/.test(cursor)) throw invalid();
+  const [at, n, extra] = Buffer.from(cursor, 'base64url').toString('utf8').split('|');
+  if (extra !== undefined || !CURSOR_AT.test(at || '') || !/^\d{1,9}$/.test(n || '')) throw invalid();
+  const d = new Date(at);
+  // Date accepts 2026-02-31; the database would not: the cursor must round-trip exactly.
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 23) !== at.slice(0, 23)) throw invalid();
+  return { at, number: Number(n) };
+}
+
+// POST /link/v1/tickets: {} or { "cursor": string } (no other key; a null cursor is the first page).
+export function parseTicketsRequest(value) {
+  if (!isObj(value) || Object.keys(value).some((k) => k !== 'cursor')) throw invalid();
+  return { cursor: value.cursor === undefined || value.cursor === null ? null : decodeTicketCursor(value.cursor) };
+}
+
+// POST /link/v1/team: exactly {}.
+export function parseTeamRequest(value) {
+  if (!isObj(value) || Object.keys(value).length !== 0) throw invalid();
+  return {};
+}
+
+const iso = (d) => (d === null || d === undefined ? null : new Date(d).toISOString());
+
+// Live tickets, newest change first, 100 a page: every ticket that is not closed, and those closed in
+// the last 30 days. Names are first names. A ticket changed while chat pages may move to the front
+// and be missed on later pages; the next load shows it.
+export async function linkTickets(pool, { cursor = null } = {}) {
+  const { rows } = await pool.query(`
+    SELECT t.number, t.account_id, t.status, t.retest_state, t.priority, q.name AS queue,
+           CASE WHEN t.assignee_id IS NULL THEN NULL ELSE coalesce(aa.display_name, au.name) END AS assignee_name,
+           CASE WHEN t.retest_assignee_id IS NULL THEN NULL ELSE coalesce(ra.display_name, ru.name) END AS retester_name,
+           t.test_id, t.created_at, t.updated_at,
+           to_char(t.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_at
+    FROM cs_tickets t
+    LEFT JOIN cs_queues q ON q.id = t.queue_id
+    LEFT JOIN users au ON au.id = t.assignee_id
+    LEFT JOIN cs_agents aa ON aa.user_id = t.assignee_id
+    LEFT JOIN users ru ON ru.id = t.retest_assignee_id
+    LEFT JOIN cs_agents ra ON ra.user_id = t.retest_assignee_id
+    WHERE (t.status <> 'closed' OR t.closed_at > now() - make_interval(days => $3))
+      AND ($1::timestamptz IS NULL OR (t.updated_at, t.number) < ($1::timestamptz, $2::int))
+    ORDER BY t.updated_at DESC, t.number DESC
+    LIMIT $4`, [cursor ? cursor.at : null, cursor ? cursor.number : null, TICKETS_CLOSED_DAYS, TICKETS_PAGE + 1]);
+  const page = rows.slice(0, TICKETS_PAGE);
+  const last = page[page.length - 1];
+  return {
+    tickets: page.map((r) => ({
+      ticket_key: ticketKey(r.number),
+      account_id: r.account_id,
+      status: r.status,
+      retest_state: r.retest_state ?? null,
+      priority: r.priority,
+      queue: r.queue ?? null,
+      assignee_name: firstName(r.assignee_name) || null,
+      retester_name: firstName(r.retester_name) || null,
+      test_id: r.test_id ?? null,
+      created_at: iso(r.created_at),
+      updated_at: iso(r.updated_at),
+    })),
+    next_cursor: rows.length > TICKETS_PAGE ? encodeTicketCursor(last.cursor_at, last.number) : null,
+  };
+}
+
+// The support team: every support row (active or not), at most 500, by name. `ref` is the same
+// opaque id as `agent_ref` in link events. `tester` = a support agent with no queues (on the team
+// only to retest). `mfa` says whether two-step sign-in is set up; never the secret or codes.
+export async function linkTeam(pool) {
+  const { rows } = await pool.query(`
+    SELECT a.user_id, a.display_name, u.email, u.role AS hub_role, u.status AS hub_status, a.role AS support_role,
+           (a.active AND u.status = 'approved') AS active, a.away, u.mfa_enabled_at IS NOT NULL AS mfa,
+           NOT EXISTS (SELECT 1 FROM cs_agent_queues WHERE user_id = a.user_id) AS no_queues,
+           (SELECT count(*)::int FROM cs_tickets t WHERE t.assignee_id = a.user_id AND t.status = ANY($1)) AS open,
+           (SELECT count(*)::int FROM cs_tickets t WHERE t.retest_assignee_id = a.user_id AND t.retest_state = 'assigned' AND t.status = ANY($1)) AS retest,
+           (SELECT count(*)::int FROM cs_tickets t WHERE t.solved_by = a.user_id AND t.solved_at > now() - interval '7 days') AS solved_week
+    FROM cs_agents a JOIN users u ON u.id = a.user_id
+    ORDER BY a.display_name, a.user_id
+    LIMIT $2`, [OPEN_STATUSES, TEAM_MAX]);
+  return {
+    members: rows.map((r) => ({
+      ref: r.user_id,
+      name: r.display_name,
+      email: r.email,
+      hub_role: r.hub_role,
+      hub_status: r.hub_status,
+      support_role: r.support_role,
+      tester: r.support_role === 'agent' && r.no_queues,
+      active: r.active,
+      away: r.away,
+      mfa: r.mfa,
+      open: r.open,
+      retest: r.retest,
+      solved_week: r.solved_week,
+    })),
+    generated_at: new Date().toISOString(),
+  };
+}
+
+// One rate limit per read route (300 a minute), counted only after the signature.
+export const READ_RATE = { max: 300, windowMs: 60 * 1000 };
+export const TEST_CASE_RATE = READ_RATE;
+const ROUTES = {
+  '/link/v1/events': 'events', '/link/v1/stats': 'stats', '/link/v1/test-cases': 'test-cases',
+  '/link/v1/tickets': 'tickets', '/link/v1/team': 'team',
+};
+const LIMITED = new Set(['test-cases', 'tickets', 'team']);
+
+// POST /link/v1/events, /link/v1/stats, /link/v1/test-cases, /link/v1/tickets and /link/v1/team.
+// `readLimiter` is shared by the rate-limited read routes and counts each route on its own key.
+export function createLinkHandler({ pool, cfg, content = null, readLimiter = new RateLimiter(READ_RATE), now = () => Date.now() }) {
   return async function linkHandler(ctx) {
     const { req, res, url } = ctx;
     const route = Object.hasOwn(ROUTES, url.pathname) ? ROUTES[url.pathname] : null;
@@ -430,9 +548,18 @@ export function createLinkHandler({ pool, cfg, content = null, testCaseLimiter =
         sendJson(res, 200, await linkStats(pool));
         return;
       }
+      // One limit per read route, counted after the signature: it only stops a looping caller.
+      if (LIMITED.has(route) && readLimiter.hit(route, now())) throw new LinkError(429, 'rate_limited');
+      if (route === 'tickets') {
+        sendJson(res, 200, await linkTickets(pool, parseTicketsRequest(value)));
+        return;
+      }
+      if (route === 'team') {
+        parseTeamRequest(value);
+        sendJson(res, 200, await linkTeam(pool));
+        return;
+      }
       if (route === 'test-cases') {
-        // One limiter for the whole route, counted after the signature: it only stops a looping caller.
-        if (testCaseLimiter.hit('test-cases', now())) throw new LinkError(429, 'rate_limited');
         const id = parseTestCaseRequest(value);
         if (!content) throw new LinkError(503, 'content_unavailable');
         sendJson(res, 200, testCaseLookup(content, id));
