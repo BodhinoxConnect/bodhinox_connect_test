@@ -2048,6 +2048,7 @@ th { letter-spacing: 0.02em; }
         <span class="u-id">
           <span class="title"><button type="button" class="linkish u-name" data-act="open-user" data-id="${u.id}">${u.name}</button>${u.role === 'admin' ? html`<span class="pill role">Admin</span>` : ''}${u.status !== 'approved' ? accountPill(u.status) : ''}${retest ? html`<span class="pill t-retest">${fmtNum(retest)} to retest</span>` : ''}</span>
           <span class="meta">${u.email}</span>
+          ${u.support ? html`<span class="meta u-sup">${supportLine(u.support)}</span>` : ''}
           <span class="meta u-when-m">${u.lastActiveAt ? 'Active ' + relLower(u.lastActiveAt) : 'Never active'}</span>
         </span>
         <span class="u-num"><b>${fmtNum(done)}</b><small>${done === 1 ? 'test completed' : 'tests completed'}</small></span>
@@ -2058,6 +2059,12 @@ th { letter-spacing: 0.02em; }
       </div>
       <div class="u-panel" id="${pid}" role="region" aria-label="Details for ${u.name}"${raw(open ? '' : ' hidden')}>${open ? userPanel(u) : ''}</div>
     </li>`;
+  }
+  // Customer support (one team): "Support: Agent · Two-step on · 2 open · 1 to retest" (from /api/admin/users).
+  var SUPPORT_ROLE = { agent: 'Agent', lead: 'Lead', admin: 'Admin' };
+  function supportLine(sp) {
+    if (!sp.active) return 'Support: removed';
+    return 'Support: ' + (SUPPORT_ROLE[sp.role] || sp.role) + ' · Two-step ' + (sp.mfa ? 'on' : 'not set up') + ' · ' + fmtNum(n(sp.open)) + ' open · ' + fmtNum(n(sp.retest)) + ' to retest';
   }
   // Inline details: lazy, from the same results cache the user sheet uses.
   function userPanel(u) {

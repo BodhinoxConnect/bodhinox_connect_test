@@ -81,6 +81,43 @@ var CSUI = (function () {
       ${exp.length ? html`<h3 class="group-title">Expected</h3><ul class="cs-tc-exp">${exp.map(function (e) { return html`<li>${e}</li>`; })}</ul>` : ''}
       <a class="btn sm plain" href="${L.testCaseHref(tc.id)}" target="_blank" rel="noopener">${IC.ext}Open test case</a></section>`;
   }
+  /* ---------- Retest (stateless, so tests render them) ---------- */
+  // "sent 2 h ago": relative time inside a sentence.
+  function timeIn(iso) { var d = toDate(iso); if (!d) return ''; var r = relTime(iso); return html`<time datetime="${iso}" title="${fmtFull(iso)}">${/^(Just now|Yesterday)$/.test(r) ? r.toLowerCase() : r}</time>`; }
+  function personNameOf(p) { return p && p.name ? p.name : 'a former member'; }
+  // The banner under the ticket header: who retests it and since when, or the result with its note.
+  // Retest notes are staff-only; this page is staff-only.
+  function retestBanner(t) {
+    var b = L.retestBanner(t); if (!b) return '';
+    var tone = b.tone === 'fail' ? 'warn' : b.tone === 'pass' ? 'pass' : 'info';
+    var when = b.at ? html` · ${b.tone === 'wait' ? 'sent ' : ''}${timeIn(b.at)}${b.by ? ' by ' + b.by : ''}` : '';
+    return html`<div class="cs-banner cs-rt-banner ${raw(tone)}" role="status"><div class="cs-rt-text"><span><b>${b.title}</b>${when}</span>
+      ${b.note ? html`<span class="cs-rt-note">${b.tone === 'wait' ? 'Note for the tester: ' : ''}${b.note}</span>` : ''}</div></div>`;
+  }
+  // The retester's controls in place of the composer. rt = { mode: ''|'pass'|'fail', text, busy }.
+  function retestPanel(t, rt) {
+    rt = rt || {}; var busy = raw(rt.busy ? ' disabled' : '');
+    var text = typeof rt.text === 'string' ? rt.text : '';
+    if (rt.mode === 'pass') {
+      return html`<form class="card cs-compose cs-rt-panel" data-cs-form="retest-result" data-v="pass" novalidate>
+        <h2 class="cs-rt-h">Retest passed</h2><p class="muted small">Your reply goes to the customer and the ticket becomes Solved.</p>
+        <label class="field-label" for="cs-rt-text">Reply to the customer</label>
+        <textarea id="cs-rt-text" maxlength="4000" rows="4" required>${text}</textarea>
+        <div class="cs-compose-foot"><span class="hint" id="cs-rt-count">${text.length} / 4000</span><button type="button" class="btn" data-cs="rt-back">Back</button><button type="submit" class="btn primary"${busy}>Send and solve</button></div></form>`;
+    }
+    if (rt.mode === 'fail') {
+      return html`<form class="card cs-compose cs-rt-panel" data-cs-form="retest-result" data-v="fail" novalidate>
+        <h2 class="cs-rt-h">Still broken</h2><p class="muted small">The ticket goes back to ${personNameOf(t.assignee)} to fix again. The customer sees no change.</p>
+        <label class="field-label" for="cs-rt-text">What is still broken <span class="req">Required · team only, never sent to the customer</span></label>
+        <textarea id="cs-rt-text" maxlength="2000" rows="4" required placeholder="What you did and what happened">${text}</textarea>
+        <div class="cs-compose-foot"><span class="hint" id="cs-rt-count">${text.length} / 2000</span><button type="button" class="btn" data-cs="rt-back">Back</button><button type="submit" class="btn primary"${busy}>Send back</button></div></form>`;
+    }
+    var by = t.retest && t.retest.assignedBy ? personNameOf(t.retest.assignedBy) : 'The team';
+    return html`<section class="card cs-compose cs-rt-panel" aria-labelledby="cs-rt-h"><h2 class="cs-rt-h" id="cs-rt-h">Retest this fix</h2>
+      <p class="muted small">${by} marked this fixed. Try it in the app the way the customer did, then record what you found.</p>
+      <div class="cs-row"><button type="button" class="btn primary" data-cs="rt-pass">Passed</button><button type="button" class="btn" data-cs="rt-fail">Still broken</button></div></section>`;
+  }
+
   function create(opts) {
     var mode = opts.mode === 'admin' ? 'admin' : 'team';
     var root = opts.root;
@@ -92,8 +129,8 @@ var CSUI = (function () {
       workspaces: {}, tagsSeen: {},
       stats: null, statsError: null, health: null, healthError: null,
       agents: null, agentsAt: 0, queues: null, macros: null, sla: null,
-      ticket: null, tk: { key: '', data: null, error: null, banner: null, composer: { tab: 'reply', text: '', status: '' }, busy: false, macroActions: null, showViews: false, stale: null },
-      badges: null, seenAt: { mine: 0, unassigned: 0 }, enrol: null, recovery: null, useRecovery: false, busy: false,
+      ticket: null, tk: { key: '', data: null, error: null, banner: null, composer: { tab: 'reply', text: '', status: '' }, rt: { mode: '', text: '' }, busy: false, macroActions: null, showViews: false, stale: null },
+      badges: null, seenAt: { mine: 0, unassigned: 0, retest: 0 }, enrol: null, recovery: null, useRecovery: false, busy: false,
       dlg: null, lastSync: 0
     };
     var dlg = document.createElement('dialog'); dlg.className = 'cs-dlg'; dlg.setAttribute('aria-labelledby', 'cs-dlg-h');
@@ -219,7 +256,7 @@ var CSUI = (function () {
     function renderVerify() {
       var rec = S.useRecovery;
       mfaCard(html`<div class="cs-mfa-icon">${IC.shield}</div><h1 tabindex="-1">Confirm it's you</h1>
-        <p class="muted">${rec ? 'Enter one of your recovery codes. Each code works once.' : 'Enter the 6-digit code from your authenticator app. You will be asked again after 12 hours.'}</p>
+        <p class="muted">${rec ? 'Enter one of your recovery codes. Each code works once.' : S.me && S.me.tester ? 'Enter the 6-digit code from your authenticator app. You will not be asked again in this browser until you sign out, or for 24 hours.' : 'Enter the 6-digit code from your authenticator app. You will be asked again after 12 hours.'}</p>
         <form data-cs-form="verify" class="cs-mfa-form" novalidate>
           <label class="field-label" for="cs-code">${rec ? 'Recovery code' : 'Code'}</label>
           <input type="text" id="cs-code" ${raw(rec ? 'autocomplete="off" maxlength="40"' : 'inputmode="numeric" autocomplete="one-time-code" maxlength="7"')} required>
@@ -317,7 +354,7 @@ var CSUI = (function () {
         setHTML(root, html`<div class="cs">${head(sub, 'list')}
           ${mode === 'admin' && lead ? html`<div data-r="stats" class="cs-stats"></div>` : ''}
           <div class="filters cs-views-wrap"><div class="seg" role="radiogroup" aria-label="Views" id="cs-views">${viewsSeg()}</div>
-            <div id="cs-member-wrap"${raw(LS.view === 'by_member' ? '' : ' hidden')}><label class="sr-only" for="cs-member">Member</label><select id="cs-member" data-cs-f="member"></select></div></div>
+            <div id="cs-member-wrap"${raw(memberFilterOn(LS.view) ? '' : ' hidden')}><label class="sr-only" for="cs-member">Member</label><select id="cs-member" data-cs-f="member"></select></div></div>
           <div class="filters cs-filters">
             <div class="search"><label class="sr-only" for="cs-q">Search</label>${IC.search}<input type="search" id="cs-q" data-cs-f="q" placeholder="CS number, requester email or words" autocomplete="off" value="${LS.q}"></div>
             <div><label class="sr-only" for="cs-f-status">Status</label><select id="cs-f-status" data-cs-f="status"><option value="">Any status</option>${L.STATUS_ORDER.map(function (s) { return html`<option value="${s}"${sel(s, LS.status)}>${L.STATUS[s]}</option>`; })}</select></div>
@@ -340,6 +377,8 @@ var CSUI = (function () {
       markSeen();
       title();
     }
+    // The member select: the By member view, and a lead's Retest view (all, or one member's retests).
+    function memberFilterOn(view) { return view === 'by_member' || (view === 'retest' && L.isLead(S.me.role)); }
     function viewsSeg() {
       var b = S.badges || {};
       return L.viewsFor(mode, S.me.role).map(function (v) {
@@ -347,6 +386,8 @@ var CSUI = (function () {
         if (v[0] === 'mine' && b.assignedToYouNew) extra = html`<em class="cs-new" aria-label="${b.assignedToYouNew} newly assigned to you">${b.assignedToYouNew} new</em>`;
         else if (v[0] === 'unassigned' && b.unassigned) extra = html`<b>${b.unassigned}</b>`;
         else if (v[0] === 'mine' && b.mine) extra = html`<b>${b.mine}</b>`;
+        else if (v[0] === 'retest' && b.retestNew) extra = html`<em class="cs-new" aria-label="${b.retestNew} newly sent to you for retest">${b.retestNew} new</em>`;
+        else if (v[0] === 'retest' && b.retest) extra = html`<b aria-label="${b.retest} waiting for your retest">${b.retest}</b>`;
         return html`<label><input type="radio" name="cs-view" value="${v[0]}"${chk(S.list.view === v[0])}><span>${v[1]}${extra}</span></label>`;
       });
     }
@@ -358,7 +399,7 @@ var CSUI = (function () {
       var a = $('#cs-f-assignee', root);
       if (a && document.activeElement !== a) setHTML(a, html`<option value="">Anyone</option><option value="none"${sel('none', LS.assignee)}>Unassigned</option>${ag.map(function (x) { return html`<option value="${x.userId}"${sel(x.userId, LS.assignee)}>${x.displayName}</option>`; })}`);
       var m = $('#cs-member', root);
-      if (m && document.activeElement !== m) setHTML(m, html`<option value="">Choose a member</option>${ag.map(function (x) { return html`<option value="${x.userId}"${sel(x.userId, LS.member)}>${x.displayName}${x.away ? ' (away)' : ''}</option>`; })}`);
+      if (m && document.activeElement !== m) setHTML(m, html`<option value="">${LS.view === 'retest' ? 'Everyone' : 'Choose a member'}</option>${ag.map(function (x) { return html`<option value="${x.userId}"${sel(x.userId, LS.member)}>${x.displayName}${x.away ? ' (away)' : ''}</option>`; })}`);
       var w = $('#cs-f-workspace', root);
       if (w && document.activeElement !== w) {
         var ids = Object.keys(S.workspaces).sort(function (x, y) { return String(S.workspaces[x]).localeCompare(String(S.workspaces[y])); });
@@ -421,7 +462,8 @@ var CSUI = (function () {
       if (!LS.items) return;
       if (LS.view === 'by_member' && !LS.member) { setHTML(r, html`<div class="card empty">Choose a member to see their open tickets.</div>`); return; }
       if (!LS.items.length) {
-        var empty = { mine: 'No open tickets are assigned to you.', unassigned: mode === 'admin' ? 'Every ticket has an owner.' : 'Nothing is waiting in your queues.', breaching: 'No ticket is past its SLA.', solved_by_me: 'You have not solved a ticket yet.' };
+        var empty = { mine: 'No open tickets are assigned to you.', unassigned: mode === 'admin' ? 'Every ticket has an owner.' : 'Nothing is waiting in your queues.', breaching: 'No ticket is past its SLA.', solved_by_me: 'You have not solved a ticket yet.',
+          retest: lead ? 'No ticket is waiting for a retest.' : 'Nothing is waiting for your retest.' };
         setHTML(r, html`<div class="card empty">${empty[LS.view] || 'No tickets match.'}</div>`); return;
       }
       var all = LS.items.every(function (t) { return LS.selected[t.key] !== undefined; });
@@ -439,7 +481,7 @@ var CSUI = (function () {
             } else if (lead && t.status !== 'closed' && t.status !== 'solved') act = html`<button type="button" class="btn sm plain" data-cs="reassign" data-key="${t.key}">Reassign</button>`;
             return html`<tr class="${raw(fresh ? 'cs-fresh' : '')}">
               ${bulk ? html`<td class="cs-cb"><input type="checkbox" data-cs="sel" data-key="${t.key}" aria-label="Select ${t.key}"${chk(LS.selected[t.key] !== undefined)}></td>` : ''}
-              <td class="cs-subj"><a href="${ticketHref(t.key)}" data-cs-nav class="linkish"><span class="t-key">${t.key}</span> ${t.subject || '(no subject)'}</a>${fresh ? html` <span class="pill cs-assigned-you">Assigned to you</span>` : ''}${t.redacted ? html` <span class="pill">Removed</span>` : ''}</td>
+              <td class="cs-subj"><a href="${ticketHref(t.key)}" data-cs-nav class="linkish"><span class="t-key">${t.key}</span> ${t.subject || '(no subject)'}</a>${fresh ? html` <span class="pill cs-assigned-you">Assigned to you</span>` : ''}${t.redacted ? html` <span class="pill">Removed</span>` : ''}${L.retestChip(t) ? html` <span class="pill cs-rt-chip${raw(t.retest.state === 'failed' ? ' failed' : '')}">${L.retestChip(t)}</span>` : ''}</td>
               <td>${t.workspace && t.workspace.name ? t.workspace.name : html`<span class="faint">–</span>`}${t.workspace && t.workspace.plan ? html`<small class="cs-sub">${t.workspace.plan}</small>` : ''}</td>
               <td>${t.requester ? t.requester.name || t.requester.email : html`<span class="faint">–</span>`}${t.requester && t.requester.email && t.requester.name ? html`<small class="cs-sub">${t.requester.email}</small>` : ''}</td>
               <td>${priPill(t.priority)}</td><td>${statusPill(t.status)}</td>
@@ -494,11 +536,11 @@ var CSUI = (function () {
       var members = s.members || [];
       keepFocus(r, function () {
         setHTML(r, html`<div class="kpis cs-kpis">${tiles}</div>
-          ${members.length ? html`<div class="card cs-load"><div class="card-head"><h2>Team load</h2><p>Open and breaching now, solved in the last 7 days</p></div>
-            <table class="cs-table"><thead><tr><th>Member</th><th class="n">Open</th><th class="n">Breaching</th><th class="n">Solved this week</th><th></th></tr></thead><tbody>
+          ${members.length ? html`<div class="card cs-load"><div class="card-head"><h2>Team load</h2><p>Open, breaching and waiting retests now, solved in the last 7 days</p></div>
+            <table class="cs-table"><thead><tr><th>Member</th><th class="n">Open</th><th class="n">Breaching</th><th class="n">To retest</th><th class="n">Solved this week</th><th></th></tr></thead><tbody>
             ${members.map(function (m) {
               return html`<tr><td><button type="button" class="linkish" data-cs="by-member" data-v="${m.userId}">${m.displayName}</button>${m.away ? html` <span class="pill">Away</span>` : ''}</td>
-                <td class="n">${m.open}</td><td class="n">${m.breaching ? html`<span class="cs-sla cs-sla-breach">${m.breaching}</span>` : '0'}</td><td class="n">${m.solvedWeek}</td>
+                <td class="n">${m.open}</td><td class="n">${m.breaching ? html`<span class="cs-sla cs-sla-breach">${m.breaching}</span>` : '0'}</td><td class="n">${Number(m.retest) || 0}</td><td class="n">${m.solvedWeek}</td>
                 <td class="cs-loadbar"><span class="meter" aria-hidden="true"><i class="run" style="width:${raw(Math.min(100, m.open * 10))}%"></i></span></td></tr>`;
             })}</tbody></table></div>` : ''}`);
       });
@@ -515,8 +557,8 @@ var CSUI = (function () {
         var seg = $('#cs-views', root);
         // Looking at the view already: its "new" count is seen (rows keep their "Assigned to you" pill).
         var v = S.list.view;
-        if (S.shown === 'list' && isActive() && !document.hidden && ((v === 'mine' && b.assignedToYouNew) || (v === 'unassigned' && b.unassignedNew))) API.seen(v).catch(function () {});
-        if (seg && S.shown === 'list' && (!before || before.assignedToYouNew !== b.assignedToYouNew || before.unassigned !== b.unassigned || before.mine !== b.mine)) {
+        if (S.shown === 'list' && isActive() && !document.hidden && ((v === 'mine' && b.assignedToYouNew) || (v === 'unassigned' && b.unassignedNew) || (v === 'retest' && b.retestNew))) API.seen(v).catch(function () {});
+        if (seg && S.shown === 'list' && (!before || before.assignedToYouNew !== b.assignedToYouNew || before.unassigned !== b.unassigned || before.mine !== b.mine || before.retest !== b.retest || before.retestNew !== b.retestNew)) {
           keepFocus(seg, function () { setHTML(seg, viewsSeg()); });
         }
       }, function (e) { handleErr(e, true); });
@@ -527,7 +569,7 @@ var CSUI = (function () {
     }
     function markSeen() {
       var v = S.list.view;
-      if (v !== 'mine' && v !== 'unassigned') return;
+      if (v !== 'mine' && v !== 'unassigned' && v !== 'retest') return;
       var scope = v;
       S.seenAt[scope] = S.seenAt[scope] || Date.now();
       API.seen(scope).then(function () { pollBadges(); }, function () {});
@@ -550,7 +592,7 @@ var CSUI = (function () {
       var TK = S.tk;
       if (S.shown !== 'ticket' || TK.key !== key) {
         S.shown = 'ticket';
-        TK.key = key; TK.data = null; TK.error = null; TK.banner = null; TK.stale = null; TK.composer = { tab: 'reply', text: '', status: '' }; TK.macroActions = null; TK.showViews = false;
+        TK.key = key; TK.data = null; TK.error = null; TK.banner = null; TK.stale = null; TK.composer = { tab: 'reply', text: '', status: '' }; TK.rt = { mode: '', text: '' }; TK.macroActions = null; TK.showViews = false;
         setHTML(root, html`<div class="cs cs-tk">
           <a class="btn plain sm cs-back" href="${listHref()}" data-cs-nav>${IC.back}Customer tickets</a>
           <div data-r="tk-head"><div class="card"><div class="cs-sk"></div></div></div>
@@ -604,12 +646,21 @@ var CSUI = (function () {
         <p class="muted small">Opened ${timeTag(t.createdAt)}${t.solvedAt ? html` · solved ${timeTag(t.solvedAt)}${t.solvedBy ? ' by ' + agentName(t.solvedBy) : ''}` : ''}</p></div>`);
     }
     function agentName(id) { var a = (S.agents || []).filter(function (x) { return x.userId === id; })[0]; return a ? a.displayName : 'a former member'; }
+    function agentNameOrBlank(id) { return S.agents ? agentName(id) : ''; }
+    // The Retest row of the properties: the retester now, and "Fixed · send for retest" (or Change).
+    function retestProp(t) {
+      var r = t.retest; var waiting = r && r.state === 'assigned'; var can = L.canSendRetest(S.me, t);
+      if (!waiting && !can) return '';
+      return html`<div class="cs-prop"><span class="cs-prop-k">Retest</span><div class="cs-assignee"><span>${waiting ? personNameOf(r.assignee) : html`<span class="faint">${r && r.state === 'failed' ? 'Failed, fix again' : 'Not sent'}</span>`}</span>
+        ${can ? html`<button type="button" class="btn sm${raw(waiting ? '' : ' primary')}" data-cs="retest" data-key="${t.key}">${waiting ? 'Change' : 'Fixed · send for retest'}</button>` : ''}</div></div>`;
+    }
     function renderBanner() {
       var TK = S.tk; var r = $('[data-r="tk-banner"]', root); if (!r) return;
       var parts = [];
       if (TK.banner) parts.push(html`<div class="cs-banner ${raw(TK.banner.tone || 'warn')}" role="alert"><span>${TK.banner.text}</span><button type="button" class="btn sm" data-cs="reload-ticket">Reload</button></div>`);
       else if (TK.stale) parts.push(html`<div class="cs-banner info" role="status"><span>${TK.stale}</span><button type="button" class="btn sm" data-cs="reload-ticket">Reload</button></div>`);
       var d = TK.data;
+      if (d) parts.push(retestBanner(d.ticket));
       if (d && d.ticket.redacted) parts.push(html`<div class="cs-banner" role="status"><span>The customer's workspace or account was deleted, so their messages and details were removed. The ticket record stays for reporting.</span></div>`);
       if (d && d.undelivered && d.undelivered.length) {
         // Events not shown on a reply of this page (status changes and the like) get a banner Retry.
@@ -703,22 +754,31 @@ var CSUI = (function () {
       var r = $('[data-r="tk-compose"]', root); if (!r) return;
       if (t.redacted) { setHTML(r, ''); return; }
       if (t.status === 'closed') { setHTML(r, html`<div class="card cs-compose-off">This ticket is closed. If the customer writes again, a follow-up ticket opens.</div>`); return; }
+      // The retester: Passed / Still broken in place of the composer, then their own internal note.
+      if (L.isRetester(me, t)) { setHTML(r, [retestPanel(t, { mode: TK.rt.mode, text: TK.rt.text, busy: TK.busy }), TK.rt.mode ? '' : composerForm(t, true)]); return; }
+      // Seen only as its retester (the result is in): their own internal note is the only write left.
+      if (t.retestOnly) { setHTML(r, [html`<div class="card cs-compose-off">Your retest is recorded. ${t.assignee ? (t.assignee.name || 'The assignee') + ' or a lead' : 'A lead'} replies to the customer.</div>`, composerForm(t, true)]); return; }
       if (!L.canWork(me, t)) {
         setHTML(r, html`<div class="card cs-compose-off"><span>${t.assignee ? 'This ticket is with ' + (t.assignee.name || 'another member') + '. Only they or a lead can reply.' : 'Nobody owns this ticket yet.'}</span>
           ${L.canTake(me, t) ? html`<button type="button" class="btn sm primary" data-cs="take" data-key="${t.key}">Take it</button>` : ''}</div>`);
         return;
       }
-      var C = TK.composer; var note = C.tab === 'note';
+      setHTML(r, composerForm(t, false));
+    }
+    // The composer. noteOnly: internal notes only (the retester), no reply, macros or status.
+    function composerForm(t, noteOnly) {
+      var TK = S.tk; var me = S.me;
+      var C = TK.composer; var note = noteOnly || C.tab === 'note';
       var macros = S.macros || [];
-      setHTML(r, html`<form class="card cs-compose${raw(note ? ' note' : '')}" data-cs-form="send" novalidate>
-        <div class="cs-compose-top"><div class="seg" role="radiogroup" aria-label="Message type"><label><input type="radio" name="cs-ctab" value="reply"${chk(!note)}><span>Public reply</span></label><label><input type="radio" name="cs-ctab" value="note"${chk(note)}><span>Internal note</span></label></div>
+      return html`<form class="card cs-compose${raw(note ? ' note' : '')}" data-cs-form="send"${raw(noteOnly ? ' data-v="note"' : '')} novalidate>
+        <div class="cs-compose-top">${noteOnly ? html`<h2 class="cs-rt-h">Internal note</h2>` : html`<div class="seg" role="radiogroup" aria-label="Message type"><label><input type="radio" name="cs-ctab" value="reply"${chk(!note)}><span>Public reply</span></label><label><input type="radio" name="cs-ctab" value="note"${chk(note)}><span>Internal note</span></label></div>`}
           ${macros.length && !note ? html`<label class="cs-macro"><span class="sr-only">Insert a macro</span><select id="cs-macro"><option value="">Insert macro…</option>${macros.map(function (m) { return html`<option value="${m.id}">${m.title}</option>`; })}</select></label>` : ''}</div>
         <label class="sr-only" for="cs-text">${note ? 'Internal note' : 'Reply'}</label>
         <textarea id="cs-text" maxlength="4000" rows="5" placeholder="${note ? 'Only the support team sees notes.' : 'Write to ' + L.firstName(t.requester && t.requester.name || 'the customer') + '. They see it in Khaga Support as “' + L.firstName(me.displayName) + ' · Bodhinox Support”.'}">${C.text}</textarea>
         ${TK.macroActions ? html`<p class="hint">Macro will also ${macroActionText(TK.macroActions)} when you send.</p>` : ''}
         <div class="cs-compose-foot"><span class="hint" id="cs-count">${C.text.length} / 4000</span>
           ${note ? '' : html`<label class="cs-sendas"><span>then set</span><select id="cs-send-status"><option value="">Keep status</option><option value="pending"${sel('pending', C.status)}>Pending (wait on customer)</option><option value="on_hold"${sel('on_hold', C.status)}>On hold</option><option value="solved"${sel('solved', C.status)}>Solved</option></select></label>`}
-          <button type="submit" class="btn primary"${raw(TK.busy ? ' disabled' : '')}>${note ? 'Add note' : 'Send reply'}</button></div></form>`);
+          <button type="submit" class="btn primary"${raw(TK.busy ? ' disabled' : '')}>${note ? 'Add note' : 'Send reply'}</button></div></form>`;
     }
     function macroActionText(a) {
       var p = [];
@@ -741,22 +801,25 @@ var CSUI = (function () {
           <div class="cs-prop"><label for="cs-p-queue">Queue</label>${lead && !closed && S.queues ? html`<select id="cs-p-queue">${S.queues.map(function (q) { return html`<option value="${q.id}"${sel(q.id, t.queue && t.queue.id)}>${q.name}</option>`; })}</select>` : html`<span>${t.queue ? t.queue.name : '–'}</span>`}</div>
           <div class="cs-prop"><span class="cs-prop-k">Assignee</span><div class="cs-assignee"><span>${t.assignee ? t.assignee.name || 'Former member' : html`<span class="faint">Unassigned</span>`}</span>
             <span class="cs-row">${!closed && !t.assignee && lead ? html`<button type="button" class="btn sm" data-cs="assign" data-key="${t.key}">Assign</button>` : ''}
-            ${!closed && !t.assignee && !lead ? html`<button type="button" class="btn sm" data-cs="take" data-key="${t.key}">Take</button>` : ''}
+            ${!closed && !t.assignee && !lead && !t.retestOnly ? html`<button type="button" class="btn sm" data-cs="take" data-key="${t.key}">Take</button>` : ''}
             ${t.assignee && L.canReassign(me, t) ? html`<button type="button" class="btn sm" data-cs="reassign" data-key="${t.key}">Reassign</button>` : ''}</span></div></div>
+          ${retestProp(t)}
           <div class="cs-prop"><span class="cs-prop-k">SLA</span><span>${slaChip(t)}</span></div>
           <div class="cs-prop cs-tags"><label for="cs-p-tags">Tags</label>${work ? html`<div class="cs-row"><input type="text" id="cs-p-tags" list="cs-tag-list2" value="${(t.tags || []).join(', ')}" placeholder="billing, refund" autocomplete="off"><button type="button" class="btn sm" data-cs="save-tags">Save</button></div><datalist id="cs-tag-list2">${Object.keys(S.tagsSeen).sort().map(function (g) { return html`<option value="${g}">`; })}</datalist>` : html`<div class="chips">${(t.tags || []).length ? t.tags.map(function (g) { return html`<span class="chip">${g}</span>`; }) : html`<span class="faint">None</span>`}</div>`}</div>
           ${work && !closed ? html`<div class="cs-prop"><span class="cs-prop-k">Duplicate</span><button type="button" class="btn sm plain" data-cs="duplicate">Close as duplicate…</button></div>` : ''}
         </section>
         ${testCaseCard(d)}
+        ${t.retestOnly ? html`<section class="card cs-side-card"><h2>Requester</h2><p class="faint small">Not shown to retesters.</p></section>
+        <section class="card cs-side-card"><h2>Workspace</h2>${ws ? html`<dl class="cs-dl"><dt>Name</dt><dd>${ws.name || '–'}</dd><dt>Locale</dt><dd>${[ws.locale, ws.tz].filter(Boolean).join(' · ') || '–'}</dd></dl>` : html`<p class="faint small">Removed.</p>`}</section>` : html`
         <section class="card cs-side-card"><h2>Requester</h2>${rq ? html`<dl class="cs-dl"><dt>Name</dt><dd>${rq.name || '–'}</dd><dt>Email</dt><dd>${rq.email || '–'}</dd><dt>Role</dt><dd>${rq.role || '–'}</dd></dl>` : html`<p class="faint small">Removed.</p>`}
           ${d.earlierTickets && d.earlierTickets.length ? html`<h3 class="group-title">Earlier tickets</h3><ul class="cs-earlier">${d.earlierTickets.map(function (e) { return html`<li><a href="${ticketHref(e.key)}" data-cs-nav><span class="t-key">${e.key}</span> ${e.subject || '(no subject)'}</a> ${statusPill(e.status)}</li>`; })}</ul>` : ''}</section>
         <section class="card cs-side-card"><h2>Workspace</h2>${ws ? html`<dl class="cs-dl"><dt>Name</dt><dd>${ws.name || '–'}</dd><dt>Plan</dt><dd>${ws.plan || '–'}${ws.subStatus ? ' · ' + ws.subStatus : ''}</dd><dt>Locale</dt><dd>${[ws.locale, ws.tz].filter(Boolean).join(' · ') || '–'}</dd><dt>Since</dt><dd>${ws.createdAt ? fmtFull(ws.createdAt) : '–'}</dd></dl>
-          <a class="btn sm plain cs-console" href="${L.CONSOLE_ORIGIN + '/platform/tenants/' + encodeURIComponent(ws.accountId)}" target="_blank" rel="noopener noreferrer">${IC.ext}Open in the platform console</a>` : html`<p class="faint small">Removed.</p>`}</section>
+          <a class="btn sm plain cs-console" href="${L.CONSOLE_ORIGIN + '/platform/tenants/' + encodeURIComponent(ws.accountId)}" target="_blank" rel="noopener noreferrer">${IC.ext}Open in the platform console</a>` : html`<p class="faint small">Removed.</p>`}</section>`}
         <section class="card cs-side-card"><h2>Page and browser</h2><dl class="cs-dl">
           <dt>Page</dt><dd class="mono">${L.safePath(ctx.path) || '–'}</dd><dt>Browser</dt><dd>${[ctx.browser, ctx.os].filter(Boolean).join(' on ') || '–'}</dd>
           <dt>Viewport</dt><dd>${ctx.viewport || '–'}</dd><dt>App build</dt><dd class="mono">${ctx.build || '–'}</dd>${ctx.at ? html`<dt>Sent</dt><dd>${fmtFull(ctx.at)}</dd>` : ''}</dl></section>
         <section class="card cs-side-card"><div class="cs-row cs-tl-head"><h2>Timeline</h2>${views ? html`<button type="button" class="btn sm plain" data-cs="toggle-views">${S.tk.showViews ? 'Hide views' : 'Show ' + plural(views, 'view')}</button>` : ''}</div>
-          <ol class="cs-tl">${shownEvents.length ? shownEvents.map(function (e) { return html`<li class="cs-ev-${raw(String(e.kind).replace(/[^a-z_]/g, ''))}"><span>${L.eventText(e)}</span>${timeTag(e.at)}</li>`; }) : html`<li class="faint">Nothing yet.</li>`}</ol></section>`);
+          <ol class="cs-tl">${shownEvents.length ? shownEvents.map(function (e) { return html`<li class="cs-ev-${raw(String(e.kind).replace(/[^a-z_]/g, ''))}"><span>${L.eventText(e, agentNameOrBlank)}</span>${timeTag(e.at)}</li>`; }) : html`<li class="faint">Nothing yet.</li>`}</ol></section>`);
     }
 
     /* ---------- Ticket actions ---------- */
@@ -783,8 +846,9 @@ var CSUI = (function () {
       if (S.shown === 'ticket' && S.tk.data && S.tk.data.ticket.key === key) return S.tk.data.ticket;
       return (S.list.items || []).filter(function (t) { return t.key === key; })[0] || null;
     }
-    function send() {
+    function send(noteOnly) {
       var TK = S.tk; var t = TK.data.ticket; var C = TK.composer;
+      if (noteOnly) C.tab = 'note';
       var text = ($('#cs-text', root).value || '').trim();
       if (!text) { toast('Write something first.', true); return; }
       if (text.length > 4000) { toast('A message can be at most 4000 characters.', true); return; }
@@ -832,6 +896,48 @@ var CSUI = (function () {
     function retry(eventId) {
       API.retry(eventId).then(function () { toast('Queued to send again.'); if (S.shown === 'ticket') loadTicket(); else if (S.shown === 'link') loadHealthPage(); }, function (e) { handleErr(e); });
     }
+    // Retest moves: any 409 (stale version, or the retest moved on) reloads the ticket so the page shows the truth.
+    function retestChange(promise, okMsg, onOk) {
+      var TK = S.tk; TK.busy = true;
+      return promise.then(function (res) {
+        TK.busy = false; TK.banner = null; if (onOk) onOk();
+        if (res && res.ticket && TK.data && res.ticket.key === TK.data.ticket.key) TK.data.ticket = res.ticket;
+        toast(okMsg); pollBadges();
+        return S.shown === 'ticket' ? loadTicket() : loadList(false, true);
+      }, function (e) {
+        TK.busy = false;
+        if (handleErr(e, true)) return;
+        if (e.status === 409) { toast(e.code === 'conflict' ? L.conflictText(e) + ' Reloaded.' : e.message, true); TK.stale = null; TK.banner = null; return loadTicket(); }
+        toast(e.message, true);
+        if (S.shown === 'ticket' && TK.data) renderCompose();
+      });
+    }
+    function submitRetestResult(outcome) {
+      var TK = S.tk; var t = TK.data.ticket; var ta = $('#cs-rt-text', root);
+      var text = ((ta && ta.value) || '').trim(); if (ta) TK.rt.text = ta.value;
+      var pass = outcome === 'pass';
+      if (!text) { toast(pass ? 'Write the reply to the customer first.' : 'Say what is still broken. It stays with the team.', true); if (ta) ta.focus(); return; }
+      if (text.length > (pass ? 4000 : 2000)) { toast(pass ? 'A reply can be at most 4000 characters.' : 'A note can be at most 2000 characters.', true); return; }
+      var b = $('.cs-rt-panel [type=submit]', root); if (b) b.disabled = true;
+      retestChange(API.retestResult(t.key, t.version, outcome, pass ? { reply: text } : { note: text }),
+        pass ? t.key + ' passed. Your reply went to the customer and the ticket is solved.' : t.key + ' went back to ' + personNameOf(t.assignee) + '.',
+        function () { TK.rt = { mode: '', text: '' }; });
+    }
+    function openRetest(key) {
+      var t = curTicket(key); if (!t) return;
+      loadAgents(true).then(function (agents) {
+        var rows = L.pickerRows(agents, { exclude: S.me.userId });
+        var cur = t.retest && t.retest.state === 'assigned' && t.retest.assignee ? t.retest.assignee.id : null;
+        openDlg({ kind: 'retest', key: key, version: t.version },
+          html`<form method="dialog" data-cs-form="dlg" class="cs-dlg-form"><div class="cs-dlg-bar"><h2 id="cs-dlg-h">${cur ? 'Change the retester of ' + key : 'Send ' + key + ' for retest'}</h2><button type="button" class="icon-btn" data-cs="dlg-close" aria-label="Close">${IC.close}</button></div>
+            <div class="cs-dlg-body"><p class="muted small">Who checks the fix? The ticket stays as it is and the customer sees no change until the retest passes.</p>
+            ${pickerList(rows, cur)}
+            <label class="field-label" for="cs-rt-note">Note for the tester <span class="req">Optional · team only, never sent to the customer</span></label>
+            <textarea id="cs-rt-note" maxlength="2000" rows="3" placeholder="What you fixed and how to check it">${cur && t.retest.note ? t.retest.note : ''}</textarea>
+            <div class="inline-error" id="cs-dlg-err" hidden></div></div>
+            <div class="cs-dlg-foot"><button type="button" class="btn" data-cs="dlg-close">Cancel</button><button type="submit" class="btn primary">${cur ? 'Change retester' : 'Send for retest'}</button></div></form>`);
+      }, function (e) { handleErr(e); });
+    }
     function take(key) {
       var t = curTicket(key); if (!t) return;
       afterChange(API.assign(key, t.version, S.me.userId), key + ' is yours now.');
@@ -848,7 +954,7 @@ var CSUI = (function () {
       if (!rows.length) return html`<p class="empty">No other active support members.</p>`;
       return html`<div class="cs-pick" role="radiogroup" aria-label="Members">${rows.map(function (a) {
         return html`<label class="cs-pick-row${raw(a.away ? ' away' : '')}"><input type="radio" name="cs-pick" value="${a.id}"${chk(a.id === current)}><span class="avatar">${initials(a.name)}</span>
-          <span class="grow"><b>${a.name}</b><small>${L.ROLE[a.role] || a.role}</small></span><span class="cs-pick-meta">${a.open} open${a.breaching ? html` · <span class="cs-sla cs-sla-breach">${a.breaching} breaching</span>` : ''}${a.away ? html` · <span class="pill">Away</span>` : ''}</span></label>`;
+          <span class="grow"><b>${a.name}</b><small>${L.ROLE[a.role] || a.role}</small></span><span class="cs-pick-meta">${a.open} open${a.breaching ? html` · <span class="cs-sla cs-sla-breach">${a.breaching} breaching</span>` : ''}${a.retest ? ' · ' + a.retest + ' to retest' : ''}${a.away ? html` · <span class="pill">Away</span>` : ''}</span></label>`;
       })}</div>`;
     }
     function openAssign(key, reassign) {
@@ -878,6 +984,12 @@ var CSUI = (function () {
         }, function (e) {
           if (btn) btn.disabled = false;
           if (handleErr(e, true)) return;
+          // Retest: the ticket moved meanwhile (stale version or state); reload it rather than retry blind.
+          if (st.kind === 'retest' && e.status === 409) {
+            dlg.close(); S.dlg = null; toast(e.code === 'conflict' ? L.conflictText(e) + ' Reloaded.' : e.message, true);
+            if (S.shown === 'ticket') loadTicket(); else loadList(false, true);
+            return;
+          }
           dlgError(e.status === 409 && e.code === 'conflict' ? L.conflictText(e) : e.message);
         });
       };
@@ -890,6 +1002,12 @@ var CSUI = (function () {
           if (!reason) { dlgError('Enter a reason. It stays with the team.'); $('#cs-reason', dlg).focus(); return; }
           done(API.reassign(st.key, st.version, picked.value, reason), st.key + ' reassigned to ' + name + '.');
         }
+      } else if (st.kind === 'retest') {
+        if (!picked) { dlgError('Choose who retests it.'); return; }
+        var rn = picked.closest('label').querySelector('b').textContent;
+        var rnote = ($('#cs-rt-note', dlg).value || '').trim();
+        if (rnote.length > 2000) { dlgError('The note can be at most 2000 characters.'); return; }
+        done(API.retest(st.key, st.version, picked.value, rnote || null), st.key + ' sent to ' + rn + ' for retest.');
       } else if (st.kind === 'duplicate') {
         var of = L.normKey($('#cs-dup', dlg).value);
         if (!of) { dlgError('Enter a ticket number such as CS-0040.'); return; }
@@ -1007,7 +1125,7 @@ var CSUI = (function () {
             var inactive = a.active === false;
             return html`<li class="cs-agent${raw(inactive ? ' inactive' : '')}"><span class="avatar">${initials(a.displayName)}</span>
               <div class="grow"><b>${a.displayName}</b><span class="cs-sub">${a.email || ''}${inactive ? ' · Removed' : ''}</span>
-                <span class="cs-sub">${a.load ? a.load.open + ' open · ' + a.load.breaching + ' breaching · ' + a.load.solvedWeek + ' solved this week' : ''}</span>
+                <span class="cs-sub">${a.load ? a.load.open + ' open · ' + a.load.breaching + ' breaching · ' + (Number(a.load.retest) || 0) + ' to retest · ' + a.load.solvedWeek + ' solved this week' : ''}</span>
                 <span class="cs-sub">Two-step sign-in: ${a.mfaEnrolled ? 'on' : 'not set up yet'}</span></div>
               <div class="cs-agent-ctl">
                 <label><span class="sr-only">Role of ${a.displayName}</span><select data-cs-agent="role" data-v="${a.userId}"${raw(inactive ? ' disabled' : '')}>${['agent', 'lead', 'admin'].map(function (x) { return html`<option value="${x}"${sel(x, a.role)}>${L.ROLE[x]}</option>`; })}</select></label>
@@ -1084,6 +1202,10 @@ var CSUI = (function () {
         case 'assign': openAssign(key, false); break;
         case 'reassign': openAssign(key, true); break;
         case 'take': take(key); break;
+        case 'retest': openRetest(key); break;
+        case 'rt-pass': S.tk.rt = { mode: 'pass', text: S.tk.rt.mode === 'pass' && S.tk.rt.text ? S.tk.rt.text : L.RETEST_PASS_REPLY }; renderCompose(); focusSoon('#cs-rt-text'); break;
+        case 'rt-fail': S.tk.rt = { mode: 'fail', text: S.tk.rt.mode === 'fail' ? S.tk.rt.text : '' }; renderCompose(); focusSoon('#cs-rt-text'); break;
+        case 'rt-back': S.tk.rt = { mode: '', text: '' }; renderCompose(); break;
         case 'sel-all': (S.list.items || []).forEach(function (t) { if (el.checked) S.list.selected[t.key] = t.version; else delete S.list.selected[t.key]; }); renderTable(); renderBulk(); break;
         case 'sel': if (el.checked) S.list.selected[key] = (curTicket(key) || {}).version; else delete S.list.selected[key]; renderBulk(); var all = $('[data-cs="sel-all"]', root); if (all) all.checked = (S.list.items || []).every(function (t) { return S.list.selected[t.key] !== undefined; }); break;
         case 'bulk-assign': bulkAssign(); break;
@@ -1135,7 +1257,7 @@ var CSUI = (function () {
     function setView(v) {
       var LS = S.list; LS.view = v; LS.items = null; LS.selected = {};
       var seg = $('#cs-views', root); if (seg) setHTML(seg, viewsSeg());
-      var mw = $('#cs-member-wrap', root); if (mw) mw.hidden = v !== 'by_member';
+      var mw = $('#cs-member-wrap', root); if (mw) mw.hidden = !memberFilterOn(v);
       renderBulk(); loadList(false); markSeen();
     }
     var debounceT = {};
@@ -1145,6 +1267,7 @@ var CSUI = (function () {
       if (t.id === 'cs-q') { S.list.q = t.value; debounce('q', function () { S.list.items = null; loadList(false); }, 300); }
       else if (t.id === 'cs-f-tag') { S.list.tag = t.value; debounce('tag', function () { loadList(false); }, 400); }
       else if (t.id === 'cs-text') { S.tk.composer.text = t.value; var c = $('#cs-count', root); if (c) c.textContent = t.value.length + ' / 4000'; }
+      else if (t.id === 'cs-rt-text') { S.tk.rt.text = t.value; var rc = $('#cs-rt-count', root); if (rc) rc.textContent = t.value.length + ' / ' + (S.tk.rt.mode === 'pass' ? 4000 : 2000); }
       else if (t.id === 'cs-code') mfaError('');
     }
     function onChange(e) {
@@ -1177,14 +1300,15 @@ var CSUI = (function () {
       e.preventDefault();
       if (f === 'enrol-confirm') enrolConfirm();
       else if (f === 'verify') verify();
-      else if (f === 'send') send();
+      else if (f === 'send') send(e.target.getAttribute('data-v') === 'note');
+      else if (f === 'retest-result') submitRetestResult(e.target.getAttribute('data-v'));
       else if (f === 'dlg') submitDlg();
       else if (f === 'macro') saveMacro(e.target);
       else if (f === 'sla') saveSla(e.target);
       else if (f === 'add-agent') addAgent(e.target);
     }
     function onKey(e) {
-      if (e.target && e.target.id === 'cs-text' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
+      if (e.target && e.target.id === 'cs-text' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); var f = e.target.closest('form'); send(!!f && f.getAttribute('data-v') === 'note'); }
     }
 
     return {
@@ -1193,5 +1317,8 @@ var CSUI = (function () {
     };
   }
 
-  return { create: create, testCaseChip: function (id) { return val(testCaseChip(id)); }, testCaseCard: function (d) { return val(testCaseCard(d)); } };
+  return {
+    create: create, testCaseChip: function (id) { return val(testCaseChip(id)); }, testCaseCard: function (d) { return val(testCaseCard(d)); },
+    retestBanner: function (t) { return val(retestBanner(t)); }, retestPanel: function (t, rt) { return val(retestPanel(t, rt)); }
+  };
 })();

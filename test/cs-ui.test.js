@@ -57,9 +57,9 @@ test('a signed-in tester who is not on the support team gets no customer-ticket 
 });
 
 test('views per role, list queries and the by_member guard', () => {
-  assert.deepEqual(L.viewsFor('admin', 'admin').map((v) => v[0]), ['unassigned', 'all_open', 'breaching', 'pending', 'solved', 'by_member', 'all']);
-  assert.deepEqual(L.viewsFor('team', 'agent').map((v) => v[0]), ['mine', 'unassigned', 'solved_by_me']);
-  assert.deepEqual(L.viewsFor('team', 'lead').map((v) => v[0]), ['mine', 'unassigned', 'solved_by_me', 'all_open', 'breaching']);
+  assert.deepEqual(L.viewsFor('admin', 'admin').map((v) => v[0]), ['unassigned', 'all_open', 'breaching', 'pending', 'retest', 'solved', 'by_member', 'all']);
+  assert.deepEqual(L.viewsFor('team', 'agent').map((v) => v[0]), ['mine', 'retest', 'unassigned', 'solved_by_me']);
+  assert.deepEqual(L.viewsFor('team', 'lead').map((v) => v[0]), ['mine', 'retest', 'unassigned', 'solved_by_me', 'all_open', 'breaching']);
   assert.equal(L.defaultView('team'), 'mine');
   assert.equal(L.defaultView('admin'), 'unassigned');
   assert.equal(L.listQuery({ view: 'all', q: '  stuck & sending ', status: '', priority: 'urgent', member: 'x' }), '?view=all&priority=urgent&q=stuck%20%26%20sending');

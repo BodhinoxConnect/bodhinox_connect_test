@@ -82,6 +82,17 @@ tr.cs-fresh td { background: var(--accent-soft); }
 .cs-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: var(--fill); font-size: 14px; margin-bottom: 4px; }
 .cs-banner.warn { background: var(--blocked-soft); color: var(--blocked); font-weight: 500; }
 .cs-banner.info { background: var(--accent-soft); color: var(--accent-text); font-weight: 500; }
+.cs-banner.pass { background: var(--pass-soft); color: var(--pass); font-weight: 500; }
+/* Retest: banner, list chip, the retester's panel */
+.cs-rt-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cs-rt-text time { font-weight: 400; }
+.cs-rt-note { font-weight: 400; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pill.cs-rt-chip { background: var(--accent-soft); color: var(--accent-text); }
+.pill.cs-rt-chip.failed { background: var(--blocked-soft); color: var(--blocked); }
+.cs-rt-panel { gap: 8px; }
+.cs-rt-panel .cs-row { gap: 10px; }
+.cs-rt-panel textarea { min-height: 96px; }
+.cs-rt-h { font-size: 15px; margin: 0; }
 .cs-tk-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
 .cs-tk-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .cs-tk-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--topbar-h) + 16px); max-height: calc(100vh - var(--topbar-h) - 32px); overflow-y: auto; }
@@ -192,6 +203,7 @@ tr.cs-fresh td { background: var(--accent-soft); }
 .cs-tl li.cs-ev-assign::before, .cs-tl li.cs-ev-reassign::before { background: var(--accent); }
 .cs-tl li.cs-ev-status::before { background: var(--pass); }
 .cs-tl li.cs-ev-note::before { background: var(--medium); }
+.cs-tl li.cs-ev-retest::before { background: var(--accent-text); }
 .cs-tl time { font-size: 12px; color: var(--text-3); }
 
 /* Dialogs */

@@ -99,7 +99,7 @@ Errors are `{ error, message, ...extra }` like the rest of the app.
 | POST `/api/cs/agents` | admin | `{ email (an approved SOP user), role, displayName?, queueIds? }` | 201 `{ agent }`; 200 when they already had a row (it is updated and turned on) |
 | PATCH `/api/cs/agents/:userId` | admin | `{ role?, displayName?, active?, away?, queueIds? }` | `{ agent }`; the last active admin cannot be removed (409 `last_admin`) |
 | POST `/api/cs/agents/:userId/mfa-reset` | admin | | 204 (they enrol again) |
-| GET `/api/cs/stats` | lead | `tz` | `{ newUnassigned, open, pending, onHold, breaching, solvedToday, medianFirstResponseMin7d, csat30d: { good, bad, percent }, members: [{ userId, displayName, away, open, breaching, solvedWeek }] }` |
+| GET `/api/cs/stats` | lead | `tz` | `{ newUnassigned, open, pending, onHold, breaching, solvedToday, medianFirstResponseMin7d, csat30d: { good, bad, percent }, members: [{ userId, displayName, away, open, breaching, solvedWeek, retest }] }` (`retest`: tickets waiting for that member's retest; the Team load "To retest" column) |
 | GET `/api/cs/badges` | agent (no MFA needed) | | `{ unassigned, unassignedNew, mine, assignedToYouNew, retest, retestNew, retestFailed }` (for the badge and tab-title count; poll every 15 s) |
 | POST `/api/cs/seen` | agent (no MFA needed) | `{ scope: "unassigned" | "mine" | "retest" }` | 204 (clears the "new" counts) |
 | GET `/api/cs/link/health` | admin | | `{ inboundEnabled, outboundEnabled, outbox: { pending, failed, delivered24h }, lastInAt, lastOutAt, lastPullAt, failed: [{ eventId, messageId, kind, ticketKey, attempts, lastError, createdAt }] }` |
@@ -112,6 +112,34 @@ sees all, or one member's with `member=<userId>`). Agents only ever see their ow
 sent to them for retest and unassigned tickets in their queues, whatever the view. Text and email search never matches a
 ticket the caller sees only as its retester. `q`: `CS-0042` or `42` → that ticket; text with `@` →
 requester email; anything else → subject and full-text over the messages.
+
+## Retest screens
+
+What the pages do with the retest routes (the server enforces every rule; the pages only choose what to offer):
+
+- **Ticket page.** The properties card has a **Retest** row for the assignee and leads on an open, pending or on-hold
+  ticket: **Fixed · send for retest** (or **Change** while one waits) opens the member picker (open, breaching and
+  to-retest load per member, the caller left out) with an optional **Note for the tester** (staff-only, 2000). A banner
+  under the header shows the state: "Waiting for retest by Asha · sent 2 h ago by Uday" with the fixer's note,
+  "Retest failed · Asha" with the retester's note, or "Retest passed · Asha". For the retester, while it waits, the
+  composer is replaced by **Passed** (a reply box pre-filled with "This is fixed now. Please reload the page and try
+  again. Reply here if you still see it.", **Send and solve**) and **Still broken** (a required staff-only note,
+  **Send back**), plus their own internal note. The timeline shows each `retest` event with the retester's name.
+- **Retest-only view** (`ticket.retestOnly`): the page renders only what the answer holds. The Requester card says
+  "Not shown to retesters", the Workspace card shows the name and locale only, and the page offers no reply, status,
+  tags, take, assign or send-for-retest.
+- **Every retest change sends `version`.** Any 409 (`conflict`, `no_retest`, `ticket_closed`, `invalid_state`) shows
+  the message and reloads the ticket instead of retrying.
+- **List.** A **Retest** view (agents: theirs; leads: everyone's, or one member's with the member select) with the
+  count from `badges.retest` and "N new" from `badges.retestNew` (opening the view posts `seen` scope `retest`). Rows
+  waiting for a retest show a "Retest · Asha" chip ("Retest failed · Asha" after a fail). The tab title counts
+  `retestNew` with the other new work.
+- **Tester page, My tickets → Waiting for me.** Customer tickets from `GET /api/cs/retests/mine` appear next to the
+  `BUG-` retests as "CS-0042 · Customer ticket · Contacts · CON-PPL-01", sent time and sender; no subject or customer
+  text. A row opens `/support/tickets/CS-0042`, which asks for the two-step code when needed. The sidebar badge adds
+  `badges.retest`; showing the tab posts `seen` scope `retest`. Anyone without a support row gets 404 and sees nothing new.
+- **Admin → Users** reads `support` on each `/api/admin/users` row (`{ role, active, mfa, open, retest } | null`, staff
+  data only) and shows "Support: Agent · Two-step on · 2 open · 1 to retest". **Support team** rows add the to-retest count.
 
 ## Ticket detail (`GET /api/cs/tickets/:key`)
 
@@ -182,4 +210,4 @@ Messages are ordered by when they were written (`occurredAt`). A public reply sh
 `messageId` is the cs message an outbox event carries (`null` for events such as status changes, which get a Retry
 in the ticket banner instead). Failed-event entries never hold message text, requester or agent details.
 Event kinds: created, view, reply, note, status, priority, queue, tags, assign, reassign (`detail.reason`), duplicate,
-follow_up, customer_message, csat, redacted, retry. Event `detail` never holds message text.
+follow_up, customer_message, csat, redacted, retry, retest (`from`/`to`: assigned, failed, passed, cancelled; `detail.assignee` is the retester's id). Event `detail` never holds message text.

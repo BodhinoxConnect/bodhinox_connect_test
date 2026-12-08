@@ -927,7 +927,7 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
       newUnassigned: s.new_unassigned, open: s.open, pending: s.pending, onHold: s.on_hold, breaching: s.breaching, solvedToday: s.solved_today,
       medianFirstResponseMin7d: s.median_first_s === null ? null : Math.round(Number(s.median_first_s) / 60),
       csat30d: { good: s.csat_good, bad: s.csat_bad, percent: rated ? Math.round((100 * s.csat_good) / rated) : null },
-      members: (await agentRows(false)).map((r) => ({ userId: r.user_id, displayName: r.display_name, away: r.away, open: r.open, breaching: r.breaching, solvedWeek: r.solved_week })),
+      members: (await agentRows(false)).map((r) => ({ userId: r.user_id, displayName: r.display_name, away: r.away, open: r.open, breaching: r.breaching, solvedWeek: r.solved_week, retest: r.retest })),
     });
   }
 

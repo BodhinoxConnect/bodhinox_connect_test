@@ -14,8 +14,8 @@ var CSL = (function () {
   var CONSOLE_ORIGIN = 'https://app.bodhinoxconnect.in';
 
   // Saved views. Admin module (leads and admins) and the team page (agents; leads get two more).
-  var ADMIN_VIEWS = [['unassigned', 'Unassigned'], ['all_open', 'All open'], ['breaching', 'Breaching'], ['pending', 'Pending'], ['solved', 'Solved'], ['by_member', 'By member'], ['all', 'All']];
-  var TEAM_VIEWS = [['mine', 'My tickets'], ['unassigned', 'Unassigned in my queues'], ['solved_by_me', 'Solved by me']];
+  var ADMIN_VIEWS = [['unassigned', 'Unassigned'], ['all_open', 'All open'], ['breaching', 'Breaching'], ['pending', 'Pending'], ['retest', 'Retest'], ['solved', 'Solved'], ['by_member', 'By member'], ['all', 'All']];
+  var TEAM_VIEWS = [['mine', 'My tickets'], ['retest', 'Retest'], ['unassigned', 'Unassigned in my queues'], ['solved_by_me', 'Solved by me']];
   var TEAM_LEAD_VIEWS = TEAM_VIEWS.concat([['all_open', 'All open'], ['breaching', 'Breaching']]);
 
   function viewsFor(mode, role) {
@@ -31,7 +31,8 @@ var CSL = (function () {
     var p = [];
     var add = function (k, v) { if (v !== undefined && v !== null && String(v).trim() !== '') p.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(v).trim())); };
     add('view', st.view);
-    if (st.view === 'by_member') add('member', st.member);
+    // by_member needs a member; the retest view takes one optionally (a lead's filter; the server ignores it for agents).
+    if (st.view === 'by_member' || st.view === 'retest') add('member', st.member);
     FILTER_KEYS.forEach(function (k) { add(k, st[k]); });
     if (st.cursor) add('cursor', st.cursor);
     return p.length ? '?' + p.join('&') : '';
@@ -304,7 +305,8 @@ var CSL = (function () {
   function personName(p, fallback) { return p && p.name ? p.name : (fallback || 'Former member'); }
 
   // One timeline line for a cs_events row (no message text ever reaches the timeline).
-  function eventText(e) {
+  // nameOf(userId) names the retester of a `retest` event (its detail holds only the id); optional.
+  function eventText(e, nameOf) {
     var who = e.actor && e.actor.name ? e.actor.name : (e.actor ? 'Former member' : 'System');
     var d = e.detail && typeof e.detail === 'object' ? e.detail : {};
     var to = e.toName || (e.to ? 'a former member' : 'nobody');
@@ -332,6 +334,19 @@ var CSL = (function () {
       case 'customer_message': case 'message': return 'Customer replied';
       case 'csat': return 'Customer rated it ' + (e.to === 'good' ? 'Good' : e.to === 'bad' ? 'Bad' : (e.to || ''));
       case 'redacted': return 'Customer content removed (workspace or member deleted)';
+      case 'retest': {
+        var rt = d.assignee && typeof nameOf === 'function' ? nameOf(d.assignee) : '';
+        if (e.to === 'assigned') {
+          var tail = rt ? ' to ' + rt : '';
+          if (e.from === 'assigned') return who + ' changed the retester' + tail;
+          if (e.from === 'failed') return who + ' fixed it again and sent it for retest' + tail;
+          return who + ' marked it fixed and sent it for retest' + tail;
+        }
+        if (e.to === 'passed') return who + ': retest passed';
+        if (e.to === 'failed') return who + ': retest failed, still broken';
+        if (e.to === 'cancelled') return 'Retest cancelled: solved without it';
+        return who + ' · retest';
+      }
       default: return who + ' · ' + String(e.kind || 'event').replace(/_/g, ' ');
     }
   }
@@ -343,10 +358,12 @@ var CSL = (function () {
       var l = a.load || {};
       var open = Number(a.open !== undefined ? a.open : l.open) || 0;
       var breaching = Number(a.breaching !== undefined ? a.breaching : l.breaching) || 0;
+      var retest = Number(a.retest !== undefined ? a.retest : l.retest) || 0;
       var bits = [open + ' open'];
       if (breaching) bits.push(breaching + ' breaching');
+      if (retest) bits.push(retest + ' to retest');
       if (a.away) bits.push('Away');
-      return { id: a.userId, name: a.displayName || 'Member', role: a.role || '', away: !!a.away, open: open, breaching: breaching, meta: bits.join(' · ') };
+      return { id: a.userId, name: a.displayName || 'Member', role: a.role || '', away: !!a.away, open: open, breaching: breaching, retest: retest, meta: bits.join(' · ') };
     }).sort(function (x, y) {
       return (x.away - y.away) || (x.open - y.open) || (x.breaching - y.breaching) || x.name.localeCompare(y.name);
     });
@@ -367,6 +384,35 @@ var CSL = (function () {
     return isLead(me.role) || (!!t.assignee && t.assignee.id === me.userId);
   }
   function canAssign(me) { return !!me && isLead(me.role); }
+
+  // Retest (docs/cs-api.md). The server decides; these only pick what the page offers.
+  var RETEST_STATES = ['open', 'pending', 'on_hold'];
+  var RETEST_PASS_REPLY = 'This is fixed now. Please reload the page and try again. Reply here if you still see it.';
+  // "Fixed · send for retest" (or change the retester): the assignee or a lead, on a live ticket.
+  function canSendRetest(me, t) {
+    if (!me || !t || t.retestOnly || t.redacted || RETEST_STATES.indexOf(t.status) < 0) return false;
+    return isLead(me.role) || (!!t.assignee && t.assignee.id === me.userId);
+  }
+  // The person asked to retest, while it waits for them: they get Passed / Still broken.
+  function isRetester(me, t) {
+    var r = t && t.retest;
+    return !!me && !!r && r.state === 'assigned' && !!r.assignee && r.assignee.id === me.userId && RETEST_STATES.indexOf(t.status) >= 0 && !t.redacted;
+  }
+  // The retest banner: { tone, title, note } or null. tone: 'wait' | 'fail' | 'pass'.
+  function retestBanner(t) {
+    var r = t && t.retest;
+    if (!r || ['assigned', 'failed', 'passed'].indexOf(r.state) < 0) return null;
+    var who = personName(r.assignee, 'a former member');
+    if (r.state === 'assigned') return { tone: 'wait', title: 'Waiting for retest by ' + who, at: r.assignedAt, by: r.assignedBy ? personName(r.assignedBy) : '', note: r.note || '' };
+    if (r.state === 'failed') return { tone: 'fail', title: 'Retest failed · ' + who, at: r.doneAt, note: r.resultNote || '' };
+    return { tone: 'pass', title: 'Retest passed · ' + who, at: r.doneAt, note: r.resultNote || '' };
+  }
+  // The list chip: "Retest · Asha" while it waits, "Retest failed · Asha" after a fail; nothing otherwise.
+  function retestChip(t) {
+    var r = t && t.retest;
+    if (!r || (r.state !== 'assigned' && r.state !== 'failed') || OPEN_STATUSES.indexOf(t.status) < 0) return '';
+    return (r.state === 'failed' ? 'Retest failed · ' : 'Retest · ') + personName(r.assignee);
+  }
 
   // The 409 answer of a stale page: "updated by X".
   function conflictText(err) {
@@ -430,7 +476,7 @@ var CSL = (function () {
   function tabTitle(count, base) { count = Number(count) || 0; return (count > 0 ? '(' + (count > 99 ? '99+' : count) + ') ' : '') + base; }
   function badgeCount(b, mode) {
     if (!b) return 0;
-    return mode === 'admin' ? (Number(b.unassigned) || 0) : (Number(b.assignedToYouNew) || 0) + (Number(b.unassignedNew) || 0);
+    return mode === 'admin' ? (Number(b.unassigned) || 0) : (Number(b.assignedToYouNew) || 0) + (Number(b.unassignedNew) || 0) + (Number(b.retestNew) || 0);
   }
 
   // Message author label in the conversation.
@@ -454,6 +500,7 @@ var CSL = (function () {
     tabTitle: tabTitle, badgeCount: badgeCount, authorOf: authorOf, pad: pad,
     REPORT_KIND: REPORT_KIND, hasLocation: hasLocation, crumbsText: crumbsText, queryText: queryText, errorText: errorText,
     pageText: pageText, notesOf: notesOf, buildBrief: buildBrief,
-    testCaseIdOf: testCaseIdOf, testCaseOf: testCaseOf, testCaseHref: testCaseHref, testCaseLines: testCaseLines
+    testCaseIdOf: testCaseIdOf, testCaseOf: testCaseOf, testCaseHref: testCaseHref, testCaseLines: testCaseLines,
+    RETEST_PASS_REPLY: RETEST_PASS_REPLY, canSendRetest: canSendRetest, isRetester: isRetester, retestBanner: retestBanner, retestChip: retestChip
   };
 })();
