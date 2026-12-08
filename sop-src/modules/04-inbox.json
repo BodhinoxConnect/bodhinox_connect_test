@@ -674,7 +674,13 @@
         ],
         "more": [
           {
-            "shot": "inbox-new-message"
+            "shot": "inbox-new-message",
+            "marks": [
+              1,
+              2,
+              3,
+              4
+            ]
           }
         ]
       },
@@ -783,7 +789,7 @@
           "**Tags** belong to contacts. Click a tag to show chats whose contact has it. You can pick several tags; a chat shows if it has any of them. Tags have no count.",
           "The **+** on a heading adds a label (**Add label**) or a tag (**Add tag**): type a name, pick a colour and confirm. Point at a label or tag to see its bin icon for deleting it."
         ],
-        "roles": "Everyone can filter. Adding a tag and deleting labels or tags: admins and owners. Adding a label: admins and owners (the code may also allow agents).",
+        "roles": "Everyone can filter. Adding a label: agents, admins and owners. Adding a tag and deleting labels or tags: admins and owners.",
         "uses": [
           {
             "title": "Tracking refund requests",
@@ -1093,7 +1099,13 @@
           "**Assign to me** on a chat you already own does nothing.",
           "To change many chats at once, use **Select** instead."
         ],
-        "shot": "inbox-row-menu"
+        "shot": "inbox-row-menu",
+        "marks": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       {
         "id": "thread-header",
@@ -1384,7 +1396,14 @@
           "When a snooze ends, the chat comes back within about a minute, without reloading.",
           "Failure toast: `Could not save the reminder. Try again.`"
         ],
-        "shot": "inbox-reminders-dialog"
+        "shot": "inbox-reminders-dialog",
+        "marks": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       {
         "id": "messages",
@@ -1470,6 +1489,12 @@
           "Templates, payment links, forms and scheduled replies are sent without the quote.",
           "The quote inside a bubble is not clickable.",
           "There is no Forward, Edit or Delete for messages."
+        ],
+        "shot": "inbox-message-actions",
+        "marks": [
+          1,
+          2,
+          3
         ]
       },
       {
@@ -1842,7 +1867,13 @@
           "On Instagram, **Send template** opens **Instagram templates** instead: saved card galleries and button messages. Meta does not approve them, so they only send while the window is open.",
           "The phone preview is hidden on narrow screens."
         ],
-        "shot": "inbox-template-picker"
+        "shot": "inbox-template-picker",
+        "marks": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       {
         "id": "interactive",
@@ -1882,7 +1913,14 @@
           "Not available on Instagram. Greyed out when the 24-hour window has closed.",
           "If you chose **Reply** on a customer message first, the interactive message is sent as an answer to that message."
         ],
-        "shot": "inbox-interactive-builder"
+        "shot": "inbox-interactive-builder",
+        "marks": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       {
         "id": "send-form",
@@ -1916,7 +1954,12 @@
           "If no form is published you see `No published forms yet. Create and publish one under Forms.`",
           "The customer's answers may show under **Flow answers** in the contact panel, or in the form's responses in the Forms module."
         ],
-        "shot": "inbox-send-form-dialog"
+        "shot": "inbox-send-form-dialog",
+        "marks": [
+          1,
+          2,
+          3
+        ]
       },
       {
         "id": "payment-link",
@@ -1956,7 +1999,13 @@
           "`Could not create the payment link.` means no link was made. Ask your admin to check the Razorpay connection.",
           "`Razorpay has not confirmed the link yet. Check its status on the Payments page.` means you should check before you send another one."
         ],
-        "shot": "inbox-payment-link-dialog"
+        "shot": "inbox-payment-link-dialog",
+        "marks": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       {
         "id": "quick-replies",
@@ -1998,6 +2047,10 @@
           "Greyed out for viewers and when the 24-hour window has closed. Hidden in Note mode."
         ],
         "shot": "inbox-composer-quick-replies",
+        "marks": [
+          1,
+          2
+        ],
         "more": [
           {
             "shot": "inbox-composer",
@@ -2419,9 +2472,21 @@
           "Settings change the whole workspace. Never test them on a live workspace without agreeing it with your admin."
         ],
         "shot": "inbox-settings-hours",
+        "marks": [
+          1,
+          2,
+          3
+        ],
         "more": [
           {
-            "shot": "inbox-settings-reply-time"
+            "shot": "inbox-settings-reply-time",
+            "marks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
           }
         ]
       },
@@ -2989,7 +3054,7 @@
         {
           "n": 5,
           "name": "Add label (+)",
-          "what": "Creates a new label (admins)."
+          "what": "Creates a new label (agents and above)."
         },
         {
           "n": 6,
@@ -3128,7 +3193,28 @@
       "file": "inbox-row-menu.webp",
       "title": "Row menu",
       "caption": "Right-click a row (or press Shift+F10): Pin to top, Mark as unread, Assign to me and Resolve.",
-      "legend": []
+      "legend": [
+        {
+          "n": 1,
+          "name": "Pin to top",
+          "what": "Puts the chat first in your quick chats strip (only for you)."
+        },
+        {
+          "n": 2,
+          "name": "Mark as unread",
+          "what": "Flags the chat to look at again (Mark as read when it is unread)."
+        },
+        {
+          "n": 3,
+          "name": "Assign to me",
+          "what": "Makes you the owner of the chat."
+        },
+        {
+          "n": 4,
+          "name": "Resolve",
+          "what": "Closes the chat. Nothing is sent to the customer."
+        }
+      ]
     },
     {
       "id": "inbox-select-mode",
@@ -3158,7 +3244,28 @@
       "file": "inbox-new-message.webp",
       "title": "New message",
       "caption": "New message: search a saved contact, pick WhatsApp or Instagram, then Start conversation.",
-      "legend": []
+      "legend": [
+        {
+          "n": 1,
+          "name": "Search",
+          "what": "Find a saved contact by name or number."
+        },
+        {
+          "n": 2,
+          "name": "WhatsApp",
+          "what": "Start the chat on WhatsApp."
+        },
+        {
+          "n": 3,
+          "name": "Instagram",
+          "what": "Start the chat on Instagram."
+        },
+        {
+          "n": 4,
+          "name": "Start conversation",
+          "what": "Opens the new chat."
+        }
+      ]
     },
     {
       "id": "inbox-thread-overview",
@@ -3253,11 +3360,60 @@
       ]
     },
     {
+      "id": "inbox-message-actions",
+      "file": "inbox-message-actions.webp",
+      "title": "Message actions",
+      "caption": "Hover or focus a message to show its actions.",
+      "legend": [
+        {
+          "n": 1,
+          "name": "Reply",
+          "what": "Quotes this message in your answer."
+        },
+        {
+          "n": 2,
+          "name": "React",
+          "what": "Adds an emoji to the message."
+        },
+        {
+          "n": 3,
+          "name": "Copy text",
+          "what": "Copies the message text."
+        }
+      ]
+    },
+    {
       "id": "inbox-reminders-dialog",
       "file": "inbox-reminders-dialog.webp",
       "title": "Reminders",
       "caption": "More actions → Remind. Pick a time, add a note, then Set reminder or Snooze.",
-      "legend": []
+      "legend": [
+        {
+          "n": 1,
+          "name": "Quick times",
+          "what": "For example In 1 hour."
+        },
+        {
+          "n": 2,
+          "name": "Remind me at",
+          "what": "Pick your own date and time."
+        },
+        {
+          "n": 3,
+          "name": "Note",
+          "what": "What the reminder is about."
+        },
+        {
+          "n": 4,
+          "name": "Snooze",
+          "what": "Hides the chat from your lists until that time."
+        },
+        {
+          "n": 5,
+          "name": "Set reminder",
+          "what": "Saves the reminder."
+        }
+      ]
     },
     {
       "id": "inbox-composer",
@@ -3369,7 +3525,18 @@
       "file": "inbox-composer-quick-replies.webp",
       "title": "Quick replies",
       "caption": "Search, use ↑ ↓ to move and Enter to insert. The star marks a favourite.",
-      "legend": []
+      "legend": [
+        {
+          "n": 1,
+          "name": "Search quick replies",
+          "what": "Type to filter the list."
+        },
+        {
+          "n": 2,
+          "name": "A quick reply",
+          "what": "Enter or a click inserts it."
+        }
+      ]
     },
     {
       "id": "inbox-composer-khaga-chip",
@@ -3389,28 +3556,112 @@
       "file": "inbox-template-picker.webp",
       "title": "Send template",
       "caption": "Approved WhatsApp templates with a phone preview.",
-      "legend": []
+      "legend": [
+        {
+          "n": 1,
+          "name": "Search templates",
+          "what": "Find a template by name."
+        },
+        {
+          "n": 2,
+          "name": "Category tabs",
+          "what": "All, Utility, Marketing and Authentication."
+        },
+        {
+          "n": 3,
+          "name": "A template",
+          "what": "Click it to see it in the phone preview."
+        },
+        {
+          "n": 4,
+          "name": "Cancel",
+          "what": "Closes without sending."
+        }
+      ]
     },
     {
       "id": "inbox-interactive-builder",
       "file": "inbox-interactive-builder.webp",
       "title": "Interactive message",
       "caption": "Build a message with reply buttons or a list, with a live preview.",
-      "legend": []
+      "legend": [
+        {
+          "n": 1,
+          "name": "Reply buttons / List",
+          "what": "The kind of interactive message."
+        },
+        {
+          "n": 2,
+          "name": "Body",
+          "what": "The text the customer reads above the options."
+        },
+        {
+          "n": 3,
+          "name": "Add button",
+          "what": "Adds a reply button (up to 3)."
+        },
+        {
+          "n": 4,
+          "name": "Save as quick reply",
+          "what": "Keeps the message for reuse."
+        },
+        {
+          "n": 5,
+          "name": "Send",
+          "what": "Sends it to the customer."
+        }
+      ]
     },
     {
       "id": "inbox-send-form-dialog",
       "file": "inbox-send-form-dialog.webp",
       "title": "Send a form",
       "caption": "Pick a published form and write the message that carries its button.",
-      "legend": []
+      "legend": [
+        {
+          "n": 1,
+          "name": "Form",
+          "what": "Pick a published form."
+        },
+        {
+          "n": 2,
+          "name": "Message",
+          "what": "The text that carries the form button."
+        },
+        {
+          "n": 3,
+          "name": "Send form",
+          "what": "Sends the form."
+        }
+      ]
     },
     {
       "id": "inbox-payment-link-dialog",
       "file": "inbox-payment-link-dialog.webp",
       "title": "Send a payment link",
       "caption": "Amount, description, expiry and the message that carries the link.",
-      "legend": []
+      "legend": [
+        {
+          "n": 1,
+          "name": "Amount",
+          "what": "How much the customer pays, with the currency."
+        },
+        {
+          "n": 2,
+          "name": "Link expires",
+          "what": "Never, in 1 hour, in 24 hours or in 7 days."
+        },
+        {
+          "n": 3,
+          "name": "Message",
+          "what": "Your text; the link goes below it."
+        },
+        {
+          "n": 4,
+          "name": "Create and send",
+          "what": "Creates the link and sends it."
+        }
+      ]
     },
     {
       "id": "inbox-contact-panel",
@@ -3539,14 +3790,56 @@
       "file": "inbox-settings-hours.webp",
       "title": "Settings → Inbox",
       "caption": "Working hours and away message (admins).",
-      "legend": []
+      "legend": [
+        {
+          "n": 1,
+          "name": "Section tabs",
+          "what": "Jump to Hours, Away reply, Reply time, Routing or Assignment."
+        },
+        {
+          "n": 2,
+          "name": "Time zone",
+          "what": "The zone your working hours use."
+        },
+        {
+          "n": 3,
+          "name": "A day",
+          "what": "Turn the day on and set its hours."
+        }
+      ]
     },
     {
       "id": "inbox-settings-reply-time",
       "file": "inbox-settings-reply-time.webp",
       "title": "Settings → Inbox: reply time, routing and assignment",
       "caption": "Reply target, routing rules, when automations resume after an agent replies, automatic assignment and the open-chat limit per agent (admins).",
-      "legend": []
+      "legend": [
+        {
+          "n": 1,
+          "name": "Reply target",
+          "what": "A separate workspace reply target, 1 to 1440 minutes."
+        },
+        {
+          "n": 2,
+          "name": "Add rule",
+          "what": "Adds a routing rule."
+        },
+        {
+          "n": 3,
+          "name": "Resume automations",
+          "what": "When automations start again after an agent replies."
+        },
+        {
+          "n": 4,
+          "name": "Automatic assignment",
+          "what": "For example Evenly across online agents."
+        },
+        {
+          "n": 5,
+          "name": "Most open conversations per agent",
+          "what": "A cap per agent; No limit means none."
+        }
+      ]
     }
   ],
   "areas": [
