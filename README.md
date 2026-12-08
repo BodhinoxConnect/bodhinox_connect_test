@@ -20,6 +20,7 @@ The content lives in `sop-src/modules/NN-<module>.json`, one file per module. `s
 ```
 node sop-src/build.mjs              # checks every module and rebuilds bodhinox-support-sop.html
 node sop-src/save-roundtrip.test.mjs  # tests the save and merge logic
+node sop-src/export-md.mjs          # writes docs/inbox-module-guide.md (app overview + Inbox guide and test cases)
 ```
 
 Test ids such as `INB-LIST-01` are the keys of saved results. Do not rename an id once testers have used it.
