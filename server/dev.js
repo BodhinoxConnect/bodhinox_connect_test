@@ -7,8 +7,10 @@ import { startPglite } from './pglite.js';
 import { startServer } from './index.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const ADMIN_EMAIL = 'admin@example.test';
-const adminPassword = randomBytes(12).toString('base64url');
+// DEV_ADMIN_EMAIL / DEV_ADMIN_PASSWORD (e.g. from a git-ignored .env.local) override the generated dev admin.
+const ADMIN_EMAIL = process.env.DEV_ADMIN_EMAIL || 'admin@example.test';
+const fixedPassword = Boolean(process.env.DEV_ADMIN_PASSWORD);
+const adminPassword = process.env.DEV_ADMIN_PASSWORD || randomBytes(12).toString('base64url');
 
 const db = await startPglite({ dataDir: join(ROOT, '.pglite-dev'), port: Number(process.env.DEV_DB_PORT) || 54329 });
 const app = await startServer({
@@ -23,7 +25,9 @@ const app = await startServer({
 
 console.log(`\nOpen http://localhost:${app.port}/  (admin: http://localhost:${app.port}/admin)`);
 if (app.createdAdmin) {
-  console.log(`Dev super admin: ${ADMIN_EMAIL}  password: ${adminPassword}  (shown once)`);
+  console.log(fixedPassword
+    ? `Dev super admin: ${ADMIN_EMAIL}  (password from DEV_ADMIN_PASSWORD)`
+    : `Dev super admin: ${ADMIN_EMAIL}  password: ${adminPassword}  (shown once)`);
 } else {
   console.log(`Dev super admin ${ADMIN_EMAIL} already exists; its password was shown on the first run. Delete .pglite-dev/ to reset.`);
 }

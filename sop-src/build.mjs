@@ -210,6 +210,52 @@ function validateShots(file, m) {
   return shots;
 }
 
+// Overview features: one collapsible entry per feature or button, with its picture, place, purpose
+// and use cases. { id, group, name, where, what: [..], uses?: [{ title, text }], how?: [..],
+// notes?: [..], roles?, shot?, marks? }. Tests point at them with `ref`. Returns the set of ids.
+const FEATURE_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+function validateFeatures(file, m, shots) {
+  const ids = new Set();
+  const list = isObj(m.overview) ? m.overview.features : undefined;
+  if (list === undefined) return ids;
+  if (!Array.isArray(list)) { fail(file, 'overview.features', 'must be an array'); return ids; }
+  list.forEach((f, i) => {
+    const p = `overview.features[${i}]${f && isStr(f.id) ? ` (${f.id})` : ''}`;
+    if (!isObj(f)) { fail(file, p, 'must be an object'); return; }
+    knownKeys(file, p, f, ['id', 'group', 'name', 'where', 'what', 'uses', 'how', 'notes', 'roles', 'shot', 'marks', 'more']);
+    if (!isStr(f.id) || !FEATURE_ID_RE.test(f.id)) fail(file, `${p}.id`, 'must be lowercase letters, digits and dashes');
+    else if (ids.has(f.id)) fail(file, `${p}.id`, `duplicate feature id "${f.id}"`);
+    else ids.add(f.id);
+    reqStr(file, p, f, 'group');
+    reqStr(file, p, f, 'name');
+    reqStr(file, p, f, 'where');
+    strArray(file, `${p}.what`, f.what, { nonEmpty: true });
+    objArray(file, `${p}.uses`, f.uses, { required: ['title', 'text'] });
+    strArray(file, `${p}.how`, f.how, { required: false });
+    strArray(file, `${p}.notes`, f.notes, { required: false });
+    optStr(file, p, f, 'roles');
+    if (f.shot !== undefined) {
+      if (shotRef(file, `${p}.shot`, shots, f.shot) && f.marks !== undefined) {
+        if (!Array.isArray(f.marks) || !f.marks.every((n) => Number.isInteger(n) && n >= 1)) fail(file, `${p}.marks`, 'must be an array of marker numbers');
+        else f.marks.forEach((n) => { if (!shots.get(f.shot).has(n)) fail(file, `${p}.marks`, `marker ${n} is not in the legend of shot "${f.shot}"`); });
+      }
+    } else if (f.marks !== undefined) fail(file, `${p}.marks`, 'needs a "shot" to point at');
+    if (f.more !== undefined) {
+      if (!Array.isArray(f.more)) fail(file, `${p}.more`, 'must be an array of { shot, marks? }');
+      else f.more.forEach((x, j) => {
+        const q = `${p}.more[${j}]`;
+        if (!isObj(x)) { fail(file, q, 'must be an object'); return; }
+        knownKeys(file, q, x, ['shot', 'marks']);
+        if (shotRef(file, `${q}.shot`, shots, x.shot) && x.marks !== undefined) {
+          if (!Array.isArray(x.marks) || !x.marks.every((n) => Number.isInteger(n) && n >= 1)) fail(file, `${q}.marks`, 'must be an array of marker numbers');
+          else x.marks.forEach((n) => { if (!shots.get(x.shot).has(n)) fail(file, `${q}.marks`, `marker ${n} is not in the legend of shot "${x.shot}"`); });
+        }
+      });
+    }
+  });
+  return ids;
+}
+
 // A shot reference (area.shots item or step.shot) must name a shot of this module.
 function shotRef(file, path, shots, id) {
   if (!isStr(id)) { fail(file, path, 'must be a shot id'); return false; }
@@ -279,7 +325,7 @@ function validateModule(file, m) {
     const o = m.overview;
     if (!isObj(o)) fail(file, 'overview', 'must be an object');
     else {
-      knownKeys(file, 'overview', o, ['purpose', 'users', 'layout', 'glossary', 'connections', 'settings']);
+      knownKeys(file, 'overview', o, ['purpose', 'users', 'layout', 'glossary', 'connections', 'settings', 'features']);
       strArray(file, 'overview.purpose', o.purpose, { required: false });
       objArray(file, 'overview.users', o.users, { required: ['role', 'uses'] });
       objArray(file, 'overview.layout', o.layout, { required: ['name', 'text'] });
@@ -311,6 +357,7 @@ function validateModule(file, m) {
   }
 
   const shots = validateShots(file, m);
+  const featureIds = validateFeatures(file, m, shots);
   const stats = { areas: 0, controls: 0, tests: 0, simple: 0, complex: 0, sends: 0, troubleshooting: 0, faq: 0, shots: Array.isArray(m.shots) ? m.shots.length : 0, severity: { critical: 0, high: 0, medium: 0, low: 0 } };
   const areaIds = new Set();
   if (!Array.isArray(m.areas)) fail(file, 'areas', 'must be an array');
@@ -345,8 +392,13 @@ function validateModule(file, m) {
     (Array.isArray(a.tests) ? a.tests : []).forEach((t, ti) => {
       const tp = `${ap}.tests[${ti}]${t && isStr(t.id) ? ` (${t.id})` : ''}`;
       if (!isObj(t)) { fail(file, tp, 'must be an object'); return; }
-      knownKeys(file, tp, t, ['id', 'title', 'level', 'roles', 'sends', 'severity', 'goal', 'terms', 'pre', 'steps', 'data', 'expected', 'ifNot']);
+      knownKeys(file, tp, t, ['id', 'title', 'level', 'roles', 'sends', 'severity', 'goal', 'terms', 'pre', 'steps', 'data', 'expected', 'ifNot', 'ref']);
       claimItemId(file, tp, t.id);
+      if (t.ref !== undefined) {
+        const refs = Array.isArray(t.ref) ? t.ref : [t.ref];
+        if (!refs.length) fail(file, `${tp}.ref`, 'must name at least one overview feature');
+        refs.forEach((r) => { if (!isStr(r) || !featureIds.has(r)) fail(file, `${tp}.ref`, `"${r}" is not an overview feature id in this module`); });
+      }
       reqStr(file, tp, t, 'title');
       if (t.level !== 'simple' && t.level !== 'complex') fail(file, `${tp}.level`, `unknown level ${JSON.stringify(t.level)}; use "simple" or "complex"`);
       strArray(file, `${tp}.roles`, t.roles, { required: false });
