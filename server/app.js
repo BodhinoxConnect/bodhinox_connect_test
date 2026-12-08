@@ -528,6 +528,9 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
     const outcome = await withTx(pool, async (db) => {
       const [old] = await q('SELECT * FROM results WHERE user_id = $1 AND test_id = $2 FOR UPDATE', [user.id, testId], db);
       if (old && new Date(old.updated_at) >= at) return { row: old, applied: false };
+      // A change made before the module was reset (for example one queued offline) is not applied.
+      const [reset] = await q('SELECT reset_at FROM module_resets WHERE module_id = $1', [test.moduleId], db);
+      if (reset && at <= new Date(reset.reset_at)) return { row: old || null, applied: false };
       const changed = (old ? old.status : 'notrun') !== body.status;
       const stampAt = changed ? (body.status === 'notrun' ? null : at) : (old ? old.stamp_at : null);
       const [row] = await q(
