@@ -41,7 +41,7 @@ test('/support and /support/tickets/<key> serve the team page; other paths under
 
 test('a signed-in tester who is not on the support team gets no customer-ticket data', async () => {
   const key = (await t.newTicket()).key;
-  const who = await t.tester('Not support');
+  const who = await t.outsider('Not support');
   for (const path of ['/api/cs/me', '/api/cs/tickets?view=all', `/api/cs/tickets/${key}`, '/api/cs/badges', '/api/cs/agents', '/api/cs/stats', '/api/cs/link/health']) {
     const r = await who.client.get(path);
     assert.equal(r.status, 404, path);

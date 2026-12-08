@@ -41,7 +41,7 @@ test('assign: admins and leads assign any ticket; New becomes Open; event and ti
   // A missing version is refused.
   assert.equal((await lead.cs.post(`/api/cs/tickets/${tk.key}/assign`, { assigneeId: ravi.id })).data.error, 'version_required');
   // Only active members can be assigned.
-  const outsider = await t.tester('Not Support');
+  const outsider = await t.outsider('Not Support');
   assert.equal((await admin.cs.post(`/api/cs/tickets/${tk.key}/assign`, { assigneeId: outsider.id, version: await version(tk.key) })).data.error, 'invalid_assignee');
 });
 
@@ -280,10 +280,11 @@ test('macros: leads manage, everyone renders with placeholders', async () => {
 test('agents: admins add, edit, set queues and away; the last admin stays; others are read-only', async () => {
   const newbie = await t.tester('New Nia');
   assert.equal((await lead.cs.post('/api/cs/agents', { email: newbie.email })).status, 403);
+  // Approval already made her a member (one team): adding her again updates that row.
   let r = await admin.cs.post('/api/cs/agents', { email: newbie.email, role: 'agent', queueIds: [1] });
-  assert.equal(r.status, 201);
+  assert.equal(r.status, 200);
   assert.deepEqual([r.data.agent.displayName, r.data.agent.queues, r.data.agent.mfaEnrolled], ['New Nia', [1], false]);
-  assert.equal((await admin.cs.post('/api/cs/agents', { email: newbie.email })).data.error, 'already_agent');
+  assert.equal((await admin.cs.post('/api/cs/agents', { email: newbie.email })).status, 200);
   assert.equal((await admin.cs.post('/api/cs/agents', { email: 'nobody@x.test' })).data.error, 'unknown_user');
   r = await admin.cs.patch(`/api/cs/agents/${newbie.id}`, { role: 'lead', away: true, queueIds: [1, 2] });
   assert.deepEqual([r.data.agent.role, r.data.agent.away, r.data.agent.queues], ['lead', true, [1, 2]]);

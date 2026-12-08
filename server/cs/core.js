@@ -70,7 +70,14 @@ export async function setStatus(db, t, actor, to, { notify = true, detail = {} }
        closed_at = CASE WHEN $2 = 'closed' THEN now() ELSE NULL END
      WHERE id = $1 RETURNING *`, [t.id, to, actor ? actor.user_id : null]);
   await addEvent(db, t.id, actor ? actor.user_id : null, 'status', { from: t.status, to, detail });
-  const row = rows[0];
+  let row = rows[0];
+  // Solving without a retest (by an agent, or the customer marking it resolved) clears an open retest.
+  if (to === 'solved' && (row.retest_state === 'assigned' || row.retest_state === 'failed')) {
+    const cleared = await db.query(
+      'UPDATE cs_tickets SET retest_state = NULL, retest_assignee_id = NULL WHERE id = $1 RETURNING *', [t.id]);
+    await addEvent(db, t.id, actor ? actor.user_id : null, 'retest', { from: row.retest_state, to: 'cancelled' });
+    row = cleared.rows[0];
+  }
   if (notify) {
     await enqueue(db, 'ticket.status', row, { status: to, ...(actor ? staffRef(actor) : { agent_ref: null }) });
     if (to === 'solved') await enqueue(db, 'csat.requested', row, {});

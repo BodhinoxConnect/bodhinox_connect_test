@@ -2,7 +2,7 @@
 // Separate from the internal testing tickets (/api/tickets, /api/admin/tickets): different tables,
 // routes and grant (cs_agents). A signed-in user without an active cs_agents row gets 404 here.
 // Every ticket read and action writes a cs_events row with no message text.
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { withTx } from '../db.js';
 import { HttpError, bad, sendJson, sendEmpty } from '../http.js';
 import { RateLimiter } from '../security.js';
@@ -20,6 +20,10 @@ import { TEST_CASE_ID, testCaseBrief } from '../content.js';
 
 export const MFA_FRESH_MS = 12 * 3600 * 1000;
 export const IDLE_MS = 12 * 3600 * 1000;
+// Testers (support role agent with no queues: they only get tickets to retest) are asked once per
+// session; the check holds until sign-out, a new device, or 24 hours after it was given.
+export const TESTER_MFA_MS = 24 * 3600 * 1000;
+const RETEST_NOTE_MAX = 2000;
 const ROLES = ['agent', 'lead', 'admin'];
 const AGENT_STATUSES = ['open', 'pending', 'on_hold', 'solved'];
 const VIEW_NOTIFY_MS = 10 * 60 * 1000;
@@ -69,6 +73,24 @@ export function ticketTestCases(content, t, messages) {
   return out;
 }
 
+// The device a request comes from, as stored on the session when the two-step check is made. A
+// session cookie replayed from another browser therefore has to pass the check again.
+export function deviceOf(req) {
+  const ua = String((req && req.headers && req.headers['user-agent']) || '').slice(0, 512);
+  return createHash('sha256').update(`sop-device-v1:${ua}`).digest('base64url');
+}
+
+// Whether this session's two-step check still holds. Testers: 24 h from the check, same device.
+// Everyone else on the support team: 12 h from the check and 12 h idle at most, same device. A
+// session is one sign-in on one browser, and sign-out deletes it, so both rules end at sign-out.
+export function mfaFresh({ mfaAt, mfaDevice, lastSeenAt, device, tester, now = Date.now() }) {
+  if (!mfaAt || !mfaDevice || mfaDevice !== device) return false;
+  const age = now - new Date(mfaAt).getTime();
+  if (age < 0) return false;
+  if (tester) return age < TESTER_MFA_MS;
+  return age < MFA_FRESH_MS && now - new Date(lastSeenAt).getTime() < IDLE_MS;
+}
+
 export function createCs({ pool, content = null, requireUser, audit, bootstrapEmail = null, env = {}, production = false }) {
   const cfg = linkConfig(env);
   const encKey = mfaKey(env);
@@ -81,24 +103,30 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
   // super admin gets one as cs admin on first use); 403 mfa_required without a fresh MFA check.
   async function requireAgent(ctx, { mfa = true, roles = null } = {}) {
     const user = await requireUser(ctx);
-    let [agent] = await q('SELECT * FROM cs_agents WHERE user_id = $1', [user.id]);
-    if (!agent && bootstrapEmail && user.email === bootstrapEmail && user.role === 'admin') {
+    let [agent] = await q(
+      `SELECT a.*, EXISTS (SELECT 1 FROM cs_agent_queues WHERE user_id = a.user_id) AS has_queues FROM cs_agents a WHERE a.user_id = $1`, [user.id]);
+    // The bootstrap super admin becomes a support admin on first use: with no row, or with the
+    // agent row every approved user gets (one team) while no active support admin exists yet.
+    if (bootstrapEmail && user.email === bootstrapEmail && user.role === 'admin' && (!agent
+      || (agent.role !== 'admin' && !(await q(`SELECT 1 FROM cs_agents WHERE role = 'admin' AND active LIMIT 1`)).length))) {
       [agent] = await q(
-        `INSERT INTO cs_agents (user_id, role, display_name) VALUES ($1, 'admin', $2) ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id RETURNING *`,
+        `INSERT INTO cs_agents (user_id, role, display_name) VALUES ($1, 'admin', $2)
+         ON CONFLICT (user_id) DO UPDATE SET role = 'admin', active = true, updated_at = now() RETURNING *`,
         [user.id, user.name.slice(0, 80)]);
       await audit(pool, user.id, 'cs_agent_bootstrap', user.id, { role: 'admin' });
     }
     if (!agent || !agent.active) throw new HttpError(404, 'not_found', 'Not found.');
+    const tester = agent.role === 'agent' && !agent.has_queues;
     if (mfa) {
       if (!user.mfa_enabled_at) throw new HttpError(403, 'mfa_required', 'Set up two-step sign-in first.', { enrolled: false });
       const s = ctx.session.user;
-      const now = Date.now();
-      const fresh = s.mfa_at && now - new Date(s.mfa_at).getTime() < MFA_FRESH_MS && now - new Date(s.last_seen_at).getTime() < IDLE_MS;
-      if (!fresh) throw new HttpError(403, 'mfa_required', 'Enter a code from your authenticator app.', { enrolled: true });
+      if (!mfaFresh({ mfaAt: s.mfa_at, mfaDevice: s.mfa_device, lastSeenAt: s.last_seen_at, device: deviceOf(ctx.req), tester })) {
+        throw new HttpError(403, 'mfa_required', 'Enter a code from your authenticator app.', { enrolled: true });
+      }
     }
     if (roles && !roles.includes(agent.role)) throw new HttpError(403, 'forbidden', 'Your support role cannot do this.');
     return {
-      user, userId: user.id, lead: agent.role !== 'agent', admin: agent.role === 'admin',
+      user, userId: user.id, lead: agent.role === 'lead' || agent.role === 'admin', admin: agent.role === 'admin', tester,
       agent: { ...agent, email: user.email },
     };
   }
@@ -107,20 +135,26 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     if (wait) throw new HttpError(429, 'rate_limited', 'Too many changes. Try again in a minute.', { retryAfter: wait });
   }
   const canSee = async (actor, t, db = pool) => {
-    if (actor.lead || t.assignee_id === actor.userId || t.solved_by === actor.userId) return true;
+    if (actor.lead || t.assignee_id === actor.userId || t.solved_by === actor.userId || t.retest_assignee_id === actor.userId) return true;
     if (t.assignee_id) return false;
     return (await q('SELECT 1 FROM cs_agent_queues WHERE user_id = $1 AND queue_id = $2', [actor.userId, t.queue_id], db)).length > 0;
   };
+  // The retest-only view: the caller is the ticket's retester, not a lead and not its assignee. They
+  // never see the requester's identity, and may only record the retest result and their own notes.
+  const retestOnly = (actor, t) => !actor.lead && t.assignee_id !== actor.userId && t.retest_assignee_id === actor.userId;
 
   // Locks the ticket, checks the caller may see it (and, with `write`, work it: agents only their own
-  // tickets) and the version, then runs fn(db, t) in the same transaction.
-  async function withTicket(actor, key, fn, { write = true, version = null } = {}) {
+  // tickets; with `retester` too, the ticket's retester) and the version, then runs fn(db, t) in the
+  // same transaction.
+  async function withTicket(actor, key, fn, { write = true, version = null, retester = false } = {}) {
     const n = parseKey(key);
     if (n === null) throw notFound();
     return withTx(pool, async (db) => {
       const [t] = await q('SELECT * FROM cs_tickets WHERE number = $1 FOR UPDATE', [n], db);
       if (!t || !(await canSee(actor, t, db))) throw notFound();
-      if (write && !actor.lead && t.assignee_id !== actor.userId) throw new HttpError(403, 'not_assignee', 'Assign the ticket to yourself first.');
+      if (write && !actor.lead && t.assignee_id !== actor.userId && !(retester && t.retest_assignee_id === actor.userId)) {
+        throw new HttpError(403, 'not_assignee', 'Assign the ticket to yourself first.');
+      }
       if (version !== null && t.version !== version) {
         const [last] = await q(
           `SELECT a.display_name FROM cs_events e JOIN cs_agents a ON a.user_id = e.actor_id WHERE e.ticket_id = $1 AND e.kind <> 'view'
@@ -142,14 +176,23 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
   }
 
   // ---------- shapes ----------
-  function ticketShape(t) {
+  // `viewer` is the caller: in the retest-only view the requester and the workspace plan are left out.
+  function ticketShape(t, viewer = null) {
     const due = t.sla_due_at ? new Date(t.sla_due_at) : null;
+    const hide = Boolean(viewer && retestOnly(viewer, t));
     return {
       id: t.id, key: ticketKey(t.number), number: t.number, subject: t.subject, topic: t.topic, status: t.status, priority: t.priority,
       queue: t.queue_id ? { id: t.queue_id, name: t.queue_name ?? null } : null,
       assignee: t.assignee_id ? { id: t.assignee_id, name: t.assignee_name ?? null } : null,
-      requester: t.requester_id ? { id: t.requester_id, name: t.requester_name ?? null, email: t.requester_email ?? null } : null,
-      workspace: { accountId: t.account_id, name: t.workspace_name ?? null, plan: t.workspace_plan ?? null },
+      requester: t.requester_id && !hide ? { id: t.requester_id, name: t.requester_name ?? null, email: t.requester_email ?? null } : null,
+      workspace: { accountId: t.account_id, name: t.workspace_name ?? null, plan: hide ? null : t.workspace_plan ?? null },
+      retest: t.retest_state ? {
+        state: t.retest_state,
+        assignee: t.retest_assignee_id ? { id: t.retest_assignee_id, name: t.retest_assignee_name ?? null } : null,
+        assignedBy: t.retest_assigned_by ? { id: t.retest_assigned_by, name: t.retest_assigned_by_name ?? null } : null, assignedAt: iso(t.retest_assigned_at), doneAt: iso(t.retest_done_at),
+        note: t.retest_note ?? null, resultNote: t.retest_result_note ?? null,
+      } : null,
+      retestOnly: hide,
       tags: t.tags, version: t.version, testId: t.test_id ?? null,
       sla: { dueAt: iso(due), breaching: Boolean(due && due < new Date()) },
       duplicateOf: t.duplicate_of, followUpOf: t.follow_up_of,
@@ -159,16 +202,16 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
       solvedAt: iso(t.solved_at), solvedBy: t.solved_by, closedAt: iso(t.closed_at), redacted: Boolean(t.redacted_at),
     };
   }
-  const loadShaped = async (db, id) => ticketShape((await q(`${LIST_SELECT} WHERE t.id = $1`, [id], db))[0]);
+  const loadShaped = async (db, id, viewer = null) => ticketShape((await q(`${LIST_SELECT} WHERE t.id = $1`, [id], db))[0], viewer);
 
   // ---------- me and MFA ----------
   async function me(ctx) {
     const a = await requireAgent(ctx, { mfa: false });
     const s = ctx.session.user;
-    const fresh = Boolean(s.mfa_at && Date.now() - new Date(s.mfa_at).getTime() < MFA_FRESH_MS);
+    const fresh = mfaFresh({ mfaAt: s.mfa_at, mfaDevice: s.mfa_device, lastSeenAt: s.last_seen_at, device: deviceOf(ctx.req), tester: a.tester });
     const queues = (await q('SELECT queue_id FROM cs_agent_queues WHERE user_id = $1 ORDER BY queue_id', [a.userId])).map((r) => r.queue_id);
     sendJson(ctx.res, 200, {
-      agent: { userId: a.userId, role: a.agent.role, displayName: a.agent.display_name, away: a.agent.away, queues },
+      agent: { userId: a.userId, role: a.agent.role, displayName: a.agent.display_name, away: a.agent.away, queues, tester: a.tester },
       mfa: { enrolled: Boolean(a.user.mfa_enabled_at), fresh: Boolean(a.user.mfa_enabled_at) && fresh, recoveryLeft: a.user.mfa_recovery.length },
     });
   }
@@ -215,7 +258,7 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     await withTx(pool, async (db) => {
       await db.query('UPDATE users SET mfa_enabled_at = now(), mfa_last_step = $2, mfa_recovery = $3 WHERE id = $1',
         [a.userId, step, codes.map(hashRecovery)]);
-      await db.query('UPDATE sessions SET mfa_at = now() WHERE id = $1', [ctx.session.id]);
+      await db.query('UPDATE sessions SET mfa_at = now(), mfa_device = $2 WHERE id = $1', [ctx.session.id, deviceOf(ctx.req)]);
       await audit(db, a.userId, 'mfa_enrolled', a.userId);
     });
     mfaLimiter.reset(`mfa|${a.userId}`);
@@ -243,7 +286,7 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
         await db.query('UPDATE users SET mfa_last_step = $2 WHERE id = $1', [a.userId, step]);
         await audit(db, a.userId, 'mfa_verified', a.userId);
       }
-      await db.query('UPDATE sessions SET mfa_at = now() WHERE id = $1', [ctx.session.id]);
+      await db.query('UPDATE sessions SET mfa_at = now(), mfa_device = $2 WHERE id = $1', [ctx.session.id, deviceOf(ctx.req)]);
       return true;
     });
     if (!ok) {
@@ -271,7 +314,7 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     const [{ n }] = await q(`SELECT count(*)::int AS n FROM (${LIST_SELECT} WHERE ${where.join(' AND ')}) x`, params);
     const rows = await q(`${LIST_SELECT} WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ${PAGE} OFFSET ${cursor}`, params);
     sendJson(ctx.res, 200, {
-      view, tickets: rows.map(ticketShape), total: n,
+      view, tickets: rows.map((r) => ticketShape(r, a)), total: n,
       nextCursor: cursor + PAGE < n ? String(cursor + PAGE) : null,
     });
   }
@@ -282,11 +325,17 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     if (n === null) throw notFound();
     const [t] = await q(`${LIST_SELECT} WHERE t.number = $1`, [n]);
     if (!t || !(await canSee(a, t))) throw notFound();
-    const messages = await q(
+    // Retest-only view: no requester identity, workspace plan or subscription, earlier tickets, other
+    // people's internal notes or undelivered events.
+    const hide = retestOnly(a, t);
+    const allMessages = await q(
       `SELECT m.id, m.kind, m.body, m.annotations, m.occurred_at, m.delivery, m.agent_id, ag.display_name AS agent_name
        FROM cs_messages m LEFT JOIN cs_agents ag ON ag.user_id = m.agent_id
        WHERE m.ticket_id = $1 ORDER BY m.occurred_at, m.received_at, m.id`, [t.id]);
-    const files = await q('SELECT id, message_id, kind, name, mime, size, width, height, scan_state FROM cs_attachments WHERE ticket_id = $1 ORDER BY name, id', [t.id]);
+    const messages = hide ? allMessages.filter((m) => m.kind !== 'internal' || m.agent_id === a.userId) : allMessages;
+    const shown = new Set(messages.map((m) => m.id));
+    const files = (await q('SELECT id, message_id, kind, name, mime, size, width, height, scan_state FROM cs_attachments WHERE ticket_id = $1 ORDER BY name, id', [t.id]))
+      .filter((f) => !f.message_id || shown.has(f.message_id));
     const byMessage = new Map();
     for (const f of files) {
       const k = f.message_id || '';
@@ -297,13 +346,13 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
       `SELECT e.id, e.kind, e.from_value, e.to_value, e.detail, e.at, e.actor_id, ag.display_name AS actor_name
        FROM cs_events e LEFT JOIN cs_agents ag ON ag.user_id = e.actor_id WHERE e.ticket_id = $1 ORDER BY e.at, e.id`, [t.id]);
     const names = new Map((await q('SELECT user_id, display_name FROM cs_agents')).map((r) => [r.user_id, r.display_name]));
-    const earlier = t.requester_id ? await q(
+    const earlier = t.requester_id && !hide ? await q(
       `SELECT number, subject, status, created_at FROM cs_tickets WHERE requester_id = $1 AND id <> $2 ORDER BY created_at DESC LIMIT 10`,
       [t.requester_id, t.id]) : [];
-    const failed = await q(
+    const failed = hide ? [] : await q(
       `SELECT event_id, message_id, kind, attempts, last_error, created_at FROM cs_outbox WHERE ticket_id = $1 AND status = 'failed' ORDER BY seq_no`, [t.id]);
     const [ws] = await q('SELECT name, plan, sub_status, locale, tz, chat_created_at FROM cs_workspaces WHERE account_id = $1', [t.account_id]);
-    const [rq] = t.requester_id ? await q('SELECT name, email, role FROM cs_requesters WHERE user_id = $1', [t.requester_id]) : [];
+    const [rq] = t.requester_id && !hide ? await q('SELECT name, email, role FROM cs_requesters WHERE user_id = $1', [t.requester_id]) : [];
 
     // The view is audited; chat hears about it (support.viewed) at most once per agent per 10 minutes.
     await withTx(pool, async (db) => {
@@ -321,10 +370,11 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
       detail: e.detail,
     });
     sendJson(ctx.res, 200, {
-      ticket: ticketShape(t),
+      ticket: ticketShape(t, a),
       context: t.context,
       requester: rq ? { id: t.requester_id, name: rq.name, email: rq.email, role: rq.role } : null,
-      workspace: ws ? { accountId: t.account_id, name: ws.name, plan: ws.plan, subStatus: ws.sub_status, locale: ws.locale, tz: ws.tz, createdAt: iso(ws.chat_created_at) } : null,
+      workspace: !ws ? null : hide ? { accountId: t.account_id, name: ws.name, locale: ws.locale, tz: ws.tz }
+        : { accountId: t.account_id, name: ws.name, plan: ws.plan, subStatus: ws.sub_status, locale: ws.locale, tz: ws.tz, createdAt: iso(ws.chat_created_at) },
       messages: messages.map((m) => ({
         id: m.id, kind: m.kind, body: m.body, annotations: m.annotations, occurredAt: iso(m.occurred_at), delivery: m.delivery,
         author: m.agent_id ? { id: m.agent_id, name: m.agent_name ?? null } : null,
@@ -338,6 +388,19 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     });
   }
 
+  // A public reply in the caller's transaction: the message (delivery pending), the SLA clock, the
+  // staff.message.created outbox row and the timeline row. Returns the message id.
+  async function insertReply(db, a, t, text) {
+    const id = randomUUID();
+    const [m] = await q(
+      `INSERT INTO cs_messages (id, ticket_id, kind, agent_id, body, delivery) VALUES ($1, $2, 'public', $3, $4, 'pending')
+       RETURNING id, occurred_at`, [id, t.id, a.userId, text], db);
+    await agentReplied(db, t.id);
+    await enqueue(db, 'staff.message.created', t, { message: { id, body: text, occurred_at: iso(m.occurred_at) }, ...staffRef(a.agent) }, { messageId: id });
+    await addEvent(db, t.id, a.userId, 'reply', { detail: { chars: text.length } });
+    return id;
+  }
+
   async function reply(ctx, key) {
     const a = await requireAgent(ctx);
     const body = await ctx.body();
@@ -349,13 +412,7 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     const out = await withTicket(a, key, async (db, t) => {
       if (t.status === 'closed') throw new HttpError(409, 'ticket_closed', 'This ticket is closed. The customer can open a follow-up.');
       if (t.redacted_at) throw new HttpError(409, 'redacted', 'This ticket was removed by the customer\'s workspace.');
-      const id = randomUUID();
-      const [m] = await q(
-        `INSERT INTO cs_messages (id, ticket_id, kind, agent_id, body, delivery) VALUES ($1, $2, 'public', $3, $4, 'pending')
-         RETURNING id, occurred_at`, [id, t.id, a.userId, text], db);
-      await agentReplied(db, t.id);
-      await enqueue(db, 'staff.message.created', t, { message: { id, body: text, occurred_at: iso(m.occurred_at) }, ...staffRef(a.agent) }, { messageId: id });
-      await addEvent(db, t.id, a.userId, 'reply', { detail: { chars: text.length } });
+      const id = await insertReply(db, a, t, text);
       await bump(db, t.id);
       const next = status || (t.status === 'new' ? 'open' : null);
       if (next && next !== t.status) await setStatus(db, { ...t, version: t.version + 1 }, a.agent, next);
@@ -375,7 +432,7 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
       await addEvent(db, t.id, a.userId, 'note', { detail: { chars: text.length } });
       await db.query('UPDATE cs_tickets SET updated_at = now() WHERE id = $1', [t.id]);
       return mid;
-    });
+    }, { retester: true });
     sendJson(ctx.res, 201, { messageId: id });
   }
 
@@ -453,8 +510,9 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     const ticket = await withTicket(a, key, async (db, t) => {
       if (t.status === 'closed') throw new HttpError(409, 'ticket_closed', 'This ticket is closed.');
       if (!a.lead) {
-        // Members may only take an unassigned ticket from their own queues (visibility already checked).
-        if (targetId !== a.userId || t.assignee_id) throw new HttpError(403, 'forbidden', 'You can only take unassigned tickets for yourself. Use reassign for your own tickets.');
+        // Members may only take an unassigned ticket from their own queues (visibility already checked;
+        // a ticket seen only as its retester cannot be taken).
+        if (targetId !== a.userId || t.assignee_id || retestOnly(a, t)) throw new HttpError(403, 'forbidden', 'You can only take unassigned tickets for yourself. Use reassign for your own tickets.');
       }
       if ((t.assignee_id ?? null) === targetId) return loadShaped(db, t.id);
       const target = targetId === null ? null : await activeAgent(db, targetId);
@@ -525,14 +583,93 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     sendJson(ctx.res, 200, { ticket });
   }
 
+  // ---------- retest ----------
+  // Send for retest (or change the retester): the ticket's assignee or a lead picks any active team
+  // member except themselves. Staff-only: status is unchanged and nothing goes to the customer.
+  async function sendForRetest(ctx, key) {
+    const a = await requireAgent(ctx);
+    const body = await ctx.body();
+    const version = versionOf(body);
+    const note = body.note === undefined || body.note === null ? '' : textField(body.note, 'Note', { max: RETEST_NOTE_MAX });
+    limitWrite(a);
+    const ticket = await withTicket(a, key, async (db, t) => {
+      if (!['open', 'pending', 'on_hold'].includes(t.status)) {
+        throw new HttpError(409, 'invalid_state', 'Only an open, pending or on-hold ticket can be sent for retest.');
+      }
+      if (t.redacted_at) throw new HttpError(409, 'redacted', 'This ticket was removed by the customer\'s workspace.');
+      const target = await activeAgent(db, body.assigneeId);
+      if (target.user_id === a.userId) throw bad('Choose someone else to retest your fix.', 'invalid_assignee');
+      await db.query(
+        `UPDATE cs_tickets SET retest_state = 'assigned', retest_assignee_id = $2, retest_assigned_by = $3, retest_assigned_at = now(),
+           retest_done_at = NULL, retest_note = $4, retest_result_note = NULL, version = version + 1, updated_at = now() WHERE id = $1`,
+        [t.id, target.user_id, a.userId, note || null]);
+      await addEvent(db, t.id, a.userId, 'retest', { from: t.retest_state, to: 'assigned', detail: { assignee: target.user_id, chars: note.length } });
+      return loadShaped(db, t.id, a);
+    }, { version });
+    sendJson(ctx.res, 200, { ticket });
+  }
+
+  // The retest result, by the retester or a lead. Fail keeps a staff-only note and the ticket open;
+  // nothing goes to the customer. Pass sends the retester's reply and solves the ticket in one
+  // transaction: the message, staff.message.created, ticket.status solved and csat.requested all
+  // commit together, before the answer.
+  async function retestResult(ctx, key) {
+    const a = await requireAgent(ctx);
+    const body = await ctx.body();
+    const version = versionOf(body);
+    if (body.outcome !== 'pass' && body.outcome !== 'fail') throw bad('outcome must be pass or fail.', 'invalid_outcome');
+    const pass = body.outcome === 'pass';
+    const note = pass
+      ? (body.note === undefined || body.note === null ? '' : textField(body.note, 'Note', { max: RETEST_NOTE_MAX }))
+      : textField(body.note, 'Note', { min: 1, max: RETEST_NOTE_MAX });
+    const text = pass ? textField(body.reply, 'Reply', { min: 1, max: 4000 }) : null;
+    limitWrite(a);
+    const ticket = await withTicket(a, key, async (db, t) => {
+      if (!a.lead && t.retest_assignee_id !== a.userId) throw new HttpError(403, 'not_retester', 'Only the retester or a lead records the result.');
+      if (t.retest_state !== 'assigned') throw new HttpError(409, 'no_retest', 'This ticket is not waiting for a retest.');
+      if (t.status === 'closed' || t.status === 'solved') throw new HttpError(409, 'ticket_closed', 'This ticket is already solved or closed.');
+      if (t.redacted_at) throw new HttpError(409, 'redacted', 'This ticket was removed by the customer\'s workspace.');
+      if (pass) await insertReply(db, a, t, text);
+      await db.query(
+        `UPDATE cs_tickets SET retest_state = $2, retest_done_at = now(), retest_result_note = $3, version = version + 1, updated_at = now()
+         WHERE id = $1`, [t.id, pass ? 'passed' : 'failed', note || null]);
+      await addEvent(db, t.id, a.userId, 'retest', { from: 'assigned', to: pass ? 'passed' : 'failed', detail: { chars: note.length } });
+      if (pass) await setStatus(db, { ...t, retest_state: 'passed' }, a.agent, 'solved', { detail: { retest: 'passed' } });
+      return loadShaped(db, t.id, a);
+    }, { write: false, version });
+    sendJson(ctx.res, 200, { ticket });
+  }
+
+  // The caller's tickets waiting for their retest. Needs a support row but not a fresh two-step check,
+  // so it holds no customer text: no subject, requester, workspace or message.
+  async function myRetests(ctx) {
+    const a = await requireAgent(ctx, { mfa: false });
+    const rows = await q(
+      `SELECT t.number, t.test_id, t.topic, t.priority, t.retest_assigned_at, rb.display_name AS assigned_by_name
+       FROM cs_tickets t LEFT JOIN cs_agents rb ON rb.user_id = t.retest_assigned_by
+       WHERE t.retest_assignee_id = $1 AND t.retest_state = 'assigned' AND t.status = ANY($2)
+       ORDER BY t.retest_assigned_at, t.number LIMIT 200`, [a.userId, OPEN_STATUSES]);
+    sendJson(ctx.res, 200, {
+      retests: rows.map((r) => {
+        const brief = r.test_id && content ? testCaseBrief(content, r.test_id) : null;
+        return {
+          key: ticketKey(r.number), testId: r.test_id ?? null, moduleTitle: brief ? brief.moduleTitle : null, topic: r.topic, priority: r.priority,
+          assignedAt: iso(r.retest_assigned_at), assignedByName: r.assigned_by_name ?? null,
+        };
+      }),
+    });
+  }
+
   // ---------- attachments (proxied from chat's storage; the S3 host never reaches the browser) ----------
   async function attachment(ctx, id) {
     const a = await requireAgent(ctx);
     if (!UUID_RE.test(id)) throw notFound('file');
     const [f] = await q(
-      `SELECT f.id, f.name, f.mime, f.size, t.id AS ticket_id, t.account_id, t.conversation_id, t.assignee_id, t.solved_by, t.queue_id, t.redacted_at
-       FROM cs_attachments f JOIN cs_tickets t ON t.id = f.ticket_id WHERE f.id = $1`, [id]);
+      `SELECT f.id, f.name, f.mime, f.size, t.id AS ticket_id, t.account_id, t.conversation_id, t.assignee_id, t.solved_by, t.queue_id, t.redacted_at,
+              t.retest_assignee_id, m.kind AS message_kind, m.agent_id AS message_agent_id
+       FROM cs_attachments f JOIN cs_tickets t ON t.id = f.ticket_id LEFT JOIN cs_messages m ON m.id = f.message_id WHERE f.id = $1`, [id]);
     if (!f || f.redacted_at || !(await canSee(a, f))) throw notFound('file');
+    if (retestOnly(a, f) && f.message_kind === 'internal' && f.message_agent_id !== a.userId) throw notFound('file');
     if (!cfg.outbound) throw new HttpError(503, 'link_disabled', 'The link to Bodhinox Chat is turned off.');
     let url;
     try {
@@ -633,6 +770,7 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     if (!m) throw notFound('macro');
     const [t] = n === null ? [] : await q(`${LIST_SELECT} WHERE t.number = $1`, [n]);
     if (!t || !(await canSee(a, t))) throw notFound();
+    if (retestOnly(a, t)) throw new HttpError(403, 'forbidden', 'A retester records the result, not a reply.');
     const values = {
       'requester.first_name': firstName(t.requester_name) || 'there', 'requester.name': t.requester_name || '',
       'agent.first_name': firstName(a.agent.display_name), 'ticket.key': ticketKey(t.number), 'workspace.name': t.workspace_name || '',
@@ -677,13 +815,14 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
              coalesce((SELECT array_agg(queue_id ORDER BY queue_id) FROM cs_agent_queues WHERE user_id = a.user_id), '{}') AS queues,
              (SELECT count(*)::int FROM cs_tickets t WHERE t.assignee_id = a.user_id AND t.status = ANY($1)) AS open,
              (SELECT count(*)::int FROM cs_tickets t WHERE t.assignee_id = a.user_id AND ${BREACHING_SQL('t')}) AS breaching,
-             (SELECT count(*)::int FROM cs_tickets t WHERE t.solved_by = a.user_id AND t.solved_at > now() - interval '7 days') AS solved_week
+             (SELECT count(*)::int FROM cs_tickets t WHERE t.solved_by = a.user_id AND t.solved_at > now() - interval '7 days') AS solved_week,
+             (SELECT count(*)::int FROM cs_tickets t WHERE t.retest_assignee_id = a.user_id AND t.retest_state = 'assigned' AND t.status = ANY($1)) AS retest
       FROM cs_agents a JOIN users u ON u.id = a.user_id
       WHERE $2 OR (a.active AND u.status = 'approved') ORDER BY a.display_name`, [OPEN_STATUSES, includeInactive]);
   }
   const agentShape = (r, full) => ({
     userId: r.user_id, displayName: r.display_name, role: r.role, away: r.away, queues: r.queues,
-    load: { open: r.open, breaching: r.breaching, solvedWeek: r.solved_week },
+    load: { open: r.open, breaching: r.breaching, solvedWeek: r.solved_week, retest: r.retest },
     ...(full ? { email: r.email, active: r.active, mfaEnrolled: r.mfa } : {}),
   });
   async function listAgents(ctx) {
@@ -710,14 +849,21 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     const [u] = await q(`SELECT id, name FROM users WHERE email = $1 AND status = 'approved'`, [mail]);
     if (!u) throw bad('Add someone who already has an approved account here.', 'unknown_user');
     const name = textField(body.displayName ?? u.name, 'Display name', { min: 1, max: 80 });
+    let created = false;
     await withTx(pool, async (db) => {
-      const ins = await q('INSERT INTO cs_agents (user_id, role, display_name) VALUES ($1, $2, $3) ON CONFLICT (user_id) DO NOTHING RETURNING user_id', [u.id, role, name], db);
-      if (!ins.length) throw new HttpError(409, 'already_agent', 'This person is already on the support team.');
+      // Every approved user already has a row (one team): adding them again updates it and turns it on.
+      const [old] = await q('SELECT role FROM cs_agents WHERE user_id = $1 FOR UPDATE', [u.id], db);
+      if (old && old.role === 'admin' && role !== 'admin') await guardLastCsAdmin(db, u.id);
+      await db.query(
+        `INSERT INTO cs_agents (user_id, role, display_name) VALUES ($1, $2, $3)
+         ON CONFLICT (user_id) DO UPDATE SET role = EXCLUDED.role, display_name = EXCLUDED.display_name, active = true, updated_at = now()`,
+        [u.id, role, name]);
       if (body.queueIds !== undefined) await setQueues(db, u.id, body.queueIds);
-      await addEvent(db, null, a.userId, 'agent', { to: u.id, detail: { action: 'add', role } });
-      await audit(db, a.userId, 'cs_agent_add', u.id, { role });
+      await addEvent(db, null, a.userId, 'agent', { to: u.id, detail: { action: old ? 'update' : 'add', role } });
+      await audit(db, a.userId, old ? 'cs_agent_edit' : 'cs_agent_add', u.id, { role });
+      created = !old;
     });
-    sendJson(ctx.res, 201, { agent: agentShape((await agentRows(true)).find((r) => r.user_id === u.id), true) });
+    sendJson(ctx.res, created ? 201 : 200, { agent: agentShape((await agentRows(true)).find((r) => r.user_id === u.id), true) });
   }
   async function editAgent(ctx, id) {
     const a = await requireAgent(ctx, { roles: ['admin'] });
@@ -785,8 +931,9 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     });
   }
 
+  // Counts only, so no fresh two-step check is needed (a tester's sidebar badge works before it).
   async function badges(ctx) {
-    const a = await requireAgent(ctx);
+    const a = await requireAgent(ctx, { mfa: false });
     const vis = a.lead ? 'true' : AGENT_VISIBLE_SQL('$1');
     const [b] = await q(`
       SELECT count(*) FILTER (WHERE t.assignee_id IS NULL AND t.status = ANY($2))::int AS unassigned,
@@ -794,14 +941,21 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
                AND t.created_at > coalesce((SELECT seen_at FROM cs_seen WHERE user_id = $1 AND scope = 'unassigned'), '-infinity'))::int AS unassigned_new,
              count(*) FILTER (WHERE t.assignee_id = $1 AND t.status = ANY($2))::int AS mine,
              count(*) FILTER (WHERE t.assignee_id = $1 AND t.status = ANY($2)
-               AND t.assigned_at > coalesce((SELECT seen_at FROM cs_seen WHERE user_id = $1 AND scope = 'mine'), '-infinity'))::int AS assigned_new
+               AND t.assigned_at > coalesce((SELECT seen_at FROM cs_seen WHERE user_id = $1 AND scope = 'mine'), '-infinity'))::int AS assigned_new,
+             count(*) FILTER (WHERE t.retest_assignee_id = $1 AND t.retest_state = 'assigned' AND t.status = ANY($2))::int AS retest,
+             count(*) FILTER (WHERE t.retest_assignee_id = $1 AND t.retest_state = 'assigned' AND t.status = ANY($2)
+               AND t.retest_assigned_at > coalesce((SELECT seen_at FROM cs_seen WHERE user_id = $1 AND scope = 'retest'), '-infinity'))::int AS retest_new,
+             count(*) FILTER (WHERE t.assignee_id = $1 AND t.retest_state = 'failed' AND t.status = ANY($2))::int AS retest_failed
       FROM cs_tickets t WHERE ${vis}`, [a.userId, OPEN_STATUSES]);
-    sendJson(ctx.res, 200, { unassigned: b.unassigned, unassignedNew: b.unassigned_new, mine: b.mine, assignedToYouNew: b.assigned_new });
+    sendJson(ctx.res, 200, {
+      unassigned: b.unassigned, unassignedNew: b.unassigned_new, mine: b.mine, assignedToYouNew: b.assigned_new,
+      retest: b.retest, retestNew: b.retest_new, retestFailed: b.retest_failed,
+    });
   }
   async function seen(ctx) {
-    const a = await requireAgent(ctx);
+    const a = await requireAgent(ctx, { mfa: false }); // clears the caller's own badge counts only
     const scope = (await ctx.body()).scope;
-    if (scope !== 'unassigned' && scope !== 'mine') throw bad('scope must be unassigned or mine.');
+    if (!['unassigned', 'mine', 'retest'].includes(scope)) throw bad('scope must be unassigned, mine or retest.');
     await q(`INSERT INTO cs_seen (user_id, scope) VALUES ($1, $2) ON CONFLICT (user_id, scope) DO UPDATE SET seen_at = now()`, [a.userId, scope]);
     sendEmpty(ctx.res);
   }
@@ -872,6 +1026,9 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     ['POST', /^\/api\/cs\/tickets\/([^/]+)\/assign$/, assign],
     ['POST', /^\/api\/cs\/tickets\/([^/]+)\/reassign$/, reassign],
     ['POST', /^\/api\/cs\/tickets\/([^/]+)\/duplicate$/, duplicate],
+    ['POST', /^\/api\/cs\/tickets\/([^/]+)\/retest$/, sendForRetest],
+    ['POST', /^\/api\/cs\/tickets\/([^/]+)\/retest-result$/, retestResult],
+    ['GET', /^\/api\/cs\/retests\/mine$/, myRetests],
     ['GET', /^\/api\/cs\/attachments\/([^/]+)$/, attachment],
     ['GET', /^\/api\/cs\/macros$/, listMacros],
     ['POST', /^\/api\/cs\/macros$/, createMacro],
@@ -893,9 +1050,13 @@ export function createCs({ pool, content = null, requireUser, audit, bootstrapEm
     ['POST', /^\/api\/cs\/link\/test$/, linkTest],
   ];
 
-  // Sign-out ends every session of a support member (§5), not just this browser's.
+  // Sign-out ends every session of a support member (§5), not just this browser's. Testers (agent, no
+  // queues: on the team only to retest) keep the tester behaviour: only this browser signs out, and
+  // with it that session's two-step check.
   async function onLogout(userId) {
-    const r = await q('SELECT 1 FROM cs_agents WHERE user_id = $1', [userId]);
+    const r = await q(
+      `SELECT 1 FROM cs_agents a WHERE a.user_id = $1
+         AND (a.role <> 'agent' OR EXISTS (SELECT 1 FROM cs_agent_queues WHERE user_id = a.user_id))`, [userId]);
     if (r.length) await q('DELETE FROM sessions WHERE user_id = $1', [userId]);
   }
 

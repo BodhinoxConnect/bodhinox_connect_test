@@ -458,6 +458,47 @@ ALTER TABLE cs_tickets ADD COLUMN IF NOT EXISTS test_id text CHECK (test_id IS N
 CREATE INDEX IF NOT EXISTS cs_tickets_test_idx ON cs_tickets(test_id) WHERE test_id IS NOT NULL;
 `,
   },
+  {
+    // One team and the retest loop. Retest columns on customer tickets (status and the link's status
+    // values do not change), 'retest' as a timeline kind and a seen scope, the device a session's
+    // two-step check was made on, and a support row (agent, no queues) for every approved Quality Hub
+    // user who has none yet. Existing rows are never changed. Additive; safe to re-run.
+    id: 8,
+    sql: `
+ALTER TABLE cs_tickets ADD COLUMN IF NOT EXISTS retest_state text CHECK (retest_state IN ('assigned', 'failed', 'passed'));
+ALTER TABLE cs_tickets ADD COLUMN IF NOT EXISTS retest_assignee_id uuid REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE cs_tickets ADD COLUMN IF NOT EXISTS retest_assigned_by uuid REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE cs_tickets ADD COLUMN IF NOT EXISTS retest_assigned_at timestamptz;
+ALTER TABLE cs_tickets ADD COLUMN IF NOT EXISTS retest_done_at timestamptz;
+ALTER TABLE cs_tickets ADD COLUMN IF NOT EXISTS retest_note text CHECK (length(retest_note) <= 2000);
+ALTER TABLE cs_tickets ADD COLUMN IF NOT EXISTS retest_result_note text CHECK (length(retest_result_note) <= 2000);
+CREATE INDEX IF NOT EXISTS cs_tickets_retest_idx ON cs_tickets(retest_assignee_id) WHERE retest_state = 'assigned';
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS mfa_device text;
+DO $$
+DECLARE c record;
+BEGIN
+  -- The kind and scope checks from step 5 are unnamed; drop whichever check names the column.
+  FOR c IN
+    SELECT con.conname FROM pg_constraint con
+    WHERE con.conrelid = 'cs_events'::regclass AND con.contype = 'c' AND pg_get_constraintdef(con.oid) LIKE '%kind%'
+  LOOP
+    EXECUTE format('ALTER TABLE cs_events DROP CONSTRAINT %I', c.conname);
+  END LOOP;
+  FOR c IN
+    SELECT con.conname FROM pg_constraint con
+    WHERE con.conrelid = 'cs_seen'::regclass AND con.contype = 'c' AND pg_get_constraintdef(con.oid) LIKE '%scope%'
+  LOOP
+    EXECUTE format('ALTER TABLE cs_seen DROP CONSTRAINT %I', c.conname);
+  END LOOP;
+END $$;
+ALTER TABLE cs_events ADD CONSTRAINT cs_events_kind_check CHECK (kind IN ('created', 'view', 'reply', 'note', 'status', 'priority',
+  'queue', 'tags', 'assign', 'reassign', 'duplicate', 'follow_up', 'customer_message', 'csat', 'redacted', 'retry', 'agent', 'retest'));
+ALTER TABLE cs_seen ADD CONSTRAINT cs_seen_scope_check CHECK (scope IN ('unassigned', 'mine', 'retest'));
+INSERT INTO cs_agents (user_id, role, display_name)
+  SELECT id, 'agent', left(btrim(name), 80) FROM users WHERE status = 'approved' AND length(btrim(name)) > 0
+  ON CONFLICT (user_id) DO NOTHING;
+`,
+  },
 ];
 export { MIGRATIONS };
 

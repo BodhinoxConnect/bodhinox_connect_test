@@ -291,7 +291,7 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
     if (!token || token.length > 100) return null;
     const hash = hashToken(token);
     const rows = await q(
-      `SELECT s.id AS session_id, s.last_seen_at, s.mfa_at, u.* FROM sessions s JOIN users u ON u.id = s.user_id
+      `SELECT s.id AS session_id, s.last_seen_at, s.mfa_at, s.mfa_device, u.* FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = $1 AND s.expires_at > now()`, [hash]);
     if (!rows.length) return null;
     const row = rows[0];
@@ -808,6 +808,15 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
     sendJson(ctx.res, 200, { users: await userStats() });
   }
 
+  // One team: every approved Quality Hub user is a support member (agent, no queues), in the same
+  // transaction as the approval. An existing row (a lead, an admin, or someone turned off on the
+  // Support team screen) is left as it is.
+  async function addSupportMember(db, u) {
+    const name = String(u.name || '').trim().slice(0, 80);
+    if (!name) return;
+    await db.query(`INSERT INTO cs_agents (user_id, role, display_name) VALUES ($1, 'agent', $2) ON CONFLICT (user_id) DO NOTHING`, [u.id, name]);
+  }
+
   async function userAction(ctx, id, action) {
     const actor = await requireAdmin(ctx);
     const body = action === 'role' || action === 'temp-password' ? await ctx.body() : null;
@@ -820,6 +829,7 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
       if (action === 'approve') {
         out = t.status === 'approved' ? t : await set(`status = 'approved', approved_at = now(), approved_by = $2`, [actor.id]);
         if (t.status !== 'approved') await audit(db, actor.id, 'approve', t.id, { from: t.status });
+        await addSupportMember(db, out);
       } else if (action === 'reject') {
         if (t.status !== 'pending') throw new HttpError(409, 'invalid_state', 'Only pending accounts can be rejected.');
         out = await set(`status = 'rejected'`);
@@ -833,6 +843,7 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
       } else if (action === 'enable') {
         if (t.status !== 'disabled') throw new HttpError(409, 'invalid_state', 'Only turned-off accounts can be turned on.');
         out = await set(`status = 'approved', approved_at = coalesce(approved_at, now()), approved_by = coalesce(approved_by, $2)`, [actor.id]);
+        await addSupportMember(db, out);
         await audit(db, actor.id, 'enable', t.id);
       } else if (action === 'role') {
         if (body.role !== 'admin' && body.role !== 'tester') throw bad('Role must be admin or tester.');
