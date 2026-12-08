@@ -65,8 +65,8 @@ export function linkEnv(stub, over = {}) {
   };
 }
 
-export async function setupCs({ env, stub, publicDir } = {}) {
-  const t = await setup({ publicUrl: SITE, env: env ?? linkEnv(stub), publicDir });
+export async function setupCs({ env, stub, publicDir, content, linkLimiter } = {}) {
+  const t = await setup({ publicUrl: SITE, env: env ?? linkEnv(stub), publicDir, content, linkLimiter });
   let n = 0;
 
   // POSTs a signed body to /link/v1/<path>.

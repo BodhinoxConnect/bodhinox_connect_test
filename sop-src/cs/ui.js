@@ -61,6 +61,26 @@ var CSUI = (function () {
   function slaChip(t) { var c = L.slaChip(t, Date.now()); return c.text ? html`<span class="cs-sla cs-sla-${c.tone}" title="${t.sla && t.sla.dueAt ? 'Due ' + fmtFull(t.sla.dueAt) : ''}">${c.text}</span>` : html`<span class="faint">–</span>`; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
 
+  /* ---------- Quality Hub test case (chip and side card; no state, so tests render them) ---------- */
+  // "Test case CON-PPL-01": opens that test in the Quality Hub guide in a new tab.
+  function testCaseChip(id) {
+    return html`<a class="chip cs-tc-chip" href="${L.testCaseHref(id)}" target="_blank" rel="noopener" data-test-case="${id}" title="Open this test case in the Quality Hub">Test case ${id}</a>`;
+  }
+  // The side card for the ticket's test case (or the first one on a note).
+  function testCaseCard(d) {
+    var id = L.testCaseIdOf(d.ticket.testId);
+    if (!id) { var n = L.notesOf(d.messages).filter(function (x) { return x.a.testCase; })[0]; id = n ? n.a.testCase : ''; }
+    if (!id) return '';
+    var tc = L.testCaseOf(d, id);
+    if (tc.unknown) return html`<section class="card cs-side-card cs-tc-card"><h2>Test case</h2><p class="small"><code class="cs-chip">${id}</code> is not in the Quality Hub.</p></section>`;
+    var exp = Array.isArray(tc.expected) ? tc.expected : [];
+    return html`<section class="card cs-side-card cs-tc-card"><h2>Test case</h2>
+      <p class="cs-tc-title"><code class="cs-chip">${tc.id}</code> ${tc.title}</p>
+      <p class="muted small">${[tc.moduleTitle, tc.areaTitle].filter(Boolean).join(' › ')}</p>
+      ${tc.goal ? html`<p class="small">${tc.goal}</p>` : ''}
+      ${exp.length ? html`<h3 class="group-title">Expected</h3><ul class="cs-tc-exp">${exp.map(function (e) { return html`<li>${e}</li>`; })}</ul>` : ''}
+      <a class="btn sm plain" href="${L.testCaseHref(tc.id)}" target="_blank" rel="noopener">${IC.ext}Open test case</a></section>`;
+  }
   function create(opts) {
     var mode = opts.mode === 'admin' ? 'admin' : 'team';
     var root = opts.root;
@@ -579,6 +599,7 @@ var CSUI = (function () {
         <div class="pills"><span class="t-key">${t.key}</span>${statusPill(t.status)}${priPill(t.priority)}${L.slaChip(t, Date.now()).text ? slaChip(t) : ''}
           ${t.topic ? html`<span class="chip">${L.TOPIC[t.topic] || t.topic}</span>` : ''}${t.queue ? html`<span class="chip"><span class="st">Queue</span> ${t.queue.name}</span>` : ''}
           ${t.followUpOf ? html`<span class="chip">Follow-up</span>` : ''}${t.duplicateOf ? html`<span class="chip">Duplicate</span>` : ''}
+          ${L.testCaseIdOf(t.testId) ? testCaseChip(t.testId) : ''}
           ${t.csat ? html`<span class="pill ${raw(t.csat.rating === 'good' ? 'pass' : 'fail')}">CSAT ${t.csat.rating === 'good' ? 'Good' : 'Bad'}</span>` : ''}</div>
         <p class="muted small">Opened ${timeTag(t.createdAt)}${t.solvedAt ? html` · solved ${timeTag(t.solvedAt)}${t.solvedBy ? ' by ' + agentName(t.solvedBy) : ''}` : ''}</p></div>`);
     }
@@ -615,6 +636,7 @@ var CSUI = (function () {
         ${shot ? html`<button type="button" class="cs-anno-thumb" data-cs="lb" data-v="${shot.id}" data-name="${a.path || shot.name}" aria-label="Open the screenshot"><img src="${L.attachmentUrl(shot.id)}" alt="" loading="lazy" decoding="async" width="96" height="60"></button>` : html`<span class="cs-anno-thumb none" aria-hidden="true">${IC.image}</span>`}
         <div class="cs-anno-body"><div class="cs-anno-top"><code class="cs-chip">${a.chip}</code>${a.label ? html`<span class="cs-anno-label">${a.label}</span>` : ''}
             ${r.kind ? html`<span class="pill cs-kind cs-kind-${raw(r.kind)}">${L.REPORT_KIND[r.kind]}</span>` : ''}
+            ${a.testCase ? testCaseChip(a.testCase) : ''}
             <button type="button" class="btn sm plain cs-anno-copy" data-cs="copy-brief" data-v="${n}" title="Copy this note as a brief for Claude">${IC.copy}Copy for Claude</button></div>
           ${crumbs ? html`<div class="cs-crumbs" aria-label="Location">${crumbs}</div>` : (a.path ? html`<div class="cs-anno-path mono">${a.path}</div>` : '')}
           ${a.note ? html`<div class="cs-anno-note">${a.note}</div>` : ''}
@@ -725,6 +747,7 @@ var CSUI = (function () {
           <div class="cs-prop cs-tags"><label for="cs-p-tags">Tags</label>${work ? html`<div class="cs-row"><input type="text" id="cs-p-tags" list="cs-tag-list2" value="${(t.tags || []).join(', ')}" placeholder="billing, refund" autocomplete="off"><button type="button" class="btn sm" data-cs="save-tags">Save</button></div><datalist id="cs-tag-list2">${Object.keys(S.tagsSeen).sort().map(function (g) { return html`<option value="${g}">`; })}</datalist>` : html`<div class="chips">${(t.tags || []).length ? t.tags.map(function (g) { return html`<span class="chip">${g}</span>`; }) : html`<span class="faint">None</span>`}</div>`}</div>
           ${work && !closed ? html`<div class="cs-prop"><span class="cs-prop-k">Duplicate</span><button type="button" class="btn sm plain" data-cs="duplicate">Close as duplicate…</button></div>` : ''}
         </section>
+        ${testCaseCard(d)}
         <section class="card cs-side-card"><h2>Requester</h2>${rq ? html`<dl class="cs-dl"><dt>Name</dt><dd>${rq.name || '–'}</dd><dt>Email</dt><dd>${rq.email || '–'}</dd><dt>Role</dt><dd>${rq.role || '–'}</dd></dl>` : html`<p class="faint small">Removed.</p>`}
           ${d.earlierTickets && d.earlierTickets.length ? html`<h3 class="group-title">Earlier tickets</h3><ul class="cs-earlier">${d.earlierTickets.map(function (e) { return html`<li><a href="${ticketHref(e.key)}" data-cs-nav><span class="t-key">${e.key}</span> ${e.subject || '(no subject)'}</a> ${statusPill(e.status)}</li>`; })}</ul>` : ''}</section>
         <section class="card cs-side-card"><h2>Workspace</h2>${ws ? html`<dl class="cs-dl"><dt>Name</dt><dd>${ws.name || '–'}</dd><dt>Plan</dt><dd>${ws.plan || '–'}${ws.subStatus ? ' · ' + ws.subStatus : ''}</dd><dt>Locale</dt><dd>${[ws.locale, ws.tz].filter(Boolean).join(' · ') || '–'}</dd><dt>Since</dt><dd>${ws.createdAt ? fmtFull(ws.createdAt) : '–'}</dd></dl>
@@ -1170,5 +1193,5 @@ var CSUI = (function () {
     };
   }
 
-  return { create: create };
+  return { create: create, testCaseChip: function (id) { return val(testCaseChip(id)); }, testCaseCard: function (d) { return val(testCaseCard(d)); } };
 })();

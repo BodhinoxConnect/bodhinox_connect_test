@@ -55,14 +55,14 @@ export class Client {
   login(email, password) { return this.post('/api/auth/login', { email, password }); }
 }
 
-export async function setup({ publicDir, ticketLimiter, publicUrl = null, env = {} } = {}) {
+export async function setup({ publicDir, ticketLimiter, linkLimiter, publicUrl = null, env = {}, content = FIXTURE } = {}) {
   const db = await startPglite();
   const pool = createPool(db.url, { max: 1 });
   await migrate(pool);
   await migrate(pool); // idempotent
   await bootstrapSuperAdmin(pool, ROOT_EMAIL, ROOT_PASSWORD);
   const handler = createApp({
-    pool, content: indexContent(FIXTURE), publicDir, publicUrl, production: false, superAdminEmail: OWNER_EMAIL, ticketLimiter, env,
+    pool, content: indexContent(content), publicDir, publicUrl, production: false, superAdminEmail: OWNER_EMAIL, ticketLimiter, linkLimiter, env,
   });
   const server = createServer(handler);
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));

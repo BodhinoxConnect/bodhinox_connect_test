@@ -32,13 +32,16 @@ Errors are `{ error, message, ...extra }` like the rest of the app.
   "assignee": { "id": "uuid", "name": "Asha Rao" } | null,
   "requester": { "id": "chat user uuid", "name": "…", "email": "…" } | null,
   "workspace": { "accountId": "uuid", "name": "…", "plan": "…" },
-  "tags": ["billing"], "version": 3,
+  "tags": ["billing"], "version": 3, "testId": "CON-PPL-01" | null,
   "sla": { "dueAt": "iso" | null, "breaching": false },
   "duplicateOf": null, "followUpOf": null, "csat": { "rating": "good|bad", "at": "iso" } | null,
   "createdAt": "iso", "updatedAt": "iso", "assignedAt": "iso", "lastCustomerAt": "iso", "lastAgentAt": "iso",
   "firstResponseAt": "iso", "solvedAt": "iso", "solvedBy": "uuid", "closedAt": "iso", "redacted": false
 }
 ```
+
+`testId` is the Quality Hub test case the ticket was filed under: set once by the link from the first note whose
+`test_case.id` exists in the guide (docs/support-link-v1.md, "Test case"), never by staff. Redaction keeps it.
 
 `version` must be sent back on every state change; a stale value returns **409** `conflict`
 `{ currentVersion, updatedBy, message: "This ticket was updated by Asha. Reload it." }`.
@@ -53,7 +56,7 @@ Errors are `{ error, message, ...extra }` like the rest of the app.
 | POST `/api/cs/mfa/confirm` | agent | `{ code: "123456" }` | `{ recoveryCodes: [10] }` (show once); session is now MFA-fresh |
 | POST `/api/cs/mfa/verify` | agent, enrolled | `{ code }` or `{ recoveryCode }` | `{ ok, recoveryLeft }`; 400 `invalid_code`; 429 after 10 tries / 15 min |
 | POST `/api/cs/mfa/recovery-codes` | agent | | `{ recoveryCodes }` (replaces the old ones) |
-| GET `/api/cs/tickets` | agent | `view`, `status` (comma list), `priority`, `queue`, `assignee` (uuid or `none`), `workspace`, `tag`, `from`, `to` (YYYY-MM-DD), `q`, `member` (for `by_member`), `cursor` | `{ view, tickets: [ticket], total, nextCursor }` (50 a page) |
+| GET `/api/cs/tickets` | agent | `view`, `status` (comma list), `priority`, `queue`, `assignee` (uuid or `none`), `workspace`, `tag`, `test` (a test case id; 400 `invalid_test` when it is not one), `from`, `to` (YYYY-MM-DD), `q`, `member` (for `by_member`), `cursor` | `{ view, tickets: [ticket], total, nextCursor }` (50 a page) |
 | POST `/api/cs/tickets/bulk-assign` | lead | `{ assigneeId, items: [{ key, version }] }` (≤100) | `{ results: [{ key, ok, error? }] }` |
 | GET `/api/cs/tickets/:key` | agent who can see it | | see below; writes a `view` event and tells chat (at most once per agent per 10 min) |
 | PATCH `/api/cs/tickets/:key` | lead (priority, queueId); assignee (tags) | `{ version, priority?, queueId?, tags? }` | `{ ticket }` |
@@ -99,6 +102,8 @@ requester email; anything else → subject and full-text over the messages.
                  "author": { "id", "name" } | null,
                  "attachments": [{ "id", "kind": "file|screenshot", "name", "mime", "size", "width", "height", "scanState": "not_scanned" }] }],
   "attachments": [ …files not tied to a message… ],
+  "testCases": { "CON-PPL-01": { "id", "moduleId", "moduleTitle", "areaTitle", "title", "severity", "goal", "pre": [""], "steps": [{ "do", "see" }], "expected": [""] },
+                 "ZZ-NONE-99": { "id": "ZZ-NONE-99", "unknown": true } },
   "events": [{ "id", "kind", "at", "actor": { "id", "name" } | null, "from", "to", "fromName"?, "toName"?, "detail": { … } }],
   "earlierTickets": [{ "key", "subject", "status", "createdAt" }],
   "undelivered": [{ "eventId", "messageId", "kind", "attempts", "lastError", "createdAt" }]
@@ -122,11 +127,26 @@ Workspace: <name> (<plan>) · Requester role: <role> · Build: <sha> · <device>
 - Did: … / Expected: … / Happened: …
 - Errors (last 5 min): `POST /api/contacts/[id]/tags → 500` at …; `TypeError` at `src/...:120`
 - Screenshot: <this ticket's attachment URL>
+
+## Test case CON-PPL-01: <title>
+Module: <module> › <section> · Severity: <severity>
+Goal: <goal>
+Before you start: <precondition>; <precondition>
+Steps:
+1. <do> → <see>
+Expected:
+- <expected>
+Compare the bug above with this test case before fixing: say whether the app breaks the expected result, or the test case is out of date.
 ## Customer messages
 <public thread, oldest first: customer, Khaga and public replies; internal notes excluded>
 ```
 
-Lines with nothing to show are left out.
+Lines with nothing to show are left out. The test case block follows each note that carries a test case, or comes
+once after the notes when only the ticket has one. An id that is not in the guide gives one line instead:
+`Test case CON-XXX-99: not found in the Quality Hub`. `testCases` maps every test case id on the ticket (its `testId`
+and the notes' `test_case.id`, at most 20) to its brief from the guide, clipped to 20 steps and 400 characters a line.
+The ticket header shows a **Test case CON-PPL-01** chip (opens `/#CON-PPL-01` in the guide), each note carrying one shows
+the same chip, and the side column has a Test case card (title, module › section, goal, expected, Open test case).
 
 Messages are ordered by when they were written (`occurredAt`). A public reply shows **Not delivered · Retry** when
 `delivery` is `failed`; Retry posts `/api/cs/link/outbox/:eventId/retry` with the `undelivered` entry whose `messageId` is that reply's id.
