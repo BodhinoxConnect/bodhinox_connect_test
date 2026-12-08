@@ -23,7 +23,7 @@ test('the ticket migration runs on a live database and keeps existing data', asy
     // The step itself is safe to run again even without the bookkeeping row.
     await pool.query(MIGRATIONS[1].sql);
 
-    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3, 4, 5, 6, 7]);
+    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3, 4, 5, 6, 7, 8]);
     assert.equal((await pool.query('SELECT count(*)::int AS n FROM users')).rows[0].n, 1);
     const r = (await pool.query('SELECT status, notes FROM results WHERE user_id = $1', [id])).rows[0];
     assert.deepEqual(r, { status: 'fail', notes: 'kept' });
@@ -68,7 +68,7 @@ test('the feedback migration keeps every existing ticket as a bug with its numbe
     await pool.query(MIGRATIONS[2].sql); // the step itself is idempotent
     await pool.query(MIGRATIONS[2].sql);
 
-    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3, 4, 5, 6, 7]);
+    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3, 4, 5, 6, 7, 8]);
     const after = (await pool.query('SELECT id, number, title, description, status, close_reason, created_at, kind, area_id, priority, details FROM tickets ORDER BY number')).rows;
     assert.deepEqual(after.map(({ kind, area_id, priority, details, ...rest }) => rest), before);
     assert.ok(after.every((r) => r.kind === 'bug' && r.area_id === null && r.priority === null && JSON.stringify(r.details) === '{}'));
@@ -129,7 +129,7 @@ test('the pending-status migration keeps results, allows pending and is safe to 
     await pool.query(MIGRATIONS[3].sql); // the step itself is idempotent
     await pool.query(MIGRATIONS[3].sql);
 
-    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3, 4, 5, 6, 7]);
+    assert.deepEqual((await pool.query('SELECT id FROM schema_migrations ORDER BY id')).rows.map((r) => r.id), [1, 2, 3, 4, 5, 6, 7, 8]);
     const rows = (await pool.query('SELECT status, notes, note_edited_at, note_edited_by FROM results ORDER BY test_id')).rows;
     assert.deepEqual(rows, old.map((s) => ({ status: s, notes: `note ${s}`, note_edited_at: null, note_edited_by: null })));
     await pool.query(`UPDATE results SET status = 'pending' WHERE user_id = $1 AND test_id = 'ALP-A-01'`, [id]);

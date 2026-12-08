@@ -107,7 +107,9 @@ export async function setupCs({ env, stub, publicDir, content, linkLimiter } = {
   // A support member with MFA set up and verified in this session. Returns the tester plus { secret }.
   t.agent = async (role = 'agent', { name, queues = [1, 2, 3] } = {}) => {
     const who = await t.tester(name);
-    await t.pool.query('INSERT INTO cs_agents (user_id, role, display_name) VALUES ($1, $2, $3)', [who.id, role, who.name]);
+    // Approval already made them a member (agent, no queues): set the role for the test.
+    await t.pool.query(`INSERT INTO cs_agents (user_id, role, display_name) VALUES ($1, $2, $3)
+      ON CONFLICT (user_id) DO UPDATE SET role = EXCLUDED.role, display_name = EXCLUDED.display_name`, [who.id, role, who.name]);
     if (queues.length) await t.pool.query('INSERT INTO cs_agent_queues (user_id, queue_id) SELECT $1, unnest($2::int[])', [who.id, queues]);
     const h = { headers: { Origin: SITE } };
     const e = await who.client.post('/api/cs/mfa/enroll', {}, h);
@@ -126,6 +128,12 @@ export async function setupCs({ env, stub, publicDir, content, linkLimiter } = {
       put: (p, b) => raw.put(p, b, h),
       del: (p) => raw.del(p, h),
     };
+    return who;
+  };
+  // An approved Quality Hub user whose support row is turned off (not on the support team).
+  t.outsider = async (name) => {
+    const who = await t.tester(name);
+    await t.pool.query('UPDATE cs_agents SET active = false WHERE user_id = $1', [who.id]);
     return who;
   };
   t.ticketRow = async (key) => (await t.pool.query('SELECT * FROM cs_tickets WHERE number = $1', [Number(key.slice(3))])).rows[0];

@@ -45,7 +45,7 @@ test('the MFA secret is AES-GCM encrypted and bound to its user', () => {
 });
 
 test('/api/cs is 404 for users without a support grant, including SOP admins', async () => {
-  const tester = await t.tester('Plain Tester');
+  const tester = await t.outsider('Plain Tester');
   for (const c of [tester.client, t.admin]) {
     for (const p of ['/api/cs/me', '/api/cs/tickets', '/api/cs/stats', '/api/cs/agents']) {
       const r = await c.get(p);
@@ -59,7 +59,9 @@ test('/api/cs is 404 for users without a support grant, including SOP admins', a
 
 test('agents need MFA: 403 mfa_required until enrolled and verified; disabled agents lose access', async () => {
   const who = await t.tester('Asha Rao');
-  await t.pool.query(`INSERT INTO cs_agents (user_id, role, display_name) VALUES ($1, 'agent', 'Asha Rao')`, [who.id]);
+  // Approval made her a member; a queue makes her support staff (12 h rule), not a tester.
+  assert.equal((await t.pool.query('SELECT role FROM cs_agents WHERE user_id = $1', [who.id])).rows[0].role, 'agent');
+  await t.pool.query('INSERT INTO cs_agent_queues (user_id, queue_id) VALUES ($1, 1)', [who.id]);
   let r = await who.client.get('/api/cs/tickets');
   assert.deepEqual([r.status, r.data.error, r.data.enrolled], [403, 'mfa_required', false]);
   r = await who.client.get('/api/cs/me');

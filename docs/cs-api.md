@@ -10,15 +10,28 @@ the internal testing tickets (`/api/tickets`, `/api/admin/tickets`): own tables 
 | Not signed in | 401 `unauthorized` |
 | Signed in, no active `cs_agents` row | **404** `not_found` (the page does not exist for them) |
 | Agent without MFA set up | 403 `mfa_required` `{ enrolled: false }` → enrol |
-| Agent whose session has no MFA check in the last 12 h (or idle 12 h) | 403 `mfa_required` `{ enrolled: true }` → verify |
+| Support staff (lead, admin, or agent with a queue) whose session has no MFA check in the last 12 h (or idle 12 h), or made on another device | 403 `mfa_required` `{ enrolled: true }` → verify |
+| Tester (agent with no queues) whose session has no MFA check in the last 24 h, or made on another device | 403 `mfa_required` `{ enrolled: true }` → verify |
 | Role too low | 403 `forbidden` |
 | Non-GET without `X-Requested-With: sop` or from another Origin | 403 `forbidden_origin` (same as the rest of `/api`) |
 
-`GET /api/cs/me`, `PATCH`-free MFA routes and `POST /api/cs/mfa/*` need the agent row but not a fresh MFA check.
-The super admin (`SUPER_ADMIN_EMAIL`) becomes a cs admin on first use. Sign-out ends every session of a support member.
+`GET /api/cs/me`, `GET /api/cs/badges`, `POST /api/cs/seen`, `GET /api/cs/retests/mine` and `POST /api/cs/mfa/*` need the agent row but not a
+fresh MFA check. The super admin (`SUPER_ADMIN_EMAIL`) becomes a cs admin on first use (also when the one-team backfill
+gave them an agent row and no active cs admin exists yet).
+
+**One team.** Every approved Quality Hub user has a `cs_agents` row: migration 8 backfilled one (role `agent`, no
+queues) for each, and approving or turning an account back on adds it in the same transaction (an existing row is never
+changed). Disable, reject and delete still switch the person off. A **tester** is an `agent` with no queues: they only see
+tickets assigned to them, solved by them or sent to them for retest.
+
+**Two-step sign-in.** The check is stored on the session (one sign-in on one browser) with a hash of the browser's
+User-Agent. Testers are asked once per session; it holds until sign-out, a new device (a new sign-in, or the cookie used
+from another browser), or 24 h after it was given, whichever comes first. Support staff keep 12 h and 12 h idle.
+Sign-out ends every session of support staff; a tester's sign-out ends only that browser's session.
 
 Roles: `agent` (works tickets assigned to them, takes unassigned ones from their queues, reassigns their own),
-`lead` (+ every ticket, assign, priority/queue, macros, SLA, close), `admin` (+ agents, link health).
+`lead` (+ every ticket, assign, priority/queue, macros, SLA, close), `admin` (+ agents, link health). Only `lead` and
+`admin` are leads; any other value is treated as an agent.
 
 Errors are `{ error, message, ...extra }` like the rest of the app.
 
@@ -36,9 +49,15 @@ Errors are `{ error, message, ...extra }` like the rest of the app.
   "sla": { "dueAt": "iso" | null, "breaching": false },
   "duplicateOf": null, "followUpOf": null, "csat": { "rating": "good|bad", "at": "iso" } | null,
   "createdAt": "iso", "updatedAt": "iso", "assignedAt": "iso", "lastCustomerAt": "iso", "lastAgentAt": "iso",
-  "firstResponseAt": "iso", "solvedAt": "iso", "solvedBy": "uuid", "closedAt": "iso", "redacted": false
+  "firstResponseAt": "iso", "solvedAt": "iso", "solvedBy": "uuid", "closedAt": "iso", "redacted": false,
+  "retest": { "state": "assigned|failed|passed", "assignee": { "id", "name" } | null, "assignedBy": { "id", "name" } | null,
+              "assignedAt": "iso", "doneAt": "iso" | null, "note": "fixer to retester" | null, "resultNote": "retester's note" | null } | null,
+  "retestOnly": false
 }
 ```
+
+`retestOnly` is true when the caller sees the ticket only as its retester (not a lead, not the assignee): then
+`requester` is null and `workspace.plan` is null. Retest notes are staff-only and never cross the link.
 
 `testId` is the Quality Hub test case the ticket was filed under: set once by the link from the first note whose
 `test_case.id` exists in the guide (docs/support-link-v1.md, "Test case"), never by staff. Redaction keeps it.
@@ -61,11 +80,14 @@ Errors are `{ error, message, ...extra }` like the rest of the app.
 | GET `/api/cs/tickets/:key` | agent who can see it | | see below; writes a `view` event and tells chat (at most once per agent per 10 min) |
 | PATCH `/api/cs/tickets/:key` | lead (priority, queueId); assignee (tags) | `{ version, priority?, queueId?, tags? }` | `{ ticket }` |
 | POST `/api/cs/tickets/:key/reply` | assignee or lead | `{ body (≤4000), version, status? (open/pending/on_hold/solved) }` | 201 `{ messageId, ticket }`; a New ticket becomes Open |
-| POST `/api/cs/tickets/:key/notes` | assignee or lead | `{ body }` | 201 `{ messageId }` (internal, never sent to chat, no version) |
+| POST `/api/cs/tickets/:key/notes` | assignee, lead or the retester | `{ body }` | 201 `{ messageId }` (internal, never sent to chat, no version) |
 | POST `/api/cs/tickets/:key/status` | assignee or lead | `{ status, version }`; agents: open, pending, on_hold, solved; leads also closed | `{ ticket }` |
 | POST `/api/cs/tickets/:key/assign` | lead (any member or `null`); agent (only themselves, unassigned ticket in their queue) | `{ assigneeId, version }` | `{ ticket }`; New → Open |
 | POST `/api/cs/tickets/:key/reassign` | assignee or lead | `{ assigneeId, reason (required, ≤500, staff-only), version }` | `{ ticket }` |
 | POST `/api/cs/tickets/:key/duplicate` | assignee or lead | `{ of: "CS-0040", version }` (same workspace) | `{ ticket }` (closed) |
+| POST `/api/cs/tickets/:key/retest` | assignee or lead | `{ assigneeId, note? (≤2000, staff-only), version }` | `{ ticket }`. Sends it for retest, or changes the retester. Any active member except the caller (400 `invalid_assignee`); open, pending or on_hold only (409 `invalid_state`). Status unchanged, timeline `retest` → assigned, **no link event** |
+| POST `/api/cs/tickets/:key/retest-result` | the retester or a lead (403 `not_retester`) | `{ outcome: "pass" \| "fail", note?, reply?, version }` | `{ ticket }`. 409 `no_retest` unless waiting; 409 `ticket_closed`. **fail**: `note` required (≤2000, staff-only), status stays, no link event. **pass**: `reply` required (≤4000), `note` optional; the public reply, `staff.message.created`, `ticket.status` solved and `csat.requested` commit in one transaction |
+| GET `/api/cs/retests/mine` | agent (no MFA needed) | | `{ retests: [{ key, testId, moduleTitle, topic, priority, assignedAt, assignedByName }] }`: waiting for the caller's retest, oldest first. No subject or customer text |
 | GET `/api/cs/attachments/:id` | agent who can see the ticket | | the file, streamed from chat (`nosniff`, `CSP: default-src 'none'; sandbox`, images inline, others download); 503 `link_disabled` |
 | GET `/api/cs/macros` | agent | | `{ macros: [{ id, title, body, actions, shared, uses, updatedAt }] }` |
 | POST `/api/cs/macros` | lead | `{ title, body, actions? { status?, priority?, tags? } }` | 201 `{ macro }` |
@@ -73,20 +95,22 @@ Errors are `{ error, message, ...extra }` like the rest of the app.
 | POST `/api/cs/macros/:id/render` | agent | `{ ticket: "CS-0042" }` | `{ body, actions }`; placeholders `{{requester.first_name}}`, `{{requester.name}}`, `{{agent.first_name}}`, `{{ticket.key}}`, `{{workspace.name}}` |
 | GET `/api/cs/queues` | agent | | `{ queues: [{ id, name }] }` |
 | GET / PUT `/api/cs/sla` | agent / lead | PUT `{ policies: [{ priority, firstResponseMin, nextResponseMin }] }` | `{ policies }` (new values apply to new tickets and priority changes) |
-| GET `/api/cs/agents` | agent | | `{ agents: [{ userId, displayName, role, away, queues, load: { open, breaching, solvedWeek }, (admin:) email, active, mfaEnrolled }] }` (the assign picker) |
-| POST `/api/cs/agents` | admin | `{ email (an approved SOP user), role, displayName?, queueIds? }` | 201 `{ agent }` |
+| GET `/api/cs/agents` | agent | | `{ agents: [{ userId, displayName, role, away, queues, load: { open, breaching, solvedWeek, retest }, (admin:) email, active, mfaEnrolled }] }` (the assign picker) |
+| POST `/api/cs/agents` | admin | `{ email (an approved SOP user), role, displayName?, queueIds? }` | 201 `{ agent }`; 200 when they already had a row (it is updated and turned on) |
 | PATCH `/api/cs/agents/:userId` | admin | `{ role?, displayName?, active?, away?, queueIds? }` | `{ agent }`; the last active admin cannot be removed (409 `last_admin`) |
 | POST `/api/cs/agents/:userId/mfa-reset` | admin | | 204 (they enrol again) |
 | GET `/api/cs/stats` | lead | `tz` | `{ newUnassigned, open, pending, onHold, breaching, solvedToday, medianFirstResponseMin7d, csat30d: { good, bad, percent }, members: [{ userId, displayName, away, open, breaching, solvedWeek }] }` |
-| GET `/api/cs/badges` | agent | | `{ unassigned, unassignedNew, mine, assignedToYouNew }` (for the badge and tab-title count; poll every 15 s) |
-| POST `/api/cs/seen` | agent | `{ scope: "unassigned" | "mine" }` | 204 (clears the "new" counts) |
+| GET `/api/cs/badges` | agent (no MFA needed) | | `{ unassigned, unassignedNew, mine, assignedToYouNew, retest, retestNew, retestFailed }` (for the badge and tab-title count; poll every 15 s) |
+| POST `/api/cs/seen` | agent (no MFA needed) | `{ scope: "unassigned" | "mine" | "retest" }` | 204 (clears the "new" counts) |
 | GET `/api/cs/link/health` | admin | | `{ inboundEnabled, outboundEnabled, outbox: { pending, failed, delivered24h }, lastInAt, lastOutAt, lastPullAt, failed: [{ eventId, messageId, kind, ticketKey, attempts, lastError, createdAt }] }` |
 | POST `/api/cs/link/outbox/:eventId/retry` | admin; assignee/lead for their ticket's events | | 204 (a failed event goes back to the queue) |
 | POST `/api/cs/link/test` | admin | | `{ ok, status }` or `{ ok: false, error }` |
 
 Views: `unassigned`, `mine` (agent default), `all_open` (lead default), `pending`, `breaching` (sorted by due time),
-`solved`, `solved_by_me`, `by_member` (`member=<userId>`), `all`. Agents only ever see their own tickets, tickets they
-solved and unassigned tickets in their queues, whatever the view. `q`: `CS-0042` or `42` → that ticket; text with `@` →
+`solved`, `solved_by_me`, `by_member` (`member=<userId>`), `all`, `retest` (waiting for a retest: the agent's own; a lead
+sees all, or one member's with `member=<userId>`). Agents only ever see their own tickets, tickets they solved, tickets
+sent to them for retest and unassigned tickets in their queues, whatever the view. Text and email search never matches a
+ticket the caller sees only as its retester. `q`: `CS-0042` or `42` → that ticket; text with `@` →
 requester email; anything else → subject and full-text over the messages.
 
 ## Ticket detail (`GET /api/cs/tickets/:key`)
@@ -109,6 +133,11 @@ requester email; anything else → subject and full-text over the messages.
   "undelivered": [{ "eventId", "messageId", "kind", "attempts", "lastError", "createdAt" }]
 }
 ```
+
+**Retest-only view** (`ticket.retestOnly`): `requester` is null, `workspace` is `{ accountId, name, locale, tz }`,
+`earlierTickets` and `undelivered` are empty, and `messages` leave out internal notes other than the caller's own. The
+subject, public thread, page notes, screenshots, test case and retest note stay. The retester's only writes are
+`retest-result` and their own internal note.
 
 `annotations` are the member's page notes as stored from the link: the original fields plus, when chat sent them, the
 cleaned `location`, `locator`, `page`, `errors` and `report` objects (docs/support-link-v1.md, "Annotation location

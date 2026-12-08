@@ -5,22 +5,27 @@ import { TEST_CASE_ID } from '../content.js';
 import { BREACHING_SQL, PRIORITIES, SLA_DUE_SQL } from './sla.js';
 
 export const PAGE = 50;
-export const VIEWS = ['unassigned', 'mine', 'all_open', 'pending', 'breaching', 'solved', 'solved_by_me', 'by_member', 'all'];
+export const VIEWS = ['unassigned', 'mine', 'all_open', 'pending', 'breaching', 'solved', 'solved_by_me', 'by_member', 'all', 'retest'];
 
 // One list row with the names the API returns. Callers append WHERE / ORDER BY.
 export const LIST_SELECT = `
   SELECT t.*, qu.name AS queue_name, ag.display_name AS assignee_name, rq.name AS requester_name, rq.email AS requester_email,
-         ws.name AS workspace_name, ws.plan AS workspace_plan, ${SLA_DUE_SQL('t')} AS sla_due_at
+         ws.name AS workspace_name, ws.plan AS workspace_plan, ${SLA_DUE_SQL('t')} AS sla_due_at,
+         rag.display_name AS retest_assignee_name, rby.display_name AS retest_assigned_by_name
   FROM cs_tickets t
   LEFT JOIN cs_queues qu ON qu.id = t.queue_id
   LEFT JOIN cs_agents ag ON ag.user_id = t.assignee_id
+  LEFT JOIN cs_agents rag ON rag.user_id = t.retest_assignee_id
+  LEFT JOIN cs_agents rby ON rby.user_id = t.retest_assigned_by
   LEFT JOIN cs_requesters rq ON rq.user_id = t.requester_id
   LEFT JOIN cs_workspaces ws ON ws.account_id = t.account_id`;
 
-// What an agent (not a lead or admin) may see: their tickets, tickets they solved, and unassigned
-// tickets in their queues. `p` is the parameter holding the agent's user id.
-export const AGENT_VISIBLE_SQL = (p) => `(t.assignee_id = ${p} OR t.solved_by = ${p}
+// What an agent (not a lead or admin) may see: their tickets, tickets they solved, tickets sent to them
+// for retest, and unassigned tickets in their queues. `p` is the parameter holding the agent's user id.
+export const AGENT_VISIBLE_SQL = (p) => `(t.assignee_id = ${p} OR t.solved_by = ${p} OR t.retest_assignee_id = ${p}
   OR (t.assignee_id IS NULL AND t.queue_id IN (SELECT queue_id FROM cs_agent_queues WHERE user_id = ${p})))`;
+// Rows an agent sees only as the retester (not the ticket's assignee): the retest-only view.
+export const RETEST_ONLY_SQL = (p) => `(t.retest_assignee_id = ${p} AND t.assignee_id IS DISTINCT FROM ${p})`;
 
 const bad = (message, code = 'invalid') => new HttpError(400, code, message);
 const list = (v) => String(v).split(',').map((s) => s.trim()).filter(Boolean);
@@ -55,6 +60,16 @@ export function buildList(sp, actor) {
     const m = sp.get('member') || '';
     if (!UUID_RE.test(m)) throw bad('Choose a member.', 'member_required');
     where.push(`t.assignee_id = ${p(m)}`, open());
+  } else if (view === 'retest') {
+    // Waiting for a retest: an agent's own; a lead sees all, or one member's with member=<id>.
+    where.push(`t.retest_state = 'assigned'`, open());
+    order = 't.retest_assigned_at ASC, t.number';
+    const m = sp.get('member');
+    if (!actor.lead) where.push(`t.retest_assignee_id = ${me()}`);
+    else if (m) {
+      if (!UUID_RE.test(m)) throw bad('Choose a member.', 'member_required');
+      where.push(`t.retest_assignee_id = ${p(m)}`);
+    }
   }
 
   const status = sp.get('status');
@@ -98,6 +113,9 @@ export function buildList(sp, actor) {
   const term = (sp.get('q') || '').trim().slice(0, 200);
   if (term) {
     const n = parseKey(term);
+    // Text and email search never match a ticket an agent sees only as its retester: which rows
+    // match would reveal the requester's email or internal notes.
+    if (n === null && !actor.lead) where.push(`NOT ${RETEST_ONLY_SQL(me())}`);
     if (n !== null) where.push(`t.number = ${p(n)}`);
     else if (term.includes('@')) where.push(`rq.email ILIKE ${p(`%${term.replace(/[\\%_]/g, '\\$&')}%`)}`);
     else {
