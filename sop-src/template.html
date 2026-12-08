@@ -491,6 +491,31 @@ textarea:disabled { background: var(--fill); color: var(--text-3); cursor: not-a
 .dl ol, .dl ul { margin: 0; padding-left: 20px; }
 .dl li { margin: 2px 0; }
 .sub-h { font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
+/* Overview features: one collapsible entry per feature, grouped by screen region */
+.ov-feats-intro { margin: 0 0 10px; color: var(--text-2); font-size: 14px; max-width: 70ch; }
+.ov-group-h { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-3); margin: 22px 0 8px; }
+.ov-feats { background: var(--fill); border-radius: 12px; overflow: hidden; }
+.ov-feats .disc-btn { min-height: 46px; }
+.ov-feats .disc-btn .n { font-size: 12px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ov-feat .disc-body { padding: 2px 18px 18px 42px; }
+.ov-feat-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 900px) { .ov-feat-grid.has-pic { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; } }
+.ov-pic { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; text-align: left; font: inherit; color: inherit; }
+.ov-pic img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 0 0 0.5px var(--hairline-strong); background: var(--surface); }
+.ov-pic.broken img { display: none; }
+.ov-pic .cap { display: block; margin-top: 6px; font-size: 12.5px; color: var(--text-3); }
+.ov-more { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; align-items: start; }
+.ov-more + .ov-sec { margin-top: 16px; }
+.ov-k { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-3); margin: 0 0 4px; }
+.ov-sec + .ov-sec { margin-top: 12px; }
+.ov-sec p { margin: 0 0 6px; max-width: 70ch; }
+.ov-uses { list-style: none; margin: 4px 0 0 !important; padding: 0 !important; display: grid; gap: 8px; }
+.ov-uses li { margin: 0 !important; padding: 10px 12px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 0.5px var(--hairline-strong); color: var(--text) !important; }
+.ov-uses b { display: block; margin-bottom: 2px; }
+.ov-tests { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ov-tests a { font-size: 13px; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); text-decoration: none; }
+.tc-ref { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; padding: 9px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 14px; }
+.tc-ref .st-k { margin: 0; }
 .table-wrap { overflow-x: auto; border-radius: 12px; box-shadow: var(--shadow-sm); background: var(--surface); }
 table.roles { border-collapse: collapse; width: 100%; font-size: 14px; }
 table.roles th, table.roles td { padding: 10px 14px; border-top: 0.5px solid var(--sep); text-align: left; vertical-align: top; }
@@ -3579,7 +3604,99 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
         ];
       })));
     }
+    if (o.features && o.features.length) parts.push(renderFeatures(m));
     return parts;
+  }
+  /* Overview features, grouped by screen region; each opens to its picture, place, purpose,
+     use cases, steps and the tests that check it. Ids are "ov-<featureId>" (links #<module>/overview/<featureId>). */
+  function featureTests(m, fid) {
+    var out = [];
+    (m.areas || []).forEach(function (a) {
+      (a.tests || []).forEach(function (t) {
+        var refs = t.ref === undefined ? [] : [].concat(t.ref);
+        if (refs.indexOf(fid) >= 0) out.push(t);
+      });
+    });
+    return out;
+  }
+  function featureById(m, fid) {
+    return ((m.overview && m.overview.features) || []).filter(function (f) { return f.id === fid; })[0] || null;
+  }
+  function renderFeatures(m) {
+    var feats = m.overview.features;
+    var wrap = h('div', { class: 'ov-features' }, [
+      h('h3', { class: 'sub-h' }, 'Every feature: where it is, what it does and when to use it'),
+      h('p', { class: 'ov-feats-intro' }, 'Open a feature to see its picture with numbered markers, the exact place on the screen, what it does, real situations where you would use it, and the test cases that check it.')
+    ]);
+    var groups = [];
+    var byGroup = {};
+    feats.forEach(function (f) {
+      if (!byGroup[f.group]) { byGroup[f.group] = []; groups.push(f.group); }
+      byGroup[f.group].push(f);
+    });
+    groups.forEach(function (g) {
+      wrap.appendChild(h('h4', { class: 'ov-group-h' }, g));
+      wrap.appendChild(h('div', { class: 'ov-feats' }, byGroup[g].map(function (f) {
+        var n = featureTests(m, f.id).length;
+        var el = discEl('ov-' + f.id, null, h('span', { class: 't' }, [inline(f.name, true), h('span', { class: 'where' }, inline(f.where, true))]),
+          function () { return featureBody(m, f); },
+          { after: n ? h('span', { class: 'n' }, plural(n, 'test')) : null });
+        el.classList.add('ov-feat');
+        return el;
+      })));
+    });
+    return wrap;
+  }
+  /* One overview picture: a button that opens the picture viewer. */
+  function featPic(m, shotId, marks) {
+    var shot = shotId ? shotOf(m, shotId) : null;
+    if (!shot) return null;
+    var mk = marksText(marks);
+    var img = shotImg(shot);
+    var pic = h('button', { type: 'button', class: 'ov-pic', 'data-act': 'shot-view', 'data-shot': shot.id, 'data-marks': (marks || []).join(','), 'data-ov': '1',
+      'aria-label': 'Open picture: ' + Pure.plainText(shot.title) + (marks && marks.length ? ', look at number' + (marks.length === 1 ? ' ' : 's ') + marks.join(', ') : '') },
+      [img, h('span', { class: 'cap' }, Pure.plainText(shot.title) + (mk ? ' · look at ' + mk : '') + ' · click to enlarge')]);
+    img.addEventListener('error', function () { pic.classList.add('broken'); }, { once: true });
+    return pic;
+  }
+  /* Shot ids a feature shows: its main picture, then its extra ones. */
+  function featShotIds(f) {
+    return [f.shot].concat((f.more || []).map(function (p) { return p.shot; })).filter(Boolean);
+  }
+  function featureBody(m, f) {
+    var pics = picturesOn();
+    var pic = f.shot ? (pics ? featPic(m, f.shot, f.marks) : picturesNote()) : null;
+    var more = pics && f.more && f.more.length
+      ? h('div', { class: 'ov-more' }, f.more.map(function (p) { return featPic(m, p.shot, p.marks); }).filter(Boolean))
+      : null;
+    var tests = featureTests(m, f.id);
+    var text = h('div', null, [
+      h('div', { class: 'ov-sec' }, [h('span', { class: 'ov-k' }, 'Where it is'), h('p', null, inline(f.where))]),
+      h('div', { class: 'ov-sec' }, [h('span', { class: 'ov-k' }, 'What it does')].concat(f.what.map(function (p) { return h('p', null, inline(p)); }))),
+      f.roles ? h('div', { class: 'ov-sec' }, [h('span', { class: 'ov-k' }, 'Who can use it'), h('p', null, inline(f.roles))]) : null
+    ]);
+    return [
+      h('div', { class: 'ov-feat-grid' + (pic ? ' has-pic' : '') }, [pic, text]),
+      more,
+      f.uses && f.uses.length ? h('div', { class: 'ov-sec' }, [h('span', { class: 'ov-k' }, 'When you would use it'),
+        h('ul', { class: 'ov-uses' }, f.uses.map(function (u) { return h('li', null, [h('b', null, inline(u.title)), h('span', null, inline(u.text))]); }))]) : null,
+      f.how && f.how.length ? h('div', { class: 'ov-sec' }, [h('span', { class: 'ov-k' }, 'How to use it'), listOf('ol', f.how)]) : null,
+      f.notes && f.notes.length ? h('div', { class: 'ov-sec' }, [h('span', { class: 'ov-k' }, 'Good to know'), listOf('ul', f.notes)]) : null,
+      tests.length ? h('div', { class: 'ov-sec' }, [h('span', { class: 'ov-k' }, 'Test cases for this feature'),
+        h('div', { class: 'ov-tests' }, tests.map(function (t) { return h('a', { href: '#' + t.id, title: Pure.plainText(t.title) }, t.id); }))]) : null
+    ];
+  }
+  /* A test's link back to the overview features it checks. */
+  function testRefEl(m, t) {
+    if (!m || t.ref === undefined) return null;
+    var feats = [].concat(t.ref).map(function (fid) { return featureById(m, fid); }).filter(Boolean);
+    if (!feats.length) return null;
+    var links = [];
+    feats.forEach(function (f, i) {
+      if (i) links.push(h('span', { 'aria-hidden': 'true' }, '·'));
+      links.push(h('a', { href: '#' + m.id + '/overview/' + f.id }, Pure.plainText(f.name)));
+    });
+    return h('div', { class: 'tc-ref', role: 'note' }, [h('span', { class: 'st-k' }, 'Learn this feature first')].concat(links));
   }
   function renderRoles(m) {
     var r = m.roles;
@@ -3801,6 +3918,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     var pre = t.pre || [];
     var shotIds = Pure.testShotIds(t);
     return h('div', { class: 'tc-body rich' }, [
+      testRefEl(m, t),
       t.goal ? h('p', { class: 'tc-goal' }, inline(t.goal)) : null,
       block('Before you start', pre.length ? h('ul', { class: 'checklist' }, pre.map(function (p) {
         return h('li', null, [h('span', null, inline(Pure.preText(p))), p && p.how ? h('span', { class: 'how' }, inline(p.how)) : null]);
@@ -3892,6 +4010,13 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   function onShotView(el) {
     var shotId = el.getAttribute('data-shot');
     var marks = (el.getAttribute('data-marks') || '').split(',').filter(Boolean).map(Number);
+    if (el.getAttribute('data-ov')) {
+      var om = BY_MODULE[openModuleId];
+      var oids = [];
+      ((om && om.overview && om.overview.features) || []).forEach(function (f) { featShotIds(f).forEach(function (sid) { if (oids.indexOf(sid) < 0 && shotOf(om, sid)) oids.push(sid); }); });
+      openViewer(om, oids, shotId, marks);
+      return;
+    }
     var testId = cardIdOf(el);
     if (testId && TESTS[testId]) { var te = TESTS[testId]; openViewer(te.m, Pure.testShotIds(te.t), shotId, marks); return; }
     var sec = el.closest('.area');
@@ -3919,6 +4044,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     ticket.value = r ? r.ticket : '';
     var inner = h('div', { class: 'tc-inner' }, [
       Pure.isRichTest(t) ? richBody(t) : h('div', { class: 'tc-body' }, [
+        testRefEl(TESTS[t.id] ? TESTS[t.id].m : null, t),
         block('Preconditions', t.pre && t.pre.length ? listOf('ul', t.pre) : h('p', null, 'None.')),
         block('Test data', h('p', null, t.data ? inline(t.data) : 'None needed.')),
         block('Steps', listOf('ol', t.steps)),
@@ -4660,6 +4786,8 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     }
     var parts = s.split('/');
     if (!BY_MODULE[parts[0]]) return null;
+    /* #<module>/overview/<featureId>: open the Overview and that feature. */
+    if (parts[1] === 'overview' && parts[2]) return { view: 'module', mid: parts[0], section: 'overview', item: 'ov-' + parts[2] };
     return { view: 'module', mid: parts[0], section: parts[1] || null, item: null };
   }
   function go(route, opts) {
@@ -4868,6 +4996,9 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       closeMenus();
       var href = link.getAttribute('href');
       if (link.closest('.sidebar')) closeSidebar();
+      /* A link inside focus mode or the picture viewer leads to the page behind it. */
+      var dlg = link.closest('dialog');
+      if (dlg && dlg.open && (dlg === ui.focus || dlg === ui.viewer)) { if (dlg === ui.viewer) closeDialog(dlg); else dlg.close(); }
       if (href === location.hash || (href === '#home' && !location.hash)) { e.preventDefault(); go(parseHash(href)); }
       return;
     }
