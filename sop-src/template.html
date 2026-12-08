@@ -1075,6 +1075,7 @@ dialog.sheet.wide .sheet-b { padding-bottom: 8px; }
 .kind { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 1px 7px 1px 5px; line-height: 1.5; white-space: nowrap; }
 .kind svg.i { width: 13px; height: 13px; }
 .kind-bug { background: var(--fail-soft); color: var(--fail); }
+.kind-cs { background: var(--accent-soft); color: var(--accent-text); }
 .kind-feature { background: var(--tk-prog-soft); color: var(--tk-prog); }
 .prio { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--text-2); }
 .prio::before { content: ""; width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: var(--notrun); }
@@ -1990,6 +1991,28 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     P.retestCount = function (list, meId) {
       return (Array.isArray(list) ? list : []).filter(function (t) { return t && t.status === 'retest' && t.assignee && t.assignee.id === meId; }).length;
     };
+    /*
+     * Customer tickets waiting for my retest (GET /api/cs/retests/mine): the ticket number, test case,
+     * module and who sent it. The answer holds no customer text, and nothing else is kept from it.
+     */
+    var CS_KEY_RE = /^CS-\d{1,9}$/;
+    var CS_TEST_RE = /^[A-Z]{2,5}-[A-Z0-9]{2,12}-\d{2,3}$/;
+    P.fromCsRetests = function (d) {
+      var list = d && typeof d === 'object' && Array.isArray(d.retests) ? d.retests : [];
+      return list.filter(function (r) { return r && typeof r === 'object' && typeof r.key === 'string' && CS_KEY_RE.test(r.key); }).slice(0, 200).map(function (r) {
+        return {
+          key: r.key, testId: typeof r.testId === 'string' && CS_TEST_RE.test(r.testId) ? r.testId : null,
+          moduleTitle: s(r.moduleTitle, 120), assignedAt: iso(r.assignedAt), assignedByName: s(r.assignedByName, 120)
+        };
+      });
+    };
+    /* "CS-0042 · Customer ticket · Contacts · CON-PPL-01" (no subject: it is customer text). */
+    P.csRetestLine = function (r) { return r ? [r.key, 'Customer ticket', r.moduleTitle, r.testId].filter(Boolean).join(' · ') : ''; };
+    /* The My tickets badge: internal tickets to retest plus customer tickets to retest (GET /api/cs/badges retest). */
+    P.retestBadge = function (list, meId, csRetest) {
+      var c = Number(csRetest);
+      return P.retestCount(list, meId) + (c > 0 && Math.floor(c) === c ? c : 0);
+    };
     P.initials = function (name) {
       var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
       if (!parts.length) return '?';
@@ -2180,6 +2203,8 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   var ui = {};
   /* Online bug tickets */
   var myTk = { loaded: false, failed: false, reported: [], toRetest: [], nums: {} };
+  /* Customer tickets sent to me for retest (support team only; 404 for anyone else keeps it empty). */
+  var csRt = { list: [], retest: 0, retestNew: 0 };
   /* My tickets page: scope tab, ticket status (bugs/features only), kind, module, date ('any'|'today'|'yesterday'|'pick') and the picked day. */
   var tkPage = { tab: 'retest', st: 'all', kind: 'all', mid: 'all', date: 'any', day: '' };
   var notesSummary = {};        /* test id -> number of shared notes (online) */
@@ -5923,6 +5948,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     if (MODE !== 'online' || !ME) return Promise.resolve();
     if (!force && Date.now() - tkLastLoad < 4000) return Promise.resolve();
     tkLastLoad = Date.now();
+    loadCsRetests();
     return api('GET', '/api/my/tickets').then(function (res) {
       if (!res.ok || !res.data) {
         if (!myTk.loaded && !myTk.failed) { myTk.failed = true; if (view === 'tickets') renderTicketsPage(true); }
@@ -5944,6 +5970,24 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       if (!myTk.loaded && !myTk.failed) { myTk.failed = true; if (view === 'tickets') renderTicketsPage(true); }
     });
   }
+  /* Customer tickets to retest and their badge counts. Neither needs the two-step check; opening one does. */
+  function loadCsRetests() {
+    return Promise.all([api('GET', '/api/cs/retests/mine'), api('GET', '/api/cs/badges')]).then(function (r) {
+      var list = r[0].ok ? Pure.fromCsRetests(r[0].data) : [];
+      var b = r[1].ok && r[1].data ? r[1].data : {};
+      var next = { list: list, retest: r[1].ok ? Math.max(Number(b.retest) || 0, 0) : list.length, retestNew: Math.max(Number(b.retestNew) || 0, 0) };
+      var changed = JSON.stringify(next) !== JSON.stringify(csRt);
+      csRt = next;
+      updateTkBadge();
+      if (changed && view === 'tickets') renderTicketsPage(true);
+    }, function () {});
+  }
+  /* Looking at "Waiting for me" clears the "new" count of customer retests. */
+  function markCsRetestSeen() {
+    if (!csRt.retestNew) return;
+    csRt.retestNew = 0;
+    api('POST', '/api/cs/seen', { scope: 'retest' }).then(function () {}, function () {});
+  }
   function startTicketRefresh() {
     loadMyTickets(true);
     loadNotesSummary();
@@ -5954,10 +5998,11 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   }
   function updateTkBadge() {
     if (!ui.navTk) return;
-    var n = ME ? Pure.retestCount(myTk.toRetest, ME.id) : 0;
+    var n = ME ? Pure.retestBadge(myTk.toRetest, ME.id, csRt.retest) : 0;
     ui.navTk.hidden = !n;
     ui.navTk.textContent = String(n);
     ui.navTk.setAttribute('aria-label', n + ' waiting for you to check');
+    ui.navTk.title = csRt.retest ? csRt.retest + ' customer ' + (csRt.retest === 1 ? 'ticket' : 'tickets') + ' to retest' : '';
   }
   /*
    * My tickets: tickets in the chosen scope plus (in "Sent by me", and always in file mode) my tests
@@ -5976,6 +6021,12 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
         var at = tab === 'retest' ? t.updatedAt : t.createdAt;
         items.push({ type: 'ticket', kind: t.kind, status: t.status, mid: t.moduleId || (te ? te.m.id : null), at: at, sortAt: t.updatedAt || at, t: t });
       });
+      if (tab === 'retest') {
+        csRt.list.forEach(function (r) {
+          var te = r.testId && TESTS[r.testId];
+          items.push({ type: 'cs', kind: 'cs', mid: te ? te.m.id : null, at: r.assignedAt, sortAt: r.assignedAt, r: r });
+        });
+      }
     }
     if (MODE !== 'online' || tab === 'reported') {
       issueIds().forEach(function (id) {
@@ -6095,7 +6146,8 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       panel.appendChild(h('div', { class: 'mt-st-wrap' }, seg));
     }
     var list = Pure.myFilter(all, f).sort(function (a, c) { return Pure.timeOf(c.sortAt) - Pure.timeOf(a.sortAt); });
-    if (list.length) panel.appendChild(h('ul', { class: 'tklist' }, list.map(function (it) { return it.type === 'ticket' ? tkRow(it.t) : resultRow(it); })));
+    if (list.length) panel.appendChild(h('ul', { class: 'tklist' }, list.map(function (it) { return it.type === 'ticket' ? tkRow(it.t) : it.type === 'cs' ? csRetestRow(it.r) : resultRow(it); })));
+    if (online && tkPage.tab === 'retest') markCsRetestSeen();
     else if (!(online && !myTk.loaded && !myFiltered(f))) panel.appendChild(myEmpty(f, all.length > 0));
     parts.push(panel);
     append(ui.main, parts);
@@ -6137,6 +6189,21 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       h('span', { class: 'chev', 'aria-hidden': 'true' }, icon('chevron'))
     ]));
   }
+
+  /* A customer ticket to retest: opens on the support page, which asks for the two-step code when needed. */
+  function csRetestRow(r) {
+    var te = r.testId && TESTS[r.testId];
+    return h('li', null, h('a', { class: 'tkrow', href: '/support/tickets/' + encodeURIComponent(r.key), 'data-cs-retest': r.key }, [
+      h('span', { class: 'tkr-main' }, [
+        h('span', { class: 'tkr-top' }, [h('span', { class: 'kind kind-cs' }, [icon('ticket'), 'Customer ticket']), h('span', { class: 'tk-key' }, r.key), h('span', { class: 'tkst s-retest' }, 'Ready for retest')]),
+        h('b', null, Pure.csRetestLine(r)),
+        te ? h('span', { class: 'tkr-where' }, csWhere(te)) : null
+      ]),
+      h('span', { class: 'when' }, r.assignedAt ? 'Sent ' + fmtSaved(r.assignedAt) + (r.assignedByName ? ' by ' + r.assignedByName : '') : ''),
+      h('span', { class: 'chev', 'aria-hidden': 'true' }, icon('chevron'))
+    ]));
+  }
+  function csWhere(te) { return te.m.title + ' › ' + Pure.plainText(te.t.title); }
 
   /* ----- Tickets block and Fail prompt on a test card ----- */
   function ticketsBlock(id, p) {

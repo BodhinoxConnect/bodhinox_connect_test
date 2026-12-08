@@ -8,6 +8,7 @@ import { hashPassword, verifyPassword, newToken, hashToken, RateLimiter } from '
 import { HttpError, bad, securityHeaders, sendJson, sendEmpty, sendError, readJson, parseCookies, sessionCookie } from './http.js';
 import { toCsv } from './csv.js';
 import { createCs } from './cs/routes.js';
+import { OPEN_STATUSES as CS_OPEN_STATUSES } from './cs/core.js';
 import { createLinkHandler } from './cs/link.js';
 
 const COOKIE = 'sop_session';
@@ -376,7 +377,9 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
              u.last_login_at, u.last_active_at,
              coalesce(r.pass, 0) AS pass, coalesce(r.fail, 0) AS fail, coalesce(r.blocked, 0) AS blocked,
              coalesce(r.pending, 0) AS pending, coalesce(r.done, 0) AS done, coalesce(a.mods, '{}') AS assignments,
-             coalesce(tr.n, 0) AS tickets_reported, coalesce(ta.n, 0) AS tickets_to_retest
+             coalesce(tr.n, 0) AS tickets_reported, coalesce(ta.n, 0) AS tickets_to_retest,
+             ca.role AS cs_role, ca.active AS cs_active, u.mfa_enabled_at IS NOT NULL AS cs_mfa,
+             coalesce(co.n, 0) AS cs_open, coalesce(cr.n, 0) AS cs_retest
       FROM users u
       LEFT JOIN (
         SELECT user_id,
@@ -391,10 +394,18 @@ a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;bo
       LEFT JOIN (SELECT reporter_id, count(*)::int AS n FROM tickets WHERE reporter_id IS NOT NULL GROUP BY reporter_id) tr ON tr.reporter_id = u.id
       LEFT JOIN (SELECT assignee_id, count(*)::int AS n FROM tickets WHERE status = 'retest' AND assignee_id IS NOT NULL GROUP BY assignee_id) ta
         ON ta.assignee_id = u.id
-      ORDER BY u.created_at`, [content.testIds]);
+      LEFT JOIN cs_agents ca ON ca.user_id = u.id
+      LEFT JOIN (SELECT assignee_id, count(*)::int AS n FROM cs_tickets WHERE status = ANY($2) AND assignee_id IS NOT NULL GROUP BY assignee_id) co
+        ON co.assignee_id = u.id
+      LEFT JOIN (SELECT retest_assignee_id, count(*)::int AS n FROM cs_tickets
+                 WHERE retest_state = 'assigned' AND status = ANY($2) AND retest_assignee_id IS NOT NULL GROUP BY retest_assignee_id) cr
+        ON cr.retest_assignee_id = u.id
+      ORDER BY u.created_at`, [content.testIds, CS_OPEN_STATUSES]);
     return rows.map((u) => ({
       ...adminUser(u), pass: u.pass, fail: u.fail, blocked: u.blocked, pending: u.pending, done: u.done, assignments: u.assignments,
       ticketsReported: u.tickets_reported, ticketsToRetest: u.tickets_to_retest,
+      // Customer support (one team): role, two-step set up or not, open tickets and customer retests waiting.
+      support: u.cs_role ? { role: u.cs_role, active: u.cs_active, mfa: u.cs_mfa, open: u.cs_open, retest: u.cs_retest } : null,
     }));
   }
 

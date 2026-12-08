@@ -59,6 +59,11 @@ var CSAPI = (function () {
     reassign: function (key, version, assigneeId, reason) { return call('POST', '/api/cs/tickets/' + k(key) + '/reassign', { version: version, assigneeId: assigneeId, reason: reason }); },
     duplicate: function (key, version, of) { return call('POST', '/api/cs/tickets/' + k(key) + '/duplicate', { version: version, of: of }); },
     bulkAssign: function (assigneeId, items) { return call('POST', '/api/cs/tickets/bulk-assign', { assigneeId: assigneeId, items: items }); },
+    // Retest (docs/cs-api.md): send for retest or change the retester; the retester's pass (reply) or fail (note).
+    retest: function (key, version, assigneeId, note) { var b = { version: version, assigneeId: assigneeId }; if (note) b.note = note; return call('POST', '/api/cs/tickets/' + k(key) + '/retest', b); },
+    retestResult: function (key, version, outcome, fields) { var b = { version: version, outcome: outcome }; Object.keys(fields || {}).forEach(function (x) { b[x] = fields[x]; }); return call('POST', '/api/cs/tickets/' + k(key) + '/retest-result', b); },
+    // Waiting for the caller's retest; no customer text, no fresh two-step needed.
+    retestsMine: function () { return call('GET', '/api/cs/retests/mine'); },
 
     macros: function () { return call('GET', '/api/cs/macros'); },
     createMacro: function (m) { return call('POST', '/api/cs/macros', m); },
