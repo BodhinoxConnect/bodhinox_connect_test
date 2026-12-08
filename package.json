@@ -12,6 +12,7 @@
     "start": "node server/index.js",
     "dev:db": "node server/dev-db.js",
     "dev": "node sop-src/build.mjs && node server/dev.js",
+    "dev:local": "node sop-src/build.mjs && node --env-file-if-exists=.env.local server/dev.js",
     "test": "node --test --test-concurrency=1 \"test/*.test.js\" && node sop-src/save-roundtrip.test.mjs"
   },
   "dependencies": {
