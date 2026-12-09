@@ -606,6 +606,13 @@ table.roles .note { display: block; font-weight: 400; font-size: 12px; color: va
 .tc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: 12px; }
 .tc-id { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text-2); }
 .quick { display: flex; gap: 6px; flex: none; }
+.copies { display: flex; gap: 4px; flex: none; }
+.cpb {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border-radius: 8px; border: 0; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600; color: var(--text-2); background: transparent; box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.cpb .i { width: 14px; height: 14px; }
+.cpb:hover { background: var(--fill); color: var(--text); }
 .qb {
   position: relative; min-height: 32px; min-width: 62px; padding: 0 10px; border-radius: 8px; border: 0; cursor: pointer;
   font: inherit; font-size: 13px; font-weight: 600; color: var(--text-2); background: transparent; box-shadow: inset 0 0 0 1px var(--hairline-strong);
@@ -1222,6 +1229,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   .area-head .tab { flex: 1; }
   .tc-row { flex-wrap: wrap; gap: 4px 8px; padding: 6px 10px 10px 6px; }
   .tc-open { flex: 1 1 100%; }
+  .copies { padding-left: 26px; }
   .quick { width: 100%; padding-left: 26px; }
   .quick .qb { flex: 1; }
   .tc-inner { padding: 0 14px 18px 18px; }
@@ -1274,7 +1282,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff; color: #000; font-size: 11pt; }
-  .topbar, .sidebar, .scrim, .notices, .icon-btn, .seg, .quick, .toolbar, .tabs, textarea, .ticket-field input, .shots-head .btn, .shots-head .hint, .tc-tools, dialog, .chev, .bug-prompt, .tk-line .btn, .toast, .notes-foot, .tn-acts, .mt-tools { display: none !important; }
+  .topbar, .sidebar, .scrim, .notices, .icon-btn, .seg, .quick, .toolbar, .tabs, textarea, .ticket-field input, .shots-head .btn, .shots-head .hint, .tc-tools, .copies, dialog, .chev, .bug-prompt, .tk-line .btn, .toast, .notes-foot, .tn-acts, .mt-tools { display: none !important; }
   .shell { display: block; }
   .main { padding: 0; }
   .area-head { position: static; background: none; backdrop-filter: none; }
@@ -2278,6 +2286,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     trash: 'M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7M10.5 10.5v6M13.5 10.5v6',
     ticket: 'M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5v-2a2.5 2.5 0 0 0 0-5zM14.5 6v12',
     chat: 'M5.5 5h13A1.5 1.5 0 0 1 20 6.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10L6 19.5v-3H5.5A1.5 1.5 0 0 1 4 15V6.5A1.5 1.5 0 0 1 5.5 5z',
+    copy: 'M9 9.5A1.5 1.5 0 0 1 10.5 8h8A1.5 1.5 0 0 1 20 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 9 18.5zM15 8V5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H9',
     bug: 'M8.5 9.5a3.5 3.5 0 0 1 7 0V15a3.5 3.5 0 0 1-7 0zM12 9.5V18.5M8.5 12.5H4.5M19.5 12.5h-4M8.6 16.2l-3 2.3M15.4 16.2l3 2.3M9.2 7.4L7 5M14.8 7.4L17 5'
   };
   function icon(name) {
@@ -3870,6 +3879,13 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       return h('button', { type: 'button', class: 'qb q-' + s, 'data-act': 'quick', 'data-s': s, 'aria-pressed': String(st === s), 'aria-keyshortcuts': String(i + 2), disabled: locked, title: locked ? 'Not assigned to you' : STATUS_LABEL[s] + ' (' + (i + 2) + ')' }, STATUS_LABEL[s]);
     }));
   }
+  /* Copy the test's title or id, for example to paste into a bug report in the app. */
+  function copyButtons(id) {
+    return h('div', { class: 'copies', role: 'group', 'aria-label': 'Copy ' + id }, [
+      h('button', { type: 'button', class: 'cpb', 'data-act': 'copy-title', 'data-id': id, title: 'Copy title', 'aria-label': 'Copy title of ' + id }, [icon('copy'), h('span', null, 'Title')]),
+      h('button', { type: 'button', class: 'cpb', 'data-act': 'copy-id', 'data-id': id, title: 'Copy test ID', 'aria-label': 'Copy test ID ' + id }, [icon('copy'), h('span', null, 'ID')])
+    ]);
+  }
   function renderTestRow(m, a, t) {
     var id = t.id;
     var st = statusOf(id);
@@ -3878,7 +3894,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       h('span', { class: 'tc-main' }, [h('span', { class: 'tc-title', id: 'tt-' + id }, inline(t.title, true)), h('span', { class: 'tc-meta' }, testMeta(t, st).concat(MODE === 'online' ? [notesChip(id)] : []))])
     ]);
     return h('article', { class: 'tc', id: 't-' + id, 'data-test': id, 'data-status': st, 'data-sends': t.sends ? '1' : null, 'data-sev': Pure.severityOf(t), 'aria-labelledby': 'tt-' + id }, [
-      h('div', { class: 'tc-row' }, [openBtn, quickButtons(id, st)]),
+      h('div', { class: 'tc-row' }, [openBtn, copyButtons(id), quickButtons(id, st)]),
       h('div', { class: 'tc-detail', id: 'tb-' + id, hidden: true }, h('div', { class: 'tc-detail-in' }))
     ]);
   }
@@ -4586,7 +4602,7 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
     ui.focusScroll.textContent = '';
     ui.focusScroll.scrollTop = 0;
     var card = h('div', { class: 'focus-card' }, [
-      h('div', { class: 'tc-meta' }, testMeta(e.t, st)),
+      h('div', { class: 'tc-meta' }, testMeta(e.t, st).concat([copyButtons(id)])),
       h('h2', { id: 'f-title' }, inline(e.t.title, true)),
       renderDetail(e.t, 'f-')
     ]);
@@ -4923,6 +4939,28 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
   }
 
   /* ---------- Copy link, print ---------- */
+  function copyText(text, message) {
+    function fallback() {
+      var ta = h('textarea', { 'aria-hidden': 'true' });
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(fallback);
+    else fallback();
+    announce(message);
+    notify(message, { key: 'copied' });
+  }
+  function copyTestField(id, field) {
+    var e = TESTS[id];
+    if (!e) return;
+    if (field === 'id') copyText(id, 'Test ID copied: ' + id);
+    else copyText(Pure.plainText(e.t.title), 'Title of ' + id + ' copied.');
+  }
   function copyLink(id) {
     var url = location.href.split('#')[0] + '#' + id;
     function fallback() {
@@ -5059,6 +5097,8 @@ dialog.sheet .fb-group:first-child { margin-top: 8px; }
       case 'focus-mode': openFocus(); break;
       case 'focus-here': openFocus(id); break;
       case 'focus-close': ui.focus.close(); break;
+      case 'copy-title': copyTestField(actEl.getAttribute('data-id'), 'title'); break;
+      case 'copy-id': copyTestField(actEl.getAttribute('data-id'), 'id'); break;
       case 'focus-prev': focusMove(-1); break;
       case 'focus-next': focusMove(1); break;
       case 'reset': resetModule(BY_MODULE[openModuleId]); break;
