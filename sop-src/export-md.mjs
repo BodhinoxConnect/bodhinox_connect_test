@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
 const MODULES = join(HERE, 'modules');
-const IMG_BASE = 'https://raw.githubusercontent.com/bodhinoxtech/bodhinox_connect_test/main/sop-src/shots';
+const IMG_BASE = 'https://raw.githubusercontent.com/BodhinoxConnect/bodhinox_connect_test/main/sop-src/shots';
 const APP_URL = 'https://app.bodhinoxconnect.in';
 
 const moduleName = process.argv[2] || '04-inbox';
@@ -91,6 +91,18 @@ table(['', ''], [
 blank();
 w('Names, phone numbers and photos in the pictures are made up. The numbered red markers in each picture match the **Marker** column of the table under it.');
 blank();
+w('### Using this file with ChatGPT or another AI assistant', '');
+w('Upload this file to the chat, then paste the instructions below. After that, ask about any test id, feature, button or problem.', '');
+w('```text',
+  `You are a support assistant for the Bodhinox Connect ${mod.title} module. Answer only from the attached file.`,
+  'When I give a test case id (for example ' + (tests[0]?.id || 'XXX-01') + '), find it in Part 5 and explain: the goal, what to set up first, each step and what I should see, the expected result, and what to do if it fails.',
+  'When I ask about a button or screen, answer from Part 3 (features) and name the feature id.',
+  'When something does not work, use Part 6 (troubleshooting) and give the entry id.',
+  'If the answer is not in the file, say so; do not guess. Keep answers short and in simple words.',
+  '```');
+blank();
+w('Example questions: *"Explain ' + (tests[0]?.id || 'XXX-01') + ' step by step"*, *"Which tests send a real message?"*, *"It does not work as the test says, what should I check?"*');
+blank();
 w('## Contents', '');
 w('1. [Bodhinox Connect at a glance](#part-1)');
 w(`2. [${mod.title} overview](#part-2)`);
@@ -147,7 +159,8 @@ if (o.users?.length) {
 }
 if (o.layout?.length) {
   w('### The screen and its parts', '');
-  picture('inbox-screen-map', null, { full: true });
+  const mapShot = (mod.shots || []).find((x) => /-(screen|hub)-map$/.test(x.id));
+  if (mapShot) picture(mapShot.id, null, { full: true });
   for (const l of o.layout) w(`- **${l.name}**: ${l.text}`);
   blank();
 }
@@ -211,7 +224,7 @@ list([
   'Use your own phone as the customer and only your own test chat. Never run a test in a real customer\'s conversation.',
   '**Sends a message = Yes** means the test sends a real WhatsApp or Instagram message from the live number.',
   'Record **Pass**, **Fail** or **Blocked** for each test id. On a fail, write what you saw and attach a screenshot.',
-  '**Severity**: critical (the team cannot work without it), major, or minor. **Level**: basic or complex steps.',
+  `**Severity** (how bad a failure is): ${[...new Set(tests.map((t) => t.severity))].join(', ')}. **Level**: ${[...new Set(tests.map((t) => t.level))].join(' or ')} steps.`,
 ]);
 blank();
 const bySeverity = tests.reduce((a, t) => ((a[t.severity] = (a[t.severity] || 0) + 1), a), {});
